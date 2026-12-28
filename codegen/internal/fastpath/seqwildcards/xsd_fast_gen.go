@@ -15,7 +15,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeT is generated from element t declared at seqwildcards.xsd:12:3.
+// DecodeT is generated from element t declared at seqwildcards.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -33,14 +33,14 @@ func DecodeT(data []byte) (T, error) {
 	return v, nil
 }
 
-// decodeT is generated from element t declared at seqwildcards.xsd:12:3.
+// decodeT is generated from element t declared at seqwildcards.xsd:13:3.
 // It maps a lexical of xs:string to a T.
 func decodeT(lexical []byte) (T, error) {
 	v, err := parseT(lexical)
 	return T(v), err
 }
 
-// DecodeU is generated from element u declared at seqwildcards.xsd:13:3.
+// DecodeU is generated from element u declared at seqwildcards.xsd:14:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -58,7 +58,7 @@ func DecodeU(data []byte) (U, error) {
 	return v, nil
 }
 
-// decodeU is generated from element u declared at seqwildcards.xsd:13:3.
+// decodeU is generated from element u declared at seqwildcards.xsd:14:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a U, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -83,7 +83,7 @@ func decodeU(lexical []byte) (U, error) {
 	return U(v), err
 }
 
-// DecodeW is generated from element w declared at seqwildcards.xsd:14:3.
+// DecodeW is generated from element w declared at seqwildcards.xsd:15:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -113,7 +113,7 @@ func DecodeW(data []byte) (W, error) {
 	}
 }
 
-// DecodeH is generated from element h declared at seqwildcards.xsd:15:3.
+// DecodeH is generated from element h declared at seqwildcards.xsd:16:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -131,14 +131,14 @@ func DecodeH(data []byte) (H, error) {
 	return v, nil
 }
 
-// decodeH is generated from element h declared at seqwildcards.xsd:15:3.
+// decodeH is generated from element h declared at seqwildcards.xsd:16:3.
 // It maps a lexical of xs:string to a H.
 func decodeH(lexical []byte) (H, error) {
 	v, err := parseT(lexical)
 	return H(v), err
 }
 
-// DecodeHm is generated from element hm declared at seqwildcards.xsd:16:3.
+// DecodeHm is generated from element hm declared at seqwildcards.xsd:17:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -156,14 +156,14 @@ func DecodeHm(data []byte) (Hm, error) {
 	return v, nil
 }
 
-// decodeHm is generated from element hm declared at seqwildcards.xsd:16:3.
+// decodeHm is generated from element hm declared at seqwildcards.xsd:17:3.
 // It maps a lexical of xs:string to a Hm.
 func decodeHm(lexical []byte) (Hm, error) {
 	v, err := parseT(lexical)
 	return Hm(v), err
 }
 
-// DecodeTail is generated from element tail declared at seqwildcards.xsd:26:3.
+// DecodeTail is generated from element tail declared at seqwildcards.xsd:27:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -244,7 +244,7 @@ func DecodeTail(data []byte) (Tail, error) {
 	return v, nil
 }
 
-// DecodeHead is generated from element head declared at seqwildcards.xsd:35:3.
+// DecodeHead is generated from element head declared at seqwildcards.xsd:36:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -318,7 +318,7 @@ func DecodeHead(data []byte) (Head, error) {
 	return v, nil
 }
 
-// DecodeSibling is generated from element sibling declared at seqwildcards.xsd:43:3.
+// DecodeSibling is generated from element sibling declared at seqwildcards.xsd:44:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -411,7 +411,7 @@ func DecodeSibling(data []byte) (Sibling, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element group declared at seqwildcards.xsd:51:3.
+// DecodeGroup is generated from element group declared at seqwildcards.xsd:52:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -504,7 +504,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeBehind is generated from element behind declared at seqwildcards.xsd:62:3.
+// DecodeBehind is generated from element behind declared at seqwildcards.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -542,7 +542,7 @@ func DecodeBehind(data []byte) (Behind, error) {
 				}
 				v.Any = append(v.Any, s)
 				continue
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -583,7 +583,7 @@ func DecodeBehind(data []byte) (Behind, error) {
 	return v, nil
 }
 
-// DecodeBeyond is generated from element beyond declared at seqwildcards.xsd:71:3.
+// DecodeBeyond is generated from element beyond declared at seqwildcards.xsd:72:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -621,7 +621,7 @@ func DecodeBeyond(data []byte) (Beyond, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -662,7 +662,7 @@ func DecodeBeyond(data []byte) (Beyond, error) {
 	return v, nil
 }
 
-// DecodePast is generated from element past declared at seqwildcards.xsd:80:3.
+// DecodePast is generated from element past declared at seqwildcards.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -730,7 +730,7 @@ func DecodePast(data []byte) (Past, error) {
 	return v, nil
 }
 
-// DecodeLong is generated from element long declared at seqwildcards.xsd:88:3.
+// DecodeLong is generated from element long declared at seqwildcards.xsd:89:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -760,7 +760,7 @@ func DecodeLong(data []byte) (Long, error) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -804,7 +804,7 @@ func DecodeLong(data []byte) (Long, error) {
 	return v, nil
 }
 
-// DecodeNone is generated from element none declared at seqwildcards.xsd:96:3.
+// DecodeNone is generated from element none declared at seqwildcards.xsd:97:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -855,7 +855,7 @@ func DecodeNone(data []byte) (None, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element nil declared at seqwildcards.xsd:104:3.
+// DecodeNil is generated from element nil declared at seqwildcards.xsd:105:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -913,7 +913,7 @@ func DecodeNil(data []byte) (Nil, error) {
 	return v, nil
 }
 
-// decodeId is generated from element id declared at seqwildcards.xsd:19:3.
+// decodeId is generated from element id declared at seqwildcards.xsd:20:3.
 // It collapses the whiteSpace of a lexical of xs:ID, matches it against its
 // type's pattern facets, then maps it to a Id.
 func decodeId(lexical []byte) (Id, error) {
@@ -929,7 +929,7 @@ func decodeId(lexical []byte) (Id, error) {
 	return Id(v), err
 }
 
-// DecodeSpaces is generated from element spaces declared at seqwildcards.xsd:119:3.
+// DecodeSpaces is generated from element spaces declared at seqwildcards.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -961,7 +961,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -969,7 +969,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any = &s
 				continue
-			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -977,7 +977,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any2 = append(v.Any2, s)
 				continue
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1021,7 +1021,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 	return v, nil
 }
 
-// DecodeEither is generated from element either declared at seqwildcards.xsd:133:3.
+// DecodeEither is generated from element either declared at seqwildcards.xsd:134:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1118,7 +1118,7 @@ func DecodeEither(data []byte) (Either, error) {
 	return v, nil
 }
 
-// DecodeFirst is generated from element first declared at seqwildcards.xsd:144:3.
+// DecodeFirst is generated from element first declared at seqwildcards.xsd:145:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1215,7 +1215,7 @@ func DecodeFirst(data []byte) (First, error) {
 	return v, nil
 }
 
-// DecodeRun is generated from element run declared at seqwildcards.xsd:155:3.
+// DecodeRun is generated from element run declared at seqwildcards.xsd:156:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1312,7 +1312,7 @@ func DecodeRun(data []byte) (Run, error) {
 	return v, nil
 }
 
-// DecodeMaybeb is generated from element maybeb declared at seqwildcards.xsd:168:3.
+// DecodeMaybeb is generated from element maybeb declared at seqwildcards.xsd:169:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1406,7 +1406,7 @@ func DecodeMaybeb(data []byte) (Maybeb, error) {
 	return v, nil
 }
 
-// DecodeAfter is generated from element after declared at seqwildcards.xsd:180:3.
+// DecodeAfter is generated from element after declared at seqwildcards.xsd:181:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1442,7 +1442,7 @@ func DecodeAfter(data []byte) (After, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1501,7 +1501,7 @@ func DecodeAfter(data []byte) (After, error) {
 	return v, nil
 }
 
-// DecodeFill is generated from element fill declared at seqwildcards.xsd:194:3.
+// DecodeFill is generated from element fill declared at seqwildcards.xsd:195:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1601,7 +1601,7 @@ func DecodeFill(data []byte) (Fill, error) {
 	return v, nil
 }
 
-// DecodeAcross is generated from element across declared at seqwildcards.xsd:208:3.
+// DecodeAcross is generated from element across declared at seqwildcards.xsd:209:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1636,7 +1636,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1654,7 +1654,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1701,7 +1701,7 @@ func DecodeAcross(data []byte) (Across, error) {
 	return v, nil
 }
 
-// DecodeOver is generated from element over declared at seqwildcards.xsd:220:3.
+// DecodeOver is generated from element over declared at seqwildcards.xsd:221:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1731,7 +1731,7 @@ func DecodeOver(data []byte) (Over, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "over"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1740,7 +1740,7 @@ func DecodeOver(data []byte) (Over, error) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1778,7 +1778,7 @@ func DecodeOver(data []byte) (Over, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element held declared at seqwildcards.xsd:233:3.
+// DecodeHeld is generated from element held declared at seqwildcards.xsd:234:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1858,7 +1858,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeShort is generated from element short declared at seqwildcards.xsd:241:3.
+// DecodeShort is generated from element short declared at seqwildcards.xsd:242:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1944,7 +1944,7 @@ func DecodeShort(data []byte) (Short, error) {
 	return v, nil
 }
 
-// DecodeFew is generated from element few declared at seqwildcards.xsd:251:3.
+// DecodeFew is generated from element few declared at seqwildcards.xsd:252:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1992,7 +1992,7 @@ func DecodeFew(data []byte) (Few, error) {
 	return v, nil
 }
 
-// DecodeMany is generated from element many declared at seqwildcards.xsd:258:3.
+// DecodeMany is generated from element many declared at seqwildcards.xsd:259:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2056,7 +2056,7 @@ func DecodeMany(data []byte) (Many, error) {
 	return v, nil
 }
 
-// DecodeMaybe is generated from element maybe declared at seqwildcards.xsd:265:3.
+// DecodeMaybe is generated from element maybe declared at seqwildcards.xsd:266:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2085,7 +2085,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "maybe"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2114,7 +2114,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 	return v, nil
 }
 
-// DecodePairs is generated from element pairs declared at seqwildcards.xsd:272:3.
+// DecodePairs is generated from element pairs declared at seqwildcards.xsd:273:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2184,7 +2184,7 @@ func DecodePairs(data []byte) (Pairs, error) {
 	return v, nil
 }
 
-// DecodeLocal is generated from element local declared at seqwildcards.xsd:283:3.
+// DecodeLocal is generated from element local declared at seqwildcards.xsd:284:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2216,7 +2216,7 @@ func DecodeLocal(data []byte) (Local, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeLocalAny(r, n, self)
 				if !ok {
@@ -2260,7 +2260,7 @@ func DecodeLocal(data []byte) (Local, error) {
 	return v, nil
 }
 
-// DecodeAlone is generated from element alone declared at seqwildcards.xsd:291:3.
+// DecodeAlone is generated from element alone declared at seqwildcards.xsd:292:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2292,7 +2292,7 @@ func DecodeAlone(data []byte) (Alone, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2336,7 +2336,7 @@ func DecodeAlone(data []byte) (Alone, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element raw declared at seqwildcards.xsd:299:3.
+// DecodeRaw is generated from element raw declared at seqwildcards.xsd:300:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2371,7 +2371,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 				}
 				v.Z = s
 				continue
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2400,7 +2400,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	return v, nil
 }
 
-// DecodeWide is generated from element wide declared at seqwildcards.xsd:307:3.
+// DecodeWide is generated from element wide declared at seqwildcards.xsd:308:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2432,7 +2432,7 @@ func DecodeWide(data []byte) (Wide, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2476,7 +2476,7 @@ func DecodeWide(data []byte) (Wide, error) {
 	return v, nil
 }
 
-// DecodeSame is generated from element same declared at seqwildcards.xsd:315:3.
+// DecodeSame is generated from element same declared at seqwildcards.xsd:316:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2511,7 +2511,7 @@ func DecodeSame(data []byte) (Same, error) {
 				}
 				v.W = W(s)
 				continue
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2540,7 +2540,7 @@ func DecodeSame(data []byte) (Same, error) {
 	return v, nil
 }
 
-// DecodeStrict is generated from element strict declared at seqwildcards.xsd:323:3.
+// DecodeStrict is generated from element strict declared at seqwildcards.xsd:324:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2616,7 +2616,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 	return v, nil
 }
 
-// DecodeLaxboth is generated from element laxboth declared at seqwildcards.xsd:340:3.
+// DecodeLaxboth is generated from element laxboth declared at seqwildcards.xsd:341:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2678,7 +2678,7 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2722,7 +2722,7 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	return v, nil
 }
 
-// DecodeSkipboth is generated from element skipboth declared at seqwildcards.xsd:341:3.
+// DecodeSkipboth is generated from element skipboth declared at seqwildcards.xsd:342:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2828,7 +2828,7 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	return v, nil
 }
 
-// DecodeNestboth is generated from element nestboth declared at seqwildcards.xsd:350:3.
+// DecodeNestboth is generated from element nestboth declared at seqwildcards.xsd:351:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2884,7 +2884,7 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 	return v, nil
 }
 
-// DecodeKid is generated from element kid declared at seqwildcards.xsd:373:3.
+// DecodeKid is generated from element kid declared at seqwildcards.xsd:374:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2942,7 +2942,7 @@ func DecodeKid(data []byte) (Kid, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element deep declared at seqwildcards.xsd:381:3.
+// DecodeDeep is generated from element deep declared at seqwildcards.xsd:382:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3008,7 +3008,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeUses is generated from element uses declared at seqwildcards.xsd:400:3.
+// DecodeUses is generated from element uses declared at seqwildcards.xsd:401:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3115,7 +3115,7 @@ func DecodeUses(data []byte) (Uses, error) {
 	return v, nil
 }
 
-// DecodeNestuses is generated from element nestuses declared at seqwildcards.xsd:401:3.
+// DecodeNestuses is generated from element nestuses declared at seqwildcards.xsd:402:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3173,7 +3173,7 @@ func DecodeNestuses(data []byte) (Nestuses, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element alt declared at seqwildcards.xsd:415:3.
+// DecodeAlt is generated from element alt declared at seqwildcards.xsd:416:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3263,7 +3263,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeAlts is generated from element alts declared at seqwildcards.xsd:436:3.
+// DecodeAlts is generated from element alts declared at seqwildcards.xsd:437:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3378,7 +3378,7 @@ func DecodeAlts(data []byte) (Alts, error) {
 	return v, nil
 }
 
-// DecodeNestalts is generated from element nestalts declared at seqwildcards.xsd:437:3.
+// DecodeNestalts is generated from element nestalts declared at seqwildcards.xsd:438:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3429,7 +3429,7 @@ func DecodeNestalts(data []byte) (Nestalts, error) {
 	return v, nil
 }
 
-// DecodeMore is generated from element more declared at seqwildcards.xsd:444:3.
+// DecodeMore is generated from element more declared at seqwildcards.xsd:445:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3540,7 +3540,7 @@ func DecodeMore(data []byte) (More, error) {
 	return v, nil
 }
 
-// DecodeWhole is generated from element whole declared at seqwildcards.xsd:455:3.
+// DecodeWhole is generated from element whole declared at seqwildcards.xsd:456:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3658,7 +3658,7 @@ func DecodeWhole(data []byte) (Whole, error) {
 	return v, nil
 }
 
-// DecodeAltw is generated from element altw declared at seqwildcards.xsd:467:3.
+// DecodeAltw is generated from element altw declared at seqwildcards.xsd:468:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3703,7 +3703,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 					return zero, errUndecided
 				}
 				particle = 1
-			case depth == 1 && len(v.Choice)+1 < 2 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "b"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.Choice)+1 < 2 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -3769,7 +3769,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 	return v, nil
 }
 
-// DecodeUnder is generated from element under declared at seqwildcards.xsd:478:3.
+// DecodeUnder is generated from element under declared at seqwildcards.xsd:479:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3888,7 +3888,7 @@ func DecodeUnder(data []byte) (Under, error) {
 	return v, nil
 }
 
-// DecodeOwn is generated from element own declared at seqwildcards.xsd:497:3.
+// DecodeOwn is generated from element own declared at seqwildcards.xsd:498:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3980,7 +3980,7 @@ func DecodeOwn(data []byte) (Own, error) {
 	return v, nil
 }
 
-// DecodeSlot is generated from element slot declared at seqwildcards.xsd:508:3.
+// DecodeSlot is generated from element slot declared at seqwildcards.xsd:509:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4100,7 +4100,7 @@ func DecodeSlot(data []byte) (Slot, error) {
 	return v, nil
 }
 
-// DecodeAhead is generated from element ahead declared at seqwildcards.xsd:523:3.
+// DecodeAhead is generated from element ahead declared at seqwildcards.xsd:524:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4205,6 +4205,2195 @@ func DecodeAhead(data []byte) (Ahead, error) {
 	case 2:
 		v.Choice = c0b1
 	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBegin is generated from element begin declared at seqwildcards.xsd:552:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBegin(data []byte) (Begin, error) {
+	var zero, v Begin
+	// bI holds the branch struct of the alternative at index I.
+	var b0 BeginSequence
+	var b1 BeginB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "begin"):
+			case depth == 1 && particle == 0 && admitted(n, "", "a"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Any = append(b0.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.A = s
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 1:
+		v = b0
+	case 2:
+		v = b1
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestbegin is generated from element nestbegin declared at seqwildcards.xsd:553:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestbegin(data []byte) (Nestbegin, error) {
+	var zero, v Nestbegin
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestbegin"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStart(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBeginx is generated from element beginx declared at seqwildcards.xsd:569:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBeginx(data []byte) (Beginx, error) {
+	var zero, v Beginx
+	// bI holds the branch struct of the alternative at index I.
+	var b0 StartMixedChoiceSequence
+	var b1 StartMixedChoiceB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "beginx"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == 0 && admitted(n, "", "a"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				b0.Any = append(b0.Any, m)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b0.A = m
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b1.B = m
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 1:
+		v.Choice = b0
+	case 2:
+		v.Choice = b1
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestbeginx is generated from element nestbeginx declared at seqwildcards.xsd:570:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestbeginx(data []byte) (Nestbeginx, error) {
+	var zero, v Nestbeginx
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestbeginx"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStartMixed(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOption is generated from element option declared at seqwildcards.xsd:587:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOption(data []byte) (Option, error) {
+	var zero, v Option
+	// bI holds the branch struct of the alternative at index I.
+	var b0 OptionSequence
+	var b1 OptionB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "option"):
+			case depth == 1 && particle == 0 && admitted(n, "", "n"):
+				particle = 1
+				s, ok := decodeBare(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.N = &s
+				continue
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "n":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Any = append(b0.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0, 1:
+		if len(b0.Any) < 2 {
+			return zero, errUndecided
+		}
+		v = b0
+	case 2:
+		v = b1
+	}
+	return v, nil
+}
+
+// DecodeNestoption is generated from element nestoption declared at seqwildcards.xsd:588:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestoption(data []byte) (Nestoption, error) {
+	var zero, v Nestoption
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestoption"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeTrailing(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBoundtail is generated from element boundtail declared at seqwildcards.xsd:610:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoundtail(data []byte) (Boundtail, error) {
+	var zero, v Boundtail
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "boundtail"):
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.M = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestboundtail is generated from element nestboundtail declared at seqwildcards.xsd:611:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestboundtail(data []byte) (Nestboundtail, error) {
+	var zero, v Nestboundtail
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestboundtail"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeLaxTail(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBoundturn is generated from element boundturn declared at seqwildcards.xsd:624:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoundturn(data []byte) (Boundturn, error) {
+	var zero, v Boundturn
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence LaxTurnSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "boundturn"):
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.M = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle >= 0 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = LaxTurnSequence{}
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.M = s
+				continue
+			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestboundturn is generated from element nestboundturn declared at seqwildcards.xsd:625:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestboundturn(data []byte) (Nestboundturn, error) {
+	var zero, v Nestboundturn
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestboundturn"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeLaxTurn(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBoundslot is generated from element boundslot declared at seqwildcards.xsd:642:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoundslot(data []byte) (Boundslot, error) {
+	var zero, v Boundslot
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 LaxSlotChoiceB
+	var c1b1 LaxSlotChoiceAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "boundslot"):
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.M = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 1 && admitted(n, "", "c"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				choice1 = 1
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				c1b1.Any = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.B = s
+				}
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.C = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestboundslot is generated from element nestboundslot declared at seqwildcards.xsd:643:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestboundslot(data []byte) (Nestboundslot, error) {
+	var zero, v Nestboundslot
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestboundslot"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeLaxSlot(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBoundpick is generated from element boundpick declared at seqwildcards.xsd:659:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoundpick(data []byte) (Boundpick, error) {
+	var zero, v Boundpick
+	// bI holds the branch struct of the alternative at index I.
+	var b0 BoundpickC
+	var b1 BoundpickSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "boundpick"):
+			case depth == 1 && particle == -1 && admitted(n, "", "c"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 1
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.M = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 2
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.C = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1, 2:
+		v = b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestboundpick is generated from element nestboundpick declared at seqwildcards.xsd:660:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestboundpick(data []byte) (Nestboundpick, error) {
+	var zero, v Nestboundpick
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestboundpick"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeLaxPick(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMixtail is generated from element mixtail declared at seqwildcards.xsd:673:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMixtail(data []byte) (Mixtail, error) {
+	var zero, v Mixtail
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "mixtail"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				v.M = &m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				v.Any = append(v.Any, m)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestmixtail is generated from element nestmixtail declared at seqwildcards.xsd:674:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestmixtail(data []byte) (Nestmixtail, error) {
+	var zero, v Nestmixtail
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestmixtail"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStrictTail(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMixturn is generated from element mixturn declared at seqwildcards.xsd:687:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMixturn(data []byte) (Mixturn, error) {
+	var zero, v Mixturn
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence StrictTurnSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "mixturn"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				occurrence.M = m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle >= 0 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = StrictTurnSequence{}
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				occurrence.M = m
+				continue
+			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				occurrence.Any = &m
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestmixturn is generated from element nestmixturn declared at seqwildcards.xsd:688:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestmixturn(data []byte) (Nestmixturn, error) {
+	var zero, v Nestmixturn
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestmixturn"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStrictTurn(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMixslot is generated from element mixslot declared at seqwildcards.xsd:705:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMixslot(data []byte) (Mixslot, error) {
+	var zero, v Mixslot
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 StrictSlotChoiceB
+	var c1b1 StrictSlotChoiceAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "mixslot"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				v.M = &m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 1 && admitted(n, "", "c"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				choice1 = 1
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				c1b1.Any = m
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					tail, ok := runs.run()
+					if !ok {
+						return zero, errUndecided
+					}
+					m := MixedChild[int32]{Element: s, Tail: tail}
+					c1b0.B = m
+				}
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				v.C = &m
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestmixslot is generated from element nestmixslot declared at seqwildcards.xsd:706:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestmixslot(data []byte) (Nestmixslot, error) {
+	var zero, v Nestmixslot
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestmixslot"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStrictSlot(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMixpick is generated from element mixpick declared at seqwildcards.xsd:722:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMixpick(data []byte) (Mixpick, error) {
+	var zero, v Mixpick
+	// bI holds the branch struct of the alternative at index I.
+	var b0 StrictPickChoiceC
+	var b1 StrictPickChoiceSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "mixpick"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && admitted(n, "", "c"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = StrictPickChoiceSequence{}
+				}
+				particle = 0
+			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, errUndecided
+			case depth == 1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = StrictPickChoiceSequence{}
+				}
+				particle = 1
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				b1.M = m
+				continue
+			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, errUndecided
+			case depth == 1 && particle == 1 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 2
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				b1.Any = &m
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b0.C = m
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1, 2:
+		v.Choice = append(v.Choice, b1)
+		b1 = StrictPickChoiceSequence{}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestmixpick is generated from element nestmixpick declared at seqwildcards.xsd:723:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestmixpick(data []byte) (Nestmixpick, error) {
+	var zero, v Nestmixpick
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestmixpick"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeStrictPick(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSole is generated from element sole declared at seqwildcards.xsd:736:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSole(data []byte) (Sole, error) {
+	var zero, v Sole
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "sole"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.K) < 2) && admitted(n, "", "k"):
+				particle = 0
+				s, ok := decodeSole2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwice is generated from element twice declared at seqwildcards.xsd:746:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwice(data []byte) (Twice, error) {
+	var zero, v Twice
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 TwiceSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "twice"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "", "b"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && admitted(n, "", "a"):
+				switch sequence0 {
+				case 0, 1:
+					v.Sequence = append(v.Sequence, c0b0)
+					c0b0 = TwiceSequence{}
+				}
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				case 1:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = &s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 0, 1:
+		v.Sequence = append(v.Sequence, c0b0)
+	}
+	if len(v.Sequence) < 2 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodePicks is generated from element picks declared at seqwildcards.xsd:757:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePicks(data []byte) (Picks, error) {
+	var zero, v Picks
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
+	choice0 := -1
+	var c0b0 PicksChoiceA
+	var c0b1 PicksChoiceB
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "picks"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				choice0 = 0
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				choice0 = 1
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && admitted(n, "", "a"):
+				switch choice0 {
+				case 0:
+					v.Choice = append(v.Choice, c0b0)
+				case 1:
+					v.Choice = append(v.Choice, c0b1)
+				}
+				choice0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && admitted(n, "", "b"):
+				switch choice0 {
+				case 0:
+					v.Choice = append(v.Choice, c0b0)
+				case 1:
+					v.Choice = append(v.Choice, c0b1)
+				}
+				choice0 = 1
+				particle = 0
+			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch choice0 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				case 1:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b1.B = s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	switch choice0 {
+	case 0:
+		v.Choice = append(v.Choice, c0b0)
+	case 1:
+		v.Choice = append(v.Choice, c0b1)
+	}
+	if len(v.Choice) < 2 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOnce is generated from element once declared at seqwildcards.xsd:768:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOnce(data []byte) (Once, error) {
+	var zero, v Once
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 OnceSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "once"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "", "b"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && admitted(n, "", "a"):
+				switch sequence0 {
+				case 0, 1:
+					v.Sequence = append(v.Sequence, c0b0)
+					c0b0 = OnceSequence{}
+				}
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				case 1:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = &s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 0, 1:
+		v.Sequence = append(v.Sequence, c0b0)
+	}
+	return v, nil
+}
+
+// DecodeSeventeen is generated from element seventeen declared at seqwildcards.xsd:779:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSeventeen(data []byte) (Seventeen, error) {
+	var zero, v Seventeen
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 SeventeenSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "seventeen"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "", "b"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 17 && admitted(n, "", "a"):
+				switch sequence0 {
+				case 0, 1:
+					v.Sequence = append(v.Sequence, c0b0)
+					c0b0 = SeventeenSequence{}
+				}
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 17 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				case 1:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = &s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 0, 1:
+		v.Sequence = append(v.Sequence, c0b0)
+	}
+	if len(v.Sequence) < 17 {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -4613,7 +6802,7 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (O
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -4775,7 +6964,7 @@ func decodeOuter(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "n":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -5043,6 +7232,1099 @@ func decodeAlts2(r *xmltree.Reader, n *xmltree.StartElement) (Alts2, bool) {
 	return v, true
 }
 
+// decodeStart decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Start nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Start, for an element it does not
+// decide, its caller then reading r no further.
+func decodeStart(r *xmltree.Reader, n *xmltree.StartElement) (Start, bool) {
+	var zero, v Start
+	// bI holds the branch struct of the alternative at index I.
+	var b0 StartSequence
+	var b1 StartB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == 0 && admitted(n, "", "a"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.Any = append(b0.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.A = s
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 1:
+		v = b0
+	case 2:
+		v = b1
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeStartMixed decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type StartMixed nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero StartMixed, for an element
+// it does not decide, its caller then reading r no further.
+func decodeStartMixed(r *xmltree.Reader, n *xmltree.StartElement) (StartMixed, bool) {
+	var zero, v StartMixed
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// bI holds the branch struct of the alternative at index I.
+	var b0 StartMixedChoiceSequence
+	var b1 StartMixedChoiceB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == 0 && admitted(n, "", "a"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				b0.Any = append(b0.Any, m)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b0.A = m
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b1.B = m
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 1:
+		v.Choice = b0
+	case 2:
+		v.Choice = b1
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBare decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Bare nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Bare, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBare(r *xmltree.Reader, n *xmltree.StartElement) (Bare, bool) {
+	var zero, v Bare
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTrailing decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Trailing nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Trailing, for an element it
+// does not decide, its caller then reading r no further.
+func decodeTrailing(r *xmltree.Reader, n *xmltree.StartElement) (Trailing, bool) {
+	var zero, v Trailing
+	// bI holds the branch struct of the alternative at index I.
+	var b0 TrailingSequence
+	var b1 TrailingB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == 0 && admitted(n, "", "n"):
+				particle = 1
+				s, ok := decodeBare(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.N = &s
+				continue
+			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "n":
+				return zero, false
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 2
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.Any = append(b0.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0, 1:
+		if len(b0.Any) < 2 {
+			return zero, false
+		}
+		v = b0
+	case 2:
+		v = b1
+	}
+	return v, true
+}
+
+// decodeM decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type M nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero M, for an element it does not decide, its
+// caller then reading r no further.
+func decodeM(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (M, bool) {
+	var zero, v M
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "i"}:
+			s, err := decodeLaxbothAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.I = &s
+		case [2]string{"", "r"}:
+			s, err := decodeLaxbothAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.R = &s
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLaxTail decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type LaxTail nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxTail, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxTail(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxTail, bool) {
+	var zero, v LaxTail
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.M = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, true
+}
+
+// decodeLaxTurn decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type LaxTurn nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxTurn, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxTurn(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxTurn, bool) {
+	var zero, v LaxTurn
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence LaxTurnSequence
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				occurrence.M = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle >= 0 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = LaxTurnSequence{}
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				occurrence.M = s
+				continue
+			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				occurrence.Any = &s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeLaxSlot decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type LaxSlot nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxSlot, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxSlot(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxSlot, bool) {
+	var zero, v LaxSlot
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 LaxSlotChoiceB
+	var c1b1 LaxSlotChoiceAny
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.M = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && particle == 1 && admitted(n, "", "c"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				choice1 = 1
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				c1b1.Any = s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = s
+				}
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// decodeLaxPick decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type LaxPick nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxPick, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxPick(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxPick, bool) {
+	var zero, v LaxPick
+	self := parent.child()
+	// bI holds the branch struct of the alternative at index I.
+	var b0 LaxPickC
+	var b1 LaxPickSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "c"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, false
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 1
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				b1.M = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 2
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				b1.Any = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.C = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1, 2:
+		v = b1
+	}
+	return v, true
+}
+
+// decodeStrictTail decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type StrictTail nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero StrictTail, for an element
+// it does not decide, its caller then reading r no further.
+func decodeStrictTail(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictTail, bool) {
+	var zero, v StrictTail
+	self := parent.child()
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				v.M = &m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				v.Any = append(v.Any, m)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, true
+}
+
+// decodeStrictTurn decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type StrictTurn nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero StrictTurn, for an element
+// it does not decide, its caller then reading r no further.
+func decodeStrictTurn(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictTurn, bool) {
+	var zero, v StrictTurn
+	self := parent.child()
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence StrictTurnSequence
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				occurrence.M = m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle >= 0 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = StrictTurnSequence{}
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				occurrence.M = m
+				continue
+			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				occurrence.Any = &m
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeStrictSlot decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type StrictSlot nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero StrictSlot, for an element
+// it does not decide, its caller then reading r no further.
+func decodeStrictSlot(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictSlot, bool) {
+	var zero, v StrictSlot
+	self := parent.child()
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 StrictSlotChoiceB
+	var c1b1 StrictSlotChoiceAny
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				v.M = &m
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && particle == 1 && admitted(n, "", "c"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, false
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				choice1 = 1
+				particle = 1
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				c1b1.Any = m
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeTailA(content)
+					if err != nil {
+						return zero, false
+					}
+					tail, ok := runs.run()
+					if !ok {
+						return zero, false
+					}
+					m := MixedChild[int32]{Element: s, Tail: tail}
+					c1b0.B = m
+				}
+			case 2:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				v.C = &m
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// decodeStrictPick decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type StrictPick nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero StrictPick, for an element
+// it does not decide, its caller then reading r no further.
+func decodeStrictPick(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictPick, bool) {
+	var zero, v StrictPick
+	self := parent.child()
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// bI holds the branch struct of the alternative at index I.
+	var b0 StrictPickChoiceC
+	var b1 StrictPickChoiceSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && admitted(n, "", "c"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = StrictPickChoiceSequence{}
+				}
+				particle = 0
+			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
+				return zero, false
+			case depth == 1 && admitted(n, "", "m", [2]string{"", "i"}, [2]string{"", "r"}):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = StrictPickChoiceSequence{}
+				}
+				particle = 1
+				s, ok := decodeM(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[M]{Element: s, Tail: tail}
+				b1.M = m
+				continue
+			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "m":
+				return zero, false
+			case depth == 1 && particle == 1 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				particle = 2
+				s, ok := decodeSpacesAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				b1.Any = &m
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				b0.C = m
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1, 2:
+		v.Choice = append(v.Choice, b1)
+		b1 = StrictPickChoiceSequence{}
+	}
+	return v, true
+}
+
+// decodeSole2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Sole2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Sole2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeSole2(r *xmltree.Reader, n *xmltree.StartElement) (Sole2, bool) {
+	var zero, v Sole2
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.Any) < 2):
+				particle = 0
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := AnyChild{Element: s, Tail: tail}
+				v.Any = append(v.Any, m)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -5115,6 +8397,45 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
+// runReader reads the content of one element of mixed content from r, each run
+// of character data whole: next is the start or end tag behind the run last
+// read, nil once token has returned it.
+type runReader struct {
+	r    *xmltree.Reader
+	next xmltree.Node
+}
+
+// token returns the tag the last run ended at, where no call has returned it
+// yet, and otherwise the next node of the Reader.
+func (t *runReader) token() (xmltree.Node, error) {
+	if n := t.next; n != nil {
+		t.next = nil
+		return n, nil
+	}
+	return t.r.Token()
+}
+
+// run returns the character data the Reader reads before its next start or end
+// tag, "" for none, joined across every comment, processing instruction and
+// CDATA section boundary, and leaves that tag for token. ok is false where the
+// Reader faults, the caller then reading no further.
+func (t *runReader) run() (text string, ok bool) {
+	var data []byte
+	for {
+		n, err := t.r.Token()
+		if err != nil {
+			return "", false
+		}
+		switch n := n.(type) {
+		case *xmltree.CharData:
+			data = append(data, n.Data()...)
+		case *xmltree.StartElement, *xmltree.EndElement:
+			t.next = n
+			return string(data), true
+		}
+	}
+}
+
 // rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
 // holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
 // states under "xs:anyType": its expanded name, attributes and in-scope
@@ -5174,7 +8495,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

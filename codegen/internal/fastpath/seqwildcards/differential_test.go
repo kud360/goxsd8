@@ -3,6 +3,7 @@ package seqwildcards
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -656,6 +657,144 @@ var aheadRows = []contentRow{
 	{``, `<a>1</a><b>1</b><x/><x/>`, "cvc-complex-content"},
 }
 
+// beginRows are the documents of begin, (sequence(any skip {1,2}, a) | b), and
+// nestbegin's k.
+var beginRows = []contentRow{
+	// startCases.file adding a child's refusal ahead of its start case leaves
+	// these three undecided.
+	{``, `<b>1</b>`, ""},
+	{``, `<x/><a>1</a>`, ""},
+	{``, `<x/><y/><a>1</a>`, ""},
+	// The wildcard may take one child more, but the first a is the particle a's,
+	// whatever refuses it (key-vpath): choiceSource's behind reading no leaf that
+	// follows a wildcard one decides it, that a held raw.
+	{``, `<x/><a k="1">1</a><a>1</a>`, "cvc-type"},
+	{``, `<x/><a>1</a><a>1</a>`, "cvc-complex-content"},
+	{``, `<x/><y/><z/><a>1</a>`, "cvc-complex-content"},
+	{``, `<x/><y/>`, "cvc-complex-content"},
+}
+
+// beginHeld is begin's document codec.Decode decodes and its entry leaves
+// undecided, as runHeld's: b, which the choice's other alternative takes at its
+// start, is the wildcard's behind x.
+var beginHeld = []contentRow{{``, `<x/><b>1</b><a>1</a>`, ""}}
+
+// beginxRows are beginx's and its nested k's, beginRows' in mixed content: the
+// same mutations fail the first two and the third.
+var beginxRows = []contentRow{
+	{``, `g<x/>g<a>1</a>g`, ""},
+	{``, `g<x/>g<y/>g<a>1</a>g`, ""},
+	{``, `g<x/>g<a k="1">1</a>g<a>1</a>g`, "cvc-type"},
+}
+
+// optionRows are the documents of option, (sequence(any skip {2,3} not b, n ?) |
+// b), and nestoption's k, n of empty content: beginRows' two mutations fail the
+// first and the second.
+var optionRows = []contentRow{
+	{``, `<x/><x/><n/>`, ""},
+	{``, `<x/><x/><n j="1"/>`, "cvc-complex-type"},
+	{``, `<x/><x/><x/>`, ""},
+}
+
+// optionHeld is option's document codec.Decode decodes and its entry leaves
+// undecided, as headHeld's: its n is the wildcard's, which still needs one child.
+var optionHeld = []contentRow{{``, `<x/><n/>`, ""}}
+
+// boundRows are the documents of boundtail, sequence(m ?, any lax {0,2}),
+// boundturn, sequence(m, any lax ?)+, boundslot, sequence(m ?, (b | any lax), c
+// ?), and boundpick, c | sequence(m, any lax ?), and of their nested k's, m's i
+// of xs:ID and its r of xs:IDREF.
+var boundRows = []contentRow{
+	{``, `<m/><u>1</u>`, ""},
+	{``, `<m/><w/>`, ""},
+	// The match id binds a to its parent, and m's i to m (§3.17.5.2 sic-id):
+	// bindSource rendering nothing decides the second and leaves the first
+	// undecided.
+	{``, `<m r="a"/><id>a</id>`, ""},
+	{``, `<m i="a"/><id>a</id>`, "cvc-id"},
+	// The raw child's own aid binds it: laxAttributeTest listing no attribute
+	// decides it.
+	{``, `<m i="a"/><x aid="a"/>`, "cvc-id"},
+	// The child is the particle m's, which refuses its k.
+	{``, `<m k="1"/><x/>`, "cvc-complex-type"},
+}
+
+// boundHeld is the document of each that codec.Decode decodes and the entry
+// leaves undecided, x held raw but for its declared attribute.
+var boundHeld = []contentRow{{``, `<m/><x aid="a"/>`, ""}}
+
+// mixRows are the documents of mixtail, mixturn, mixslot and mixpick, and of
+// their nested k's: bound's types in mixed content, their wildcards strict,
+// and mixpick's choice repeated, with text in every gap.
+var mixRows = []contentRow{
+	{``, `g<m/>g<u>1</u>g`, ""},
+	// wildcardChild.admits reading no name of namedWildcard's held leaves it
+	// undecided.
+	{``, `g<m/>g<w>t<x/></w>g`, ""},
+	{``, `g<m r="a"/>g<id>a</id>g`, ""},
+	{``, `g<m i="a"/>g<id>a</id>g`, "cvc-id"},
+	{``, `g<m/>g<x/>g`, "cvc-assess-elt"},
+}
+
+// soleRows are sole's documents, sequence(k {1,2}), k of mixed content that is a
+// sequence(any skip {0,2}).
+var soleRows = []contentRow{
+	{``, `<k>g<x/>g<u>q</u>g</k><k/>`, ""},
+	{``, `<k>g</k>`, ""},
+	{``, `<k>g<x/><x/><x/></k>`, "cvc-complex-content"},
+}
+
+// twiceRows are twice's documents, sequence(sequence(a, b ?){2,2}, any lax ?).
+var twiceRows = []contentRow{
+	// feedRun giving a heldTerm no children leaves it undecided.
+	{``, `<a>1</a><a>1</a><t>1</t>`, ""},
+	{``, `<a>1</a><b>1</b><a>1</a><x/>`, ""},
+	{``, `<a>1</a><t>1</t>`, "cvc-complex-content"},
+	{``, `<a>1</a><a>1</a><b k="1">1</b>`, "cvc-type"},
+}
+
+// picksRows are picks' documents, sequence((a | b){2,3}, any lax {0,2}).
+var picksRows = []contentRow{
+	// feedRun giving a choiceTerm's alternative's children once leaves it
+	// undecided.
+	{``, `<a>1</a><b>1</b><t>1</t><t>1</t>`, ""},
+	{``, `<b>1</b><a>1</a><b>1</b><x/>`, ""},
+	{``, `<a>1</a><t>1</t>`, "cvc-complex-content"},
+}
+
+// onceRows are once's documents, sequence(sequence(a, b ?){1,2}, any skip ?).
+var onceRows = []contentRow{
+	{``, `<a>1</a><x/>`, ""},
+	{``, `<a>1</a><a>1</a><u/>`, ""},
+	{``, `<a>1</a><a k="1">1</a>`, "cvc-type"},
+	// choiceMatch.slotCases filing no refusal for a leaf that continues an
+	// occurrence decides it.
+	{``, `<a>1</a><b k="1">1</b>`, "cvc-type"},
+}
+
+// onceHeld is once's document codec.Decode decodes and DecodeOnce leaves
+// undecided, its third a the wildcard's behind {max occurs} occurrences of the
+// group: feedRun giving a group its children {max occurs} times decides it.
+var onceHeld = []contentRow{{``, `<a>1</a><a>1</a><a/>`, ""}}
+
+// seventeenRows are seventeen's documents, sequence(sequence(a, b ?){17,17}, any
+// skip ?).
+var seventeenRows = []contentRow{{``, strings.Repeat(`<a>1</a>`, 17) + `<x/>`, ""}}
+
+// seventeenHeld is seventeen's document codec.Decode decodes and
+// DecodeSeventeen leaves undecided: feedRun answering ok true for a group of any
+// {min occurs} decides it.
+var seventeenHeld = []contentRow{{``, strings.Repeat(`<a>1</a>`, 17) + `<u/>`, ""}}
+
+// nested is rows, the content of each that of a child k.
+func nested(rows []contentRow) []contentRow {
+	inside := slices.Clone(rows)
+	for i, r := range inside {
+		inside[i].content = `<k>` + r.content + `</k>`
+	}
+	return inside
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, the Rule of its
 // first violation for a charged instance, and the text of any other error.
 func codecOutcome(err error) string {
@@ -757,6 +896,33 @@ var entries = []entry{
 	entryOf("own", DecodeOwn, ownRows, nil, codec.WithBranches[Own](OwnC{}, OwnChoice{}), codec.WithBranches[OwnChoice2](OwnChoice2A{}, OwnChoice2Any{})),
 	entryOf("slot", DecodeSlot, slotRows, slotHeld, codec.WithBranches[SlotChoice](SlotChoiceC{}, SlotChoiceSequence{})),
 	entryOf("ahead", DecodeAhead, aheadRows, nil, codec.WithBranches[AheadChoice](AheadChoiceSequence{}, AheadChoiceC{})),
+	entryOf("begin", DecodeBegin, beginRows, beginHeld, codec.WithBranches[Begin](BeginSequence{}, BeginB{})),
+	entryOf("nestbegin", DecodeNestbegin, nested(beginRows), nested(beginHeld), codec.WithBranches[Start](StartSequence{}, StartB{})),
+	entryOf("beginx", DecodeBeginx, beginxRows, nil, codec.WithBranches[StartMixedChoice](StartMixedChoiceSequence{}, StartMixedChoiceB{})),
+	entryOf("nestbeginx", DecodeNestbeginx, nested(beginxRows), nil, codec.WithBranches[StartMixedChoice](StartMixedChoiceSequence{}, StartMixedChoiceB{})),
+	entryOf("option", DecodeOption, optionRows, optionHeld, codec.WithBranches[Option](OptionSequence{}, OptionB{})),
+	entryOf("nestoption", DecodeNestoption, nested(optionRows), nested(optionHeld), codec.WithBranches[Trailing](TrailingSequence{}, TrailingB{})),
+	entryOf("boundtail", DecodeBoundtail, boundRows, boundHeld),
+	entryOf("nestboundtail", DecodeNestboundtail, nested(boundRows), nested(boundHeld)),
+	entryOf("boundturn", DecodeBoundturn, boundRows, boundHeld),
+	entryOf("nestboundturn", DecodeNestboundturn, nested(boundRows), nested(boundHeld)),
+	entryOf("boundslot", DecodeBoundslot, boundRows, boundHeld, codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
+	entryOf("nestboundslot", DecodeNestboundslot, nested(boundRows), nested(boundHeld), codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
+	entryOf("boundpick", DecodeBoundpick, boundRows, boundHeld, codec.WithBranches[Boundpick](BoundpickC{}, BoundpickSequence{})),
+	entryOf("nestboundpick", DecodeNestboundpick, nested(boundRows), nested(boundHeld), codec.WithBranches[LaxPick](LaxPickC{}, LaxPickSequence{})),
+	entryOf("mixtail", DecodeMixtail, mixRows, nil),
+	entryOf("nestmixtail", DecodeNestmixtail, nested(mixRows), nil),
+	entryOf("mixturn", DecodeMixturn, mixRows, nil),
+	entryOf("nestmixturn", DecodeNestmixturn, nested(mixRows), nil),
+	entryOf("mixslot", DecodeMixslot, mixRows, nil, codec.WithBranches[StrictSlotChoice](StrictSlotChoiceB{}, StrictSlotChoiceAny{})),
+	entryOf("nestmixslot", DecodeNestmixslot, nested(mixRows), nil, codec.WithBranches[StrictSlotChoice](StrictSlotChoiceB{}, StrictSlotChoiceAny{})),
+	entryOf("mixpick", DecodeMixpick, mixRows, nil, codec.WithBranches[StrictPickChoice](StrictPickChoiceC{}, StrictPickChoiceSequence{})),
+	entryOf("nestmixpick", DecodeNestmixpick, nested(mixRows), nil, codec.WithBranches[StrictPickChoice](StrictPickChoiceC{}, StrictPickChoiceSequence{})),
+	entryOf("sole", DecodeSole, soleRows, nil),
+	entryOf("twice", DecodeTwice, twiceRows, nil),
+	entryOf("picks", DecodePicks, picksRows, nil, codec.WithBranches[PicksChoice](PicksChoiceA{}, PicksChoiceB{})),
+	entryOf("once", DecodeOnce, onceRows, onceHeld),
+	entryOf("seventeen", DecodeSeventeen, seventeenRows, seventeenHeld),
 }
 
 // TestDecode holds each entry to codec.Decode on each of its rows, which it

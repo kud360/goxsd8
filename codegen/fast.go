@@ -2282,14 +2282,15 @@ func (c unionChild) site() (elementSite, fastdecline.Condition) {
 // variable recv to s, the value c's decode function mapped.
 func (c unionChild) assign(recv string) string { return c.assignSealed(recv, "s") }
 
-// wildcardChild is a particle of a content sequence, or an alternative of a
-// content choice or of a choice in a content sequence, whose term is a
-// wildcard, or an openContent's {wildcard}: its particle, of no expanded name,
-// which each child the wildcard admits has instead, its field holding each such
-// child raw, as a value of the raw-content struct the walk named for an
-// element; and decision, how its decode function, which reads the child through
-// its end tag, decides one. It is no soloChild, being of no element
-// declaration. Only wildcardChildOf and openContentOf construct one.
+// wildcardChild is a particle of a content sequence, an alternative of a
+// content choice or of a choice in a content sequence, or a particle of a model
+// group alternative of a choice, whose term is a wildcard, or an openContent's
+// {wildcard}: its particle, of no expanded name, which each child the wildcard
+// admits has instead, its field holding each such child raw, as a value of the
+// raw-content struct the walk named for an element; and decision, how its
+// decode function, which reads the child through its end tag, decides one. It
+// is no soloChild, being of no element declaration. Only wildcardChildOf and
+// openContentOf construct one.
 type wildcardChild struct {
 	particle
 	decision wildcardDecision
@@ -7705,23 +7706,25 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, matches []string, particles
 // start case refuses being that particle's still. A wildcard leaf that follows
 // another in its alternative may (attributesTo asks behind those ahead of it);
 // one that begins its alternative is asked at the start, so has no name of a
-// leaf the choice may begin with, and only in a repeated choice stands beside
-// one that continues. A child of a leaf the choice may begin with opens the
-// next occurrence whether the one in hand is whole or not, so an element whose
-// wildcard alone could take it there is undecided. Of two cases of element
-// leaves or two of wildcard leaves, one that continues comes ahead of one that
-// opens: a child that may otherwise both continue an occurrence and open the
-// next would be of a leaf that repeats, its {min occurs} not its {max occurs},
-// at both edges of the choice, or of two particles of an emptiable group, each
-// of which "# Particles" flattens (choiceOf), or of one whose {min occurs} and
-// {max occurs} are one number above 1, which continues below it and opens only
-// at it; so an element decided has the one partition this finds (cvc-accept
-// clause 3). Once the element's end tag is read, particle -1 is undecided
-// unless held's slot is optional, the interface, or the slice, then nil, and
-// otherwise choiceMatch.store tests the last occurrence and stores its branch
-// value, and the slot's field, which then holds every occurrence, is tested for
-// its {min occurs} (particle.short; cvc-accept clause 3.1), 0 of an emptiable
-// choice, whose missing occurrences match empty.
+// leaf the choice may begin with, but may have that of one that continues: of
+// its own alternative, behind it, which it stands beside while its field holds
+// fewer values than its {max occurs}, or, in a repeated choice, of any. A child
+// of a leaf the choice may begin with opens the next occurrence whether the one
+// in hand is whole or not, so an element whose wildcard alone could take it
+// there is undecided. Of two cases of element leaves or two of wildcard leaves,
+// one that continues comes ahead of one that opens: a child that may otherwise
+// both continue an occurrence and open the next would be of a leaf that
+// repeats, its {min occurs} not its {max occurs}, at both edges of the choice,
+// or of two particles of an emptiable group, each of which "# Particles"
+// flattens (choiceOf), or of one whose {min occurs} and {max occurs} are one
+// number above 1, which continues below it and opens only at it; so an element
+// decided has the one partition this finds (cvc-accept clause 3). Once the
+// element's end tag is read, particle -1 is undecided unless held's slot is
+// optional, the interface, or the slice, then nil, and otherwise
+// choiceMatch.store tests the last occurrence and stores its branch value, and
+// the slot's field, which then holds every occurrence, is tested for its {min
+// occurs} (particle.short; cvc-accept clause 3.1), 0 of an emptiable choice,
+// whose missing occurrences match empty.
 func choiceSource(branches []choiceBranch, held *heldChoice, particles [][]string, self, undecided string, types childTypes) (locals, starts, ends, complete string) {
 	m := matchedChoice(branches, "particle", "b")
 	set := func(value string) string {
@@ -7734,11 +7737,17 @@ func choiceSource(branches []choiceBranch, held *heldChoice, particles [][]strin
 		return fmt.Sprintf("v.%s = %s", held.slot.field, value)
 	}
 	repeated := held != nil && held.slot.repeated()
-	// behind is whether a wildcard leaf follows another within its alternative,
-	// and beside whether one may take the child a leaf that continues would.
+	isWildcard := func(l choiceLeaf) bool {
+		_, is := l.child.(wildcardChild)
+		return is
+	}
+	// behind is whether an alternative holds a wildcard leaf and another leaf,
+	// one after the other, so that the wildcard, where either may take the next
+	// child, may take one of that leaf's name, whichever comes first; and
+	// beside whether, in a repeated choice, a wildcard leaf may take the child a
+	// leaf that continues would.
 	behind := slices.ContainsFunc(m.leaves, func(l choiceLeaf) bool {
-		_, isWildcard := l.child.(wildcardChild)
-		return isWildcard && len(l.after) > 0
+		return isWildcard(l) && len(l.after) > 0 || slices.ContainsFunc(l.after, func(i int) bool { return isWildcard(m.leaves[i]) })
 	})
 	beside := repeated && holdsWildcard(branchChildren(branches))
 	var continued, opened startCases

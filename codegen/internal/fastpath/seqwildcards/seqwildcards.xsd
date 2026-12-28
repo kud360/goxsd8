@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
-<!-- Declarations whose content sequence, or a choice in it, holds a wildcard
-     particle, for codegen's golden fast-path package seqwildcards. No name
-     here is in a namespace, so a content needs no prefix. -->
+<!-- Declarations whose content sequence, or a choice in it, or a model group
+     alternative of a choice, holds a wildcard particle, for codegen's golden
+     fast-path package seqwildcards. No name here is in a namespace, so a
+     content needs no prefix. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
   <!-- The top-level declarations a wildcard's child may name: t and u, of
@@ -530,6 +531,258 @@
           </xs:sequence>
           <xs:element name="c" type="xs:int"/>
         </xs:choice>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- A model group alternative of a choice occurring once that begins with a
+       repeated wildcard, an element particle behind it: required in begin,
+       whose type beginx mixes, and optional, of a type of no attribute use,
+       in option; each at the document element and in a nested type. -->
+  <xs:complexType name="Start">
+    <xs:choice>
+      <xs:sequence>
+        <xs:any processContents="skip" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="begin" type="Start"/>
+  <xs:element name="nestbegin">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="Start" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="StartMixed" mixed="true">
+    <xs:choice>
+      <xs:sequence>
+        <xs:any processContents="skip" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="beginx" type="StartMixed"/>
+  <xs:element name="nestbeginx">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="StartMixed" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Bare"/>
+  <xs:complexType name="Trailing">
+    <xs:choice>
+      <xs:sequence>
+        <xs:any notQName="b" processContents="skip" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="n" type="Bare" minOccurs="0"/>
+      </xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="option" type="Trailing"/>
+  <xs:element name="nestoption">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="Trailing" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- An xs:ID or xs:IDREF attribute of m beside a wildcard's child, at each
+       place a sequence's wildcard stands: spliced in tail, held in turn, in a
+       choice of a sequence in slot and in a model group alternative in pick;
+       lax in bound's four, and strict, in mixed content, in mix's; each at
+       the document element and in a nested type. -->
+  <xs:complexType name="M">
+    <xs:attribute name="i" type="xs:ID"/>
+    <xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:complexType name="LaxTail">
+    <xs:sequence>
+      <xs:element name="m" type="M" minOccurs="0"/>
+      <xs:any processContents="lax" minOccurs="0" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="boundtail" type="LaxTail"/>
+  <xs:element name="nestboundtail">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="LaxTail" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="LaxTurn">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="m" type="M"/>
+      <xs:any processContents="lax" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="boundturn" type="LaxTurn"/>
+  <xs:element name="nestboundturn">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="LaxTurn" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="LaxSlot">
+    <xs:sequence>
+      <xs:element name="m" type="M" minOccurs="0"/>
+      <xs:choice>
+        <xs:element name="b" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:choice>
+      <xs:element name="c" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="boundslot" type="LaxSlot"/>
+  <xs:element name="nestboundslot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="LaxSlot" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="LaxPick">
+    <xs:choice>
+      <xs:element name="c" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="m" type="M"/>
+        <xs:any processContents="lax" minOccurs="0"/>
+      </xs:sequence>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="boundpick" type="LaxPick"/>
+  <xs:element name="nestboundpick">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="LaxPick" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="StrictTail" mixed="true">
+    <xs:sequence>
+      <xs:element name="m" type="M" minOccurs="0"/>
+      <xs:any processContents="strict" minOccurs="0" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="mixtail" type="StrictTail"/>
+  <xs:element name="nestmixtail">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="StrictTail" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="StrictTurn" mixed="true">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="m" type="M"/>
+      <xs:any processContents="strict" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="mixturn" type="StrictTurn"/>
+  <xs:element name="nestmixturn">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="StrictTurn" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="StrictSlot" mixed="true">
+    <xs:sequence>
+      <xs:element name="m" type="M" minOccurs="0"/>
+      <xs:choice>
+        <xs:element name="b" type="xs:int"/>
+        <xs:any processContents="strict"/>
+      </xs:choice>
+      <xs:element name="c" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="mixslot" type="StrictSlot"/>
+  <xs:element name="nestmixslot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="StrictSlot" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="StrictPick" mixed="true">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="c" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="m" type="M"/>
+        <xs:any processContents="strict" minOccurs="0"/>
+      </xs:sequence>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="mixpick" type="StrictPick"/>
+  <xs:element name="nestmixpick">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="StrictPick" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- A nested type of mixed content that is one repeated wildcard alone. -->
+  <xs:complexType name="Sole" mixed="true">
+    <xs:sequence>
+      <xs:any processContents="skip" minOccurs="0" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="sole">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="Sole" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- A wildcard behind a model group held by its occurrence: twice's and
+       picks' twice or more, once's once or twice, and seventeen's more often
+       than codegen asks a Matcher for. -->
+  <xs:element name="twice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="2" maxOccurs="2">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+        <xs:any processContents="lax" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="picks">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice minOccurs="2" maxOccurs="3">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:any processContents="lax" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="once">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence maxOccurs="2">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="seventeen">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="17" maxOccurs="17">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
         <xs:any processContents="skip" minOccurs="0"/>
       </xs:sequence>
     </xs:complexType>
