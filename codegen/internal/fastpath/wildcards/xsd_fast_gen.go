@@ -52,7 +52,8 @@ func DecodeOut(data []byte) (Out, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -84,6 +85,18 @@ func DecodeOut(data []byte) (Out, error) {
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 5
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 6
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -132,6 +145,8 @@ func DecodeOut(data []byte) (Out, error) {
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
+				v.Any.Content.Text = string(content)
+			case 6:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -234,7 +249,8 @@ func DecodePicky(data []byte) (Picky, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -263,6 +279,18 @@ func DecodePicky(data []byte) (Picky, error) {
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 4
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 5
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -306,6 +334,8 @@ func DecodePicky(data []byte) (Picky, error) {
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
+				v.Any.Content.Text = string(content)
+			case 5:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -719,7 +749,8 @@ func DecodeWrs(data []byte) (Wrs, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -749,6 +780,18 @@ func DecodeWrs(data []byte) (Wrs, error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 4
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 5
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -792,6 +835,8 @@ func DecodeWrs(data []byte) (Wrs, error) {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
+			case 5:
+				v.Any.Content.Text = string(content)
 			}
 		}
 	}
@@ -812,7 +857,8 @@ func DecodeWrl(data []byte) (Wrl, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -842,6 +888,18 @@ func DecodeWrl(data []byte) (Wrl, error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 4
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 5
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -885,6 +943,8 @@ func DecodeWrl(data []byte) (Wrl, error) {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
+			case 5:
+				v.Any.Content.Text = string(content)
 			}
 		}
 	}
@@ -905,7 +965,8 @@ func DecodeWq(data []byte) (Wq, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -938,6 +999,18 @@ func DecodeWq(data []byte) (Wq, error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 5
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 6
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -986,6 +1059,8 @@ func DecodeWq(data []byte) (Wq, error) {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
+			case 6:
+				v.Any.Content.Text = string(content)
 			}
 		}
 	}
@@ -1006,7 +1081,8 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -1039,6 +1115,18 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
 				match = 5
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 6
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -1086,6 +1174,8 @@ func DecodeWrap(data []byte) (Wrap, error) {
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
+				v.Any.Content.Text = string(content)
+			case 6:
 				v.Any.Content.Text = string(content)
 			}
 		}

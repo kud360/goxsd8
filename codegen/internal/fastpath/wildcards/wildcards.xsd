@@ -13,8 +13,8 @@
      has, and laxdefined one of one lax wildcard admitting the same names.
      free, abs, of {abstract} true, fix, of a fixed value, and uq, of a
      unique over its x children's k, are declarations of no type, so of
-     xs:anyType: lax holds a child naming free raw, as one naming no
-     declaration, and none naming abs, fix or uq. n is the
+     xs:anyType: lax, a lax wildcard, and out, a strict one, each hold a
+     child naming free raw, and none naming abs, fix or uq. n is the
      top-level attribute declaration a child lax holds raw is tested
      against. wrs, wrl and wq each restrict a base of a wildcard and an
      optional element before to that wildcard alone, so that a child named

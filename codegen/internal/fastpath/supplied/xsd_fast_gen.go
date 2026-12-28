@@ -4766,7 +4766,8 @@ func DecodeW1(data []byte) (W1, error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -4786,6 +4787,18 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "plain"):
 				match = 1
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"urn:supplied", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
+						return zero, errUndecided
+					}
+				}
+				match = 2
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -4814,6 +4827,8 @@ func DecodeW1(data []byte) (W1, error) {
 				if _, err := decodePlain(content); err != nil {
 					return zero, errUndecided
 				}
+				v.Any.Content.Text = string(content)
+			case 2:
 				v.Any.Content.Text = string(content)
 			}
 		}
