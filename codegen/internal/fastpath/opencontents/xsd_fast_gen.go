@@ -784,8 +784,8 @@ func DecodeStrictFree(data []byte) (StrictFree, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
-				s, ok := decodeStrictFreeOpenContent(r, n, self)
+			case depth == 1 && slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+				s, ok := decodeLaxFreeOpenContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3025,77 +3025,6 @@ func decodeLaxFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement, parent
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
-}
-
-// decodeStrictFreeOpenContent decodes, from the start tag n the Reader r has
-// just read through its end tag, a child a choice's wildcard admits, held raw
-// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
-func decodeStrictFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
-	var zero AnyElement
-	switch [2]string{n.Name().Space(), n.Name().Local()} {
-	case [2]string{"urn:opens", "n"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeN(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:opens", "nid"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		s, err := decodeNid(content)
-		if err != nil {
-			return zero, false
-		}
-		if !parent.bind(string(s)) {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:opens", "nn"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeNn(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:opens", "g"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeG(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:opens", "gm"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeGm(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	}
-	return zero, false
 }
 
 // decodeMisfitOpenContent decodes, from the start tag n the Reader r has just

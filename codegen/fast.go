@@ -638,12 +638,12 @@ func rawElement(n *xmltree.StartElement) %[1]s {
 // rawContentSource is the raw hold of an element whose content the fast file
 // holds at any depth, rendered as rawContent, for an anyTypeRoot's document
 // element, each anyTypeChild's element and each a wildcardChild's laxWildcard
-// holds, by rawContentOf, and as rawSkipped, for each a wildcardChild's
-// skipWildcard holds, by rawSkippedOf: formatted with the names the walk
-// claimed for AnyType, AnyChild and AnyElement, in that order, then with the
-// statements leaving undecided a start tag n and a start tag t in n, "" for
-// none, the function's name and the end of its doc comment, which states what
-// those statements test.
+// or namedWildcard holds, by rawContentOf, and as rawSkipped, for each a
+// wildcardChild's skipWildcard holds, by rawSkippedOf: formatted with the
+// names the walk claimed for AnyType, AnyChild and AnyElement, in that order,
+// then with the statements leaving undecided a start tag n and a start tag t
+// in n, "" for none, the function's name and the end of its doc comment, which
+// states what those statements test.
 const rawContentSource = `
 // %[6]s returns, from the start tag n the Reader r has just read through
 // its end tag, the %[1]s holding n's content raw, as codec.Decode holds the
@@ -2220,16 +2220,16 @@ func (wildcardChild) site() (elementSite, fastdecline.Condition) {
 }
 
 // admits renders the test a start case for c makes of a start tag n: that n's
-// expanded name is one of the decision's matches' or, for a laxWildcard or a
-// skipWildcard, one its rawChild does not refuse, "" where the decision takes
-// every name. Of a choice's alternative, neither holds a name a new Matcher
-// attributes to another one, so no two alternatives' start cases admit one
-// first child, whichever comes first, and either may hold a name a later
-// particle of a model group alternative has, which choiceSource's case order
-// tells apart; of an openContent's child, either may hold a name a particle
-// takes at another place, which openContent.cases tells apart.
-// wildcardDecision is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// expanded name is one of the decision's matches', or, for a namedWildcard,
+// one it holds raw, or, for a laxWildcard or a skipWildcard, one its rawChild
+// does not refuse, "" where the decision takes every name. Of a choice's
+// alternative, none holds a name a new Matcher attributes to another one, so
+// no two alternatives' start cases admit one first child, whichever comes
+// first, and each may hold a name a later particle of a model group
+// alternative has, which choiceSource's case order tells apart; of an
+// openContent's child, each may hold a name a particle takes at another place,
+// which openContent.cases tells apart. wildcardDecision is a sealed sum, so
+// the switch is STYLE T2's sealed-sum exception.
 func (c wildcardChild) admits() string {
 	matches := c.decision.matchList()
 	names := make([]xsd.QName, len(matches))
@@ -2238,8 +2238,8 @@ func (c wildcardChild) admits() string {
 	}
 	var raw rawChild
 	switch d := c.decision.(type) {
-	case matchWildcard:
-		return namedIn(names, "n")
+	case namedWildcard:
+		return namedIn(slices.Concat(names, d.held), "n")
 	case laxWildcard:
 		raw = d.raw
 	case skipWildcard:
@@ -2268,10 +2268,11 @@ func (c wildcardChild) cases(mark, test, opens, fn string, recv receiver, undeci
 // it, n's parent, it returns ok true with n's element held raw where the
 // element names a match, leafContent gives its character content and the
 // match's decodeN accepts that, its value bound to the parent by bindSource
-// or discarded, and, for any other, where rawContent of a laxWildcard, or
-// rawSkipped of a skipWildcard, returns its content; and the zero value and
-// ok false for every other element. wildcardDecision is a sealed sum, so the
-// switch is STYLE T2's sealed-sum exception.
+// or discarded, and, for any other, where rawContent of a laxWildcard or of a
+// namedWildcard that holds a name raw, or rawSkipped of a skipWildcard, returns
+// its content; and the zero value and ok false for every other element.
+// wildcardDecision is a sealed sum, so the switch is STYLE T2's sealed-sum
+// exception.
 func (c wildcardChild) source(raw rawNames) string {
 	var matches strings.Builder
 	for _, m := range c.decision.matchList() {
@@ -2285,12 +2286,15 @@ func (c wildcardChild) source(raw rawNames) string {
 		return fmt.Sprintf("\tcontent, ok := %s(r, n)\n\tif !ok {\n\t\treturn zero, false\n\t}\n\treturn %s{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true\n", fn, raw.element)
 	}
 	rest := "\treturn zero, false\n"
-	switch c.decision.(type) {
+	switch d := c.decision.(type) {
 	case laxWildcard:
 		rest = held("rawContent")
 	case skipWildcard:
 		rest = held("rawSkipped")
-	case matchWildcard:
+	case namedWildcard:
+		if len(d.held) > 0 {
+			rest = held("rawContent")
+		}
 	}
 	return fmt.Sprintf("(r *xmltree.Reader, n *xmltree.StartElement%[4]s) (%[1]s, bool) {\n\tvar zero %[1]s\n%[2]s%[3]s}\n", raw.element, matched, rest, parentParameter(takesParent(c)))
 }
@@ -3263,7 +3267,7 @@ func (anyTypeRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 func (anyTypeRoot) reached(fastFunc) []function { return nil }
 
 // wildcardDecision is how a decode function decides a child a wildcard
-// admits: a matchWildcard, a laxWildcard or a skipWildcard, sealed by
+// admits: a namedWildcard, a laxWildcard or a skipWildcard, sealed by
 // isWildcardDecision, the sealed sum STYLE T2 allows a schema-closed set.
 // matchList is the top-level element declarations whose child it decides by
 // their decodeN, in the schema's declaration order, nil for a skipWildcard.
@@ -3273,15 +3277,20 @@ type wildcardDecision interface {
 	isWildcardDecision()
 }
 
-// matchWildcard is the wildcardDecision by matches alone, never empty, as the
-// package doc's "# The Emitter seam" states of a strict wildcard and of a lax
-// one, a particle's {term}, on a type anyTypeBased does not report.
-type matchWildcard struct {
+// namedWildcard is the wildcardDecision by the names of top-level element
+// declarations alone, as the package doc's "# The Emitter seam" states of a
+// strict wildcard and of a lax one, a particle's {term}, on a type
+// anyTypeBased does not report: matches; and held, the expanded names of the
+// declarations whose child it holds raw, tested by laxAttributeTest as a
+// laxWildcard's is, in the schema's declaration order. The two share no name
+// and are not both empty, and a child of any other name is undecided.
+type namedWildcard struct {
 	matches []wildcardMatch
+	held    []xsd.QName
 }
 
-func (c matchWildcard) matchList() []wildcardMatch { return c.matches }
-func (matchWildcard) isWildcardDecision()          {}
+func (c namedWildcard) matchList() []wildcardMatch { return c.matches }
+func (namedWildcard) isWildcardDecision()          {}
 
 // laxWildcard is the wildcardDecision of a lax wildcard on a type anyTypeBased
 // reports, and of an {open content}'s on any type, which holds a child no
@@ -5087,21 +5096,22 @@ func importName(path string) string {
 // rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement,
 // formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a match, rawContent
 // or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild or a
-// wildcardChild's laxWildcard, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent where one holds a wildcardChild with
-// a match, characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or
-// the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a nillable declaration of
-// complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's
-// group, where a rendered chain has precisionDecimal stages, which it drops where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the
-// pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has
-// patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float,
-// temporal, stamp or duration chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp
-// chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant
-// where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, countDigits and the digits rules where a rendered chain has a
-// digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, collapseWhiteSpace where a rendered chain's
-// whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a
-// unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of
-// a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly,
-// a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's
+// skipWildcard, leafContent where one holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is a leafChild or a
+// unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a
+// nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is,
+// precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain has precisionDecimal stages, which it drops
+// where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's
+// function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound
+// rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound, compareInteger where an integer chain has
+// one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype
+// struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a
+// duration chain is, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a
+// stage holds an xpath.IntegerCondition, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has
+// patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
+// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a
+// variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source
+// fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -5528,11 +5538,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 	}
 	// held is true once a rendered decode function holds an element raw through
-	// rawContent, an anyTypeRoot's document element, an anyTypeChild's or a
-	// wildcardChild's laxWildcard's; skipped once one does through rawSkipped,
-	// a wildcardChild's skipWildcard's; wildcards once one calls rawElement of
-	// itself, a wildcardContent's DecodeN or that of a wildcardChild with a
-	// match; and matched once that wildcardChild's calls leafContent.
+	// rawContent, an anyTypeRoot's document element, an anyTypeChild's, a
+	// wildcardChild's laxWildcard's or one a wildcardChild's namedWildcard
+	// holds; skipped once one does through rawSkipped, a wildcardChild's
+	// skipWildcard's; wildcards once one calls rawElement of itself, a
+	// wildcardContent's DecodeN or that of a wildcardChild with a match; and
+	// matched once that wildcardChild's calls leafContent.
 	var held, skipped, wildcards, matched bool
 	// emptied is true once a rendered decode function calls noContent, a
 	// nestedEmpty's, a nillableChild's or that of a nillable document element of
@@ -5572,12 +5583,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		if len(matches) > 0 {
 			wildcards, matched = true, true
 		}
-		switch c.decision.(type) {
+		switch d := c.decision.(type) {
 		case laxWildcard:
 			held = true
 		case skipWildcard:
 			skipped = true
-		case matchWildcard:
+		case namedWildcard:
+			held = held || len(d.held) > 0
 		}
 		body := c.source(raw)
 		name, fresh := allocate(body, "decode"+n+c.field)
@@ -8078,15 +8090,16 @@ func (f fastFunc) simpleContentEntry(c simpleContentRoot, uses, matches []string
 // result, as elementOnlyEntry does: its document element's start tag is
 // admitted with no attribute use, nilledStart's statements run on it, and its
 // child matched by its expanded name, through admitted, to one of c's matches,
-// or, failing that, of a laxWildcard or a skipWildcard, taken by rawCase, the
-// index match tracking which, -1 before the child and the number of matches
-// for a raw child; a second child, a child neither takes, an element in the
-// child, character data outside it but XML 1.0's S, or no child at all is
-// undecided (cvc-accept clauses 1.2 and 1.1 for the count). As soon as the
-// child is taken, the field holds what rawElement makes of its start tag; once
-// its end tag is read, a match's decodeN must accept its character content,
-// the value decodeN returns discarded, and the field's Text holds that content
-// as read. A laxWildcard's raw case tests the child by laxAttributeTest of
+// or, failing that, taken by rawCase, of a laxWildcard or a skipWildcard, or
+// of a namedWildcard that holds a name raw, the index match tracking which, -1
+// before the child and the number of matches for a raw child; a second child,
+// a child neither takes, an element in the child, character data outside it
+// but XML 1.0's S, or no child at all is undecided (cvc-accept clauses 1.2 and
+// 1.1 for the count). As soon as the child is taken, the field holds what
+// rawElement makes of its start tag; once its end tag is read, a match's
+// decodeN must accept its character content, the value decodeN returns
+// discarded, and the field's Text holds that content as read. A laxWildcard's
+// raw case and a namedWildcard's test the child by laxAttributeTest of
 // attributes, laxNames' attributes. wildcardDecision is a sealed sum, so the
 // switch is STYLE T2's sealed-sum exception.
 func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) string {
@@ -8096,15 +8109,19 @@ func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) strin
 		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && match == -1 && %s:\n\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", startAdmits(m.name, nil, false, false), i, c.field)
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tif _, err := decode%s(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s.Content.Text = string(content)\n", i, m.typ, c.field)
 	}
-	held := ""
+	holds, refuses, attributeTest := true, "", ""
 	switch d := c.decision.(type) {
 	case laxWildcard:
-		held = " and the number of\n\t// matches for a child held raw"
-		starts.WriteString(rawCase(d.raw, laxAttributeTest(attributes, entryUndecided), len(matches), c.field))
-		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
+		refuses, attributeTest = d.raw.refuses(), laxAttributeTest(attributes, entryUndecided)
 	case skipWildcard:
+		refuses = d.raw.refuses()
+	case namedWildcard:
+		holds, refuses, attributeTest = len(d.held) > 0, "!"+namedIn(d.held, "n"), laxAttributeTest(attributes, entryUndecided)
+	}
+	held := ""
+	if holds {
 		held = " and the number of\n\t// matches for a child held raw"
-		starts.WriteString(rawCase(d.raw, "", len(matches), c.field))
+		starts.WriteString(rawCase(refuses, attributeTest, len(matches), c.field))
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
 	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", startAdmits(f.element, nil, false, f.nillable != nil), f.nilledStart(nil, nil, ""))+starts.String(), ends.String(), entryUndecided, nil, false, true)
@@ -8167,15 +8184,17 @@ func (f fastFunc) anyTypeEntry() string {
 `, f.entryHeader("Decode", "decodes"), f.name, startAdmits(f.element, nil, true, false))
 }
 
-// rawCase renders the case a laxWildcard's or a skipWildcard's DecodeN takes
-// for the child no match's case took, the index match then set to index and
-// the field holding what rawElement makes of its start tag: a child whose
-// expanded name raw refuses returns undecided, and then attributeTest, the statements
-// laxAttributeTest renders or none, runs.
-func rawCase(raw rawChild, attributeTest string, index int, field string) string {
+// rawCase renders the case a wildcardContent's DecodeN takes for the child no
+// match's case took, the index match then set to index and the field holding
+// what rawElement makes of its start tag: a child for whose start tag n
+// refuses, the Go boolean expression a rawChild's refuses renders or one true
+// of each name a namedWildcard does not hold raw, "" for none, is true returns
+// undecided, and then attributeTest, the statements laxAttributeTest renders
+// or none, runs.
+func rawCase(refuses, attributeTest string, index int, field string) string {
 	var s strings.Builder
 	s.WriteString("\t\t\tcase depth == 1 && match == -1:\n")
-	if refuses := raw.refuses(); refuses != "" {
+	if refuses != "" {
 		fmt.Fprintf(&s, "\t\t\t\tif %s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", refuses)
 	}
 	s.WriteString(attributeTest)
@@ -8183,9 +8202,9 @@ func rawCase(raw rawChild, attributeTest string, index int, field string) string
 	return s.String()
 }
 
-// laxAttributeTest renders the statements a laxWildcard's raw case, and
-// rawContent, runs on the start tag n of an element it holds raw: one
-// carrying an attribute in the XML Schema Instance namespace but
+// laxAttributeTest renders the statements a laxWildcard's or a namedWildcard's
+// raw case, and rawContent, runs on the start tag n of an element it holds raw:
+// one carrying an attribute in the XML Schema Instance namespace but
 // xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one whose expanded
 // name attributes lists, returns undecided.
 func laxAttributeTest(attributes []xsd.QName, undecided string) string {
@@ -11117,7 +11136,7 @@ func (e *emitter) soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, b
 // its {attribute uses} under b and finds none and no {attribute wildcard}, and
 // wildcardDecisionOf, asked of that particle, the first of t's content
 // sequence, by attributesTo, decides its wildcard's child, WildcardNoMatch
-// declining one it reports has no match.
+// declining one it reports has neither a match nor a name it holds raw.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name string) (wildcardContent, fastdecline.Condition, error) {
 	p, w, sole, err := e.soleWildcard(t)
 	if err != nil {
@@ -11156,8 +11175,8 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 }
 
 // wildcardPlace is where a wildcard wildcardDecisionOf reads stands in its
-// complex type, which decides whether a lax one holds a child raw on any
-// type and whether a raw child's locally declared type is read.
+// complex type, which decides whether a lax one is a laxWildcard on any type and
+// whether that one's raw child's locally declared type is read.
 type wildcardPlace uint8
 
 const (
@@ -11172,38 +11191,45 @@ const (
 // particle of the content model group of t, a sequence of that one particle or
 // a choice, or t's {open content}'s {wildcard}, at place, by w's {process
 // contents}: a skipWildcard where skip, a laxWildcard where lax and place is
-// openContentPlace or anyTypeBased reports t, and otherwise a matchWildcard,
-// which needs a match, a nil decision, the zero Condition and a nil error
-// reporting that it has none. attributed answers whether an element's expanded
-// name is attributed to w. A declaration is a match of a strict or a lax w
-// where attributed reports its expanded name, admissible admits it, it has no
-// {value constraint}, whose stages (cvc-elt clause 5) no match's function
-// runs, and no {identity-constraint definitions}, whose stage uniqueStageOf
-// emits for a document element alone, matchContentOf admits its governing
-// type, a simple type, under b, and locallyAdmits reports that type for a
-// child of its name in an element of type t. A raw child's refused names are
-// listed from e.schema.Elements(), each declaration's name where w is lax, but
-// one attributed reports that rawFollowed does too, and, where skip, each
-// attributed does not report, then each of w's DisallowedNames, then the name
-// of each of t's ContainedElementDeclarations attributed does not report, a
-// local declaration's, which no top-level list holds, among them, and then, of
-// a lax w at openContentPlace, locallyDeclaredNames' names, whatever
-// rawFollowed reports, since the ·locally declared type· of a child of one
-// governs it (key-governing-ed clause 4.3), first occurrence kept;
-// namespaceTestOf tests any other name. Matches and names follow the schema's
-// declaration order (STYLE D2). Its Condition is attributed's. {process
-// contents} is a closed sum, so the switch is STYLE T2's sealed-sum exception.
+// openContentPlace or anyTypeBased reports t, and otherwise a namedWildcard,
+// which needs a match or a name it holds raw, a nil decision, the zero
+// Condition and a nil error reporting that it has neither. attributed answers
+// whether an element's expanded name is attributed to w. A declaration is a
+// match of a strict or a lax w where attributed reports its expanded name,
+// admissible admits it, it has no {value constraint}, whose stages (cvc-elt
+// clause 5) no match's function runs, and no {identity-constraint
+// definitions}, whose stage uniqueStageOf emits for a document element alone,
+// matchContentOf admits its governing type, a simple type, under b, and
+// locallyAdmits reports that type for a child of its name in an element of
+// type t. A namedWildcard holds raw a child naming a declaration both
+// attributed and rawFollowed report whose governing type, xs:anyType itself,
+// locallyAdmits reports so: the child is strictly assessed (cvc-assess-elt
+// clause 1) against that declaration, its governing one (key-governing-ed
+// clause 3, or, of an {open content}, clause 4), or, of an {open content},
+// against the ·locally declared type· it has, xs:anyType too (clause 4.3). A
+// raw child's refused names are listed from e.schema.Elements(), each
+// declaration's name where w is lax, but one attributed reports that
+// rawFollowed does too, and, where skip, each attributed does not report, then
+// each of w's DisallowedNames, then the name of each of t's
+// ContainedElementDeclarations attributed does not report, a local
+// declaration's, which no top-level list holds, among them, and then, of a lax
+// w at openContentPlace, locallyDeclaredNames' names, whatever rawFollowed
+// reports, since the ·locally declared type· of a child of one governs it
+// (key-governing-ed clause 4.3), first occurrence kept; namespaceTestOf tests
+// any other name. Matches and names follow the schema's declaration order
+// (STYLE D2). Its Condition is attributed's. {process contents} is a closed
+// sum, so the switch is STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wildcardPlace, attributed func(name xsd.QName) (bool, fastdecline.Condition), b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
 	var matches []wildcardMatch
-	var refused []xsd.QName
+	var refused, held []xsd.QName
 	for _, d := range e.schema.Elements() {
 		admits, c := attributed(d.Name())
 		if c != 0 {
 			return nil, c, nil
 		}
 		followed := false
-		if admits && process == xsd.ProcessLax {
+		if admits && process != xsd.ProcessSkip {
 			var err error
 			followed, err = e.rawFollowed(d)
 			if err != nil {
@@ -11219,6 +11245,15 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		td, c, err := e.admissible(d)
 		if err != nil {
 			return nil, 0, err
+		}
+		if followed {
+			admitted, err := e.locallyAdmits(t, d.Name(), td)
+			if err != nil {
+				return nil, 0, err
+			}
+			if admitted {
+				held = append(held, d.Name())
+			}
 		}
 		st, isSimple := td.(*xsd.SimpleType)
 		_, constrained := d.ValueConstraint()
@@ -11264,10 +11299,10 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		return skipWildcard{raw: raw}, 0, nil
 	case process == xsd.ProcessLax && (place == openContentPlace || anyTypeBased(t)):
 		return laxWildcard{matches: matches, raw: raw}, 0, nil
-	case len(matches) == 0:
+	case len(matches) == 0 && len(held) == 0:
 		return nil, 0, nil
 	}
-	return matchWildcard{matches: matches}, 0, nil
+	return namedWildcard{matches: matches, held: held}, 0, nil
 }
 
 // locallyDeclaredNames returns the expanded name of each element declaration
@@ -11321,29 +11356,31 @@ func (e *emitter) attributesTo(t xsd.ComplexType, index int) func(name xsd.QName
 	}
 }
 
-// locallyAdmits reports whether st, the governing type of a child named name of
-// an element of type t, meets cvc-complex-type clause 5 there, as codec's
+// locallyAdmits reports whether td, the governing type of a child named name
+// of an element of type t, meets cvc-complex-type clause 5 there, as codec's
 // runtime path tests it: the child has no ·locally declared type·
-// (xsd.Schema.LocallyDeclaredElementType), or st is ·validly substitutable· for
-// it without limitation, which a simple type is for itself (cos-st-derived-ok
-// clause 1). Its error is ValidlySubstitutable's, which is no answer.
-func (e *emitter) locallyAdmits(t xsd.ComplexType, name xsd.QName, st *xsd.SimpleType) (bool, error) {
+// (xsd.Schema.LocallyDeclaredElementType), or td is ·validly substitutable·
+// for it without limitation, which a type is for itself (cos-st-derived-ok
+// clause 1, cos-ct-derived-ok clause 2.1). Its error is
+// ValidlySubstitutable's, which is no answer.
+func (e *emitter) locallyAdmits(t xsd.ComplexType, name xsd.QName, td xsd.TypeDefinition) (bool, error) {
 	declared, isDeclared := e.schema.LocallyDeclaredElementType(t, name)
 	if !isDeclared {
 		return true, nil
 	}
-	return e.schema.ValidlySubstitutable(st, declared, nil)
+	return e.schema.ValidlySubstitutable(td, declared, nil)
 }
 
-// laxNames are the expanded names a raw hold of a laxly assessed element,
-// laxWildcard's child or rawContent's element, leaves undecided beside the XML
-// Schema Instance namespace's: elements, the name of each top-level element
-// declaration that governs an element of that name below the one held
-// (key-governing-ed clause 3) and that rawFollowed does not report; and
-// attributes, the name of each top-level attribute declaration outside that
-// namespace, which governs an attribute of that name (key-governing-ad clause
-// 3), each in the schema's declaration order (STYLE D2). Only laxNamesOf
-// constructs one, once per schema, which renderFast reads.
+// laxNames are the expanded names a raw hold of an element assessed, laxly or
+// strictly, against xs:anyType, a laxWildcard's child, a namedWildcard's or
+// rawContent's element, leaves undecided beside the XML Schema Instance
+// namespace's: elements, the name of each top-level element declaration that
+// governs an element of that name below the one held (key-governing-ed clause
+// 3) and that rawFollowed does not report; and attributes, the name of each
+// top-level attribute declaration outside that namespace, which governs an
+// attribute of that name (key-governing-ad clause 3), each in the schema's
+// declaration order (STYLE D2). Only laxNamesOf constructs one, once per
+// schema, which renderFast reads.
 type laxNames struct {
 	elements, attributes []xsd.QName
 }
@@ -11369,12 +11406,12 @@ func (e *emitter) laxNamesOf() (laxNames, error) {
 }
 
 // rawFollowed reports whether d, a top-level element declaration, governs an
-// element of its name that a raw hold of a laxly assessed element,
-// laxWildcard's child or rawContent's element, holds as it holds one no
+// element of its name that a raw hold, of a laxWildcard's child, a
+// namedWildcard's or rawContent's element, holds as rawContent holds one no
 // declaration names, as the package doc's "# The Emitter seam" states:
-// admissible admits d, its one governing type is xs:anyType itself, and it
-// has no {value constraint} and no {identity-constraint definitions}. Its error
-// is admissible's.
+// admissible admits d, its one governing type is xs:anyType itself, and it has
+// no {value constraint} and no {identity-constraint definitions}. Its error is
+// admissible's.
 func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
 	td, c, err := e.admissible(d)
 	if err != nil || c != 0 {
@@ -11386,8 +11423,8 @@ func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
 // condition the package doc's "# The Emitter seam" sets a lax wildcard, a
-// particle's {term}, whose DecodeN holds a child raw; it sets none on an {open
-// content}'s.
+// particle's {term}, whose DecodeN holds raw a child no top-level declaration
+// names; it sets none on an {open content}'s.
 func anyTypeBased(t xsd.ComplexType) bool {
 	ref, isRef := t.Base().(xsd.TypeDefinitionRef)
 	return isRef && ref.Name == anyTypeName
@@ -11703,9 +11740,10 @@ func (e *emitter) sumChildOf(parent scope, t sumTerm, b value.Backend, childOf c
 
 // wildcardChildOf returns the wildcardChild of t, its field unset, the
 // raw-content struct the walk named for an element, which its field holds
-// values of, and the zero Condition, where wildcardDecisionOf, under b, decides
-// a child t's wildcard admits; one it reports has no match is declined on
-// AlternativeNoMatch, and any other on wildcardDecisionOf's Condition.
+// values of, and the zero Condition, where wildcardDecisionOf, under b,
+// decides a child t's wildcard admits; one it reports has neither a match nor
+// a name it holds raw is declined on AlternativeNoMatch, and any other on
+// wildcardDecisionOf's Condition.
 func (e *emitter) wildcardChildOf(t wildcardTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
 	decision, c, err := e.wildcardDecisionOf(t.within, t.wildcard, particlePlace, e.attributesTo(t.within, t.index), b)
 	switch {
@@ -11760,11 +11798,12 @@ func (e *emitter) openAttributes(t xsd.ComplexType, started []xsd.QName) func(na
 	}
 }
 
-// openContentOf returns the openContent of t's {open content}, its child's field
-// unset, and the zero Condition, nil where t has none, t a type sequenceOf
-// admits whose particles are children: its child decided by wildcardDecisionOf,
-// under b, asked by openAttributes. A strict {wildcard} with no match is
-// declined on OpenContentNoMatch. Its error is wildcardDecisionOf's.
+// openContentOf returns the openContent of t's {open content}, its child's
+// field unset, and the zero Condition, nil where t has none, t a type
+// sequenceOf admits whose particles are children: its child decided by
+// wildcardDecisionOf, under b, asked by openAttributes. A strict {wildcard}
+// with neither a match nor a name it holds raw is declined on
+// OpenContentNoMatch. Its error is wildcardDecisionOf's.
 func (e *emitter) openContentOf(t xsd.ComplexType, children []contentParticle, b value.Backend) (*openContent, fastdecline.Condition, error) {
 	content, _ := t.ContentType().(xsd.ElementContent)
 	if content.OpenContent == nil {

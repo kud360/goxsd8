@@ -1223,7 +1223,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -4523,7 +4523,11 @@ func decodeStrictAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bo
 		v.Content.Text = string(content)
 		return v, true
 	}
-	return zero, false
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
 // decodeM2 decodes, from the start tag n the Reader r has just read through its

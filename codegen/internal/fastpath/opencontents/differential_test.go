@@ -126,6 +126,7 @@ var wHeld = []string{`<n>1</n>`, `<laxFree><zz/></laxFree>`}
 // strictFreeRows are strictFree's contents, a? among children of any name, strict.
 var strictFreeRows = []contentRow{
 	{`<a>1</a><n>1</n>`, ""},
+	{`<w>x</w>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 	{`<a>1</a><a>x</a>`, "cvc-type"},
 }
@@ -445,7 +446,7 @@ var entries = []entry{
 	entryOf("skipEnd", DecodeSkipEnd, skipEndRows, nil),
 	entryOf("laxFree", DecodeLaxFree, laxFreeRows, laxHeld),
 	entryOf("laxEnd", DecodeLaxEnd, laxEndRows, laxHeld),
-	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`, `<w>x</w>`}),
+	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`}),
 	entryOf("misfit", DecodeMisfit, misfitRows, []string{`<n>true</n><n>1</n>`}),
 	entryOf("shadowed", DecodeShadowed, shadowedRows, []string{`<w>1</w><w>2</w>`}),
 	entryOf("narrowed", DecodeNarrowed, narrowedRows, []string{`<a>1</a>`}),
