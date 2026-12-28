@@ -5,10 +5,12 @@
      abstract ta and, through ta, tm; ch, of the complex type CT, has cm, of
      its extension CE; lone, abstract, has no other declaration; wide, of
      xs:anyType itself, has wl, of a leaf type, and wn, of CT; qh and qm are of
-     xs:QName; eh has em, of xs:ENTITY; and e1 has foo, beside which siblings
-     and beside hold a local, unqualified foo, MS elemZ020.xsd's shape. The ref
+     xs:QName; eh has em, of xs:ENTITY; e1 has foo, beside which siblings
+     and beside hold a local, unqualified foo, MS elemZ020.xsd's shape; and
+     sealedHead, abstract, has sc, of a choice type, and su, of a union, each
+     type a sealed interface, and no member of a leaf type. The ref
      is the particle of a spliced sequence, once, optional, bounded and
-     unbounded, in once to loneOnly and in beside to entity, and of a held one
+     unbounded, in once to loneOnly and in beside to sealed, and of a held one
      in held; a content choice's alternative in picked, runs and siblings; a
      nested choice's in loneSlot and slot; and a particle of a nested type's
      sequence in inner and innerLone, and of its choice in innerChoice.
@@ -94,6 +96,21 @@
         </xs:element>
       </xs:sequence>
     </xs:complexType>
+  </xs:element>
+
+  <xs:element name="sealedHead" abstract="true"/>
+  <xs:element name="sc" substitutionGroup="s:sealedHead">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="b" type="xs:int"/>
+        <xs:element name="c" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="su" substitutionGroup="s:sealedHead">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:int xs:boolean"/>
+    </xs:simpleType>
   </xs:element>
 
   <xs:element name="once">
@@ -380,6 +397,14 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element ref="s:eh" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="sealed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:sealedHead" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
