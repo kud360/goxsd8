@@ -83,6 +83,7 @@ var fastGoldens = []struct {
 	{"constraints", filepath.Join("internal", "fastpath", "constraints"), strict.New()},
 	{"mixed", filepath.Join("internal", "fastpath", "mixed"), strict.New()},
 	{"heldlists", filepath.Join("internal", "fastpath", "heldlists"), strict.New()},
+	{"heldnames", filepath.Join("internal", "fastpath", "heldnames"), strict.New()},
 	{"assertions", filepath.Join("internal", "fastpath", "assertions"), strict.New()},
 	{"noparticles", filepath.Join("internal", "fastpath", "noparticles"), strict.New()},
 }
@@ -4972,22 +4973,24 @@ func TestEmitFastImports(t *testing.T) {
 
 // TestEmitFastWildcard pins the wildcardContent fastFunction admits, the
 // admission TestEmitFastNone's wildcard rows each break one condition of:
-// each row's o, a sequence of one strict wildcard but in the last seven rows,
-// a choice of one wildcard in the last three, under strict's backend gets its
-// DecodeO, holding the row's lines and none of its absent ones, type-checking
-// with xsd_gen.go. A lax wildcard holds a child no match names raw, refusing
-// every top-level declaration's name but one it attributes that rawFollowed
-// reports, with a match or none; on a named base it is decided as a strict
-// one, its matches alone; and a skip wildcard holds every child raw, with no
-// match and no refused name where its Matcher attributes every one. A match
-// is a top-level declaration the Matcher attributes to the wildcard, so the
-// notQName row holds no case for s; a list of xs:ID is a match, its decodeN a
-// listRoot's; a match's decodeN is reserved ahead of every staged function,
-// so o's staged function for q, whose candidate is decodeOQ, is decodeOQ2;
-// and a match's decodeN is rendered once however many entries reach it, so
-// the rows whose string or list declaration gets a root entry as well, ahead
-// of o and behind it, or which a second wrapper matches too, hold it once,
-// the duplicate failing the type check.
+// each row's o, a sequence of one strict wildcard but in the rows whose names
+// say lax, skip, alternative, a choice of one wildcard, or open content,
+// under strict's backend gets its DecodeO, holding the row's lines and none
+// of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
+// child no match names raw, refusing every top-level declaration's name but
+// one it attributes that rawFollowed reports, with a match or none; on a
+// named base it is decided as a strict one, by its matches and the
+// declarations whose child it holds raw alone; and a skip wildcard holds
+// every child raw, with no match and no refused name where its Matcher
+// attributes every one. A match is a top-level declaration the Matcher
+// attributes to the wildcard, so the notQName row holds no case for s; a list
+// of xs:ID is a match, its decodeN a listRoot's; a match's decodeN is
+// reserved ahead of every staged function, so o's staged function for q,
+// whose candidate is decodeOQ, is decodeOQ2; and a match's decodeN is
+// rendered once however many entries reach it, so the rows whose string or
+// list declaration gets a root entry as well, ahead of o and behind it, or
+// which a second wrapper matches too, hold it once, the duplicate failing the
+// type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
 		decode  = "func DecodeO(data []byte) (O, error) {"
@@ -4999,6 +5002,8 @@ func TestEmitFastWildcard(t *testing.T) {
 		endI    = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
 		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
 	)
+	// heldDecl declares f, of xs:anyType itself, and a type DecodeF.
+	const heldDecl = `<xs:element name="f"/><xs:element name="decodeF" type="xs:IDREF"/>`
 	wrapper := func(name string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
 	}
@@ -5025,6 +5030,13 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictAny, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{rawed, skipped}, []string{"func decodeS("}},
 		{"lax alternative", choiceDecl("", laxAny, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && !(slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()})):"}, []string{leaf, skipped}, nil},
 		{"skip alternative", choiceDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, raw, skipped, "\t\t\tcase depth == 1 && particle == -1:"}, []string{leaf, rawed}, nil},
+		// The last three hold f's child raw, its own DecodeF, which calls
+		// rawContent too, withheld by a type of that name: dropping
+		// wildcardFunction's setting of held for a namedWildcard fails the first
+		// two's type check. The wrapper calls no rawContent.
+		{"strict alternative holding a name", heldDecl + choiceDecl("", strictAny, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{"func DecodeF(", leaf, skipped}, nil},
+		{"strict open content holding a name", heldDecl + `<xs:element name="o"><xs:complexType><xs:openContent>` + strictAny + `</xs:openContent><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, raw, rawed}, []string{"func DecodeF(", skipped}, nil},
+		{"strict wrapper holding a name", heldDecl + wrapper("o"), []string{decode, raw, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif !slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func DecodeF(", leaf, rawed, skipped}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
