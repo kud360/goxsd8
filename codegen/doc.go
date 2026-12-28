@@ -1239,19 +1239,18 @@
 //     one governing type a leaf type, or a list the second bullet admits,
 //     which for an <element ref>, and for each declaration in a head's place,
 //     neither is nor derives from xs:ID or xs:IDREF, nor has an {item type
-//     definition} that does, a union the third bullet admits, of an inline
-//     declaration, xs:anyType itself (§3.4.7 any-type-itself), its element
-//     held raw (below), or a nested type (below), no two particles, a nested
-//     model group's among them, sharing an expanded name, such a head's name,
-//     {abstract} true or not, being its particle's beside each member's, no
-//     two branch structs of a choice holding such a model group particle
-//     having as many fields, of one name at each position, two that
-//     codec.Decode may decline as of one shape, but where two fields at one
-//     position hold choices' interfaces of unequal numbers of branch structs,
-//     or one of which holds a branch struct that so matches none of the
-//     other's, or, of a choice that is the type's whole content, a wildcard
-//     alternative (below), or, for a type with no attribute use, the one
-//     wildcard of a wildcard wrapper (below); or
+//     definition} that does, a union the third bullet admits, xs:anyType
+//     itself (§3.4.7 any-type-itself), its element held raw (below), or a
+//     nested type (below), no two particles, a nested model group's among
+//     them, sharing an expanded name, such a head's name, {abstract} true or
+//     not, being its particle's beside each member's, no two branch structs of
+//     a choice holding such a model group particle having as many fields, of
+//     one name at each position, two that codec.Decode may decline as of one
+//     shape, but where two fields at one position hold choices' interfaces of
+//     unequal numbers of branch structs, or one of which holds a branch struct
+//     that so matches none of the other's, or, of a choice that is the type's
+//     whole content, a wildcard alternative (below), or, for a type with no
+//     attribute use, the one wildcard of a wildcard wrapper (below); or
 //   - xs:anyType itself (§3.4.7 any-type-itself), the document element held
 //     raw (below),
 //

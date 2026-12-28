@@ -152,7 +152,6 @@ const (
 	UnionUseIDREF
 	UnionUseENTITY
 	TermSequenceWildcard
-	RefSealed
 	EmitUnscoped
 	EmitWithheld
 	EmitRefused
@@ -369,7 +368,6 @@ var labels = [...]string{
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
 	TermSequenceWildcard:         "particleDeclaration: a wildcard other than an alternative of a content choice",
-	RefSealed:                    "particleDeclaration: an <element ref> whose type is a sealed interface",
 	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
 	EmitRefused:                  "emitted: an Emitter answering ok false",

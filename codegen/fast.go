@@ -1868,14 +1868,17 @@ type soloChild interface {
 	isSoloChild()
 }
 
-// memberChild is the elementChild of a sumBranch: a leafChild, an anyTypeChild
-// or a nestedChild, sealed by isMemberChild, so never a sumChild, a group's
-// members being its declarations themselves, a unionChild, whose declaration's
-// type the walk emitted as a sealed interface, which particleDeclaration
-// declines on RefSealed, nor a nillableChild, whose declaration particleTerms
-// declines on SumMemberNillable.
+// memberChild is the elementChild of a sumBranch: a leafChild, a unionChild, an
+// anyTypeChild or a nestedChild, sealed by isMemberChild, so never a sumChild, a
+// group's members being its declarations themselves, nor a nillableChild, whose
+// declaration particleTerms declines on SumMemberNillable.
 type memberChild interface {
 	soloChild
+	// gathered reports whether elementCases renders an end case for the
+	// child, mapping the character content childSwitch gathers: that case is
+	// one of those sumChild.cases tells apart by the variable member, which
+	// the child's start case then sets.
+	gathered() bool
 	isMemberChild()
 }
 
@@ -2118,6 +2121,7 @@ func (leafChild) isContentParticle() {}
 func (leafChild) isElementChild()    {}
 func (leafChild) isSoloChild()       {}
 func (leafChild) isMemberChild()     {}
+func (leafChild) gathered() bool     { return true }
 
 // site answers c's element, of its value's leaf (atomicOf).
 func (c leafChild) site() (elementSite, fastdecline.Condition) {
@@ -2175,6 +2179,7 @@ func (anyTypeChild) isContentParticle() {}
 func (anyTypeChild) isElementChild()    {}
 func (anyTypeChild) isSoloChild()       {}
 func (anyTypeChild) isMemberChild()     {}
+func (anyTypeChild) gathered() bool     { return false }
 
 // site answers anyTypeSite's site of c's particle.
 func (c anyTypeChild) site() (elementSite, fastdecline.Condition) {
@@ -2198,22 +2203,28 @@ func (c anyTypeChild) assign(recv, anyType string) string {
 	return c.convert(recv, c.goType)
 }
 
-// unionChild is a particle whose element declaration, an inline one, has a
-// governing type of {variety} union (Datatypes §2.4.1.3): the unionLeaf that
-// maps its character content, whenEmpty, unionWhenEmpty's for that declaration,
-// each value its field holds being of the union's sealed interface, iface, held
-// bare where the particle is optional and not repeated, as
-// goshape.ParticleShape gives a sealed interface's field, nil then meaning
-// absent. Only unionChildOf constructs one.
+// unionChild is a particle whose element declaration has a governing type of
+// {variety} union (Datatypes §2.4.1.3): the unionLeaf that maps its character
+// content, whenEmpty, unionWhenEmpty's for that declaration, and goType, the Go
+// type each value its field holds is of: the union's sealed interface, iface, for
+// an inline declaration, and the type the walk emitted over that interface for the
+// top-level declaration an <element ref> particle names (§3.3.2.4
+// ref.elt.global) or a sumChild's member is, which each value of iface is
+// assigned to as it stands. Either is a sealed interface, held bare where the
+// particle is optional and not repeated, as goshape.ParticleShape gives its
+// field, nil then meaning absent. Only unionChildOf constructs one.
 type unionChild struct {
 	particle
 	unionLeaf
 	whenEmpty string
+	goType    string
 }
 
 func (unionChild) isContentParticle() {}
 func (unionChild) isElementChild()    {}
 func (unionChild) isSoloChild()       {}
+func (unionChild) isMemberChild()     {}
+func (unionChild) gathered() bool     { return true }
 
 // site answers c's element, of no one leaf: its value is of whichever
 // variant's leaf maps it, so it carries no leaf for uniqueStageOf to compare.
@@ -2433,6 +2444,7 @@ func (nestedChild) isContentParticle() {}
 func (nestedChild) isElementChild()    {}
 func (nestedChild) isSoloChild()       {}
 func (nestedChild) isMemberChild()     {}
+func (nestedChild) gathered() bool     { return false }
 
 // site answers c's complex element, of its nestedVariety's uses and
 // attributeWildcard, its children each of a nestedContent's particles' site,
@@ -6402,7 +6414,7 @@ func (f fastFunc) uniqueTests(root string) string {
 // caller renders before the loop, "" where children hold no groupSlot; starts, the
 // cases of its switch on a start tag n read at depth 1, the element's own, each
 // admitting a child for one particle; ends, the cases of its switch on particle
-// once the end tag of a leafChild's, a unionChild's or a sumChild's leaf member's
+// once the end tag of a leafChild's, a unionChild's or a sumChild's gathered member's
 // child is read; and complete, the tests, once the element's end tag is read, that
 // every particle after the last child's is optional, "" where every particle is,
 // and that each particle's field holds its {min occurs} (particle.short), which
@@ -6935,7 +6947,7 @@ func childType(c elementChild) string {
 	case leafChild:
 		return c.goType
 	case unionChild:
-		return c.iface
+		return c.goType
 	case anyTypeChild:
 		return c.goType
 	case nestedChild:
@@ -7153,11 +7165,11 @@ func wholeCase(test, admits, opens, mark, fn, set, undecided string, takes bool)
 // cases renders the cases of childCases for c, a sumChild whose k-th member's
 // values fns[k] maps: start, for each member k, the case elementCases renders
 // for it, each under the one test and recorded by the one mark, so that the
-// children of every member count together, and end, where some member is a
-// leafChild, the case labelled label switching on the variable member,
+// children of every member count together, and end, where some member is
+// gathered, the case labelled label switching on the variable member,
 // childSwitch's, to the case elementCases renders for each such member,
 // labelled k, "" otherwise: at most one child is open at once, so member, which
-// a leafChild's start case sets to k after opens, is the open child's. Each
+// a gathered member's start case sets to k after opens, is the open child's. Each
 // stores into c's field of recv's variable, by assignSealed under types.store,
 // the branch struct of the member, its field set by childAssign, unwrapped in
 // mixed content too.
@@ -7166,7 +7178,7 @@ func (c sumChild) cases(mark string, label int, test, opens string, fns []string
 	for k, b := range c.branches {
 		set := fmt.Sprintf("var b %s\n\t\t\t\t%s\n\t\t\t\t%s", b.name, childAssign(b.child, "b", types.anyType), types.store(c, "b", c.assignSealed(recv.name, "b"), recv, undecided))
 		chosen := opens
-		if _, isLeaf := b.child.(leafChild); isLeaf {
+		if b.child.gathered() {
 			chosen += fmt.Sprintf("\t\t\t\tmember = %d\n", k)
 		}
 		start, end := elementCases(b.child, mark, k, test, chosen, fns[k], set, self, undecided)
@@ -7769,20 +7781,17 @@ func scopedChild(children []contentParticle) bool {
 	})
 }
 
-// leafMember reports whether one of children, or of a groupSlot's
-// alternatives, is a sumChild one of whose members is a leafChild, so that
+// gatheredMember reports whether one of children, or of a groupSlot's
+// alternatives, is a sumChild one of whose members is gathered, so that
 // sumChild.cases reads the variable member. contentParticle is a sealed sum, so
 // the switch is STYLE T2's sealed-sum exception.
-func leafMember(children []contentParticle) bool {
+func gatheredMember(children []contentParticle) bool {
 	return slices.ContainsFunc(children, func(c contentParticle) bool {
 		switch c := c.(type) {
 		case sumChild:
-			return slices.ContainsFunc(c.branches, func(b sumBranch) bool {
-				_, isLeaf := b.child.(leafChild)
-				return isLeaf
-			})
+			return slices.ContainsFunc(c.branches, func(b sumBranch) bool { return b.child.gathered() })
 		case groupSlot:
-			return leafMember(branchChildren(c.alternatives()))
+			return gatheredMember(branchChildren(c.alternatives()))
 		}
 		return false
 	})
@@ -7806,7 +7815,7 @@ func leafMember(children []contentParticle) bool {
 // scoped leaf's function, which elementCases passes child's bindings: buffer
 // then also declares child, and loop sets it to each start tag the switch
 // admits, so that, at a child's end tag, it is that child's (Datatypes
-// §3.3.18). Where leafMember reports them, buffer also declares member, which
+// §3.3.18). Where gatheredMember reports them, buffer also declares member, which
 // the cases of a sumChild set and read. Where descends is false, every case of
 // starts continues, reading its child through its end tag, so loop renders no
 // depth++ after the switch on a start tag, which no case would reach. A mixed
@@ -7821,7 +7830,7 @@ func childSwitch(index, starts, ends, undecided string, children []contentPartic
 	if ends != "" {
 		buffer = "\tvar content []byte\n"
 		reset = "\t\t\tcontent = content[:0]\n"
-		if leafMember(children) {
+		if gatheredMember(children) {
 			buffer += "\t// member is the index, in group order, of the substitution group member the\n\t// child whose content is gathered matched, where its particle is a head's.\n\tvar member int\n"
 		}
 		if scopedChild(children) {
@@ -7891,7 +7900,7 @@ func (c nestedFlattened) source(uses, matches []string, particles [][]string, at
 // nestedHead's parameter and self rendered for c, its attributes read from
 // the start tag n as nestedContent.source states it.
 func (m childMatching) nestedSource(c nestedVariety, uses, matches []string, attribute string, nillable bool) string {
-	// Only a leafChild's, a sumChild's leaf member's or a unionChild's start
+	// Only a leafChild's, a unionChild's or a sumChild's gathered member's start
 	// case falls through to depth++, and each renders an end case.
 	buffer, loop := childSwitch("particle", m.starts, m.ends, nestedUndecided, m.children, m.mixed, m.ends != "")
 	parameter, self := nestedHead(c)
@@ -7929,7 +7938,7 @@ func (m childMatching) nestedSource(c nestedVariety, uses, matches []string, att
 func (c nestedChoice) source(uses, matches []string, particles [][]string, attribute string, types childTypes, nillable bool) string {
 	mixed := types.mixed != nil
 	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, selfName, nestedUndecided, types)
-	// Only a leafChild's, a sumChild's leaf member's or a unionChild's start
+	// Only a leafChild's, a unionChild's or a sumChild's gathered member's start
 	// case falls through to depth++, and each renders an end case.
 	buffer, loop := childSwitch("particle", starts, ends, nestedUndecided, branchChildren(c.branches), mixed, ends != "")
 	parameter, self := nestedHead(c)
@@ -11788,8 +11797,8 @@ func (e *emitter) nillableChildOf(parent scope, s sequenceTerm, b value.Backend,
 // particles, so a member nests no deeper than a particle in t's place would. A
 // member childOf declines declines t on its Condition, the first in group
 // order. Its error is a record the walk's own shape rules out, an interface of
-// no branch per member or a unionChild, whose declaration particleDeclaration
-// declined on RefSealed, or childOf's or declFields'.
+// no branch per member or a nillableChild, whose declaration particleTerms
+// declined on SumMemberNillable, or childOf's or declFields'.
 func (e *emitter) sumChildOf(parent scope, t sumTerm, b value.Backend, childOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
 	ifc := e.substitutions[t.head.Name()]
 	names, err := e.declBranches(ifc, len(t.members))
@@ -11804,7 +11813,7 @@ func (e *emitter) sumChildOf(parent scope, t sumTerm, b value.Backend, childOf c
 		}
 		member, isMember := child.(memberChild)
 		if !isMember {
-			return nil, emittedType{}, 0, fmt.Errorf("element %s at %s: the walk emitted a sealed interface for a member of the substitution group of %s", s.decl.Name().Display(), s.decl.Loc(), t.head.Name().Display())
+			return nil, emittedType{}, 0, fmt.Errorf("element %s at %s: %T is no member's child in the substitution group of %s", s.decl.Name().Display(), s.decl.Loc(), child, t.head.Name().Display())
 		}
 		fields, err := e.declFields("substitution branch", names[k], []string{s.shaped(typ)})
 		if err != nil {
@@ -12169,8 +12178,8 @@ func (e *emitter) innerParticleOf(_ scope, ns sequenceTerm, b value.Backend) (el
 // simpleChildOf returns the elementChild of s, a particle whose governing
 // type is no complex type, its field unset, the Go type each value its field
 // holds is of, and the zero Condition: a unionChild where that type is a
-// simple type of {variety} union and unionChildOf admits s, its unionLeaf's
-// iface, sealed; and otherwise a leafChild where leafChildOf admits s, its
+// simple type of {variety} union and unionChildOf admits s, its goType,
+// sealed; and otherwise a leafChild where leafChildOf admits s, its
 // goType; any other s is declined on the Condition of the one it calls. It is
 // the one {variety} test childWithin and innerParticleOf share, so
 // neither sends a union to leafChildOf. {variety} is a closed sum, so the
@@ -12186,7 +12195,7 @@ func (e *emitter) simpleChildOf(s sequenceTerm, b value.Backend) (elementChild, 
 			if err != nil || c != 0 {
 				return nil, emittedType{}, c, err
 			}
-			return u, emittedType{name: u.iface, sealed: true}, 0, nil
+			return u, emittedType{name: u.goType, sealed: true}, 0, nil
 		}
 	}
 	leaf, c, err := e.leafChildOf(s, b)
@@ -12235,13 +12244,12 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 // st is a simple type of {variety} union, its field unset, and the zero
 // Condition, where unionLeafOf admits st under b and its unionLeaf's role
 // is noIdentity: one of idIdentity declines s on UnionChildID, of
-// idrefIdentity on UnionChildIDREF and of entityIdentity on
-// UnionChildENTITY, since identityTest reads the string a leaf maps and a
-// union's decode function returns its sealed interface. Any other s is
-// declined on unionLeafOf's Condition, or on unionWhenEmpty's. s is an inline
-// declaration's: particleDeclaration declines on RefSealed an <element ref>
-// naming a declaration whose type the walk emitted as a sealed interface, a
-// union type's among them.
+// idrefIdentity on UnionChildIDREF and of entityIdentity on UnionChildENTITY,
+// since identityTest reads the string a leaf maps and a union's decode function
+// returns its sealed interface. Any other s is declined on unionLeafOf's
+// Condition, or on unionWhenEmpty's. Its goType is the union's iface for an
+// inline declaration and, for an s whose ref is true, the type the walk emitted
+// for that top-level declaration, which e.elements holds.
 func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backend) (unionChild, fastdecline.Condition, error) {
 	u, c, err := e.unionLeafOf(st, b)
 	if err != nil || c != 0 {
@@ -12260,7 +12268,11 @@ func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backe
 	if c != 0 {
 		return unionChild{}, c, nil
 	}
-	return unionChild{particle: s.placed(), unionLeaf: u, whenEmpty: when}, 0, nil
+	child := unionChild{particle: s.placed(), unionLeaf: u, whenEmpty: when, goType: u.iface}
+	if s.ref {
+		child.goType = e.elements[s.decl.Name()].name
+	}
+	return child, 0, nil
 }
 
 // contentTerm is one particle of a content sequence or all sequenceOf admits, a
@@ -13588,18 +13600,15 @@ func goTypes(fields []goField) []string {
 // names (§3.3.2.4 ref.elt.global), ref true, where goshape.SubstitutionSum, the
 // walk's one decider of a ref field's type (refType), answers no sum for it,
 // and otherwise a sumTerm of the members it answers, each ref true and
-// occurring exactly once; the type the walk emitted for the declaration, or for
-// each member, which e.elements holds, is not a sealed interface; or a
-// wildcardTerm of an inline wildcard, where place is not nil. Any other is
-// declined on the Condition of the test it fails: a wildcard elsewhere, one
-// inside a model group alternative among them, on TermSequenceWildcard. No
-// property of an abstract head is read but its group. Its error is a ref that
-// names no top-level declaration, or one the walk emitted no type for, which the
-// walk that emitted the particle's field rules out, or a model group, inline or
-// named by a <group ref>, which particleTerms' callers read before it. The
-// term and the inline {term} are closed sums, so the switches are STYLE T2's
-// sealed-sum exception, as elementTerm's is; NewParticle rejects a nil inline
-// {term} (p-props-correct clause 1).
+// occurring exactly once; or a wildcardTerm of an inline wildcard, where place is not
+// nil. Any other is declined on the Condition of the test it fails: a wildcard elsewhere,
+// one inside a model group alternative among them, on TermSequenceWildcard. No property
+// of an abstract head is read but its group. Its error is a ref that names no top-level
+// declaration, or one the walk emitted no type for, which the walk that emitted the
+// particle's field rules out, or a model group, inline or named by a <group ref>, which
+// particleTerms' callers read before it. The term and the inline {term} are closed sums,
+// so the switches are STYLE T2's sealed-sum exception, as elementTerm's is; NewParticle
+// rejects a nil inline {term} (p-props-correct clause 1).
 func (e *emitter) particleDeclaration(p xsd.Particle, place *contentAlternative) (childTerm, fastdecline.Condition, error) {
 	switch term := p.Term().(type) {
 	case xsd.ResolvedTerm:
@@ -13623,12 +13632,8 @@ func (e *emitter) particleDeclaration(p xsd.Particle, place *contentAlternative)
 		}
 		refs := make([]sequenceTerm, len(decls))
 		for k, d := range decls {
-			typ, emitted := e.elements[d.Name()]
-			if !emitted {
+			if _, emitted := e.elements[d.Name()]; !emitted {
 				return nil, 0, fmt.Errorf("<element ref> particle at %s: the walk emitted no type for %s", term.Loc, d.Name().Display())
-			}
-			if typ.sealed {
-				return nil, fastdecline.RefSealed, nil
 			}
 			refs[k] = sequenceTerm{decl: d, ref: true, occurs: goshape.ExactlyOnce()}
 		}

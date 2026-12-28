@@ -2,399 +2,421 @@
 
 package substitutions
 
-// H is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// H is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type H bool
 
-// M is generated from element {urn:substitutions}m declared at substitutions.xsd:24:3.
+// M is generated from element {urn:substitutions}m declared at substitutions.xsd:26:3.
 type M bool
 
-// N is generated from element {urn:substitutions}n declared at substitutions.xsd:25:3.
+// N is generated from element {urn:substitutions}n declared at substitutions.xsd:27:3.
 type N bool
 
-// Am is generated from element {urn:substitutions}am declared at substitutions.xsd:34:3.
+// Am is generated from element {urn:substitutions}am declared at substitutions.xsd:36:3.
 type Am int32
 
-// Tm is generated from element {urn:substitutions}tm declared at substitutions.xsd:36:3.
+// Tm is generated from element {urn:substitutions}tm declared at substitutions.xsd:38:3.
 type Tm int32
 
-// Ch is generated from element {urn:substitutions}ch declared at substitutions.xsd:53:3.
+// Ch is generated from element {urn:substitutions}ch declared at substitutions.xsd:55:3.
 type Ch struct {
 	B int32
 }
 
-// Cm is generated from element {urn:substitutions}cm declared at substitutions.xsd:54:3.
+// Cm is generated from element {urn:substitutions}cm declared at substitutions.xsd:56:3.
 type Cm struct {
 	B int32
 	C int32
 	K *string
 }
 
-// Wide is generated from element {urn:substitutions}wide declared at substitutions.xsd:58:3.
+// Wide is generated from element {urn:substitutions}wide declared at substitutions.xsd:60:3.
 type Wide AnyType
 
-// Wl is generated from element {urn:substitutions}wl declared at substitutions.xsd:59:3.
+// Wl is generated from element {urn:substitutions}wl declared at substitutions.xsd:61:3.
 type Wl int32
 
-// Wn is generated from element {urn:substitutions}wn declared at substitutions.xsd:60:3.
+// Wn is generated from element {urn:substitutions}wn declared at substitutions.xsd:62:3.
 type Wn struct {
 	B int32
 }
 
-// Qh is generated from element {urn:substitutions}qh declared at substitutions.xsd:62:3.
+// Qh is generated from element {urn:substitutions}qh declared at substitutions.xsd:64:3.
 type Qh QName
 
-// Qm is generated from element {urn:substitutions}qm declared at substitutions.xsd:63:3.
+// Qm is generated from element {urn:substitutions}qm declared at substitutions.xsd:65:3.
 type Qm QName
 
-// Eh is generated from element {urn:substitutions}eh declared at substitutions.xsd:65:3.
+// Eh is generated from element {urn:substitutions}eh declared at substitutions.xsd:67:3.
 type Eh string
 
-// Em is generated from element {urn:substitutions}em declared at substitutions.xsd:66:3.
+// Em is generated from element {urn:substitutions}em declared at substitutions.xsd:68:3.
 type Em string
 
-// E1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:68:3.
+// E1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:70:3.
 type E1 bool
 
-// Foo is generated from element {urn:substitutions}foo declared at substitutions.xsd:69:3.
+// Foo is generated from element {urn:substitutions}foo declared at substitutions.xsd:71:3.
 type Foo bool
 
-// Top is generated from element {urn:substitutions}top declared at substitutions.xsd:71:3.
+// Top is generated from element {urn:substitutions}top declared at substitutions.xsd:73:3.
 type Top AnyType
 
-// T1 is generated from element {urn:substitutions}t1 declared at substitutions.xsd:72:3.
+// T1 is generated from element {urn:substitutions}t1 declared at substitutions.xsd:74:3.
 type T1 struct {
 	E T1E
 }
 
-// T1E is generated from element {urn:substitutions}e declared at substitutions.xsd:75:9.
+// T1E is generated from element {urn:substitutions}e declared at substitutions.xsd:77:9.
 type T1E struct {
 	B int32
 }
 
-// T2 is generated from element {urn:substitutions}t2 declared at substitutions.xsd:85:3.
+// T2 is generated from element {urn:substitutions}t2 declared at substitutions.xsd:87:3.
 type T2 struct {
 	E T2E
 }
 
-// T2E is generated from element {urn:substitutions}e declared at substitutions.xsd:88:9.
+// T2E is generated from element {urn:substitutions}e declared at substitutions.xsd:90:9.
 type T2E struct {
 	B bool
 }
 
-// Once is generated from element {urn:substitutions}once declared at substitutions.xsd:99:3.
+// Sc is generated from element {urn:substitutions}sc declared at substitutions.xsd:102:3.
+type Sc interface {
+	isSc()
+}
+
+// ScB is generated from element {urn:substitutions}b declared at substitutions.xsd:105:9.
+type ScB struct {
+	B int32
+}
+
+func (ScB) isSc() {}
+
+// ScC is generated from element {urn:substitutions}c declared at substitutions.xsd:106:9.
+type ScC struct {
+	C string
+}
+
+func (ScC) isSc() {}
+
+// Su is generated from element {urn:substitutions}su declared at substitutions.xsd:110:3.
+type Su SuUnion
+
+// Once is generated from element {urn:substitutions}once declared at substitutions.xsd:116:3.
 type Once struct {
 	H HSubstitutionGroup
 }
 
-// HSubstitutionGroup is generated from the substitution group of element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// HSubstitutionGroup is generated from the substitution group of element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type HSubstitutionGroup interface {
 	isHSubstitutionGroup()
 }
 
-// HSubstitutionGroupH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// HSubstitutionGroupH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type HSubstitutionGroupH struct {
 	H H
 }
 
 func (HSubstitutionGroupH) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupM is generated from element {urn:substitutions}m declared at substitutions.xsd:24:3.
+// HSubstitutionGroupM is generated from element {urn:substitutions}m declared at substitutions.xsd:26:3.
 type HSubstitutionGroupM struct {
 	M M
 }
 
 func (HSubstitutionGroupM) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupN is generated from element {urn:substitutions}n declared at substitutions.xsd:25:3.
+// HSubstitutionGroupN is generated from element {urn:substitutions}n declared at substitutions.xsd:27:3.
 type HSubstitutionGroupN struct {
 	N N
 }
 
 func (HSubstitutionGroupN) isHSubstitutionGroup() {}
 
-// Opt is generated from element {urn:substitutions}opt declared at substitutions.xsd:107:3.
+// Opt is generated from element {urn:substitutions}opt declared at substitutions.xsd:124:3.
 type Opt struct {
 	H HSubstitutionGroup
 	I int32
 }
 
-// Many is generated from element {urn:substitutions}many declared at substitutions.xsd:116:3.
+// Many is generated from element {urn:substitutions}many declared at substitutions.xsd:133:3.
 type Many struct {
 	H []HSubstitutionGroup
 }
 
-// TwoToThree is generated from element {urn:substitutions}twoToThree declared at substitutions.xsd:124:3.
+// TwoToThree is generated from element {urn:substitutions}twoToThree declared at substitutions.xsd:141:3.
 type TwoToThree struct {
 	H []HSubstitutionGroup
 }
 
-// AbstractHead is generated from element {urn:substitutions}abstractHead declared at substitutions.xsd:132:3.
+// AbstractHead is generated from element {urn:substitutions}abstractHead declared at substitutions.xsd:149:3.
 type AbstractHead struct {
 	Ah AhSubstitutionGroup
 }
 
-// AhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}ah declared at substitutions.xsd:33:3.
+// AhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}ah declared at substitutions.xsd:35:3.
 type AhSubstitutionGroup interface {
 	isAhSubstitutionGroup()
 }
 
-// AhSubstitutionGroupAm is generated from element {urn:substitutions}am declared at substitutions.xsd:34:3.
+// AhSubstitutionGroupAm is generated from element {urn:substitutions}am declared at substitutions.xsd:36:3.
 type AhSubstitutionGroupAm struct {
 	Am Am
 }
 
 func (AhSubstitutionGroupAm) isAhSubstitutionGroup() {}
 
-// AhSubstitutionGroupTm is generated from element {urn:substitutions}tm declared at substitutions.xsd:36:3.
+// AhSubstitutionGroupTm is generated from element {urn:substitutions}tm declared at substitutions.xsd:38:3.
 type AhSubstitutionGroupTm struct {
 	Tm Tm
 }
 
 func (AhSubstitutionGroupTm) isAhSubstitutionGroup() {}
 
-// AbstractSibling is generated from element {urn:substitutions}abstractSibling declared at substitutions.xsd:140:3.
+// AbstractSibling is generated from element {urn:substitutions}abstractSibling declared at substitutions.xsd:157:3.
 type AbstractSibling struct {
 	Ah []AhSubstitutionGroup
 	Ta int32
 }
 
-// AbstractGap is generated from element {urn:substitutions}abstractGap declared at substitutions.xsd:149:3.
+// AbstractGap is generated from element {urn:substitutions}abstractGap declared at substitutions.xsd:166:3.
 type AbstractGap struct {
 	Ah AhSubstitutionGroup
 	I  int32
 	Ta int32
 }
 
-// Derived is generated from element {urn:substitutions}derived declared at substitutions.xsd:159:3.
+// Derived is generated from element {urn:substitutions}derived declared at substitutions.xsd:176:3.
 type Derived struct {
 	Ch []ChSubstitutionGroup
 }
 
-// ChSubstitutionGroup is generated from the substitution group of element {urn:substitutions}ch declared at substitutions.xsd:53:3.
+// ChSubstitutionGroup is generated from the substitution group of element {urn:substitutions}ch declared at substitutions.xsd:55:3.
 type ChSubstitutionGroup interface {
 	isChSubstitutionGroup()
 }
 
-// ChSubstitutionGroupCh is generated from element {urn:substitutions}ch declared at substitutions.xsd:53:3.
+// ChSubstitutionGroupCh is generated from element {urn:substitutions}ch declared at substitutions.xsd:55:3.
 type ChSubstitutionGroupCh struct {
 	Ch Ch
 }
 
 func (ChSubstitutionGroupCh) isChSubstitutionGroup() {}
 
-// ChSubstitutionGroupCm is generated from element {urn:substitutions}cm declared at substitutions.xsd:54:3.
+// ChSubstitutionGroupCm is generated from element {urn:substitutions}cm declared at substitutions.xsd:56:3.
 type ChSubstitutionGroupCm struct {
 	Cm Cm
 }
 
 func (ChSubstitutionGroupCm) isChSubstitutionGroup() {}
 
-// LoneThen is generated from element {urn:substitutions}loneThen declared at substitutions.xsd:167:3.
+// LoneThen is generated from element {urn:substitutions}loneThen declared at substitutions.xsd:184:3.
 type LoneThen struct {
 	Lone LoneSubstitutionGroup
 	I    int32
 }
 
-// LoneSubstitutionGroup is generated from the substitution group of element {urn:substitutions}lone declared at substitutions.xsd:56:3.
+// LoneSubstitutionGroup is generated from the substitution group of element {urn:substitutions}lone declared at substitutions.xsd:58:3.
 type LoneSubstitutionGroup interface {
 	isLoneSubstitutionGroup()
 }
 
-// LoneOnly is generated from element {urn:substitutions}loneOnly declared at substitutions.xsd:176:3.
+// LoneOnly is generated from element {urn:substitutions}loneOnly declared at substitutions.xsd:193:3.
 type LoneOnly struct {
 	Lone LoneSubstitutionGroup
 }
 
-// LoneSlot is generated from element {urn:substitutions}loneSlot declared at substitutions.xsd:184:3.
+// LoneSlot is generated from element {urn:substitutions}loneSlot declared at substitutions.xsd:201:3.
 type LoneSlot struct {
 	Choice LoneSlotChoice
 }
 
-// LoneSlotChoice is generated from element {urn:substitutions}loneSlot declared at substitutions.xsd:184:3.
+// LoneSlotChoice is generated from element {urn:substitutions}loneSlot declared at substitutions.xsd:201:3.
 type LoneSlotChoice interface {
 	isLoneSlotChoice()
 }
 
-// LoneSlotChoiceLone is generated from element {urn:substitutions}lone declared at substitutions.xsd:56:3.
+// LoneSlotChoiceLone is generated from element {urn:substitutions}lone declared at substitutions.xsd:58:3.
 type LoneSlotChoiceLone struct {
 	Lone LoneSubstitutionGroup
 }
 
 func (LoneSlotChoiceLone) isLoneSlotChoice() {}
 
-// Held is generated from element {urn:substitutions}held declared at substitutions.xsd:194:3.
+// Held is generated from element {urn:substitutions}held declared at substitutions.xsd:211:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element {urn:substitutions}held declared at substitutions.xsd:194:3.
+// HeldSequence is generated from element {urn:substitutions}held declared at substitutions.xsd:211:3.
 type HeldSequence struct {
 	H HSubstitutionGroup
 	I int32
 }
 
-// Picked is generated from element {urn:substitutions}picked declared at substitutions.xsd:203:3.
+// Picked is generated from element {urn:substitutions}picked declared at substitutions.xsd:220:3.
 type Picked struct {
 	Choice []PickedChoice
 }
 
-// PickedChoice is generated from element {urn:substitutions}picked declared at substitutions.xsd:203:3.
+// PickedChoice is generated from element {urn:substitutions}picked declared at substitutions.xsd:220:3.
 type PickedChoice interface {
 	isPickedChoice()
 }
 
-// PickedChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// PickedChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type PickedChoiceH struct {
 	H HSubstitutionGroup
 }
 
 func (PickedChoiceH) isPickedChoice() {}
 
-// PickedChoiceI is generated from element {urn:substitutions}i declared at substitutions.xsd:207:9.
+// PickedChoiceI is generated from element {urn:substitutions}i declared at substitutions.xsd:224:9.
 type PickedChoiceI struct {
 	I int32
 }
 
 func (PickedChoiceI) isPickedChoice() {}
 
-// Runs is generated from element {urn:substitutions}runs declared at substitutions.xsd:212:3.
+// Runs is generated from element {urn:substitutions}runs declared at substitutions.xsd:229:3.
 type Runs struct {
 	Choice []RunsChoice
 }
 
-// RunsChoice is generated from element {urn:substitutions}runs declared at substitutions.xsd:212:3.
+// RunsChoice is generated from element {urn:substitutions}runs declared at substitutions.xsd:229:3.
 type RunsChoice interface {
 	isRunsChoice()
 }
 
-// RunsChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// RunsChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type RunsChoiceH struct {
 	H []HSubstitutionGroup
 }
 
 func (RunsChoiceH) isRunsChoice() {}
 
-// RunsChoiceI is generated from element {urn:substitutions}i declared at substitutions.xsd:216:9.
+// RunsChoiceI is generated from element {urn:substitutions}i declared at substitutions.xsd:233:9.
 type RunsChoiceI struct {
 	I int32
 }
 
 func (RunsChoiceI) isRunsChoice() {}
 
-// Siblings is generated from element {urn:substitutions}siblings declared at substitutions.xsd:221:3.
+// Siblings is generated from element {urn:substitutions}siblings declared at substitutions.xsd:238:3.
 type Siblings struct {
 	Choice []SiblingsChoice
 }
 
-// SiblingsChoice is generated from element {urn:substitutions}siblings declared at substitutions.xsd:221:3.
+// SiblingsChoice is generated from element {urn:substitutions}siblings declared at substitutions.xsd:238:3.
 type SiblingsChoice interface {
 	isSiblingsChoice()
 }
 
-// SiblingsChoiceE1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:68:3.
+// SiblingsChoiceE1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:70:3.
 type SiblingsChoiceE1 struct {
 	E1 E1SubstitutionGroup
 }
 
 func (SiblingsChoiceE1) isSiblingsChoice() {}
 
-// E1SubstitutionGroup is generated from the substitution group of element {urn:substitutions}e1 declared at substitutions.xsd:68:3.
+// E1SubstitutionGroup is generated from the substitution group of element {urn:substitutions}e1 declared at substitutions.xsd:70:3.
 type E1SubstitutionGroup interface {
 	isE1SubstitutionGroup()
 }
 
-// E1SubstitutionGroupE1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:68:3.
+// E1SubstitutionGroupE1 is generated from element {urn:substitutions}e1 declared at substitutions.xsd:70:3.
 type E1SubstitutionGroupE1 struct {
 	E1 E1
 }
 
 func (E1SubstitutionGroupE1) isE1SubstitutionGroup() {}
 
-// E1SubstitutionGroupFoo is generated from element {urn:substitutions}foo declared at substitutions.xsd:69:3.
+// E1SubstitutionGroupFoo is generated from element {urn:substitutions}foo declared at substitutions.xsd:71:3.
 type E1SubstitutionGroupFoo struct {
 	Foo Foo
 }
 
 func (E1SubstitutionGroupFoo) isE1SubstitutionGroup() {}
 
-// SiblingsChoiceFoo is generated from element foo declared at substitutions.xsd:225:9.
+// SiblingsChoiceFoo is generated from element foo declared at substitutions.xsd:242:9.
 type SiblingsChoiceFoo struct {
 	Foo int32
 }
 
 func (SiblingsChoiceFoo) isSiblingsChoice() {}
 
-// Slot is generated from element {urn:substitutions}slot declared at substitutions.xsd:230:3.
+// Slot is generated from element {urn:substitutions}slot declared at substitutions.xsd:247:3.
 type Slot struct {
 	I      int32
 	Choice SlotChoice
 }
 
-// SlotChoice is generated from element {urn:substitutions}slot declared at substitutions.xsd:230:3.
+// SlotChoice is generated from element {urn:substitutions}slot declared at substitutions.xsd:247:3.
 type SlotChoice interface {
 	isSlotChoice()
 }
 
-// SlotChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// SlotChoiceH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type SlotChoiceH struct {
 	H []HSubstitutionGroup
 }
 
 func (SlotChoiceH) isSlotChoice() {}
 
-// SlotChoiceCh is generated from element {urn:substitutions}ch declared at substitutions.xsd:53:3.
+// SlotChoiceCh is generated from element {urn:substitutions}ch declared at substitutions.xsd:55:3.
 type SlotChoiceCh struct {
 	Ch ChSubstitutionGroup
 }
 
 func (SlotChoiceCh) isSlotChoice() {}
 
-// Inner is generated from element {urn:substitutions}inner declared at substitutions.xsd:248:3.
+// Inner is generated from element {urn:substitutions}inner declared at substitutions.xsd:265:3.
 type Inner struct {
 	T ST
 }
 
-// ST is generated from complex type {urn:substitutions}ST declared at substitutions.xsd:242:3.
+// ST is generated from complex type {urn:substitutions}ST declared at substitutions.xsd:259:3.
 type ST struct {
 	H []HSubstitutionGroup
 	I *int32
 }
 
-// InnerChoice is generated from element {urn:substitutions}innerChoice declared at substitutions.xsd:262:3.
+// InnerChoice is generated from element {urn:substitutions}innerChoice declared at substitutions.xsd:279:3.
 type InnerChoice struct {
 	T PT
 }
 
-// PT is generated from complex type {urn:substitutions}PT declared at substitutions.xsd:256:3.
+// PT is generated from complex type {urn:substitutions}PT declared at substitutions.xsd:273:3.
 type PT interface {
 	isPT()
 }
 
-// PTH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// PTH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type PTH struct {
 	H HSubstitutionGroup
 }
 
 func (PTH) isPT() {}
 
-// PTI is generated from element {urn:substitutions}i declared at substitutions.xsd:259:7.
+// PTI is generated from element {urn:substitutions}i declared at substitutions.xsd:276:7.
 type PTI struct {
 	I int32
 }
 
 func (PTI) isPT() {}
 
-// InnerLone is generated from element {urn:substitutions}innerLone declared at substitutions.xsd:275:3.
+// InnerLone is generated from element {urn:substitutions}innerLone declared at substitutions.xsd:292:3.
 type InnerLone struct {
 	T LT
 }
 
-// LT is generated from complex type {urn:substitutions}LT declared at substitutions.xsd:270:3.
+// LT is generated from complex type {urn:substitutions}LT declared at substitutions.xsd:287:3.
 type LT struct {
 	Lone LoneSubstitutionGroup
 }
 
-// Nameless is generated from element {urn:substitutions}nameless declared at substitutions.xsd:283:3.
+// Nameless is generated from element {urn:substitutions}nameless declared at substitutions.xsd:300:3.
 type Nameless struct {
 	Seq   *Seq
 	Pick  Pick
@@ -402,177 +424,201 @@ type Nameless struct {
 	Outer *Outer
 }
 
-// Seq is generated from element {urn:substitutions}seq declared at substitutions.xsd:286:9.
+// Seq is generated from element {urn:substitutions}seq declared at substitutions.xsd:303:9.
 type Seq struct {
 	H []HSubstitutionGroup
 	I *int32
 }
 
-// Pick is generated from element {urn:substitutions}pick declared at substitutions.xsd:294:9.
+// Pick is generated from element {urn:substitutions}pick declared at substitutions.xsd:311:9.
 type Pick interface {
 	isPick()
 }
 
-// PickH is generated from element {urn:substitutions}h declared at substitutions.xsd:23:3.
+// PickH is generated from element {urn:substitutions}h declared at substitutions.xsd:25:3.
 type PickH struct {
 	H HSubstitutionGroup
 }
 
 func (PickH) isPick() {}
 
-// PickI is generated from element {urn:substitutions}i declared at substitutions.xsd:298:15.
+// PickI is generated from element {urn:substitutions}i declared at substitutions.xsd:315:15.
 type PickI struct {
 	I int32
 }
 
 func (PickI) isPick() {}
 
-// Few is generated from element {urn:substitutions}few declared at substitutions.xsd:302:9.
+// Few is generated from element {urn:substitutions}few declared at substitutions.xsd:319:9.
 type Few struct {
 	Sequence []FewSequence
 }
 
-// FewSequence is generated from element {urn:substitutions}few declared at substitutions.xsd:302:9.
+// FewSequence is generated from element {urn:substitutions}few declared at substitutions.xsd:319:9.
 type FewSequence struct {
 	H HSubstitutionGroup
 	I int32
 }
 
-// Outer is generated from element {urn:substitutions}outer declared at substitutions.xsd:310:9.
+// Outer is generated from element {urn:substitutions}outer declared at substitutions.xsd:327:9.
 type Outer struct {
 	In In
 }
 
-// In is generated from element {urn:substitutions}in declared at substitutions.xsd:313:15.
+// In is generated from element {urn:substitutions}in declared at substitutions.xsd:330:15.
 type In struct {
 	H HSubstitutionGroup
 }
 
-// Grouped is generated from element {urn:substitutions}grouped declared at substitutions.xsd:338:3.
+// Grouped is generated from element {urn:substitutions}grouped declared at substitutions.xsd:355:3.
 type Grouped struct {
 	T T
 }
 
-// T is generated from element {urn:substitutions}t declared at substitutions.xsd:329:7.
+// T is generated from element {urn:substitutions}t declared at substitutions.xsd:346:7.
 type T struct {
 	H []HSubstitutionGroup
 }
 
-// Beside is generated from element {urn:substitutions}beside declared at substitutions.xsd:346:3.
+// Beside is generated from element {urn:substitutions}beside declared at substitutions.xsd:363:3.
 type Beside struct {
 	E1  []E1SubstitutionGroup
 	Foo *int32
 }
 
-// Blend is generated from element {urn:substitutions}blend declared at substitutions.xsd:355:3.
+// Blend is generated from element {urn:substitutions}blend declared at substitutions.xsd:372:3.
 type Blend struct {
 	Wide []WideSubstitutionGroup
 }
 
-// WideSubstitutionGroup is generated from the substitution group of element {urn:substitutions}wide declared at substitutions.xsd:58:3.
+// WideSubstitutionGroup is generated from the substitution group of element {urn:substitutions}wide declared at substitutions.xsd:60:3.
 type WideSubstitutionGroup interface {
 	isWideSubstitutionGroup()
 }
 
-// WideSubstitutionGroupWide is generated from element {urn:substitutions}wide declared at substitutions.xsd:58:3.
+// WideSubstitutionGroupWide is generated from element {urn:substitutions}wide declared at substitutions.xsd:60:3.
 type WideSubstitutionGroupWide struct {
 	Wide Wide
 }
 
 func (WideSubstitutionGroupWide) isWideSubstitutionGroup() {}
 
-// WideSubstitutionGroupWl is generated from element {urn:substitutions}wl declared at substitutions.xsd:59:3.
+// WideSubstitutionGroupWl is generated from element {urn:substitutions}wl declared at substitutions.xsd:61:3.
 type WideSubstitutionGroupWl struct {
 	Wl Wl
 }
 
 func (WideSubstitutionGroupWl) isWideSubstitutionGroup() {}
 
-// WideSubstitutionGroupWn is generated from element {urn:substitutions}wn declared at substitutions.xsd:60:3.
+// WideSubstitutionGroupWn is generated from element {urn:substitutions}wn declared at substitutions.xsd:62:3.
 type WideSubstitutionGroupWn struct {
 	Wn Wn
 }
 
 func (WideSubstitutionGroupWn) isWideSubstitutionGroup() {}
 
-// Tops is generated from element {urn:substitutions}tops declared at substitutions.xsd:363:3.
+// Tops is generated from element {urn:substitutions}tops declared at substitutions.xsd:380:3.
 type Tops struct {
 	Top []TopSubstitutionGroup
 }
 
-// TopSubstitutionGroup is generated from the substitution group of element {urn:substitutions}top declared at substitutions.xsd:71:3.
+// TopSubstitutionGroup is generated from the substitution group of element {urn:substitutions}top declared at substitutions.xsd:73:3.
 type TopSubstitutionGroup interface {
 	isTopSubstitutionGroup()
 }
 
-// TopSubstitutionGroupTop is generated from element {urn:substitutions}top declared at substitutions.xsd:71:3.
+// TopSubstitutionGroupTop is generated from element {urn:substitutions}top declared at substitutions.xsd:73:3.
 type TopSubstitutionGroupTop struct {
 	Top Top
 }
 
 func (TopSubstitutionGroupTop) isTopSubstitutionGroup() {}
 
-// TopSubstitutionGroupT1 is generated from element {urn:substitutions}t1 declared at substitutions.xsd:72:3.
+// TopSubstitutionGroupT1 is generated from element {urn:substitutions}t1 declared at substitutions.xsd:74:3.
 type TopSubstitutionGroupT1 struct {
 	T1 T1
 }
 
 func (TopSubstitutionGroupT1) isTopSubstitutionGroup() {}
 
-// TopSubstitutionGroupT2 is generated from element {urn:substitutions}t2 declared at substitutions.xsd:85:3.
+// TopSubstitutionGroupT2 is generated from element {urn:substitutions}t2 declared at substitutions.xsd:87:3.
 type TopSubstitutionGroupT2 struct {
 	T2 T2
 }
 
 func (TopSubstitutionGroupT2) isTopSubstitutionGroup() {}
 
-// Names is generated from element {urn:substitutions}names declared at substitutions.xsd:371:3.
+// Names is generated from element {urn:substitutions}names declared at substitutions.xsd:388:3.
 type Names struct {
 	Qh []QhSubstitutionGroup
 }
 
-// QhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}qh declared at substitutions.xsd:62:3.
+// QhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}qh declared at substitutions.xsd:64:3.
 type QhSubstitutionGroup interface {
 	isQhSubstitutionGroup()
 }
 
-// QhSubstitutionGroupQh is generated from element {urn:substitutions}qh declared at substitutions.xsd:62:3.
+// QhSubstitutionGroupQh is generated from element {urn:substitutions}qh declared at substitutions.xsd:64:3.
 type QhSubstitutionGroupQh struct {
 	Qh Qh
 }
 
 func (QhSubstitutionGroupQh) isQhSubstitutionGroup() {}
 
-// QhSubstitutionGroupQm is generated from element {urn:substitutions}qm declared at substitutions.xsd:63:3.
+// QhSubstitutionGroupQm is generated from element {urn:substitutions}qm declared at substitutions.xsd:65:3.
 type QhSubstitutionGroupQm struct {
 	Qm Qm
 }
 
 func (QhSubstitutionGroupQm) isQhSubstitutionGroup() {}
 
-// Entity is generated from element {urn:substitutions}entity declared at substitutions.xsd:379:3.
+// Entity is generated from element {urn:substitutions}entity declared at substitutions.xsd:396:3.
 type Entity struct {
 	Eh []EhSubstitutionGroup
 }
 
-// EhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}eh declared at substitutions.xsd:65:3.
+// EhSubstitutionGroup is generated from the substitution group of element {urn:substitutions}eh declared at substitutions.xsd:67:3.
 type EhSubstitutionGroup interface {
 	isEhSubstitutionGroup()
 }
 
-// EhSubstitutionGroupEh is generated from element {urn:substitutions}eh declared at substitutions.xsd:65:3.
+// EhSubstitutionGroupEh is generated from element {urn:substitutions}eh declared at substitutions.xsd:67:3.
 type EhSubstitutionGroupEh struct {
 	Eh Eh
 }
 
 func (EhSubstitutionGroupEh) isEhSubstitutionGroup() {}
 
-// EhSubstitutionGroupEm is generated from element {urn:substitutions}em declared at substitutions.xsd:66:3.
+// EhSubstitutionGroupEm is generated from element {urn:substitutions}em declared at substitutions.xsd:68:3.
 type EhSubstitutionGroupEm struct {
 	Em Em
 }
 
 func (EhSubstitutionGroupEm) isEhSubstitutionGroup() {}
+
+// Sealed is generated from element {urn:substitutions}sealed declared at substitutions.xsd:404:3.
+type Sealed struct {
+	SealedHead []SealedHeadSubstitutionGroup
+}
+
+// SealedHeadSubstitutionGroup is generated from the substitution group of element {urn:substitutions}sealedHead declared at substitutions.xsd:101:3.
+type SealedHeadSubstitutionGroup interface {
+	isSealedHeadSubstitutionGroup()
+}
+
+// SealedHeadSubstitutionGroupSc is generated from element {urn:substitutions}sc declared at substitutions.xsd:102:3.
+type SealedHeadSubstitutionGroupSc struct {
+	Sc Sc
+}
+
+func (SealedHeadSubstitutionGroupSc) isSealedHeadSubstitutionGroup() {}
+
+// SealedHeadSubstitutionGroupSu is generated from element {urn:substitutions}su declared at substitutions.xsd:110:3.
+type SealedHeadSubstitutionGroupSu struct {
+	Su Su
+}
+
+func (SealedHeadSubstitutionGroupSu) isSealedHeadSubstitutionGroup() {}
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
@@ -613,3 +659,18 @@ type QName struct {
 	Space string
 	Local string
 }
+
+// SuUnion is generated from simple type (anonymous) declared at substitutions.xsd:111:5.
+type SuUnion interface {
+	isSuUnion()
+}
+
+// SuUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type SuUnionInt int32
+
+func (SuUnionInt) isSuUnion() {}
+
+// SuUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type SuUnionBoolean bool
+
+func (SuUnionBoolean) isSuUnion() {}
