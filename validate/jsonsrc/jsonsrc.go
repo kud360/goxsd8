@@ -3806,14 +3806,35 @@ func (w *walker) end(root *element) error {
 	if key, ok := tok.(string); ok {
 		return w.declinef(loc, "the top-level object has a second member %q; its one member names the validation root", key)
 	}
-	_, _, content, err := w.read()
+	tok, loc, content, err := w.read()
 	if errors.Is(err, io.EOF) {
 		return nil
 	}
 	if e := (*Error)(nil); errors.As(err, &e) && e.class == ReadFault {
 		return err
 	}
+	if err == nil && w.faultAfter(tok) {
+		return readFault(loc, w.pos.fault)
+	}
 	return malformed(content, "content follows the top-level object", nil)
+}
+
+// faultAfter reports whether the reader faulted before the byte that decides
+// tok, the token walker.read just returned from past the top-level object's
+// close. As [Validate]'s doc states, a delimiter's own byte decides it, so no
+// fault can precede that byte, and the byte after it decides any other token.
+// Whether json.Decoder reads that byte before returning the token, and so
+// answers the fault itself, differs between Go releases (#4872), so faultAfter
+// has More read on to it. More also reads past white space, and a Read can
+// return bytes with its error, so the fault came first only where no byte past
+// the token was read.
+func (w *walker) faultAfter(tok json.Token) bool {
+	if _, delim := tok.(json.Delim); delim {
+		return false
+	}
+	past := w.dec.InputOffset()
+	w.dec.More()
+	return w.pos.fault != nil && w.pos.base+int64(len(w.pos.pending)) == past
 }
 
 // unexpectedEOF turns the io.EOF token reports at the end of the input into
