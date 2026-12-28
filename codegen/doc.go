@@ -1213,7 +1213,7 @@
 //     sequence's or an all's particles counted after "# Particles" splices
 //     each particle of it whose term is a sequence, or, in an all, an all,
 //     holding any number of particles, at any depth, its own particles then in
-//     its place, and, for the declaration's own type whose content particle is
+//     its place, and, for any type, nested or not, whose content particle is
 //     spliced, each particle of it whose term is a choice holding one or more
 //     particles, occurring exactly once and not flattened, counted as its own
 //     particles, each a choice's particle, and, in any choice so read but a
@@ -1491,8 +1491,8 @@
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
 // is no choice, no wildcard wrapper and not xs:anyType itself, its content sequence or all, spliced
-// ("# Particles") or not, but not flattened, holds no nested choice, the content of each nested
-// type among its particles, at either level, is empty, simple or a sequence not flattened, never a
+// ("# Particles") or not, but not flattened, holds no nested choice, nor does that of a nested type
+// among its particles, at either level, which is empty, simple or a sequence not flattened, never a
 // choice, neither it nor any of theirs holds an <element ref> to a head whose field "Substitution
 // groups" makes a sealed interface, whether or not a path reaches it, and it holds no element of
 // xs:anyType itself, as a particle of its own or of a nested type, nor has it or a nested type an
