@@ -1354,40 +1354,40 @@
 // match or one whose child the wildcard holds raw: one whose expanded name the wildcard admits,
 // which governs an element the xs:anyType paragraph above holds raw, and whose type is validly
 // substitutable for the locally declared type as a match's is (cvc-complex-type clause 5). A child
-// naming such a declaration is held raw where it meets the conditions on attributes the next
-// sentence states, and is undecided otherwise, and one naming any other declaration, that of another
-// complex type among them, or naming none, is undecided, whether codec.Decode decodes it or charges
-// it. Of a lax wildcard on a type whose {base type definition} is xs:anyType, a child naming no
-// top-level declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva)
-// and held raw where the wildcard admits its expanded name and, xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
-// names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
-// conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
-// Of such a wildcard, a child naming a top-level declaration that is no match is held raw on those
-// conditions where the xs:anyType paragraph above holds an element that declaration governs, and is
-// undecided otherwise. Of a skip wildcard, which has no match, a child the wildcard admits is not
-// assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its attributes and xsi:type
-// included (key-governing-type-elem clause 5), and is held raw, and any other is undecided. The
-// answer to whether a wildcard admits a name is fixed at generation time:
-// xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
-// whether the name is no {disallowed names} member and its namespace name is one the {namespace
-// constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
-// type it imports from an earlier target, the declaration's own, a choice's, a flattened particle's
-// or a substitution group's branch struct, a nested type or the type of the top-level declaration an
-// <element ref> names or of a member, as the DecodeN of xs:anyType itself, of a wildcard wrapper, of
-// a type the {attribute wildcard} paragraph below admits one on, or of a type holding a wildcard
-// alternative, an {open content} or an element of xs:anyType itself does: the earlier target's
-// package declares those structs, and holds the DecodeN of each such declaration it declares. Nor
-// does it hold one that fills such an imported type with a Nillable, which that package's own alone
-// is, as the DecodeN of an imported nillable declaration, or of a type with a nillable particle,
-// neither of xs:anyType itself, does, or with a MixedChild ("# Complex types"), which each package
-// declares for itself, as the DecodeN of an imported type of mixed content, or of a type with a
-// child of one, does; a wildcard's match, held raw, fills none. Nor does it hold a DecodeN, or the
-// unexported function a simple type's calls, that fills such an imported type with a
-// PrecisionDecimal, whose sealed interface the arms of its own implement no more than they do
-// another package's: one whose declaration's type, or the type of a match of whose wildcard wrapper,
-// wildcard alternative or {open content}, names, through any number of the package's declarations,
-// an imported type that so names PrecisionDecimal.
+// naming a declaration of the second kind is held raw where it meets the conditions on attributes
+// the next sentence states, and is undecided otherwise, and one naming a declaration of neither
+// kind, one of another complex type included, or naming none, is undecided, whether codec.Decode
+// decodes it or charges it. Of a lax wildcard on a type whose {base type definition} is xs:anyType,
+// a child naming no top-level declaration is laxly assessed against xs:anyType (cvc-assess-elt
+// clause 3.3, key-lva) and held raw where the wildcard admits its expanded name and,
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level
+// attribute declaration names, xsi:nil among them (cvc-assess-attr), no xsi:type
+// (key-governing-type-elem clause 8) and, conservatively, no other attribute in the XML Schema
+// Instance namespace, and undecided otherwise. Of such a wildcard, a child naming a top-level
+// declaration that is no match is held raw on those conditions where the xs:anyType paragraph above
+// holds an element that declaration governs, and is undecided otherwise. Of a skip wildcard, which
+// has no match, a child the wildcard admits is not assessed (cvc-assess-elt clause 2,
+// key-governing-ed clause 4.1), its attributes and xsi:type included (key-governing-type-elem clause
+// 5), and is held raw, and any other is undecided. The answer to whether a wildcard admits a name is
+// fixed at generation time: xsd.Schema.ContentMatcher's for a name a top-level element declaration
+// has, and, for any other, whether the name is no {disallowed names} member and its namespace name
+// is one the {namespace constraint} allows. A package holds no DecodeN that fills a value of a
+// raw-content struct into a type it imports from an earlier target, the declaration's own, a
+// choice's, a flattened particle's or a substitution group's branch struct, a nested type or the
+// type of the top-level declaration an <element ref> names or of a member, as the DecodeN of
+// xs:anyType itself, of a wildcard wrapper, of a type the {attribute wildcard} paragraph below
+// admits one on, or of a type holding a wildcard alternative, an {open content} or an element of
+// xs:anyType itself does: the earlier target's package declares those structs, and holds the DecodeN
+// of each such declaration it declares. Nor does it hold one that fills such an imported type with a
+// Nillable, which that package's own alone is, as the DecodeN of an imported nillable declaration,
+// or of a type with a nillable particle, neither of xs:anyType itself, does, or with a MixedChild
+// ("# Complex types"), which each package declares for itself, as the DecodeN of an imported type of
+// mixed content, or of a type with a child of one, does; a wildcard's match, held raw, fills none.
+// Nor does it hold a DecodeN, or the unexported function a simple type's calls, that fills such an
+// imported type with a PrecisionDecimal, whose sealed interface the arms of its own implement no
+// more than they do another package's: one whose declaration's type, or the type of a match of whose
+// wildcard wrapper, wildcard alternative or {open content}, names, through any number of the
+// package's declarations, an imported type that so names PrecisionDecimal.
 //
 // A wildcard alternative is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a choice that is the whole content of the
