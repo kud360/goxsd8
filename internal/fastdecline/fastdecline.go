@@ -23,6 +23,7 @@ const (
 	UniqueSubstitutionSum
 	UniqueNestedChoiceType
 	UniqueNestedFlattenedType
+	UniqueNestedTypeSlot
 	UniqueNestedChoice
 	UniqueChoice
 	UniqueFlattened
@@ -118,7 +119,7 @@ const (
 	AlternativeNoMatch
 	OpenContentNoMatch
 	NestedContentAll
-	NestedContentChoice
+	NestedHeldChoice
 	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
@@ -239,6 +240,7 @@ var labels = [...]string{
 	UniqueSubstitutionSum:        "site: an <element ref> to a substitution sum",
 	UniqueNestedChoiceType:       "site: a nested type's choice content",
 	UniqueNestedFlattenedType:    "site: a nested type's flattened content",
+	UniqueNestedTypeSlot:         "site: a nested type's nested choice",
 	UniqueNestedChoice:           "site: a content sequence's nested choice",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueFlattened:              "site: a flattened content",
@@ -334,7 +336,7 @@ var labels = [...]string{
 	AlternativeNoMatch:           "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
 	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
-	NestedContentChoice:          "nestedChildOf: a content sequence's nested choice",
+	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
 	NestedParticleComplex:        "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
