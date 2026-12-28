@@ -1351,14 +1351,19 @@
 // Of a strict wildcard, and of a lax one on a type whose {base type definition} is not xs:anyType,
 // where a base's element declaration can give a child no top-level declaration names a locally
 // declared type (key-governing-type-elem clauses 6 and 7, #2081), at least one declaration must be a
-// match, and a child naming one that is no match, a complex type's among them, or naming none, is
-// undecided, whether codec.Decode decodes it or charges it. Of a lax wildcard on a type whose {base
-// type definition} is xs:anyType, a child naming no top-level declaration is laxly assessed against
-// xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held raw where the wildcard admits its
-// expanded name and, xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it carries no
-// attribute a top-level attribute declaration names, xsi:nil among them (cvc-assess-attr), no
-// xsi:type (key-governing-type-elem clause 8) and, conservatively, no other attribute in the XML
-// Schema Instance namespace, and undecided otherwise. Of such a wildcard, a child naming a top-level
+// match or one whose child the wildcard holds raw: one whose expanded name the wildcard admits,
+// which governs an element the xs:anyType paragraph above holds raw, and whose type is validly
+// substitutable for the locally declared type as a match's is (cvc-complex-type clause 5). A child
+// naming a declaration of the second kind is held raw where it meets the conditions on attributes
+// the next sentence states, and is undecided otherwise, and one naming a declaration of neither
+// kind, one of another complex type included, or naming none, is undecided, whether codec.Decode
+// decodes it or charges it. Of a lax wildcard on a type whose {base type definition} is xs:anyType,
+// a child naming no top-level declaration is laxly assessed against xs:anyType (cvc-assess-elt
+// clause 3.3, key-lva) and held raw where the wildcard admits its expanded name and,
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level
+// attribute declaration names, xsi:nil among them (cvc-assess-attr), no xsi:type
+// (key-governing-type-elem clause 8) and, conservatively, no other attribute in the XML Schema
+// Instance namespace, and undecided otherwise. Of such a wildcard, a child naming a top-level
 // declaration that is no match is held raw on those conditions where the xs:anyType paragraph above
 // holds an element that declaration governs, and is undecided otherwise. Of a skip wildcard, which
 // has no match, a child the wildcard admits is not assessed (cvc-assess-elt clause 2,
@@ -1397,35 +1402,37 @@
 // wildcard's, which no element particle then takes, is undecided, and so, conservatively, is any the
 // wildcard takes naming an {abstract} declaration of the substitution group of a head that a particle
 // refers to. It decides the child as a wildcard wrapper on the same type, of a wildcard of the same
-// {process contents}, does, its matches those stated above and at least one of them needed where such
-// a wrapper needs one, but for one difference: a child held raw may hold elements, at any depth: of a
-// lax wildcard, it is held, or left undecided, as the xs:anyType paragraph above holds an element of
-// xs:anyType itself, and of a skip wildcard, each element in it is unassessed as it is (cvc-assess-elt
-// clause 2) and held whatever its expanded name and attributes. The alternative's field holds the
-// child raw, as codec.Decode holds a wildcard's child, which "# xs:anyType" states.
+// {process contents}, does, its matches and the declarations whose child it holds raw those stated
+// above and at least one of either needed where such a wrapper needs one, but for one difference: a
+// child held raw may hold elements, at any depth: of a strict or a lax wildcard, it is held, or left
+// undecided, as the xs:anyType paragraph above holds an element of xs:anyType itself, and of a skip
+// wildcard, each element in it is unassessed as it is (cvc-assess-elt clause 2) and held whatever its
+// expanded name and attributes. The alternative's field holds the child raw, as codec.Decode holds a
+// wildcard's child, which "# xs:anyType" states.
 //
 // An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at either
 // level, whose content particle's term is a sequence or, of the declaration's own type, an all,
 // holding one or more particles, only where that particle is spliced ("# Particles"), and, of a
-// strict {wildcard}, only where it has a match, a child naming none being undecided. The {wildcard}
-// decides a child as a wildcard alternative's of the same {process contents} does, its matches
-// chosen as those are, but for a lax one: it holds a child it has no match for raw, on that
-// paragraph's conditions, whatever the type's {base type definition}, and leaves undecided one that
-// has a locally declared type, xsd.Schema.LocallyDeclaredElementType answering true for its
-// expanded name within the type, and names no match, since that type, which a match's is validly
-// substitutable for, governs it (key-governing-ed clause 4.3). A child goes to the {open content}
-// where no particle takes it at its place (cvc-complex-content clauses 2.3 and 3.3) and, of {mode}
-// suffix, wherever a child before it did (clause 2.1), and joins no particle's count, so that each
-// particle's {min occurs} is tested of the others alone (clauses 2.2 and 3.2). Undecided are a
-// child a particle takes there whose start tag carries an attribute its type does not admit; one
-// the {wildcard} does not admit (clauses 2.4 and 3.4); one naming an {abstract} declaration of a
-// particle's substitution group, whether or not that particle takes it; and, conservatively, one
-// naming a particle's declaration where xsd.Matcher.Next, given 16 children of that name, alone or
-// behind one child of each name a particle admits, in order, attributes none to the {open content},
-// and any document holding, of a sequence, a child that names a particle while a particle before it,
-// or the alternative a nested choice before it holds, has one or more children but fewer than its
-// {min occurs}, where that is above 1, or, being a model group, none of a particle it requires, and
-// every particle between the two is emptiable.
+// strict {wildcard}, only where it has a match or a declaration whose child it holds raw, a child
+// naming neither being undecided. The {wildcard} decides a child as a wildcard alternative's of the
+// same {process contents} does, its matches chosen as those are, but for a lax one: it holds a
+// child it has no match for raw, on that paragraph's conditions, whatever the type's {base type
+// definition}, and leaves undecided one that has a locally declared type,
+// xsd.Schema.LocallyDeclaredElementType answering true for its expanded name within the type, and
+// names no match, since that type, which a match's is validly substitutable for, governs it
+// (key-governing-ed clause 4.3). A child goes to the {open content} where no particle takes it at
+// its place (cvc-complex-content clauses 2.3 and 3.3) and, of {mode} suffix, wherever a child
+// before it did (clause 2.1), and joins no particle's count, so that each particle's {min occurs}
+// is tested of the others alone (clauses 2.2 and 3.2). Undecided are a child a particle takes there
+// whose start tag carries an attribute its type does not admit; one the {wildcard} does not admit
+// (clauses 2.4 and 3.4); one naming an {abstract} declaration of a particle's substitution group,
+// whether or not that particle takes it; and, conservatively, one naming a particle's declaration
+// where xsd.Matcher.Next, given 16 children of that name, alone or behind one child of each name a
+// particle admits, in order, attributes none to the {open content}, and any document holding, of a
+// sequence, a child that names a particle while a particle before it, or the alternative a nested
+// choice before it holds, has one or more children but fewer than its {min occurs}, where that is
+// above 1, or, being a model group, none of a particle it requires, and every particle between the
+// two is emptiable.
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type

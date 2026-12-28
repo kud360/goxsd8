@@ -70,6 +70,10 @@ var outRows = []documentRow{
 	// An xs:dateTimeStamp match, its endOfDayFrag carried into the next
 	// day, which decodeStamp narrows from xs:dateTime's struct.
 	{`<out><stamp> 1999-12-31T24:00:00Z </stamp></out>`, ""},
+	// A child naming free, of xs:anyType, its governing declaration
+	// (key-governing-ed clause 3), held raw though no match: dropping
+	// DecodeOut's raw case leaves it undecided.
+	{`<out><free>t</free></out>`, ""},
 	// No child (cvc-accept clause 1.1, under cvc-complex-content): dropping
 	// the match == -1 test after the loop decides it.
 	{`<out/>`, "cvc-complex-content"},
@@ -102,15 +106,8 @@ var outRows = []documentRow{
 	{`<out` + xsiBinding + `><before xsi:nil="true"/></out>`, "cvc-elt"},
 }
 
-// outHeld are out's documents codec.Decode decodes and DecodeOut leaves
-// undecided: a child naming free, which a strict wildcard's DecodeN does
-// not follow as a lax one's on xs:anyType does, a scope pin and no spec
-// rule (cvc-assess-elt clause 1 assesses a declared child strictly under
-// either).
-var outHeld = []string{`<out><free>t</free></out>`}
-
 // outValid and outInvalid are outRows' valid and invalid documents.
-const outValid, outInvalid = 9, 13
+const outValid, outInvalid = 10, 13
 
 // pickyRows are picky's documents, whose wildcard's {disallowed names} holds
 // before, so that its matches are after, nums, stamp, id and ids.
@@ -382,7 +379,7 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 // entries are the fifteen entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
-	entryOf("out", DecodeOut, outRows, outValid, outInvalid, outHeld...),
+	entryOf("out", DecodeOut, outRows, outValid, outInvalid),
 	entryOf("picky", DecodePicky, pickyRows, pickyValid, pickyInvalid),
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),

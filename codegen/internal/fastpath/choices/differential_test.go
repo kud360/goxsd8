@@ -503,6 +503,8 @@ var strictanyRows = []contentRow{
 	{`<num>1</num>`, ""},
 	{`<txt/>`, ""},
 	{`<nid>x</nid>`, ""},
+	// loose, of xs:anyType itself, which governs the child held raw.
+	{`<loose>t</loose>`, ""},
 	// A child naming no declaration, invalid under strict (sic-e-outcome,
 	// §3.3.5.1 clause 1.1.3): holding a strict wildcard's child raw as a lax
 	// one's decides it.
@@ -510,10 +512,6 @@ var strictanyRows = []contentRow{
 	{`<num>x</num>`, "cvc-type"},
 	{`<cpx/>`, "cvc-complex-content"},
 }
-
-// strictanyHeld are strictany's contents codec.Decode decodes and
-// DecodeStrictany leaves undecided: loose, which a lax wildcard's hold follows.
-var strictanyHeld = []string{`<loose>t</loose>`}
 
 // shadowRows are shadow's contents, txt, of xs:int | a, of xs:int | any number
 // of lax wildcard children, beside the top-level txt, of xs:string.
@@ -810,7 +808,7 @@ var entries = []entry{
 	wildOf("anylast", DecodeAnylast, []codec.Option{codec.WithBranches[Anylast](AnylastA{}, AnylastAny{})}, anylastRows, 4, 2),
 	wildOf("anymany", DecodeAnymany, []codec.Option{codec.WithBranches[AnymanyChoice](AnymanyChoiceA{}, AnymanyChoiceAny{})}, anymanyRows, 2, 3),
 	wildOf("anyrun", DecodeAnyrun, []codec.Option{codec.WithBranches[Anyrun](AnyrunA{}, AnyrunAny{})}, anyrunRows, 3, 2, anyrunHeld...),
-	wildOf("strictany", DecodeStrictany, []codec.Option{codec.WithBranches[Strictany](StrictanyA{}, StrictanyAny{})}, strictanyRows, 4, 3, strictanyHeld...),
+	wildOf("strictany", DecodeStrictany, []codec.Option{codec.WithBranches[Strictany](StrictanyA{}, StrictanyAny{})}, strictanyRows, 5, 3),
 	wildOf("shadow", DecodeShadow, []codec.Option{codec.WithBranches[Shadow](ShadowTxt{}, ShadowA{}, ShadowAny{})}, shadowRows, 2, 1, shadowHeld...),
 	wildOf("unshadow", DecodeUnshadow, []codec.Option{codec.WithBranches[Unshadow](UnshadowAny{})}, unshadowRows, 1, 2, unshadowHeld...),
 	wildOf("sibany", DecodeSibany, []codec.Option{codec.WithBranches[Sibany](SibanyA{}, SibanyAny{})}, sibanyRows, 2, 1),

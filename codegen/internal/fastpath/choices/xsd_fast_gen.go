@@ -2346,9 +2346,9 @@ func DecodeStrictany(data []byte) (Strictany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "strictany"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "loose"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 1
-				s, ok := decodeStrictanyAny(r, n, self)
+				s, ok := decodeAnyfirstAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2519,9 +2519,9 @@ func DecodeUnshadow(data []byte) (Unshadow, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "unshadow"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "loose"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
-				s, ok := decodeUnshadowAny(r, n, self)
+				s, ok := decodeShadowAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4675,105 +4675,6 @@ func decodeAnymanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, b
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
-// decodeStrictanyAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero AnyElement, for a child it does not decide,
-// its caller then reading r no further.
-func decodeStrictanyAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
-	var zero AnyElement
-	switch [2]string{n.Name().Space(), n.Name().Local()} {
-	case [2]string{"urn:choices", "pickA"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodePickA(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "num"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeNum(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "txt"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeTxt(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "nid"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		s, err := decodeNid(content)
-		if err != nil {
-			return zero, false
-		}
-		if !parent.bind(string(s)) {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "nids"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		s, err := decodeNids(content)
-		if err != nil {
-			return zero, false
-		}
-		for _, item := range s {
-			if !parent.bind(item) {
-				return zero, false
-			}
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "sh"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeSh(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "sm"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeSm(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	}
-	return zero, false
-}
-
 // decodeShadowAny decodes, from the start tag n the Reader r has just read
 // through its end tag, a child a choice's wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -4864,94 +4765,6 @@ func decodeShadowAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElemen
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
-}
-
-// decodeUnshadowAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero AnyElement, for a child it does not decide,
-// its caller then reading r no further.
-func decodeUnshadowAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
-	var zero AnyElement
-	switch [2]string{n.Name().Space(), n.Name().Local()} {
-	case [2]string{"urn:choices", "pickA"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodePickA(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "num"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeNum(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "nid"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		s, err := decodeNid(content)
-		if err != nil {
-			return zero, false
-		}
-		if !parent.bind(string(s)) {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "nids"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		s, err := decodeNids(content)
-		if err != nil {
-			return zero, false
-		}
-		for _, item := range s {
-			if !parent.bind(item) {
-				return zero, false
-			}
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "sh"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeSh(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:choices", "sm"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeSm(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	}
-	return zero, false
 }
 
 // decodeWildOpen decodes, from the start tag n the Reader r has just read

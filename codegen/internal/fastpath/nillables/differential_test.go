@@ -165,10 +165,12 @@ var pickRows = []row{
 	{``, `<b xsi:nil="false">x</b>`, "cvc-elt"},
 }
 
-// wrapRows are wrap's, a strict wildcard's one child, whose match nillable, a nillable
-// declaration, is held raw and never as a Nillable.
+// wrapRows are wrap's, a strict wildcard's one child: its match nillable and
+// member, of xs:anyType itself, each a nillable declaration, held raw and never
+// as a Nillable.
 var wrapRows = []row{
 	{``, `<nillable>5</nillable>`, ""},
+	{``, `<member>y</member>`, ""},
 	{`xsi:nil="true"`, ``, ""},
 	{`xsi:nil="true"`, `<nillable>5</nillable>`, "cvc-elt"},
 	{``, `<nillable>x</nillable>`, "cvc-type"},
@@ -547,10 +549,11 @@ var sumRows = []row{
 
 // undecidedValid are the documents of rows whose codec outcome is "" that an entry
 // leaves undecided, as package codegen's doc states: xsi:nil on an element of
-// xs:anyType itself and on a wildcard's match.
+// xs:anyType itself, a particle's or a wildcard's child, and on a wildcard's
+// match.
 var undecidedValid = map[string][]row{
 	"fields": {{``, `<req>1</req><any xsi:nil="true"/>`, ""}, {``, `<req>1</req><any xsi:nil="false"/>`, ""}},
-	"wrap":   {{``, `<nillable xsi:nil="true"/>`, ""}, {``, `<nillable xsi:nil="false">5</nillable>`, ""}},
+	"wrap":   {{``, `<nillable xsi:nil="true"/>`, ""}, {``, `<nillable xsi:nil="false">5</nillable>`, ""}, {``, `<member xsi:nil="true"/>`, ""}},
 	"head":   {{``, `<member xsi:nil="true"/>`, ""}},
 	"member": {{`xsi:nil="true"`, ``, ""}, {`xsi:nil="false"`, ``, ""}},
 	"sum":    {{``, `<member xsi:nil="true"/>`, ""}, {``, `<member xsi:nil="false"/>`, ""}},

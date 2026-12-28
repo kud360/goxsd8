@@ -942,7 +942,8 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child and the number of
+	// matches for a child held raw.
 	match := -1
 	var content []byte
 	for {
@@ -975,6 +976,18 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:nillables", "listed"):
 				match = 1
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"urn:nillables", "head"}, {"urn:nillables", "member"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+					return zero, errUndecided
+				}
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:nillables", "gid"}, {"urn:nillables", "gref"}}, name) {
+						return zero, errUndecided
+					}
+				}
+				match = 2
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -1002,6 +1015,8 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 				if _, err := decodeListed(content); err != nil {
 					return zero, errUndecided
 				}
+				v.Any.Content.Text = string(content)
+			case 2:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -5492,7 +5507,11 @@ func decodeWildAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool
 		v.Content.Text = string(content)
 		return v, true
 	}
-	return zero, false
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
 // decodeWild decodes, from the start tag n the Reader r has just read through
@@ -5521,7 +5540,7 @@ func decodeWild(r *xmltree.Reader, n *xmltree.StartElement) (Wild, bool) {
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "w"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "listed"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "listed"}, {"urn:nillables", "head"}, {"urn:nillables", "member"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 1
 				s, ok := decodeWildAny(r, n)
 				if !ok {
