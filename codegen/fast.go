@@ -157,9 +157,9 @@ const assertionsRuleSource = `
 const ruleAssertionsValid xsderr.Rule = "cvc-assertions-valid"
 `
 
-// integerOfSource is the reading an assertion stage's integer condition makes
-// of a constant and, in an integer chain, of the lexical, and a scaleLimit's
-// stage of its limit.
+// integerOfSource is the reading an integer condition, an assertion stage's
+// or a type's assertion's, makes of a constant and, in an integer chain, of
+// the lexical, and a scaleLimit's stage of its limit.
 const integerOfSource = `
 // integerOf returns the integer lexical spells, however many digits it has:
 // lexical is an optional sign and decimal digits, as each caller holds, so
@@ -3726,10 +3726,111 @@ const (
 
 // attributeSet is what a decode function of an element of a complex type tests
 // its attributes against but for the type's {attribute wildcard}: uses, the
-// type's {attribute uses} in that order, nil where it has none. Only
-// attributeUsesOf constructs one that is not empty.
+// type's {attribute uses} in that order, nil where it has none; and assertions,
+// its {assertions}, inherited ones included, in that order, nil where it has
+// none, whose conditions each name one of uses. Only attributeUsesOf constructs
+// one that is not empty.
 type attributeSet struct {
-	uses []attributeUse
+	uses       []attributeUse
+	assertions []typeAssertion
+}
+
+// typeAssertion is one member of a complex type's {assertions}: test, its
+// {test}, and conditions, never empty, what xpath.AssertionTest.Conditions reads
+// it as.
+type typeAssertion struct {
+	test       xsd.XPathExpression
+	conditions []xpath.AssertionCondition
+}
+
+// use returns the attributeUse of s of the expanded name name, which a condition
+// of s.assertions names: CompileAssertionTest compiles no {test} naming an
+// attribute attributeUsesOf's lookup answers no use for.
+func (s attributeSet) use(name xsd.QName) attributeUse {
+	i := slices.IndexFunc(s.uses, func(u attributeUse) bool { return u.name == name })
+	return s.uses[i]
+}
+
+// integral reports whether assertionSource of s calls integerOf.
+func (s attributeSet) integral() bool {
+	return s.tests(func(form xpath.AssertionForm) bool {
+		_, isInteger := form.(xpath.AttributeInteger)
+		return isInteger
+	})
+}
+
+// pairsSized reports whether assertionSource of s converts a sized integer to a
+// big.Int where it may call no integerOf: whether an xpath.AttributePair names a
+// use of such a type.
+func (s attributeSet) pairsSized() bool {
+	return s.tests(func(form xpath.AssertionForm) bool {
+		pair, isPair := form.(xpath.AttributePair)
+		return isPair && (s.use(pair.Left()).sized() || s.use(pair.Right()).sized())
+	})
+}
+
+// tests reports whether is holds of the form of a condition of s's assertions.
+func (s attributeSet) tests(is func(xpath.AssertionForm) bool) bool {
+	return slices.ContainsFunc(s.assertions, func(a typeAssertion) bool {
+		return slices.ContainsFunc(a.conditions, func(c xpath.AssertionCondition) bool { return is(c.Form()) })
+	})
+}
+
+// assertionSource renders, for each of s's assertions in order, the statement
+// that returns undecided where its {test} is not true (cvc-complex-type clause
+// 6, cvc-assertion), over the fields of the variable v s's uses are set in: ""
+// for one whose conditions, each testing the presence of a use that is not
+// optional, hold of every such v.
+func (s attributeSet) assertionSource(undecided string) string {
+	var b strings.Builder
+	for _, a := range s.assertions {
+		var holds []string
+		for _, c := range a.conditions {
+			for _, test := range s.conjuncts(c) {
+				if !slices.Contains(holds, test) {
+					holds = append(holds, test)
+				}
+			}
+		}
+		if len(holds) > 0 {
+			fmt.Fprintf(&b, "\t\t\t\t// The {test} is %q (cvc-assertion).\n\t\t\t\tif !(%s) {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n", a.test.Expression(), conjunction(holds), undecided)
+		}
+	}
+	return b.String()
+}
+
+// conjuncts renders c as Go boolean expressions every one of which must hold:
+// the test that each optional use c's form names is present, one that is not
+// optional being so in every v, then the comparison the form makes; or, where c
+// is negated, the one expression that not all of those hold, true over an
+// absent attribute. xpath.AssertionForm is a sealed sum, so the switch is STYLE
+// T2's exception.
+func (s attributeSet) conjuncts(c xpath.AssertionCondition) []string {
+	var tests []string
+	present := func(u attributeUse) {
+		// A pair may name one attribute twice, and go vet reports a repeated
+		// operand of &&, here and in assertionSource.
+		if test := "v." + u.field + " != nil"; u.optional() && !slices.Contains(tests, test) {
+			tests = append(tests, test)
+		}
+	}
+	switch form := c.Form().(type) {
+	case xpath.AttributePresence:
+		present(s.use(form.Name()))
+	case xpath.AttributeInteger:
+		u := s.use(form.Name())
+		present(u)
+		tests = append(tests, integerCondition(form.Of(), u.integer()))
+	case xpath.AttributePair:
+		left, right := s.use(form.Left()), s.use(form.Right())
+		present(left)
+		present(right)
+		tests = append(tests, fmt.Sprintf("%s.Cmp(%s) %s 0", left.integer(), right.integer(), form.Comparator()))
+	}
+	if c.Negated() {
+		return []string{"!(" + conjunction(tests) + ")"}
+	}
+	return tests
 }
 
 // attributeUse is one of an elementOnly's, a choiceContent's, a
@@ -3832,6 +3933,32 @@ func (u attributeUse) leaf() *leafStages {
 func (u attributeUse) pointed() bool {
 	ls := u.leaf()
 	return u.optional() && ls != nil && ls.leaf.datatypeStruct()
+}
+
+// sized reports whether u, whose type is or derives from xs:integer, is of a
+// sized Go integer and not of big.Int, the one other Go type goshape.AtomicType
+// gives such a type.
+func (u attributeUse) sized() bool { return u.leaf().leaf.target != reflect.TypeFor[big.Int]() }
+
+// integer renders the value of u, as sized reads it, in its field of the
+// variable v, a non-nil one where u is optional, as a Go expression of type
+// *big.Int.
+func (u attributeUse) integer() string {
+	field := "v." + u.field
+	switch {
+	case !u.sized() && u.optional():
+		return field
+	case !u.sized():
+		return "(&" + field + ")"
+	case u.optional():
+		field = "*" + field
+	}
+	switch u.leaf().leaf.target.Kind() {
+	case reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return "new(big.Int).SetUint64(uint64(" + field + "))"
+	default:
+		return "big.NewInt(int64(" + field + "))"
+	}
 }
 
 // hasRole reports whether u's mapping is a leafUse whose value is of identity
@@ -5336,11 +5463,11 @@ func importName(path string) string {
 // list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a
 // dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and
 // the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an
-// xpath.IntegerCondition or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the
-// function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace
-// stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a
-// unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or
-// replaceWhiteSpace is. Its error is a Go source fault.
+// xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's
+// whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a
+// unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of
+// a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly,
+// a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -5448,8 +5575,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	declares, armed := slices.Contains(declared, precision.wrapper), false
 	integerCompared, decimalCompared, counted, timed, durationCompared, precisionCompared, bounded := false, false, false, false, false, false, false
 	// asserted is true once a rendered chain has an assertion stage, placed
-	// once one of those reads the timeline, and integral once one, or a
-	// scaleLimit's, calls integerOf.
+	// once one of those reads the timeline, and integral once one, a
+	// scaleLimit's or a type's assertion calls integerOf.
 	asserted, integral, placed := false, false, false
 	// calls reports whether one of stages calls helper.
 	calls := func(stages []valueStage, helper stageHelper) bool {
@@ -5727,6 +5854,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				fns[j] = unionFunction(m.unionLeaf)
 			}
 			pointers = pointers || u.pointed()
+		}
+		integral = integral || uses.integral()
+		if uses.pairsSized() {
+			imports = append(imports, "math/big")
 		}
 		return fns
 	}
@@ -8567,7 +8698,7 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 }
 
 // startSource renders the statements a decode function of an element of a
-// complex type whose attribute uses are uses, the j-th's value mapped by the
+// complex type whose attributeSet is uses, the j-th's value mapped by the
 // function fns[j], runs once startAdmits admits the element's start tag n, open
 // where the type has an attributeWildcard, "" where there is no use and
 // wildcard is "": they match each attribute to a use by expanded name and set
@@ -8579,10 +8710,11 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 // field set as useStore does from the {lexical form} it carries, by the same
 // function and under the same tests as a present attribute's: after the loop,
 // so that a {lexical form} those tests reject leaves no document holding the
-// attribute undecided. wildcard, the cases wildcardCases renders, follows the
-// uses' cases, so a use takes an attribute ahead of the {attribute wildcard}
-// (cvc-complex-type clause 2.1). absence is a sealed sum, so the switch is
-// STYLE T2's exception.
+// attribute undecided. Last, assertionSource's statements test the type's
+// {assertions} over the fields so set (cvc-complex-type clause 6). wildcard,
+// the cases wildcardCases renders, follows the uses' cases, so a use takes an
+// attribute ahead of the {attribute wildcard} (cvc-complex-type clause 2.1).
+// absence is a sealed sum, so the switch is STYLE T2's exception.
 func startSource(uses attributeSet, fns []string, wildcard, self, undecided string) string {
 	if len(uses.uses) == 0 && wildcard == "" {
 		return ""
@@ -8611,7 +8743,7 @@ func startSource(uses attributeSet, fns []string, wildcard, self, undecided stri
 	if len(constrained) > 0 {
 		declare += fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the use of the field F,\n\t\t\t\t// whose {value constraint} supplies the value of an absent one\n\t\t\t\t// (sic-attrDefault).\n\t\t\t\tvar %s bool\n", strings.Join(constrained, ", "))
 	}
-	return fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s%s\t\t\t\t\t}\n\t\t\t\t}\n%s%s", declare, attributes.String(), wildcard, test, supplied.String())
+	return fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s%s\t\t\t\t\t}\n\t\t\t\t}\n%s%s", declare, attributes.String(), wildcard, test, supplied.String()+uses.assertionSource(undecided))
 }
 
 // useStore renders the statements, indented by indent tabs, that set u's field
@@ -8725,22 +8857,23 @@ func indexWithin(first, last int) string {
 // appends returns c's one particle's and its one attribute use's members, ok true, where the package doc's "# The Emitter
 // seam" gives f, whose content is c, an AppendN, read from the expanded names, leaves, stages, occurrences and absence
 // fastFunction stored, appendable admitting each member's leaf; and ok false for every other c, a c whose attribute use is
-// not optional, since appendEntry reads its field as a pointer, among them, a c whose attribute use is a unionUse, whose
-// field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a sumChild, a groupSlot
-// or a converted leafChild among them, since appendEntry passes each value of its field to a function of its leaf's
-// result, a c whose particle's whenEmpty is not "" among them, whatever its leaf, since appendEntry writes an empty
-// element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), though it writes no value of a leaf
-// over bool or a sized integer empty, a c whose particle's {min occurs} is other than 1 or whose {max occurs} is a number
-// among them, since appendEntry writes every value of its field with no test of their count but that there is one, a c
-// with an attributeWildcard or an openContent among them, since appendEntry writes neither's field, a c of mixed content,
-// since appendEntry writes neither Text nor a Tail, a c whose content is a heldSequence, since appendEntry writes N's own
-// fields, or an allContent, since no caller asks for an all's, every c of a nillable f, whose value is a Nillable, and
-// every c of an f with uniques, since appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3,
-// which codec.Append does. sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's
-// sealed-sum exception.
+// not optional, since appendEntry reads its field as a pointer, among them, a c whose type has {assertions}, which
+// codec.Append assesses on what it writes and appendEntry tests nothing of, among them, a c whose attribute use is a
+// unionUse, whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a
+// sumChild, a groupSlot or a converted leafChild among them, since appendEntry passes each value of its field to a
+// function of its leaf's result, a c whose particle's whenEmpty is not "" among them, whatever its leaf, since appendEntry
+// writes an empty element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), though it writes no
+// value of a leaf over bool or a sized integer empty, a c whose particle's {min occurs} is other than 1 or whose {max
+// occurs} is a number among them, since appendEntry writes every value of its field with no test of their count but that
+// there is one, a c with an attributeWildcard or an openContent among them, since appendEntry writes neither's field, a c
+// of mixed content, since appendEntry writes neither Text nor a Tail, a c whose content is a heldSequence, since
+// appendEntry writes N's own fields, or an allContent, since no caller asks for an all's, every c of a nillable f, whose
+// value is a Nillable, and every c of an f with uniques, since appendEntry tests no cvc-identity-constraint clause 3, 4.1,
+// 4.2.1, 4.2.2 or 4.3, which codec.Append does. sequenceContent and contentParticle are closed sums, so the assertions are
+// STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
-	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses.uses) != 1 || !c.uses.uses[0].optional() {
+	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses.uses) != 1 || len(c.uses.assertions) > 0 || !c.uses.uses[0].optional() {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
@@ -9318,13 +9451,13 @@ func stagedHeader(name, result string, ls leafStages) string {
 // flattenedReachOf, over elementChildOf, where that is Flattened, its answer
 // the flattenedContent's, and otherwise choiceContentOf, over the same, its
 // branches and heldChoice the choiceContent's, and elementOnlyOf as any other,
-// each declining one with {assertions} through attributeUsesOf, and
-// wildcardContentOf one with an {attribute wildcard}; nillableWrapOf admits a
-// nillable decl (nillableDeclaration), its nillable the wrap it gives; and
-// uniqueStageOf admits each unique, key and keyref of decl over that content
-// and wrap, its uniques the stages it gives them. Its loc is decl's Loc,
-// rendered against e.base. {variety} is a closed sum, so each switch on it is
-// STYLE T2's sealed-sum exception.
+// each declining, through attributeUsesOf, one with a member of {assertions}
+// it does not admit, and wildcardContentOf one with an {attribute wildcard};
+// nillableWrapOf admits a nillable decl (nillableDeclaration), its nillable
+// the wrap it gives; and uniqueStageOf admits each unique, key and keyref of
+// decl over that content and wrap, its uniques the stages it gives them. Its
+// loc is decl's Loc, rendered against e.base. {variety} is a closed sum, so
+// each switch on it is STYLE T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
@@ -13598,15 +13731,32 @@ func (t namespaceTest) refuses(space string) string {
 // The Emitter seam" sets a complex type's {attribute uses}, its type's by
 // useMappingOf under b and its effective value constraint's by
 // constrainedMapping; one use failing one means the Condition of the test it
-// fails, and a t with {assertions} (cvc-complex-type clause 6) means Assertions,
-// which that section declines for every complex type, a document element's and a
-// nested child's alike: every complex type the fast file admits reaches this one
+// fails, and one of t's {assertions} (cvc-complex-type clause 6) whose {test}
+// assertionTest does not compile, or xpath.AssertionTest.Conditions does not
+// read, the TypeAssertion Condition of the reason: every complex type the fast
+// file admits, a document element's and a nested child's alike, reaches this one
 // site.
 func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attributeSet, []string, fastdecline.Condition, error) {
-	if len(t.Assertions()) > 0 {
-		return attributeSet{}, nil, fastdecline.Assertions, nil
-	}
 	var set attributeSet
+	for _, a := range t.Assertions() {
+		test, declined := e.assertionTest(t, a)
+		if declined != nil {
+			return attributeSet{}, nil, fastdecline.TypeAssertionUnevaluated, nil
+		}
+		conditions, unread := test.Conditions(e.schema)
+		switch unread {
+		case 0:
+			set.assertions = append(set.assertions, typeAssertion{test: a.Test(), conditions: conditions})
+		case xpath.AssertionCurrentDate:
+			return attributeSet{}, nil, fastdecline.TypeAssertionCurrentDate, nil
+		case xpath.AssertionSubtree:
+			return attributeSet{}, nil, fastdecline.TypeAssertionSubtree, nil
+		case xpath.AssertionValue:
+			return attributeSet{}, nil, fastdecline.TypeAssertionValue, nil
+		default:
+			return attributeSet{}, nil, fastdecline.TypeAssertionForm, nil
+		}
+	}
 	var want []string
 	for _, u := range t.AttributeUses() {
 		// A use in the XML Schema Instance namespace gets no fast function:
@@ -13645,6 +13795,36 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 		set.uses = append(set.uses, attributeUse{name: attr.Name(), absent: absent, mapping: mapping})
 	}
 	return set, want, 0, nil
+}
+
+// assertionTest compiles the {test} of a, one of t's {assertions}, as validate
+// does for an element of t whose attributes are each valid, but for a {test}
+// reading the attribute of an element below it, or the typed value of one below
+// its children, which it declines whether or not validate does.
+func (e *emitter) assertionTest(t xsd.ComplexType, a xsd.Assertion) (xpath.AssertionTest, *xpath.Decline) {
+	attrs := func(path []xsd.QName, name xsd.QName) (*xsd.SimpleType, bool) {
+		if len(path) != 0 {
+			return nil, false
+		}
+		for _, u := range t.AttributeUses() {
+			if u.DeclarationName() != name {
+				continue
+			}
+			attr, ok := e.schema.ResolvedAttributeDeclaration(u)
+			if !ok {
+				return nil, false
+			}
+			return e.schema.ResolvedSimpleType(attr.TypeDefinition())
+		}
+		return nil, false
+	}
+	elems := func(path []xsd.QName) (xsd.TypeDefinition, bool) {
+		if len(path) != 1 {
+			return nil, false
+		}
+		return e.schema.LocallyDeclaredElementType(t, path[0])
+	}
+	return xpath.CompileAssertionTest(a.Test(), e.schema, t.ContentType(), attrs, elems)
 }
 
 // constrainedMapping returns mapping, useMappingOf's for the {type definition}

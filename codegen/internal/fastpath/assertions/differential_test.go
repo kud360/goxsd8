@@ -98,8 +98,8 @@ func fastOutcome(err error) string {
 	return err.Error()
 }
 
-// element is one simple-type top-level element of assertions.xsd, or log, whose
-// decode is nil.
+// element is one simple-type top-level element of assertions.xsd, or one of a
+// complex type, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -115,7 +115,8 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for log, codec.Decode[N] being called with opts.
+// whose decodeN is decode, nil where N is of complex type, codec.Decode[N] being
+// called with opts.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error), opts ...codec.Option) element {
 	el := element{
 		local: local,
@@ -177,14 +178,45 @@ var elements = []element{
 // default 6.
 var log = elementOf[Log]("log", nil, DecodeLog)
 
-// elementNamed is the element of elements whose local name is local.
-func elementNamed(t testing.TB, local string) element {
+// asserted are assertions.xsd's top-level elements whose complex type has
+// {assertions}, in document order.
+var asserted = []element{
+	elementOf[Over]("over", nil, DecodeOver),
+	elementOf[Under]("under", nil, DecodeUnder),
+	elementOf[NotOver]("notOver", nil, DecodeNotOver),
+	elementOf[Ordered]("ordered", nil, DecodeOrdered, orderedBranches),
+	elementOf[Extended]("extended", nil, DecodeExtended),
+	elementOf[Texted]("texted", nil, DecodeTexted),
+	elementOf[Flagged]("flagged", nil, DecodeFlagged),
+	elementOf[Counted]("counted", nil, DecodeCounted),
+	elementOf[Five]("five", nil, DecodeFive, fiveBranches),
+	elementOf[Parity]("parity", nil, DecodeParity),
+	elementOf[Both]("both", nil, DecodeBoth),
+	elementOf[Sized]("sized", nil, DecodeSized),
+	elementOf[Never]("never", nil, DecodeNever),
+	elementOf("voided", nil, DecodeVoided, codec.WithBranches[Nillable[Voided, VoidedAttributes]](Nilled[Voided, VoidedAttributes]{}, Content[Voided, VoidedAttributes]{})),
+}
+
+// The branches of the choice ordered's type holds and of the flattened
+// sequence five's does.
+var (
+	orderedBranches = codec.WithBranches[OrderedChoice](OrderedChoiceC{}, OrderedChoiceD{})
+	fiveBranches    = codec.WithBranches[FiveSequence](FiveSequenceC{})
+)
+
+// nest is the element nest, of an optional child of each of asserted's names
+// and types, in their order.
+var nest = elementOf[Nest]("nest", nil, DecodeNest, orderedBranches, fiveBranches,
+	codec.WithBranches[Nillable[Base, BaseAttributes]](Nilled[Base, BaseAttributes]{}, Content[Base, BaseAttributes]{}))
+
+// elementNamed is the element of among whose local name is local.
+func elementNamed(t testing.TB, among []element, local string) element {
 	t.Helper()
-	i := slices.IndexFunc(elements, func(el element) bool { return el.local == local })
+	i := slices.IndexFunc(among, func(el element) bool { return el.local == local })
 	if i < 0 {
 		t.Fatalf("no element %s", local)
 	}
-	return elements[i]
+	return among[i]
 }
 
 // checkEntry fails unless entry, the DecodeN of the element local, keeps on
@@ -247,6 +279,24 @@ const (
 	partialOrder = "compared as a bound facet compares"
 	// offsetIgnored compares two dates by their local days.
 	offsetIgnored = "timezoneOffset ignored"
+	// absentTrue and absentZero read a comparison over an absent attribute as
+	// true, and an absent attribute as the integer 0.
+	absentTrue = "an absent attribute compares as true"
+	absentZero = "an absent attribute reads as zero"
+	// complemented renders fn:not over a comparison as the complementary
+	// comparison, false over an absent attribute.
+	complemented = "fn:not complements the comparator"
+	// textual compares two integers as strings.
+	textual = "integers compared as strings"
+	// truth reads fn:exists' argument as its value's ·effective boolean value·.
+	truth = "existence read as the value's truth"
+	// unsupplied runs the assertion before a {value constraint} supplies the
+	// absent attribute.
+	unsupplied = "assertion ahead of the supplied uses"
+	// voidedSkipped runs no assertion of a nilled element.
+	voidedSkipped = "a nilled element's assertions skipped"
+	// signed reads an xs:unsignedLong through int64.
+	signed = "xs:unsignedLong read through int64"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -348,22 +398,121 @@ var logRows = []struct{ doc, codec string }{
 // an error of the rule codec's cvc-type violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
-	check := func(el element, doc []byte, want string) {
-		t.Helper()
-		if got := el.outcome(schema, doc); got != want {
-			t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", el.local, doc, got, want)
-		}
-		if decided := el.check(t, schema, doc); decided != (want == "") {
-			t.Errorf("%s %q: Decode decides it %v, codec's outcome is %q", el.local, doc, decided, want)
-		}
-	}
 	for _, row := range contentRows {
-		el := elementNamed(t, row.local)
-		check(el, document(t, row.local, row.lexical), row.codec)
+		el := elementNamed(t, elements, row.local)
+		checkOutcome(t, schema, el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
 	for _, row := range logRows {
-		check(log, []byte(row.doc), row.codec)
+		checkOutcome(t, schema, log, []byte(row.doc), row.codec)
+	}
+}
+
+// assertedRow is one element of asserted TestAsserted compares DecodeN and
+// codec.Decode on, by the attributes and the content it holds, whether codec
+// decodes it, being charged cvc-assertion where it does not, and the misreading
+// its outcome fails under, as a contentRow's guard names one.
+type assertedRow struct {
+	local, attributes, content string
+	valid                      bool
+	guard                      string
+}
+
+// source is row's element, in the namespaces its document element binds, opened
+// with bindings, "" for none.
+func (row assertedRow) source(bindings string) string {
+	return "<" + row.local + bindings + row.attributes + ">" + row.content + "</" + row.local + ">"
+}
+
+// assertedBindings bind the namespace of assertions.xsd and xsi's.
+const assertedBindings = ` xmlns="urn:assertions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"`
+
+// assertedRows are issue #4931's acceptance rows and their neighbours, in
+// asserted's order.
+var assertedRows = []assertedRow{
+	{"over", ` x="301"`, "", true, regression},
+	{"over", ` x="300"`, "", false, dropped},
+	{"over", "", "", false, absentTrue},
+	{"under", ` x="299"`, "s", true, regression},
+	{"under", ` x="300"`, "s", false, dropped},
+	{"under", "", "s", false, absentZero},
+	{"notOver", ` x="299"`, "<c>1</c>", true, regression},
+	{"notOver", "", "<c>1</c>", true, complemented},
+	{"notOver", ` x="301"`, "<c>1</c>", false, dropped},
+	{"ordered", ` x="2" y="10"`, "<c>1</c>", true, textual},
+	{"ordered", ` x="10" y="2"`, "<c>1</c>", false, textual},
+	{"ordered", ` x="2"`, "<d>1</d>", false, dropped},
+	{"ordered", ` y="2"`, "", false, absentZero},
+	{"ordered", "", "", false, absentZero},
+	{"extended", ` x="4" y="4"`, "<c>1</c><d>1</d>", true, regression},
+	{"extended", ` x="3" y="4"`, "<c>1</c><d>1</d>", false, dropped},
+	{"extended", ` x="4" y="3"`, "", false, dropped},
+	{"texted", ` a="v"`, "", true, regression},
+	{"texted", ` a=""`, "", true, truth},
+	{"texted", "", "", false, dropped},
+	{"flagged", ` a="true"`, "", true, regression},
+	{"flagged", ` a="false"`, "", true, truth},
+	{"flagged", "", "", false, dropped},
+	{"counted", ` a="1"`, "", true, regression},
+	{"counted", ` a="0"`, "", true, truth},
+	{"counted", "", "", false, dropped},
+	{"five", "", "<c>1</c><c>2</c><c>3</c>", true, unsupplied},
+	{"five", ` x="5"`, "", true, regression},
+	{"five", ` x="6"`, "", false, dropped},
+	{"parity", ` x="2"`, "", true, regression},
+	{"parity", ` x="36893488147419103232"`, "", true, refusing},
+	{"parity", ` x="3"`, "", false, dropped},
+	{"parity", "", "", false, absentZero},
+	{"both", ` x="4"`, "", true, regression},
+	{"both", ` x="3"`, "", false, firstDropped},
+	{"both", ` x="4" y="0"`, "", false, secondDropped},
+	{"both", ` x="9"`, "", false, dropped},
+	{"both", ` y="1"`, "", false, dropped},
+	{"sized", ` u="18446744073709551615" i="3" n="5"`, "", true, signed},
+	{"sized", ` u="2" i="3" n="5"`, "", false, dropped},
+	{"sized", ` u="4" i="-3" n="20000000000000000000"`, "", false, wrapping},
+	{"sized", ` u="5" i="3" n="5"`, "", false, dropped},
+	{"sized", ` i="-3" n="5"`, "", false, absentZero},
+	{"never", "", "", false, dropped},
+	{"never", ` x="1"`, "", false, dropped},
+	{"voided", ` x="4"`, "", true, regression},
+	{"voided", ` x="3"`, "", false, dropped},
+	{"voided", ` x="4" xsi:nil="true"`, "", true, regression},
+	{"voided", ` x="3" xsi:nil="true"`, "", false, voidedSkipped},
+	{"voided", ` xsi:nil="true"`, "", false, voidedSkipped},
+}
+
+// TestAsserted holds each assertedRow's element, as the document element and as
+// the child of nest, to codec.Decode as TestDecode holds a document.
+func TestAsserted(t *testing.T) {
+	schema := parseSchema(t)
+	for _, row := range assertedRows {
+		for _, place := range []struct {
+			el  element
+			doc string
+		}{
+			{elementNamed(t, asserted, row.local), row.source(assertedBindings)},
+			{nest, "<nest" + assertedBindings + ">" + row.source("") + "</nest>"},
+		} {
+			want := "cvc-assertion"
+			if row.valid {
+				want = ""
+			}
+			checkOutcome(t, schema, place.el, []byte(place.doc), want)
+		}
+	}
+}
+
+// checkOutcome fails unless codec.Decode's outcome on doc, a document of el, is
+// want, as codecOutcome names it, and el's DecodeN keeps its entry contract on
+// doc, deciding it exactly where want is "".
+func checkOutcome(t *testing.T, schema *xsd.Schema, el element, doc []byte, want string) {
+	t.Helper()
+	if got := el.outcome(schema, doc); got != want {
+		t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", el.local, doc, got, want)
+	}
+	if decided := el.check(t, schema, doc); decided != (want == "") {
+		t.Errorf("%s %q: Decode decides it %v, codec's outcome is %q", el.local, doc, decided, want)
 	}
 }
 
@@ -431,8 +580,8 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs log's checkEntry, and each element's, on fuzzed documents
-// from logRows' and contentRows'.
+// FuzzDecode runs the checkEntry of log, of nest, of each of asserted and of each
+// of elements on fuzzed documents from logRows', assertedRows' and contentRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range logRows {
 		f.Add([]byte(row.doc))
@@ -440,9 +589,13 @@ func FuzzDecode(f *testing.F) {
 	for _, row := range contentRows {
 		f.Add(document(f, row.local, row.lexical))
 	}
+	for _, row := range assertedRows {
+		f.Add([]byte(row.source(assertedBindings)))
+		f.Add([]byte("<nest" + assertedBindings + ">" + row.source("") + "</nest>"))
+	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), log) {
+		for _, el := range slices.Concat(elements, asserted, []element{log, nest}) {
 			el.check(t, schema, doc)
 		}
 	})

@@ -178,6 +178,13 @@ func TestAssertionConditionsReadInOrder(t *testing.T) {
 // the constants' order, which the rows of two reasons pin, and one unread
 // member leaves the whole {test} unread.
 func TestAssertionUnread(t *testing.T) {
+	typed, mixed := asChildTypes(t), asComplex(t, "Mixed", asElementContent(t, true))
+	elems := func(path []xsd.QName) (xsd.TypeDefinition, bool) {
+		if slices.Equal(path, []xsd.QName{uq("m")}) {
+			return mixed, true
+		}
+		return typed(path)
+	}
 	element, simple := asElementContent(t, false), xsd.SimpleContent{SimpleType: asBuiltin(t, "integer")}
 	for _, tc := range []struct {
 		test    string
@@ -198,6 +205,7 @@ func TestAssertionUnread(t *testing.T) {
 		{"a/b", element, AssertionSubtree},
 		{"a[b]", element, AssertionSubtree},
 		{"a = 'x'", element, AssertionSubtree},
+		{"m = 'x'", element, AssertionSubtree},
 		{"data(a[1]) instance of xs:string", element, AssertionSubtree},
 		{"every $v in a satisfies $v/@x", element, AssertionSubtree},
 		{"every $v in a satisfies $v = 'x'", element, AssertionSubtree},
@@ -235,7 +243,7 @@ func TestAssertionUnread(t *testing.T) {
 		{"exists(@x) = true()", element, AssertionOther},
 	} {
 		uses := asUses(t, map[string]string{"x": "integer", "y": "int", "s": "string", "u": "anySimpleType", "d": "decimal"})
-		test, ok := compiledAssertionTest(CompileAssertionTest(asRecord(tc.test), seededTypes, tc.content, uses, asChildTypes(t)))
+		test, ok := compiledAssertionTest(CompileAssertionTest(asRecord(tc.test), seededTypes, tc.content, uses, elems))
 		if !ok {
 			t.Errorf("CompileAssertionTest(%q): declined, want compiled", tc.test)
 			continue

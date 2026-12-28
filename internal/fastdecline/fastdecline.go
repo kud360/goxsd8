@@ -144,7 +144,11 @@ const (
 	SumMemberNillable
 	ChoiceSharedBranch
 	FlattenedSharedBranch
-	Assertions
+	TypeAssertionUnevaluated
+	TypeAssertionCurrentDate
+	TypeAssertionSubtree
+	TypeAssertionValue
+	TypeAssertionForm
 	UseXSI
 	UseConstraintScoped
 	UseFixedUnion
@@ -362,7 +366,11 @@ var labels = [...]string{
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
-	Assertions:                   "attributeUsesOf: {assertions}",
+	TypeAssertionUnevaluated:     "attributeUsesOf: a {test} xpath.CompileAssertionTest declines",
+	TypeAssertionCurrentDate:     "attributeUsesOf: a {test} calling fn:current-date",
+	TypeAssertionSubtree:         "attributeUsesOf: a {test} counting nodes or reading an element below",
+	TypeAssertionValue:           "attributeUsesOf: a {test} reading a simple content's $value",
+	TypeAssertionForm:            "attributeUsesOf: a {test} in no form xpath reads as conditions",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
 	UseFixedUnion:                "constrainedMapping: an attribute use of a union with a fixed {value constraint}",

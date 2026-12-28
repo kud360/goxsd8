@@ -835,6 +835,1121 @@ func DecodeLog(data []byte) (Log, error) {
 	return v, nil
 }
 
+// DecodeOver is generated from element {urn:assertions}over declared at assertions.xsd:124:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOver(data []byte) (Over, error) {
+	var zero, v Over
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "over", [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "@x > 300" (cvc-assertion).
+				if !(v.X != nil && v.X.Cmp(integerOf("300")) > 0) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeUnder is generated from element {urn:assertions}under declared at assertions.xsd:125:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnder(data []byte) (Under, error) {
+	var zero, v Under
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "under", [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "@x < 300" (cvc-assertion).
+				if !(v.X != nil && v.X.Cmp(integerOf("300")) < 0) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	s, err := parseTail(content)
+	if err != nil {
+		return zero, errUndecided
+	}
+	v.Value = s
+	return v, nil
+}
+
+// DecodeNotOver is generated from element {urn:assertions}notOver declared at assertions.xsd:126:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotOver(data []byte) (NotOver, error) {
+	var zero, v NotOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "notOver", [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "not(@x > 300)" (cvc-assertion).
+				if !(!(v.X != nil && v.X.Cmp(integerOf("300")) > 0)) {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.C = &s
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeOrdered is generated from element {urn:assertions}ordered declared at assertions.xsd:127:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOrdered(data []byte) (Ordered, error) {
+	var zero, v Ordered
+	// bI holds the branch struct of the alternative at index I.
+	var b0 OrderedChoiceC
+	var b1 OrderedChoiceD
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "ordered", [2]string{"", "x"}, [2]string{"", "y"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					case [2]string{"", "y"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Y = &s
+					}
+				}
+				// The {test} is "@x le @y" (cvc-assertion).
+				if !(v.X != nil && v.Y != nil && v.X.Cmp(v.Y) <= 0) {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "d"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.C = s
+			case 1:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.D = s
+			}
+		}
+	}
+	switch particle {
+	case 0:
+		v.Choice = b0
+	case 1:
+		v.Choice = b1
+	}
+	return v, nil
+}
+
+// DecodeExtended is generated from element {urn:assertions}extended declared at assertions.xsd:128:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeExtended(data []byte) (Extended, error) {
+	var zero, v Extended
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence ExtendedSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "extended", [2]string{"", "y"}, [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "y"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Y = &s
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "@x > 3" (cvc-assertion).
+				if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+					return zero, errUndecided
+				}
+				// The {test} is "@y > 3" (cvc-assertion).
+				if !(v.Y != nil && v.Y.Cmp(integerOf("3")) > 0) {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:assertions", "d"):
+				particle = 1
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 2 && admitted(n, "urn:assertions", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = ExtendedSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			case 1:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.D = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, errUndecided
+	}
+	if particle >= 1 {
+		v.Sequence = append(v.Sequence, occurrence)
+	}
+	return v, nil
+}
+
+// DecodeTexted is generated from element {urn:assertions}texted declared at assertions.xsd:129:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTexted(data []byte) (Texted, error) {
+	var zero, v Texted
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "texted", [2]string{"", "a"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "a"}:
+						s, err := parseTail([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.A = &s
+					}
+				}
+				// The {test} is "@a" (cvc-assertion).
+				if !(v.A != nil) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeFlagged is generated from element {urn:assertions}flagged declared at assertions.xsd:130:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFlagged(data []byte) (Flagged, error) {
+	var zero, v Flagged
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "flagged", [2]string{"", "a"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "a"}:
+						s, err := decodeFlaggedA([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.A = &s
+					}
+				}
+				// The {test} is "@a" (cvc-assertion).
+				if !(v.A != nil) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeCounted is generated from element {urn:assertions}counted declared at assertions.xsd:131:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCounted(data []byte) (Counted, error) {
+	var zero, v Counted
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "counted", [2]string{"", "a"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "a"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.A = &s
+					}
+				}
+				// The {test} is "@a" (cvc-assertion).
+				if !(v.A != nil) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeFive is generated from element {urn:assertions}five declared at assertions.xsd:132:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFive(data []byte) (Five, error) {
+	var zero, v Five
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// run counts the consecutive children of the last child's particle.
+	var run int
+	// least is the least number of occurrences the children fill.
+	var least int
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "five", [2]string{"", "x"}):
+				// hasF is true once an attribute matched the use of the field F,
+				// whose {value constraint} supplies the value of an absent one
+				// (sic-attrDefault).
+				var hasX bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeNotOverC([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = s
+						hasX = true
+					}
+				}
+				if !hasX {
+					s, err := decodeNotOverC([]byte("5"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.X = s
+				}
+				// The {test} is "@x = 5" (cvc-assertion).
+				if !(big.NewInt(int64(v.X)).Cmp(integerOf("5")) == 0) {
+					return zero, errUndecided
+				}
+			case depth == 1 && admitted(n, "urn:assertions", "c"):
+				if particle != 0 {
+					run = 0
+				}
+				if particle < 0 || particle > 0 || particle == 0 && run%2 == 0 {
+					least++
+				}
+				run++
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				var item FiveSequenceC
+				item.C = s
+				v.Sequence = append(v.Sequence, item)
+			}
+		}
+	}
+	if least > 2 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeParity is generated from element {urn:assertions}parity declared at assertions.xsd:133:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeParity(data []byte) (Parity, error) {
+	var zero, v Parity
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "parity", [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "@x mod 2 = 0" (cvc-assertion).
+				if !(v.X != nil && new(big.Int).Rem(v.X, integerOf("2")).Cmp(integerOf("0")) == 0) {
+					return zero, errUndecided
+				}
+				// The {test} is "not(@x lt @x)" (cvc-assertion).
+				if !(!(v.X != nil && v.X.Cmp(v.X) < 0)) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeBoth is generated from element {urn:assertions}both declared at assertions.xsd:134:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoth(data []byte) (Both, error) {
+	var zero, v Both
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "both", [2]string{"", "x"}, [2]string{"", "y"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					case [2]string{"", "y"}:
+						s, err := decodeBothY([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Y = &s
+					}
+				}
+				// The {test} is "@x > 3 and empty(@y) and @x < 9" (cvc-assertion).
+				if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0 && !(v.Y != nil) && v.X.Cmp(integerOf("9")) < 0) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeSized is generated from element {urn:assertions}sized declared at assertions.xsd:135:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSized(data []byte) (Sized, error) {
+	var zero, v Sized
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "sized", [2]string{"", "u"}, [2]string{"", "i"}, [2]string{"", "n"}):
+				// hasF is true once an attribute matched the required use of the
+				// field F (cvc-complex-type clause 3).
+				var hasI, hasN bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "u"}:
+						s, err := decodeSizedU([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.U = &s
+					case [2]string{"", "i"}:
+						s, err := decodeSizedI([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.I = s
+						hasI = true
+					case [2]string{"", "n"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.N = s
+						hasN = true
+					}
+				}
+				if !hasI || !hasN {
+					return zero, errUndecided
+				}
+				// The {test} is "@u ge @i and @n lt 20000000000000000000" (cvc-assertion).
+				if !(v.U != nil && new(big.Int).SetUint64(uint64(*v.U)).Cmp(big.NewInt(int64(v.I))) >= 0 && (&v.N).Cmp(integerOf("20000000000000000000")) < 0) {
+					return zero, errUndecided
+				}
+				// The {test} is "not(@u = @n) and @i" (cvc-assertion).
+				if !(!(v.U != nil && new(big.Int).SetUint64(uint64(*v.U)).Cmp((&v.N)) == 0)) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeNever is generated from element {urn:assertions}never declared at assertions.xsd:136:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNever(data []byte) (Never, error) {
+	var zero, v Never
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "never", [2]string{"", "x"}):
+				// hasF is true once an attribute matched the use of the field F,
+				// whose {value constraint} supplies the value of an absent one
+				// (sic-attrDefault).
+				var hasX bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeNotOverC([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = s
+						hasX = true
+					}
+				}
+				if !hasX {
+					s, err := decodeNotOverC([]byte("5"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.X = s
+				}
+				// The {test} is "empty(@x)" (cvc-assertion).
+				if !(!(true)) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeVoided is generated from element {urn:assertions}voided declared at assertions.xsd:137:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoided(data []byte) (Nillable[Voided, VoidedAttributes], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[Voided, VoidedAttributes]
+	var v Voided
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "voided", [2]string{"", "x"}, [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v VoidedAttributes
+					for _, a := range n.Attributes() {
+						switch [2]string{a.Name().Space(), a.Name().Local()} {
+						case [2]string{"", "x"}:
+							s, err := decodeOverX([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.X = &s
+						}
+					}
+					// The {test} is "@x > 3" (cvc-assertion).
+					if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+						return zero, errUndecided
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[Voided, VoidedAttributes]{Attributes: v}
+					continue
+				}
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeOverX([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+				// The {test} is "@x > 3" (cvc-assertion).
+				if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if w == nil {
+		w = Content[Voided, VoidedAttributes]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNest is generated from element {urn:assertions}nest declared at assertions.xsd:138:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNest(data []byte) (Nest, error) {
+	var zero, v Nest
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:assertions", "nest"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "over", [2]string{"", "x"}):
+				particle = 0
+				s, ok := decodeOver2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Over = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:assertions", "under", [2]string{"", "x"}):
+				particle = 1
+				s, ok := decodeUnder2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Under = &s
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:assertions", "notOver", [2]string{"", "x"}):
+				particle = 2
+				s, ok := decodeNotOver2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotOver = &s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:assertions", "ordered", [2]string{"", "x"}, [2]string{"", "y"}):
+				particle = 3
+				s, ok := decodeOrdered2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Ordered = &s
+				continue
+			case depth == 1 && particle <= 3 && admitted(n, "urn:assertions", "extended", [2]string{"", "y"}, [2]string{"", "x"}):
+				particle = 4
+				s, ok := decodeExtended2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Extended = &s
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:assertions", "texted", [2]string{"", "a"}):
+				particle = 5
+				s, ok := decodeTexted2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Texted = &s
+				continue
+			case depth == 1 && particle <= 5 && admitted(n, "urn:assertions", "flagged", [2]string{"", "a"}):
+				particle = 6
+				s, ok := decodeFlagged2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Flagged = &s
+				continue
+			case depth == 1 && particle <= 6 && admitted(n, "urn:assertions", "counted", [2]string{"", "a"}):
+				particle = 7
+				s, ok := decodeCounted2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Counted = &s
+				continue
+			case depth == 1 && particle <= 7 && admitted(n, "urn:assertions", "five", [2]string{"", "x"}):
+				particle = 8
+				s, ok := decodeFive2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Five = &s
+				continue
+			case depth == 1 && particle <= 8 && admitted(n, "urn:assertions", "parity", [2]string{"", "x"}):
+				particle = 9
+				s, ok := decodeParity2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Parity = &s
+				continue
+			case depth == 1 && particle <= 9 && admitted(n, "urn:assertions", "both", [2]string{"", "x"}, [2]string{"", "y"}):
+				particle = 10
+				s, ok := decodeBoth2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Both = &s
+				continue
+			case depth == 1 && particle <= 10 && admitted(n, "urn:assertions", "sized", [2]string{"", "u"}, [2]string{"", "i"}, [2]string{"", "n"}):
+				particle = 11
+				s, ok := decodeSized2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Sized = &s
+				continue
+			case depth == 1 && particle <= 11 && admitted(n, "urn:assertions", "never", [2]string{"", "x"}):
+				particle = 12
+				s, ok := decodeNever2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Never = &s
+				continue
+			case depth == 1 && particle <= 12 && admitted(n, "urn:assertions", "voided", [2]string{"", "x"}, [2]string{xsiNamespace, "nil"}):
+				particle = 13
+				s, ok := decodeNestVoidedNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Voided = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
 // parseEven is the function an Emitter writes for big.Int.
 func parseEven(lexical []byte) (big.Int, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1168,6 +2283,1005 @@ func decodePickUnionStartsA(lexical []byte) (string, error) {
 	return string(v), nil
 }
 
+// decodeOverX collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, then maps it to a value of type big.Int.
+func decodeOverX(lexical []byte) (big.Int, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Int
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseEven(normalized)
+	return big.Int(v), err
+}
+
+// decodeNotOverC collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeNotOverC(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseEvenInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
+// parseFlagged is the function an Emitter writes for bool.
+func parseFlagged(lexical []byte) (bool, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+}
+
+// decodeFlaggedA collapses the whiteSpace of a lexical, then maps it to a value
+// of type bool.
+func decodeFlaggedA(lexical []byte) (bool, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseFlagged(normalized)
+	return bool(v), err
+}
+
+// parseBoth is the function an Emitter writes for int8.
+func parseBoth(lexical []byte) (int8, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int8 holds its value", lexical)
+		}
+	}
+	limit := uint64(127)
+	if negative {
+		limit = 128
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of int8", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	if negative {
+		return int8(-int64(magnitude)), nil
+	}
+	return int8(magnitude), nil
+}
+
+// decodeBothY collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int8, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeBothY(lexical []byte) (int8, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int8
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseBoth(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "127") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-128") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int8(v), err
+}
+
+// parseSized is the function an Emitter writes for uint64.
+func parseSized(lexical []byte) (uint64, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no uint64 holds its value", lexical)
+		}
+	}
+	limit := uint64(18446744073709551615)
+	if negative {
+		limit = 0
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of uint64", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	return uint64(magnitude), nil
+}
+
+// decodeSizedU collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type uint64, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeSizedU(lexical []byte) (uint64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero uint64
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseSized(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "18446744073709551615") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 18446744073709551615, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return uint64(v), err
+}
+
+// parseSized2 is the function an Emitter writes for int64.
+func parseSized2(lexical []byte) (int64, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int64 holds its value", lexical)
+		}
+	}
+	limit := uint64(9223372036854775807)
+	if negative {
+		limit = 9223372036854775808
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of int64", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	if negative {
+		return int64(-int64(magnitude)), nil
+	}
+	return int64(magnitude), nil
+}
+
+// decodeSizedI collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int64, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeSizedI(lexical []byte) (int64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int64
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseSized2(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "9223372036854775807") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 9223372036854775807, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-9223372036854775808") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -9223372036854775808, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int64(v), err
+}
+
+// decodeOver2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Over2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Over2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOver2(r *xmltree.Reader, n *xmltree.StartElement) (Over2, bool) {
+	var zero, v Over2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "@x > 300" (cvc-assertion).
+	if !(v.X != nil && v.X.Cmp(integerOf("300")) > 0) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeUnder2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Under2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Under2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeUnder2(r *xmltree.Reader, n *xmltree.StartElement) (Under2, bool) {
+	var zero, v Under2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "@x < 300" (cvc-assertion).
+	if !(v.X != nil && v.X.Cmp(integerOf("300")) < 0) {
+		return zero, false
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := parseTail(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeNotOver2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type NotOver2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotOver2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeNotOver2(r *xmltree.Reader, n *xmltree.StartElement) (NotOver2, bool) {
+	var zero, v NotOver2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "not(@x > 300)" (cvc-assertion).
+	if !(!(v.X != nil && v.X.Cmp(integerOf("300")) > 0)) {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeOrdered2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Ordered2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Ordered2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeOrdered2(r *xmltree.Reader, n *xmltree.StartElement) (Ordered2, bool) {
+	var zero, v Ordered2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		case [2]string{"", "y"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Y = &s
+		}
+	}
+	// The {test} is "@x le @y" (cvc-assertion).
+	if !(v.X != nil && v.Y != nil && v.X.Cmp(v.Y) <= 0) {
+		return zero, false
+	}
+	// bI holds the branch struct of the alternative at index I.
+	var b0 OrderedChoiceC
+	var b1 OrderedChoiceD
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "d"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.C = s
+			case 1:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.D = s
+			}
+		}
+	}
+	switch particle {
+	case 0:
+		v.Choice = b0
+	case 1:
+		v.Choice = b1
+	}
+	return v, true
+}
+
+// decodeExtended2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Extended2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Extended2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeExtended2(r *xmltree.Reader, n *xmltree.StartElement) (Extended2, bool) {
+	var zero, v Extended2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "y"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Y = &s
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "@x > 3" (cvc-assertion).
+	if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+		return zero, false
+	}
+	// The {test} is "@y > 3" (cvc-assertion).
+	if !(v.Y != nil && v.Y.Cmp(integerOf("3")) > 0) {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence ExtendedSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:assertions", "c"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:assertions", "d"):
+				particle = 1
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 2 && admitted(n, "urn:assertions", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = ExtendedSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = s
+			case 1:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.D = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, false
+	}
+	if particle >= 1 {
+		v.Sequence = append(v.Sequence, occurrence)
+	}
+	return v, true
+}
+
+// decodeTexted2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Texted2 nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Texted2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTexted2(r *xmltree.Reader, n *xmltree.StartElement) (Texted2, bool) {
+	var zero, v Texted2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := parseTail([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		}
+	}
+	// The {test} is "@a" (cvc-assertion).
+	if !(v.A != nil) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeFlagged2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Flagged2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Flagged2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeFlagged2(r *xmltree.Reader, n *xmltree.StartElement) (Flagged2, bool) {
+	var zero, v Flagged2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := decodeFlaggedA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		}
+	}
+	// The {test} is "@a" (cvc-assertion).
+	if !(v.A != nil) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeCounted2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Counted2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Counted2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeCounted2(r *xmltree.Reader, n *xmltree.StartElement) (Counted2, bool) {
+	var zero, v Counted2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		}
+	}
+	// The {test} is "@a" (cvc-assertion).
+	if !(v.A != nil) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeFive2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Five2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Five2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeFive2(r *xmltree.Reader, n *xmltree.StartElement) (Five2, bool) {
+	var zero, v Five2
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasX bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeNotOverC([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = s
+			hasX = true
+		}
+	}
+	if !hasX {
+		s, err := decodeNotOverC([]byte("5"))
+		if err != nil {
+			return zero, false
+		}
+		v.X = s
+	}
+	// The {test} is "@x = 5" (cvc-assertion).
+	if !(big.NewInt(int64(v.X)).Cmp(integerOf("5")) == 0) {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// run counts the consecutive children of the last child's particle.
+	var run int
+	// least is the least number of occurrences the children fill.
+	var least int
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && admitted(n, "urn:assertions", "c"):
+				if particle != 0 {
+					run = 0
+				}
+				if particle < 0 || particle > 0 || particle == 0 && run%2 == 0 {
+					least++
+				}
+				run++
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNotOverC(content)
+				if err != nil {
+					return zero, false
+				}
+				var item FiveSequenceC
+				item.C = s
+				v.Sequence = append(v.Sequence, item)
+			}
+		}
+	}
+	if least > 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeParity2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Parity2 nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Parity2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeParity2(r *xmltree.Reader, n *xmltree.StartElement) (Parity2, bool) {
+	var zero, v Parity2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "@x mod 2 = 0" (cvc-assertion).
+	if !(v.X != nil && new(big.Int).Rem(v.X, integerOf("2")).Cmp(integerOf("0")) == 0) {
+		return zero, false
+	}
+	// The {test} is "not(@x lt @x)" (cvc-assertion).
+	if !(!(v.X != nil && v.X.Cmp(v.X) < 0)) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBoth2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Both2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Both2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeBoth2(r *xmltree.Reader, n *xmltree.StartElement) (Both2, bool) {
+	var zero, v Both2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		case [2]string{"", "y"}:
+			s, err := decodeBothY([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Y = &s
+		}
+	}
+	// The {test} is "@x > 3 and empty(@y) and @x < 9" (cvc-assertion).
+	if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0 && !(v.Y != nil) && v.X.Cmp(integerOf("9")) < 0) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeSized2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Sized2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Sized2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeSized2(r *xmltree.Reader, n *xmltree.StartElement) (Sized2, bool) {
+	var zero, v Sized2
+	// hasF is true once an attribute matched the required use of the
+	// field F (cvc-complex-type clause 3).
+	var hasI, hasN bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "u"}:
+			s, err := decodeSizedU([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.U = &s
+		case [2]string{"", "i"}:
+			s, err := decodeSizedI([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.I = s
+			hasI = true
+		case [2]string{"", "n"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.N = s
+			hasN = true
+		}
+	}
+	if !hasI || !hasN {
+		return zero, false
+	}
+	// The {test} is "@u ge @i and @n lt 20000000000000000000" (cvc-assertion).
+	if !(v.U != nil && new(big.Int).SetUint64(uint64(*v.U)).Cmp(big.NewInt(int64(v.I))) >= 0 && (&v.N).Cmp(integerOf("20000000000000000000")) < 0) {
+		return zero, false
+	}
+	// The {test} is "not(@u = @n) and @i" (cvc-assertion).
+	if !(!(v.U != nil && new(big.Int).SetUint64(uint64(*v.U)).Cmp((&v.N)) == 0)) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNever2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Never2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Never2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeNever2(r *xmltree.Reader, n *xmltree.StartElement) (Never2, bool) {
+	var zero, v Never2
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasX bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeNotOverC([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = s
+			hasX = true
+		}
+	}
+	if !hasX {
+		s, err := decodeNotOverC([]byte("5"))
+		if err != nil {
+			return zero, false
+		}
+		v.X = s
+	}
+	// The {test} is "empty(@x)" (cvc-assertion).
+	if !(!(true)) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBase decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Base nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Base, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBase(r *xmltree.Reader, n *xmltree.StartElement) (Base, bool) {
+	var zero, v Base
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeOverX([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// The {test} is "@x > 3" (cvc-assertion).
+	if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+		return zero, false
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNestVoidedNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[Base,
+// BaseAttributes], for a child it does not decide, its caller then reading r no
+// further.
+func decodeNestVoidedNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[Base, BaseAttributes], bool) {
+	var zero Nillable[Base, BaseAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v BaseAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{"", "x"}:
+				s, err := decodeOverX([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				v.X = &s
+			}
+		}
+		// The {test} is "@x > 3" (cvc-assertion).
+		if !(v.X != nil && v.X.Cmp(integerOf("3")) > 0) {
+			return zero, false
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[Base, BaseAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeBase(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[Base, BaseAttributes]
+	c.Content = s
+	return c, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1238,6 +3352,44 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// isNilled reports whether an element of a declaration with {nillable} true
+// whose start tag is e is nilled (key-nilled, Structures §3.3.4.3): whether e
+// carries xsi:nil whose value, mapped as an xs:boolean's, is true. ok is false
+// where that mapping rejects the value.
+func isNilled(e *xmltree.StartElement) (nilled, ok bool) {
+	for _, a := range e.Attributes() {
+		if a.Name().Space() == xsiNamespace && a.Name().Local() == "nil" {
+			v, err := decodeFlaggedA([]byte(a.Value()))
+			return v, err == nil
+		}
+	}
+	return false, true
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes

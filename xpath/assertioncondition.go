@@ -23,8 +23,6 @@ import "github.com/kud360/goxsd8/xsd"
 //   - `@x op n` or `@x mod m op n`, x being or deriving from xs:integer, m and
 //     n IntegerLiterals and m not zero, an [AttributeInteger];
 //   - `@x op @y`, both being or deriving from xs:integer, an [AttributePair].
-//
-// The zero AssertionTest holds no {test}, and answers [AssertionOther].
 func (t AssertionTest) Conditions(r xsd.TypeResolver) ([]AssertionCondition, AssertionUnread) {
 	if t.root == nil {
 		return nil, AssertionOther
