@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <element ref> particles naming a declaration, or the head of a substitution
+     group with a member, whose type "# Particles" or "# Simple types" of
+     codegen's package doc gives a sealed interface, for sealedrefs'
+     differential tests. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:sealedrefs" targetNamespace="urn:sealedrefs" elementFormDefault="qualified">
+
+  <!-- The types and the declarations the refs name: ac of an anonymous choice, nc
+       of a named one, nu of a named union, au of an anonymous one, vc and vu
+       nillable, du defaulted, and ic a choice of an xs:ID and an xs:IDREF. -->
+  <xs:complexType name="C">
+    <xs:choice>
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:simpleType name="U">
+    <xs:union memberTypes="xs:int xs:boolean"/>
+  </xs:simpleType>
+  <xs:element name="ac">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nc" type="s:C"/>
+  <xs:element name="nu" type="s:U"/>
+  <xs:element name="au">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:date xs:int"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="vc" type="s:C" nillable="true"/>
+  <xs:element name="vu" type="s:U" nillable="true"/>
+  <xs:element name="du" type="s:U" default="7"/>
+  <xs:element name="ic">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="i" type="xs:ID"/>
+        <xs:element name="r" type="xs:IDREF"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- A group of a leaf-typed, a union-typed and a choice-typed member, the leaf an
+       xs:string, which the content of any ku is valid under. The group of a
+       union-typed member and no leaf-typed one is substitutions.xsd's: with one
+       here, this package would not compile where unionChild's gathered answers
+       false, whose silent wrong decision members' rows pin. -->
+  <xs:element name="k" abstract="true"/>
+  <xs:element name="kl" type="xs:string" substitutionGroup="s:k"/>
+  <xs:element name="ku" type="s:U" substitutionGroup="s:k"/>
+  <xs:element name="kc" type="s:C" substitutionGroup="s:k"/>
+
+  <xs:element name="single">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ac"/>
+        <xs:element ref="s:nc"/>
+        <xs:element ref="s:nu"/>
+        <xs:element ref="s:au"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optional">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:nc" minOccurs="0"/>
+        <xs:element ref="s:nu" minOccurs="0"/>
+        <xs:element ref="s:du" minOccurs="0"/>
+        <xs:element ref="s:k" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="repeated">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ac" maxOccurs="unbounded"/>
+        <xs:element ref="s:nc" minOccurs="0" maxOccurs="2"/>
+        <xs:element ref="s:nu" maxOccurs="unbounded"/>
+        <xs:element ref="s:au" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="members">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:k" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="nil">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:vc" maxOccurs="2"/>
+        <xs:element ref="s:vu" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="mixed">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element ref="s:ac"/>
+        <xs:element ref="s:nu"/>
+        <xs:element ref="s:nc" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element ref="s:au" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element ref="s:k" minOccurs="0"/>
+        <xs:element ref="s:vu" minOccurs="0"/>
+        <xs:element ref="s:vc" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ic" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- A choice, once and repeated, of refs, one behind another particle of a
+       model group alternative. -->
+  <xs:element name="picked">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element ref="s:ac"/>
+        <xs:element ref="s:nu"/>
+        <xs:sequence>
+          <xs:element name="c" type="xs:int"/>
+          <xs:element ref="s:nc"/>
+          <xs:element ref="s:k"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="picks">
+    <xs:complexType>
+      <xs:choice maxOccurs="3">
+        <xs:element ref="s:nc"/>
+        <xs:element ref="s:au"/>
+        <xs:sequence>
+          <xs:element name="c" type="xs:int"/>
+          <xs:element ref="s:nu" minOccurs="0"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="every">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="s:ac"/>
+        <xs:element ref="s:nu" minOccurs="0"/>
+        <xs:element ref="s:k"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Refs in a content sequence held by its occurrence, in one held inside a
+       spliced one, and in one "# Particles" flattens. -->
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element ref="s:nc" minOccurs="0"/>
+        <xs:element ref="s:nu"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slotted">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="s:ac"/>
+          <xs:element ref="s:nu"/>
+        </xs:sequence>
+        <xs:choice>
+          <xs:element ref="s:nc"/>
+          <xs:element ref="s:k"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element ref="s:nc" minOccurs="0" maxOccurs="2"/>
+        <xs:element ref="s:nu" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Refs in nested types at both levels: the one to nc is itself of a second
+       level, so no ref to a choice type stands in o, a third level the package
+       doc declines. -->
+  <xs:element name="nests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="o" minOccurs="0">
+                <xs:complexType>
+                  <xs:choice>
+                    <xs:element ref="s:nu"/>
+                    <xs:element ref="s:vu"/>
+                  </xs:choice>
+                </xs:complexType>
+              </xs:element>
+              <xs:element ref="s:nc" minOccurs="0"/>
+              <xs:element ref="s:au"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent mode="interleave">
+        <xs:any namespace="##other" processContents="skip"/>
+      </xs:openContent>
+      <xs:sequence>
+        <xs:element ref="s:nc"/>
+        <xs:element ref="s:nu"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="uniq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:int" maxOccurs="unbounded"/>
+        <xs:element ref="s:nu"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="q">
+      <xs:selector xpath="s:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

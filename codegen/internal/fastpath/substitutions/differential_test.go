@@ -307,6 +307,19 @@ var entityRows = []contentRow{
 	{`<eh>b</eh><em>a</em>`, ""},
 }
 
+// sealedRows are sealed's contents, sequence(sealedHead+), sealedHead abstract,
+// its members sc, choice(b, c), and su, a union of xs:int and xs:boolean, no
+// member of a leaf type beside them.
+var sealedRows = []contentRow{
+	{`<su>1</su><sc><b>1</b></sc><su>true</su><sc><c>t</c></sc>`, ""},
+	{`<sc><b>1</b></sc>`, ""},
+	{`<su>false</su>`, ""},
+	{`<sc><b>1</b></sc><su>x</su>`, "cvc-type"},
+	{`<su>1</su><sc/>`, "cvc-complex-content"},
+	{`<sealedHead/>`, "cvc-elt"},
+	{``, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -368,15 +381,16 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 
 // The branches of each group's interface, and of CT's member.
 var (
-	hBranches    = codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{}, HSubstitutionGroupN{})
-	ahBranches   = codec.WithBranches[AhSubstitutionGroup](AhSubstitutionGroupAm{}, AhSubstitutionGroupTm{})
-	chBranches   = codec.WithBranches[ChSubstitutionGroup](ChSubstitutionGroupCh{}, ChSubstitutionGroupCm{})
-	loneBranches = codec.WithBranches[LoneSubstitutionGroup]()
-	wideBranches = codec.WithBranches[WideSubstitutionGroup](WideSubstitutionGroupWide{}, WideSubstitutionGroupWl{}, WideSubstitutionGroupWn{})
-	topBranches  = codec.WithBranches[TopSubstitutionGroup](TopSubstitutionGroupTop{}, TopSubstitutionGroupT1{}, TopSubstitutionGroupT2{})
-	qhBranches   = codec.WithBranches[QhSubstitutionGroup](QhSubstitutionGroupQh{}, QhSubstitutionGroupQm{})
-	ehBranches   = codec.WithBranches[EhSubstitutionGroup](EhSubstitutionGroupEh{}, EhSubstitutionGroupEm{})
-	e1Branches   = codec.WithBranches[E1SubstitutionGroup](E1SubstitutionGroupE1{}, E1SubstitutionGroupFoo{})
+	hBranches      = codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{}, HSubstitutionGroupN{})
+	ahBranches     = codec.WithBranches[AhSubstitutionGroup](AhSubstitutionGroupAm{}, AhSubstitutionGroupTm{})
+	chBranches     = codec.WithBranches[ChSubstitutionGroup](ChSubstitutionGroupCh{}, ChSubstitutionGroupCm{})
+	loneBranches   = codec.WithBranches[LoneSubstitutionGroup]()
+	wideBranches   = codec.WithBranches[WideSubstitutionGroup](WideSubstitutionGroupWide{}, WideSubstitutionGroupWl{}, WideSubstitutionGroupWn{})
+	topBranches    = codec.WithBranches[TopSubstitutionGroup](TopSubstitutionGroupTop{}, TopSubstitutionGroupT1{}, TopSubstitutionGroupT2{})
+	qhBranches     = codec.WithBranches[QhSubstitutionGroup](QhSubstitutionGroupQh{}, QhSubstitutionGroupQm{})
+	ehBranches     = codec.WithBranches[EhSubstitutionGroup](EhSubstitutionGroupEh{}, EhSubstitutionGroupEm{})
+	sealedBranches = codec.WithBranches[SealedHeadSubstitutionGroup](SealedHeadSubstitutionGroupSc{}, SealedHeadSubstitutionGroupSu{})
+	e1Branches     = codec.WithBranches[E1SubstitutionGroup](E1SubstitutionGroupE1{}, E1SubstitutionGroupFoo{})
 )
 
 // entries are the entries, in substitutions.xsd's order.
@@ -407,6 +421,7 @@ var entries = []entry{
 	entryOf("tops", DecodeTops, topsRows, topBranches),
 	entryOf("names", DecodeNames, namesRows, qhBranches),
 	entryOf("entity", DecodeEntity, entityRows, ehBranches),
+	entryOf("sealed", DecodeSealed, sealedRows, sealedBranches, codec.WithBranches[Sc](ScB{}, ScC{}), codec.WithBranches[Su](SuUnionInt(0), SuUnionBoolean(false))),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
