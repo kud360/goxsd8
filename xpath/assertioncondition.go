@@ -98,7 +98,10 @@ func (AttributePair) assertionForm()     {}
 
 // AssertionUnread is why an [AssertionTest] was not read as conditions: the
 // first of its constants, in their order, that describes the {test}, whatever
-// else it holds. The zero AssertionUnread is a {test} that was read.
+// else it holds. A comparison of two types that do not compare, `a = 5` over an
+// xs:string child a, and a path from the document root raise an error whatever
+// their operands hold, and the {test} is described as though it held none of
+// those operands. The zero AssertionUnread is a {test} that was read.
 type AssertionUnread uint8
 
 const (
@@ -115,8 +118,7 @@ const (
 	// conjunction, a constant on a comparison's left, a comparison of an
 	// attribute whose type is no integer type, an untyped one's among them,
 	// `$value` of any other content, a path from the document root, and a
-	// comparison of two types that have none, whatever its operands read, the
-	// last two raising an error.
+	// comparison of two types that do not compare.
 	AssertionOther
 )
 
