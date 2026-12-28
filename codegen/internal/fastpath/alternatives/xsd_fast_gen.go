@@ -2004,6 +2004,15 @@ func DecodeWilds(data []byte) (Wilds, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:alts" && n.Name().Local() == "c":
 				return zero, errUndecided
+			case depth == 1 && admitted(n, "urn:alts", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = WildsChoiceSequence{}
+				}
+				particle = 1
 			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				switch particle {
 				case 0:
@@ -2019,15 +2028,6 @@ func DecodeWilds(data []byte) (Wilds, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && admitted(n, "urn:alts", "b"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1, 2:
-					v.Choice = append(v.Choice, b1)
-					b1 = WildsChoiceSequence{}
-				}
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -2153,7 +2153,11 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:alts", "laxes"):
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "v"}, {"urn:alts", "voids"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitted(n, "urn:alts", "b"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:alts", "c"):
+				particle = 2
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "v"}, {"urn:alts", "voids"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}, {"urn:alts", "b"}, {"urn:alts", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeLaxesAny(r, n)
 				if !ok {
@@ -2161,10 +2165,6 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 				}
 				b0.Any = append(b0.Any, s)
 				continue
-			case depth == 1 && particle == -1 && admitted(n, "urn:alts", "b"):
-				particle = 1
-			case depth == 1 && particle == 1 && admitted(n, "urn:alts", "c"):
-				particle = 2
 			default:
 				return zero, errUndecided
 			}
@@ -2322,6 +2322,15 @@ func DecodeSums(data []byte) (Sums, error) {
 				return zero, errUndecided
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:alts" && n.Name().Local() == "m":
 				return zero, errUndecided
+			case depth == 1 && admitted(n, "urn:alts", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2:
+					v.Choice = append(v.Choice, b1)
+					b1 = SumsChoiceSequence{}
+				}
+				particle = 1
 			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				switch particle {
 				case 0:
@@ -2337,15 +2346,6 @@ func DecodeSums(data []byte) (Sums, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && admitted(n, "urn:alts", "b"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1, 2:
-					v.Choice = append(v.Choice, b1)
-					b1 = SumsChoiceSequence{}
-				}
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -2798,10 +2798,10 @@ func parseSeq2(lexical []byte) (string, error) {
 }
 
 // decodeFreeOpenContent decodes, from the start tag n the Reader r has just
-// read through its end tag, a child a choice's wildcard admits, held raw as
-// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	content, ok := rawSkipped(r, n)
@@ -2988,7 +2988,7 @@ func decodeMid(r *xmltree.Reader, n *xmltree.StartElement) (Mid, bool) {
 }
 
 // decodeLaxesAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.

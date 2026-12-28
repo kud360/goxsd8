@@ -1900,6 +1900,8 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "anyfirst"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
+				particle = 1
 			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAnyfirstAny(r, n, self)
@@ -1908,8 +1910,6 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -2883,14 +2883,6 @@ func DecodePairany(data []byte) (Pairany, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "pairany"):
-			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
-				particle = 1
-				s, ok := decodeAnylastAny(r, n)
-				if !ok {
-					return zero, errUndecided
-				}
-				b1.Any = append(b1.Any, s)
-				continue
 			case depth == 1 && admitted(n, "urn:choices", "a"):
 				switch particle {
 				case 0:
@@ -2903,6 +2895,14 @@ func DecodePairany(data []byte) (Pairany, error) {
 					b1 = PairanyChoiceAny{}
 				}
 				particle = 0
+			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+				particle = 1
+				s, ok := decodeAnylastAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.Any = append(b1.Any, s)
+				continue
 			case depth == 1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				switch particle {
 				case 0:
@@ -3231,6 +3231,8 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "grpany"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
+				particle = 1
 			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				particle = 0
 				s, ok := decodeAnymanyAny(r, n)
@@ -3239,8 +3241,6 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -4425,7 +4425,7 @@ func canonicalNum(dst []byte, v int32) []byte {
 }
 
 // decodeAnyfirstAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -4552,6 +4552,8 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement, parent idElemen
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
+				particle = 1
 			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAnyfirstAny(r, n, self)
@@ -4560,8 +4562,6 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement, parent idElemen
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
-				particle = 1
 			default:
 				return zero, false
 			}
@@ -4648,7 +4648,7 @@ func decodeWildMid(r *xmltree.Reader, n *xmltree.StartElement, parent idElement)
 }
 
 // decodeAnylastAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -4662,7 +4662,7 @@ func decodeAnylastAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, b
 }
 
 // decodeAnymanyAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -4676,7 +4676,7 @@ func decodeAnymanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, b
 }
 
 // decodeShadowAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.

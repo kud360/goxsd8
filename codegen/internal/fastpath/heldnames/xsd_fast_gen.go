@@ -810,6 +810,8 @@ func DecodeLaxalt(data []byte) (Laxalt, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "laxalt"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 1
 			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
 				s, ok := decodeRunAny(r, n)
@@ -818,8 +820,6 @@ func DecodeLaxalt(data []byte) (Laxalt, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && admitted(n, "", "a"):
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -1196,6 +1196,16 @@ func DecodeGrp(data []byte) (Grp, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, errUndecided
+			case depth == 1 && admitted(n, "", "c"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 2:
+					v.Choice = append(v.Choice, b1)
+				case 1:
+					return zero, errUndecided
+				}
+				particle = 1
 			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
@@ -1212,16 +1222,6 @@ func DecodeGrp(data []byte) (Grp, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && admitted(n, "", "c"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 2:
-					v.Choice = append(v.Choice, b1)
-				case 1:
-					return zero, errUndecided
-				}
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -1702,7 +1702,7 @@ func decodeCpxQ(lexical []byte) (int32, error) {
 }
 
 // decodeTwoAny decodes, from the start tag n the Reader r has just read through
-// its end tag, a child a choice's wildcard admits, held raw as package
+// its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -1716,7 +1716,7 @@ func decodeTwoAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool)
 }
 
 // decodeRunAny decodes, from the start tag n the Reader r has just read through
-// its end tag, a child a choice's wildcard admits, held raw as package
+// its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -1766,6 +1766,14 @@ func decodeV(r *xmltree.Reader, n *xmltree.StartElement) (V, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
+			case depth == 1 && len(v.Choice)+1 < 2 && admitted(n, "", "a"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
 			case depth == 1 && len(v.Choice)+1 < 2 && slices.Contains([][2]string{{"", "i"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
@@ -1780,14 +1788,6 @@ func decodeV(r *xmltree.Reader, n *xmltree.StartElement) (V, bool) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && len(v.Choice)+1 < 2 && admitted(n, "", "a"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1:
-					v.Choice = append(v.Choice, b1)
-				}
-				particle = 1
 			default:
 				return zero, false
 			}
