@@ -501,10 +501,12 @@ func TestNilArguments(t *testing.T) {
 
 // TestError pins every located class Validate returns as an *Error that
 // errors.As reaches (#2792): its Class, its Loc, and its Msg, the message
-// alone, with no "jsonsrc: " and no location, under a URI carrying colons.
-// Error() is "jsonsrc: " + Loc + ": " + Msg, a read fault still reaches the
-// reader's error, and none is an *xsderr.Error. The nil-argument errors are no
-// *Error. TestRootNaming pins the class of the top-level shapes.
+// alone, with no "jsonsrc: " and no location, under a URI carrying colons. A msg
+// ending in ": " is the prefix alone, the rest being encoding/json's wording,
+// which differs between Go releases (#4872). Error() is "jsonsrc: " + Loc + ": "
+// + Msg, a read fault still reaches the reader's error, and none is an
+// *xsderr.Error. The nil-argument errors are no *Error. TestRootNaming pins the
+// class of the top-level shapes.
 func TestError(t *testing.T) {
 	const uri = "dir:a/order:1.json"
 	boom := errors.New("disk on fire")
@@ -519,7 +521,7 @@ func TestError(t *testing.T) {
 		msg   string
 	}{
 		{"malformed JSON", orders, strings.NewReader(`{"order":{"size":1,}}`), Malformed, at(1, 20),
-			"malformed JSON: invalid character '}' looking for beginning of object key string"},
+			"malformed JSON: "},
 		{"malformed JSON at the end of the input", orders, strings.NewReader(`{"order":{"size":1`), Malformed, at(1, 19),
 			"malformed JSON: unexpected EOF"},
 		{"no JSON value", orders, strings.NewReader(``), Malformed, at(1, 1),
@@ -554,10 +556,10 @@ func TestError(t *testing.T) {
 			if e.Loc() != tc.loc {
 				t.Errorf("Loc() = %v, want %v", e.Loc(), tc.loc)
 			}
-			if e.Msg() != tc.msg {
+			if e.Msg() != tc.msg && (!strings.HasSuffix(tc.msg, ": ") || !strings.HasPrefix(e.Msg(), tc.msg)) {
 				t.Errorf("Msg() = %q, want %q", e.Msg(), tc.msg)
 			}
-			if want := "jsonsrc: " + tc.loc.String() + ": " + tc.msg; err.Error() != want {
+			if want := "jsonsrc: " + tc.loc.String() + ": " + e.Msg(); err.Error() != want {
 				t.Errorf("Error() = %q, want %q", err, want)
 			}
 			if tc.class == ReadFault && !errors.Is(err, boom) {
@@ -639,12 +641,18 @@ func TestErrorWraps(t *testing.T) {
 // TestContentFollows pins the error Validate's doc states for a trailer, at the
 // location the package doc's "Locations" section gives it, whether the decoder
 // reads the trailer as a value, rejects it or finds it cut off, read whole and
-// a byte per Read. Rows ending in an [iotest.ErrReader] pin the class the
-// Malformed bullet of Validate's doc gives each.
+// a byte per Read. Rows whose reader faults pin the class the Malformed bullet
+// of Validate's doc gives each.
 func TestContentFollows(t *testing.T) {
 	boom := errors.New("disk on fire")
 	v := validatorOver(t, orderSchema)
 	at := func(line, col int) xsderr.Loc { return xsderr.Loc{URI: jsonURI, Line: line, Col: col} }
+	faultPast := func(s string) func() io.Reader {
+		return func() io.Reader { return io.MultiReader(strings.NewReader(s), iotest.ErrReader(boom)) }
+	}
+	faultWith := func(s string) func() io.Reader {
+		return func() io.Reader { return &bytesThenErr{b: []byte(s), err: boom} }
+	}
 	for _, tc := range []struct {
 		name  string
 		r     func() io.Reader
@@ -660,21 +668,20 @@ func TestContentFollows(t *testing.T) {
 		{"a comma, then a word", readerOf(`{"order":null}, junk`), Malformed, at(1, 15), follows},
 		{"a colon, then a value", readerOf(`{"order":null}:{}`), Malformed, at(1, 15), follows},
 		{"a comma on its own line", readerOf("{\"order\":null}\n,\n"), Malformed, at(2, 1), follows},
-		{"a fault reading the input", func() io.Reader {
-			return io.MultiReader(strings.NewReader(`{"order":null} `), iotest.ErrReader(boom))
-		}, ReadFault, at(1, 16), "fault reading the input: disk on fire"},
-		{"a fault cutting off a literal", func() io.Reader {
-			return io.MultiReader(strings.NewReader(`{"order":null} tr`), iotest.ErrReader(boom))
-		}, ReadFault, at(1, 16), "fault reading the input: disk on fire"},
-		{"a fault after a string", func() io.Reader {
-			return io.MultiReader(strings.NewReader(`{"order":null} "x"`), iotest.ErrReader(boom))
-		}, ReadFault, at(1, 16), "fault reading the input: disk on fire"},
-		{"a fault after a delimiter", func() io.Reader {
-			return io.MultiReader(strings.NewReader(`{"order":null} {}`), iotest.ErrReader(boom))
-		}, Malformed, at(1, 16), follows},
-		{"a fault after the byte past a string", func() io.Reader {
-			return io.MultiReader(strings.NewReader(`{"order":null} "x" junk`), iotest.ErrReader(boom))
-		}, Malformed, at(1, 16), follows},
+		{"a fault reading the input", faultPast(`{"order":null} `), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault cutting off a literal", faultPast(`{"order":null} tr`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault after a string", faultPast(`{"order":null} "x"`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault after a delimiter", faultPast(`{"order":null} {}`), Malformed, at(1, 16), follows},
+		{"a fault after the byte past a string", faultPast(`{"order":null} "x" junk`), Malformed, at(1, 16), follows},
+		{"a fault after a literal", faultPast(`{"order":null} true`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault after a null", faultPast(`{"order":null} null`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault after a number", faultPast(`{"order":null} 12`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault in the read of a string's last byte", faultWith(`{"order":null} "x"`), ReadFault, at(1, 16), "fault reading the input: disk on fire"},
+		{"a fault after an opening delimiter", faultPast(`{"order":null} {`), Malformed, at(1, 16), follows},
+		{"a fault after the white space past a string", faultPast(`{"order":null} "x" `), Malformed, at(1, 16), follows},
+		{"a fault after the white space past a literal", faultPast(`{"order":null} true `), Malformed, at(1, 16), follows},
+		{"a fault after the comma past a string", faultPast(`{"order":null} "x",`), Malformed, at(1, 16), follows},
+		{"a fault in the read of the byte past a string", faultWith(`{"order":null} "x"j`), Malformed, at(1, 16), follows},
 	} {
 		for _, rd := range []struct {
 			name string
@@ -703,6 +710,66 @@ func TestContentFollows(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// pastReader is r, whose first left bytes the test names, counting in past each
+// Read made once r has returned them all.
+type pastReader struct {
+	r          io.Reader
+	left, past int
+}
+
+func (p *pastReader) Read(b []byte) (int, error) {
+	if p.left <= 0 {
+		p.past++
+	}
+	n, err := p.r.Read(b)
+	p.left -= n
+	return n, err
+}
+
+// TestContentFollowsReads pins how far Validate reads for a scalar trailer: to
+// the byte that decides it, or to the end or the fault r returns in that byte's
+// place, and never on to another Read, which could block on an interactive r.
+func TestContentFollowsReads(t *testing.T) {
+	boom := errors.New("disk on fire")
+	v := validatorOver(t, orderSchema)
+	for _, tc := range []struct {
+		name, trailer string
+		rest          io.Reader // what r goes on to after trailer, nil where it ends with it
+		err           error     // what r returns with trailer's last byte, where rest is nil
+		class         Class
+		past          int
+	}{
+		{"white space past a string", `"x" `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"white space past a literal", `true `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"white space past a number", `12 `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"a delimiter", `{`, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"the end past a string", `"x"`, strings.NewReader(""), nil, Malformed, 1},
+		{"a fault past a string", `"x"`, iotest.ErrReader(boom), nil, ReadFault, 1},
+		{"the end in the read of a string's last byte", `"x"`, nil, io.EOF, Malformed, 0},
+		{"a fault in the read of a string's last byte", `"x"`, nil, boom, ReadFault, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := `{"order":null} ` + tc.trailer
+			var r io.Reader = &bytesThenErr{b: []byte(doc), err: tc.err}
+			if tc.rest != nil {
+				r = io.MultiReader(strings.NewReader(doc), tc.rest)
+			}
+			p := &pastReader{r: r, left: len(doc)}
+			_, err := Validate(v, iotest.OneByteReader(p), WithURI(jsonURI))
+			var e *Error
+			if !errors.As(err, &e) {
+				t.Fatalf("Validate = %v; errors.As does not reach an *Error", err)
+			}
+			if e.Class() != tc.class || (tc.class == Malformed && e.Msg() != follows) {
+				t.Errorf("Validate = %d %q, want class %d", e.Class(), e.Msg(), tc.class)
+			}
+			if p.past != tc.past {
+				t.Errorf("Validate made %d Reads past the trailer, want %d", p.past, tc.past)
+			}
+		})
 	}
 }
 
