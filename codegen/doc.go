@@ -1691,10 +1691,11 @@
 // of the value that function returned, its year the Year it holds, never normalized to UTC, and its order against a constant
 // that of their timeOnTimelines alone, a value with no timezoneOffset standing at Z, so that the two are never incomparable,
 // as a bound's order makes them. Such a stage decides as codec's runtime path does where the backend's values of xs:string,
-// xs:boolean, xs:integer, xs:decimal and xs:date have the canonical forms, the equality, the order and the timezone presence
-// strict's have. Whatever the backend, an integer's chain returns the *xsderr.Error the Emitter's function gives for a
-// lexical its Mapping's Parse rejects before any bound, enumeration, totalDigits or assertion stage runs, and holds any
-// other error of that function, a conversion fault, until every bound, enumeration, totalDigits and assertion stage has
+// xs:anyURI, xs:boolean, xs:integer, xs:decimal and xs:date, those of a type derived from one among them included,
+// implement value.Canonical wherever strict's do and have the canonical forms, the equality, the order and the timezone
+// presence strict's have. Whatever the backend, an integer's chain returns the *xsderr.Error the Emitter's function gives
+// for a lexical its Mapping's Parse rejects before any bound, enumeration, totalDigits or assertion stage runs, and holds
+// any other error of that function, a conversion fault, until every bound, enumeration, totalDigits and assertion stage has
 // passed, so a value outside a sized Go type's range but within the backend's capacity is charged to the first bound,
 // enumeration, totalDigits or assertions facet it fails; big.Rat's value stages follow the function, so they read no lexical
 // outside xs:decimal's lexical space, and a datatype struct's bound and enumeration stages follow it too. A complex type's
