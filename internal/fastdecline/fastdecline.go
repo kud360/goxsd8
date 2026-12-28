@@ -126,7 +126,6 @@ const (
 	UnionChildIDREF
 	UnionChildENTITY
 	ContentNoMatcher
-	SequenceEmpty
 	SequenceUnsplicedOpenContent
 	SequenceFlattenedGroup
 	SequenceNestedEmpty
@@ -342,10 +341,9 @@ var labels = [...]string{
 	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
 	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	ContentNoMatcher:             "contentTracked: no content matcher",
-	SequenceEmpty:                "sequenceOf: a sequence or an all of no particle",
 	SequenceUnsplicedOpenContent: "sequenceOf: an {open content} beside a content sequence or all not spliced",
 	SequenceFlattenedGroup:       "sequenceOf: a model group in a flattened content sequence",
-	SequenceNestedEmpty:          "sequenceTerms: a nested model group of no particle",
+	SequenceNestedEmpty:          "sequenceTerms: a nested choice of no particle",
 	SequenceNestedFlattened:      "sequenceTerms: a flattened nested model group",
 	SequenceNestedHeld:           "sequenceTerms: a nested model group held by its occurrence",
 	ChoiceNotChoice:              "choiceOf: no choice",

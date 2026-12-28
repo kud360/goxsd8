@@ -1708,8 +1708,8 @@ func (c elementOnly) takers() []contentParticle {
 // and how N holds it: a splicedSequence, a sequence "# Particles" splices, a
 // heldSequence, one it neither splices nor flattens, or an allContent, an all,
 // spliced or not, sealed by isSequenceContent, the sealed sum STYLE T2 allows a
-// schema-closed set. Each arm's particles, one or more in {particles} order, a
-// spliced nested group's in its place, never empty, no two of them or of a
+// schema-closed set. Each arm's particles, any number of them in {particles}
+// order, a spliced nested group's in its place, no two of them or of a
 // choiceSlot's alternatives sharing an expanded name, are what particles
 // returns.
 type sequenceContent interface {
@@ -2566,9 +2566,9 @@ type nestedVariety interface {
 // nestedContent is the content of a nestedChild's governing type, a complex
 // type of element-only or mixed content in the shape the package doc's "# The
 // Emitter seam" admits for a nested child: mixed, as an elementOnly's, name,
-// the Go type the walk emitted for it, children, its particles in {particles}
-// order, each an elementChild, never empty, no two sharing an expanded name,
-// open, its {open content}, as an elementOnly's, uses, its {attribute uses}
+// the Go type the walk emitted for it, children, its particles, any number of
+// them in {particles} order, each an elementChild, no two sharing an expanded
+// name, open, its {open content}, as an elementOnly's, uses, its {attribute uses}
 // in that order, nil where it has none, wildcard, its {attribute wildcard},
 // nil where it has none, its field the last of name's struct, never of S's,
 // and held, how its struct holds its content sequence where "# Particles"
@@ -6449,12 +6449,14 @@ func particleSource(children []contentParticle, fns [][]string, recv string, ref
 			short.WriteString(p.short(recv, "\t", undecided))
 		}
 	}
-	// complete is written != where the last particle that is not optional is
+	// complete tests no index where no particle is required, or there is
+	// none, and is written != where the last particle that is not optional is
 	// the last, which no index exceeds.
 	switch {
+	case required == -1:
 	case required == len(children)-1:
 		complete = fmt.Sprintf("\tif particle != %d {\n\t\treturn %s\n\t}\n", required, undecided)
-	case required >= 0:
+	default:
 		complete = fmt.Sprintf("\tif particle < %d {\n\t\treturn %s\n\t}\n", required, undecided)
 	}
 	return l.String(), s.String(), e.String(), complete + short.String() + store.String()
@@ -12334,25 +12336,25 @@ func (e *emitter) contentTracked(t xsd.ComplexType) fastdecline.Condition {
 // (goshape.ParticleHold), and the zero Condition, where t, read from its
 // finalized component, is of element-only or mixed content in the shape the
 // package doc's "# The Emitter seam" admits: its content particle's term a
-// sequence or an all of one or more particles, and, where that is not Spliced, no
-// {open content}, which openContentOf reads of a Spliced one, and contentTracked;
-// and either not Flattened, its particles ones sequenceTerms admits, or
-// Flattened, a sequence, since an all occurs at most once (cos-all-limited clause
-// 1.2) and "# Particles" flattens no such group but a choice, none of its
-// particles' terms a model group (holdsGroup), inline or by <group ref>, no
-// contentTerm returned then, since flattenedReachOf reads its particles. The Hold
-// is Spliced for a particle occurring exactly once, and Occurrence for any other
-// neither Spliced nor Flattened; any other t is declined on the Condition of the
-// first test it fails, the hold tested after the term, whose model group
-// ParticleHold reads. It never meets a t whose term is a choice, which
-// fastFunction and nestedChildOf send to choiceOf, and nestedChildOf declines one
-// whose term is an all before it calls sequenceOf. Its error is a t of empty or
-// simple content, which fastFunction and nestedChildOf give functions of their
-// own, contentGroup's, ParticleHold's, naming t, or sequenceTerms', which is
-// given t's name and Loc, or a particle ParticleHold neither splices nor flattens
-// whose field ParticleShape gives neither a pointer nor a slice, which {max
-// occurs} 0, declined by the walk, and "# Particles", splicing every sequence
-// occurring exactly once, rule out.
+// sequence or an all, of any number of particles, none included, and, where that
+// is not Spliced, no {open content}, which openContentOf reads of a Spliced one,
+// and contentTracked; and either not Flattened, its particles ones sequenceTerms
+// admits, or Flattened, a sequence, since an all occurs at most once
+// (cos-all-limited clause 1.2) and "# Particles" flattens no such group but a
+// choice, none of its particles' terms a model group (holdsGroup), inline or by
+// <group ref>, no contentTerm returned then, since flattenedReachOf reads its
+// particles. The Hold is Spliced for a particle occurring exactly once, and
+// Occurrence for any other neither Spliced nor Flattened; any other t is declined
+// on the Condition of the first test it fails, the hold tested after the term,
+// whose model group ParticleHold reads. It never meets a t whose term is a
+// choice, which fastFunction and nestedChildOf send to choiceOf, and
+// nestedChildOf declines one whose term is an all before it calls sequenceOf. Its
+// error is a t of empty or simple content, which fastFunction and nestedChildOf
+// give functions of their own, contentGroup's, ParticleHold's, naming t, or
+// sequenceTerms', which is given t's name and Loc, or a particle ParticleHold
+// neither splices nor flattens whose field ParticleShape gives neither a pointer
+// nor a slice, which {max occurs} 0, declined by the walk, and "# Particles",
+// splicing every sequence occurring exactly once, rule out.
 func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, goshape.Hold, fastdecline.Condition, error) {
 	subject := "complex type " + typeName(t)
 	content, isElement := t.ContentType().(xsd.ElementContent)
@@ -12360,11 +12362,8 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, 
 		return nil, 0, 0, 0, fmt.Errorf("%s at %s: its {content type} of {variety} %s reached sequenceOf", subject, t.Loc(), t.ContentType().Variety())
 	}
 	p, err := e.contentGroup(subject, t)
-	switch {
-	case err != nil:
+	if err != nil {
 		return nil, 0, 0, 0, err
-	case len(p.group.Particles()) == 0:
-		return nil, 0, 0, fastdecline.SequenceEmpty, nil
 	}
 	hold, err := goshape.ParticleHold(e.schema, p.group, p.occurs)
 	if err != nil {
@@ -12418,11 +12417,11 @@ func (e *emitter) holdsGroup(subject string, loc xsderr.Loc, group xsd.ModelGrou
 // group alternative, in order, and the zero Condition, where the package
 // doc's "# The Emitter seam" admits each: a particle whose term is no model
 // group (modelGroupTerm) is one particleTerms admits, at its own occurrence;
-// and a particle whose term is a model group of one or more particles is
-// either a sequence, or, in an all, an all, "# Particles" splices
-// (goshape.ParticleHold answers Spliced), whose own particles sequenceTerms
-// admits in its place, so that they join the enclosing terms in {particles}
-// order, or a choice occurring exactly once ParticleHold does not flatten
+// and a particle whose term is a model group is either a sequence, or, in an
+// all, an all, "# Particles" splices (goshape.ParticleHold answers Spliced),
+// whose own particles, none included, sequenceTerms admits in its place, so
+// that they join the enclosing terms in {particles} order, or a choice of one
+// or more particles occurring exactly once ParticleHold does not flatten
 // (OnceChoice), one choiceTerm of the alternatives alternativeTerms admits,
 // none a wildcard, which particleDeclaration declines on TermSequenceWildcard
 // there as at the enclosing group's own position. No two element declarations
@@ -12435,18 +12434,20 @@ func (e *emitter) holdsGroup(subject string, loc xsderr.Loc, group xsd.ModelGrou
 // clause 1.3), the interleave of its particles', as the enclosing all's is of
 // its own (§3.8.4.1.3), and a choiceTerm's is its alternatives' union
 // (§3.8.4.1.2). Any other particles are declined on the Condition of the
-// first test a particle fails, in order: a model group particle of no
-// particle on SequenceNestedEmpty, which would leave a document element's or
-// a nested type's particles, or a branch's, empty; one "# Particles" flattens
-// on SequenceNestedFlattened; and any other, held by its occurrence as a
-// pointer or a slice of a struct of its own or the bare interface of an
-// optional choice, on SequenceNestedHeld, one of {max occurs} other than 1
-// among them, which ParticleHold neither splices nor answers OnceChoice for.
-// Its error is modelGroupTerm's, ParticleHold's, alternativeTerms' or
-// particleTerms', the first two naming subject and loc, those of the complex
-// type holding particles. ParticleHold is asked only of a particle inside a
-// spliced one or a choice occurring exactly once, never inside a Flattened
-// one, which its doc requires.
+// first test a particle fails, in order: a choice of no particle, whatever its
+// occurrence, on SequenceNestedEmpty, tested ahead of ParticleHold, which
+// answers OnceChoice for one occurring exactly once, though its language is
+// empty (§3.8.4.3 cvc-model-group) and xsd.Schema.ParticleEmptiable answers
+// true for it (§3.9.6.3 cos-group-emptiable), so that its choiceTerm would
+// admit its absence; one "# Particles" flattens on SequenceNestedFlattened;
+// and any other, held by its occurrence as a pointer or a slice of a struct of
+// its own or the bare interface of an optional choice, on SequenceNestedHeld,
+// one of {max occurs} other than 1 among them, which ParticleHold neither
+// splices nor answers OnceChoice for. Its error is modelGroupTerm's,
+// ParticleHold's, alternativeTerms' or particleTerms', the first two naming
+// subject and loc, those of the complex type holding particles. ParticleHold
+// is asked only of a particle inside a spliced one or a choice occurring
+// exactly once, never inside a Flattened one, which its doc requires.
 func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, ahead []xsd.QName) ([]contentTerm, fastdecline.Condition, error) {
 	own := func(occurs xsd.Occurs) xsd.Occurs { return occurs }
 	var terms []contentTerm
@@ -12464,7 +12465,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 			terms = append(terms, one[0])
 			continue
 		}
-		if len(group.Particles()) == 0 {
+		if group.Compositor() == xsd.CompositorChoice && len(group.Particles()) == 0 {
 			return nil, fastdecline.SequenceNestedEmpty, nil
 		}
 		hold, err := goshape.ParticleHold(e.schema, group, p.Occurs())
