@@ -4238,8 +4238,9 @@ func (temporalStages) isChainStages() {}
 // unnamed struct, result's, as the package doc's "# The Emitter seam" states.
 // Its timezone stage is in no field: the type's explicitTimezone is required,
 // the {value} timezone-valid-restriction fixes for every type over
-// xs:dateTimeStamp. Only facetStages, for every type over xs:dateTimeStamp
-// it admits, and withEnumeration construct one, so stages may be empty.
+// xs:dateTimeStamp. Only facetStages, for every type over xs:dateTimeStamp it
+// admits, aloneStages and withEnumeration construct one, so stages may be
+// empty.
 type stampStages struct {
 	// stages are the stages temporalFacets admits, in {facets} order, then
 	// withEnumeration's one, where it gives one, each comparing the value the
@@ -4306,15 +4307,15 @@ type qnameStages struct {
 func (qnameStages) isChainStages() {}
 
 // precisionDecimalStages is the chain of every type over xs:precisionDecimal,
-// whose leaf's target is goshape.PrecisionDecimalTarget's struct, which no
-// type xsd_gen.go declares converts from: after the Emitter's function, the
-// stages precisionDecimalStagesOf admits, each testing the value it returned,
-// that struct, and then that value as the package's PrecisionDecimal, by the
+// whose leaf's target is goshape.PrecisionDecimalTarget's struct, which no type
+// xsd_gen.go declares converts from: after the Emitter's function, the stages
+// precisionDecimalStagesOf admits, each testing the value it returned, that
+// struct, and then that value as the package's PrecisionDecimal, by the
 // precisionDecimalOf precisionDecimalNames.source renders, or, where the
 // function the chain is the body of returns the struct, itself, as the package
 // doc's "# The Emitter seam" states. Only facetStages, for every type over
-// xs:precisionDecimal it admits, enumerationChain and withEnumeration construct
-// one, so stages may be empty.
+// xs:precisionDecimal it admits, aloneStages and withEnumeration construct one,
+// so stages may be empty.
 type precisionDecimalStages struct {
 	// stages are the stages precisionDecimalStagesOf admits, in {facets}
 	// order, then withEnumeration's one, where it gives one.

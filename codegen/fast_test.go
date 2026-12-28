@@ -89,6 +89,7 @@ var fastGoldens = []struct {
 	{"noparticles", filepath.Join("internal", "fastpath", "noparticles"), strict.New()},
 	{"heldgroups", filepath.Join("internal", "fastpath", "heldgroups"), strict.New()},
 	{"sealedrefs", filepath.Join("internal", "fastpath", "sealedrefs"), strict.New()},
+	{"fixedunions", filepath.Join("internal", "fastpath", "fixedunions"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -2698,7 +2699,7 @@ func TestFastDeclinesAssertionUndecided(t *testing.T) {
 		{"list enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="E"/></xs:simpleType><xs:enumeration value="2 4"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.EnumItemUndecided},
 		{"union enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="E xs:string"/></xs:simpleType><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.UnionValueUndecided},
 		{"union fixed", `<xs:element name="i" fixed="1"><xs:simpleType><xs:union memberTypes="E xs:string"/></xs:simpleType></xs:element>`, fastdecline.UnionValueUndecided},
-		{"union fixed ahead of it", `<xs:element name="i" fixed="x"><xs:simpleType><xs:union memberTypes="xs:string E"/></xs:simpleType></xs:element>`, 0},
+		{"union fixed ahead of it", `<xs:element name="i" fixed="2"><xs:simpleType><xs:union memberTypes="xs:string E"/></xs:simpleType></xs:element>`, 0},
 		{"fixed", `<xs:element name="i" type="E" fixed="2"/>`, fastdecline.FixedUndecided},
 		{"default", `<xs:element name="i" type="E" default="2"/>`, 0},
 	} {
