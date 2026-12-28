@@ -70,4 +70,89 @@
       <xs:attribute name="d" type="Even" default="6"/>
     </xs:complexType>
   </xs:element>
+  <xs:complexType name="Over">
+    <xs:attribute name="x" type="xs:integer"/>
+    <xs:assert test="@x > 300"/>
+  </xs:complexType>
+  <xs:complexType name="Under">
+    <xs:simpleContent>
+      <xs:extension base="xs:string"><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x &lt; 300"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="NotOver">
+    <xs:sequence><xs:element name="c" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="x" type="xs:integer"/>
+    <xs:assert test="not(@x > 300)"/>
+  </xs:complexType>
+  <xs:complexType name="Ordered">
+    <xs:choice minOccurs="0"><xs:element name="c" type="xs:int"/><xs:element name="d" type="xs:int"/></xs:choice>
+    <xs:attribute name="x" type="xs:integer"/>
+    <xs:attribute name="y" type="xs:integer"/>
+    <xs:assert test="@x le @y"/>
+  </xs:complexType>
+  <xs:complexType name="Base">
+    <xs:attribute name="x" type="xs:integer"/>
+    <xs:assert test="@x > 3"/>
+  </xs:complexType>
+  <xs:complexType name="Extended">
+    <xs:complexContent>
+      <xs:extension base="Base">
+        <xs:sequence minOccurs="0" maxOccurs="2"><xs:element name="c" type="xs:int"/><xs:element name="d" type="xs:int"/></xs:sequence>
+        <xs:attribute name="y" type="xs:integer"/>
+        <xs:assert test="@y > 3"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Texted"><xs:attribute name="a" type="xs:string"/><xs:assert test="@a"/></xs:complexType>
+  <xs:complexType name="Flagged"><xs:attribute name="a" type="xs:boolean"/><xs:assert test="@a"/></xs:complexType>
+  <xs:complexType name="Counted"><xs:attribute name="a" type="xs:integer"/><xs:assert test="@a"/></xs:complexType>
+  <xs:complexType name="Five">
+    <xs:sequence maxOccurs="2"><xs:element name="c" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence>
+    <xs:attribute name="x" type="xs:int" default="5"/>
+    <xs:assert test="@x = 5"/>
+  </xs:complexType>
+  <xs:complexType name="Parity"><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x mod 2 = 0"/><xs:assert test="not(@x lt @x)"/></xs:complexType>
+  <xs:complexType name="Both"><xs:attribute name="x" type="xs:integer"/><xs:attribute name="y" type="xs:byte"/><xs:assert test="@x > 3 and empty(@y) and @x &lt; 9"/></xs:complexType>
+  <xs:complexType name="Sized">
+    <xs:attribute name="u" type="xs:unsignedLong"/>
+    <xs:attribute name="i" type="xs:long" use="required"/>
+    <xs:attribute name="n" type="xs:integer" use="required"/>
+    <xs:assert test="@u ge @i and @n lt 20000000000000000000"/>
+    <xs:assert test="not(@u = @n) and @i"/>
+  </xs:complexType>
+  <xs:complexType name="Never"><xs:attribute name="x" type="xs:int" default="5"/><xs:assert test="empty(@x)"/></xs:complexType>
+  <xs:element name="over" type="Over"/>
+  <xs:element name="under" type="Under"/>
+  <xs:element name="notOver" type="NotOver"/>
+  <xs:element name="ordered" type="Ordered"/>
+  <xs:element name="extended" type="Extended"/>
+  <xs:element name="texted" type="Texted"/>
+  <xs:element name="flagged" type="Flagged"/>
+  <xs:element name="counted" type="Counted"/>
+  <xs:element name="five" type="Five"/>
+  <xs:element name="parity" type="Parity"/>
+  <xs:element name="both" type="Both"/>
+  <xs:element name="sized" type="Sized"/>
+  <xs:element name="never" type="Never"/>
+  <xs:element name="voided" type="Base" nillable="true"/>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="over" type="Over" minOccurs="0"/>
+        <xs:element name="under" type="Under" minOccurs="0"/>
+        <xs:element name="notOver" type="NotOver" minOccurs="0"/>
+        <xs:element name="ordered" type="Ordered" minOccurs="0"/>
+        <xs:element name="extended" type="Extended" minOccurs="0"/>
+        <xs:element name="texted" type="Texted" minOccurs="0"/>
+        <xs:element name="flagged" type="Flagged" minOccurs="0"/>
+        <xs:element name="counted" type="Counted" minOccurs="0"/>
+        <xs:element name="five" type="Five" minOccurs="0"/>
+        <xs:element name="parity" type="Parity" minOccurs="0"/>
+        <xs:element name="both" type="Both" minOccurs="0"/>
+        <xs:element name="sized" type="Sized" minOccurs="0"/>
+        <xs:element name="never" type="Never" minOccurs="0"/>
+        <xs:element name="voided" type="Base" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

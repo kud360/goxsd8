@@ -1096,8 +1096,9 @@ func (c *Tally) fits(keys ctaKeys) bool {
 // The zero AssertionTest, which [CompileAssertionTest] returns with a non-nil
 // [*Decline], holds no {test} and is safe to use: [AssertionTest.ReadsContextItem] is
 // false, [AssertionTest.ReadsChild] is false and [AssertionTest.ReadsChildAttributes]
-// nil for every name, [AssertionTest.Tally] is nil, and [AssertionTest.Evaluate]
-// answers false for every non-nil e.
+// nil for every name, [AssertionTest.Tally] is nil, [AssertionTest.Conditions]
+// answers no condition and [AssertionOther], and [AssertionTest.Evaluate] answers
+// false for every non-nil e.
 type AssertionTest struct {
 	root ctaExpr
 }

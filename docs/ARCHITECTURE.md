@@ -480,7 +480,7 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `value`, `regex`, `icpath`, `xpath`, `internal/fastdecline`, `internal/goname`, `internal/goshape` and `internal/xmlqname` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, the assertion compile and evaluate ones, and
-the reads of an assertions facet's `{test}` as conditions, and imports `xsd`, `value`, `regex`, `xsderr`,
+the reads of an assertions facet's `{test}` and of a compiled assertion's as conditions, and imports `xsd`, `value`, `regex`, `xsderr`,
 `internal/xmlchar` and `internal/xmlqname` for real (its section says which tiers are shipped).
 
 **[2] The infoset seam, the assessment skeleton, the XML adapter and the
@@ -977,11 +977,14 @@ which depths an element whose ·governing type definition· was not determined
 leaves the count or the value lacking; and it injects `FacetAssertions`, the
 `value.AssertionEvaluator` for an assertions facet's `{test}`
 (`cvc-assertions-valid`), into `value.ValidateLexical`/`ValidatingType`.
-`codegen` takes three at generation time: `StringFacetConditions`,
+`codegen` takes four reads at generation time: `StringFacetConditions`,
 `IntegerFacetConditions` and `DateFacetConditions` compile an assertions
 facet's `{test}` as `FacetAssertions` does and answer a conjunction of
-comparisons of `$value` with constants, never the compiled tree, which
-`codegen` renders as Go, so a generated file imports no `xpath`.
+comparisons of `$value` with constants, and `AssertionTest.Conditions`
+answers a complex type's assertion `{test}`, which `CompileAssertionTest`
+compiled, as a conjunction of conditions on the element's attributes; none
+answers the compiled tree, and `codegen` renders each as Go, so a generated
+file imports no `xpath`.
 Read the tiers below as "does" for tier 1 and for tier 2's first slices,
 and "will" for the rest.
 

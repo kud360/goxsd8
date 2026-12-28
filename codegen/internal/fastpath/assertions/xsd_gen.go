@@ -68,6 +68,221 @@ type Log struct {
 	D  big.Int
 }
 
+// Over is generated from element {urn:assertions}over declared at assertions.xsd:124:3.
+type Over struct {
+	X *big.Int
+}
+
+// Under is generated from element {urn:assertions}under declared at assertions.xsd:125:3.
+type Under struct {
+	Value string
+	X     *big.Int
+}
+
+// NotOver is generated from element {urn:assertions}notOver declared at assertions.xsd:126:3.
+type NotOver struct {
+	C *int32
+	X *big.Int
+}
+
+// Ordered is generated from element {urn:assertions}ordered declared at assertions.xsd:127:3.
+type Ordered struct {
+	Choice OrderedChoice
+	X      *big.Int
+	Y      *big.Int
+}
+
+// OrderedChoice is generated from complex type {urn:assertions}Ordered declared at assertions.xsd:87:3.
+type OrderedChoice interface {
+	isOrderedChoice()
+}
+
+// OrderedChoiceC is generated from element {urn:assertions}c declared at assertions.xsd:88:30.
+type OrderedChoiceC struct {
+	C int32
+}
+
+func (OrderedChoiceC) isOrderedChoice() {}
+
+// OrderedChoiceD is generated from element {urn:assertions}d declared at assertions.xsd:88:66.
+type OrderedChoiceD struct {
+	D int32
+}
+
+func (OrderedChoiceD) isOrderedChoice() {}
+
+// Extended is generated from element {urn:assertions}extended declared at assertions.xsd:128:3.
+type Extended struct {
+	Sequence []ExtendedSequence
+	Y        *big.Int
+	X        *big.Int
+}
+
+// ExtendedSequence is generated from complex type {urn:assertions}Extended declared at assertions.xsd:97:3.
+type ExtendedSequence struct {
+	C int32
+	D int32
+}
+
+// Texted is generated from element {urn:assertions}texted declared at assertions.xsd:129:3.
+type Texted struct {
+	A *string
+}
+
+// Flagged is generated from element {urn:assertions}flagged declared at assertions.xsd:130:3.
+type Flagged struct {
+	A *bool
+}
+
+// Counted is generated from element {urn:assertions}counted declared at assertions.xsd:131:3.
+type Counted struct {
+	A *big.Int
+}
+
+// Five is generated from element {urn:assertions}five declared at assertions.xsd:132:3.
+type Five struct {
+	Sequence []FiveSequence
+	X        int32
+}
+
+// FiveSequence is generated from complex type {urn:assertions}Five declared at assertions.xsd:109:3.
+type FiveSequence interface {
+	isFiveSequence()
+}
+
+// FiveSequenceC is generated from element {urn:assertions}c declared at assertions.xsd:110:32.
+type FiveSequenceC struct {
+	C int32
+}
+
+func (FiveSequenceC) isFiveSequence() {}
+
+// Parity is generated from element {urn:assertions}parity declared at assertions.xsd:133:3.
+type Parity struct {
+	X *big.Int
+}
+
+// Both is generated from element {urn:assertions}both declared at assertions.xsd:134:3.
+type Both struct {
+	X *big.Int
+	Y *int8
+}
+
+// Sized is generated from element {urn:assertions}sized declared at assertions.xsd:135:3.
+type Sized struct {
+	U *uint64
+	I int64
+	N big.Int
+}
+
+// Never is generated from element {urn:assertions}never declared at assertions.xsd:136:3.
+type Never struct {
+	X int32
+}
+
+// Voided is generated from element {urn:assertions}voided declared at assertions.xsd:137:3.
+type Voided struct {
+	X *big.Int
+}
+
+// Nest is generated from element {urn:assertions}nest declared at assertions.xsd:138:3.
+type Nest struct {
+	Over     *Over2
+	Under    *Under2
+	NotOver  *NotOver2
+	Ordered  *Ordered2
+	Extended *Extended2
+	Texted   *Texted2
+	Flagged  *Flagged2
+	Counted  *Counted2
+	Five     *Five2
+	Parity   *Parity2
+	Both     *Both2
+	Sized    *Sized2
+	Never    *Never2
+	Voided   Nillable[Base, BaseAttributes]
+}
+
+// Over2 is generated from complex type {urn:assertions}Over declared at assertions.xsd:73:3.
+type Over2 struct {
+	X *big.Int
+}
+
+// Under2 is generated from complex type {urn:assertions}Under declared at assertions.xsd:77:3.
+type Under2 struct {
+	Value string
+	X     *big.Int
+}
+
+// NotOver2 is generated from complex type {urn:assertions}NotOver declared at assertions.xsd:82:3.
+type NotOver2 struct {
+	C *int32
+	X *big.Int
+}
+
+// Ordered2 is generated from complex type {urn:assertions}Ordered declared at assertions.xsd:87:3.
+type Ordered2 struct {
+	Choice OrderedChoice
+	X      *big.Int
+	Y      *big.Int
+}
+
+// Extended2 is generated from complex type {urn:assertions}Extended declared at assertions.xsd:97:3.
+type Extended2 struct {
+	Sequence []ExtendedSequence
+	Y        *big.Int
+	X        *big.Int
+}
+
+// Texted2 is generated from complex type {urn:assertions}Texted declared at assertions.xsd:106:3.
+type Texted2 struct {
+	A *string
+}
+
+// Flagged2 is generated from complex type {urn:assertions}Flagged declared at assertions.xsd:107:3.
+type Flagged2 struct {
+	A *bool
+}
+
+// Counted2 is generated from complex type {urn:assertions}Counted declared at assertions.xsd:108:3.
+type Counted2 struct {
+	A *big.Int
+}
+
+// Five2 is generated from complex type {urn:assertions}Five declared at assertions.xsd:109:3.
+type Five2 struct {
+	Sequence []FiveSequence
+	X        int32
+}
+
+// Parity2 is generated from complex type {urn:assertions}Parity declared at assertions.xsd:114:3.
+type Parity2 struct {
+	X *big.Int
+}
+
+// Both2 is generated from complex type {urn:assertions}Both declared at assertions.xsd:115:3.
+type Both2 struct {
+	X *big.Int
+	Y *int8
+}
+
+// Sized2 is generated from complex type {urn:assertions}Sized declared at assertions.xsd:116:3.
+type Sized2 struct {
+	U *uint64
+	I int64
+	N big.Int
+}
+
+// Never2 is generated from complex type {urn:assertions}Never declared at assertions.xsd:123:3.
+type Never2 struct {
+	X int32
+}
+
+// Base is generated from complex type {urn:assertions}Base declared at assertions.xsd:93:3.
+type Base struct {
+	X *big.Int
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {
@@ -96,3 +311,34 @@ func (PickUnionEven) isPickUnion() {}
 type PickUnionStartsA string
 
 func (PickUnionStartsA) isPickUnion() {}
+
+// Nillable is generated for nillable elements: a nilled element or one with content.
+type Nillable[T, A any] interface {
+	isNillable(T, A)
+}
+
+// Nilled is generated for nillable elements: a nilled element, with no character or element children, holding its attributes (cvc-elt 3.2.3).
+type Nilled[T, A any] struct {
+	Attributes A
+}
+
+func (Nilled[T, A]) isNillable(T, A) {}
+
+// Content is generated for nillable elements: an element that is not nilled, holding its content.
+type Content[T, A any] struct {
+	Content T
+}
+
+func (Content[T, A]) isNillable(T, A) {}
+
+// VoidedAttributes is generated from element {urn:assertions}voided declared at assertions.xsd:137:3.
+// It holds the attribute fields of Voided, which a nilled element keeps.
+type VoidedAttributes struct {
+	X *big.Int
+}
+
+// BaseAttributes is generated from complex type {urn:assertions}Base declared at assertions.xsd:93:3.
+// It holds the attribute fields of Base, which a nilled element keeps.
+type BaseAttributes struct {
+	X *big.Int
+}
