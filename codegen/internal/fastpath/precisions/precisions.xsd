@@ -90,4 +90,203 @@
       <xs:anyAttribute processContents="strict"/>
     </xs:complexType>
   </xs:element>
+  <!-- Each a restriction by the facets whose stages follow the Emitter's
+       function. -->
+  <xs:element name="notNumber">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:enumeration value="NaN"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="nought">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:enumeration value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="three">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:enumeration value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="several">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:enumeration value="-1.50"/>
+        <xs:enumeration value="1E3"/>
+        <xs:enumeration value="INF"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="scaleTwo">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minScale value="+2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="whole">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxScale value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="tens">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxScale value="-1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="wide">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxScale value="18446744073709551616"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="digitsOne">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:totalDigits value="1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="digitsTwo">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:totalDigits value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="fromHundred">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minInclusive value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="overHundred">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minExclusive value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="toHundred">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxInclusive value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="underHundred">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxExclusive value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="fromLeast">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minInclusive value="-INF"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="overLeast">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minExclusive value="-INF"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="toMost">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxInclusive value="INF"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="underMost">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:maxExclusive value="INF"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="fromDebt">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minInclusive value="-1.5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="overNought">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:minExclusive value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="Price">
+    <xs:restriction base="xs:precisionDecimal">
+      <xs:pattern value="[^E]+"/>
+      <xs:totalDigits value="4"/>
+      <xs:minScale value="1"/>
+      <xs:maxScale value="2"/>
+      <xs:minInclusive value="1"/>
+      <xs:maxExclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="price" type="p:Price"/>
+  <xs:element name="offer">
+    <xs:simpleType>
+      <xs:restriction base="p:Price">
+        <xs:enumeration value="1.50"/>
+        <xs:enumeration value="20.00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atLeast">
+    <xs:simpleType>
+      <xs:union>
+        <xs:simpleType>
+          <xs:restriction base="xs:precisionDecimal">
+            <xs:minInclusive value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+        <xs:simpleType>
+          <xs:restriction base="xs:boolean"/>
+        </xs:simpleType>
+      </xs:union>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="among">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:date xs:precisionDecimal"/>
+        </xs:simpleType>
+        <xs:enumeration value="3.5"/>
+        <xs:enumeration value="NaN"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="scaled">
+    <xs:simpleType>
+      <xs:list>
+        <xs:simpleType>
+          <xs:restriction base="xs:precisionDecimal">
+            <xs:minScale value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:list>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>
