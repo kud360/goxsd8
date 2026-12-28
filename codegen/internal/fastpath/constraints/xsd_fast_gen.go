@@ -2440,11 +2440,11 @@ func DecodePrecise(data []byte) (Precise, error) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 0 && admitted(n, "urn:constraints", "precise", [2]string{"", "one"}, [2]string{"", "zero"}, [2]string{"", "nan"}, [2]string{"", "p"}):
+			case depth == 0 && admitted(n, "urn:constraints", "precise", [2]string{"", "one"}, [2]string{"", "zero"}, [2]string{"", "nan"}, [2]string{"", "s"}, [2]string{"", "p"}):
 				// hasF is true once an attribute matched the use of the field F,
 				// whose {value constraint} supplies the value of an absent one
 				// (sic-attrDefault).
-				var hasOne, hasZero, hasNan, hasP bool
+				var hasOne, hasZero, hasNan, hasS, hasP bool
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{"", "one"}:
@@ -2468,6 +2468,13 @@ func DecodePrecise(data []byte) (Precise, error) {
 						}
 						v.Nan = s
 						hasNan = true
+					case [2]string{"", "s"}:
+						s, err := decodePreciseS([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.S = s
+						hasS = true
 					case [2]string{"", "p"}:
 						s, err := decodePreciseP([]byte(a.Value()))
 						if err != nil {
@@ -2497,6 +2504,13 @@ func DecodePrecise(data []byte) (Precise, error) {
 						return zero, errUndecided
 					}
 					v.Nan = s
+				}
+				if !hasS {
+					s, err := decodePreciseS([]byte("5"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.S = s
 				}
 				if !hasP {
 					s, err := decodePreciseP([]byte("5"))
@@ -4510,14 +4524,10 @@ func decodePreciseNan(lexical []byte) (PrecisionDecimal, error) {
 	return PrecisionDecimal(precisionDecimalOf(v)), nil
 }
 
-// patternPreciseP is the pattern facet of one derivation step of a simple type, its
-// values translated to RE2 at code generation time as the branches of one.
-var patternPreciseP = regexp.MustCompile("(?:\\A(?:[.0-9]{1,3})\\z)")
-
-// membersPreciseP is the {value} of an attribute use's fixed {value
+// membersPreciseS is the {value} of an attribute use's fixed {value
 // constraint}, its canonical form mapped by parseKinds4 at package
 // initialization.
-var membersPreciseP = func() []struct {
+var membersPreciseS = func() []struct {
 	Signed *struct {
 		Negative bool
 		Finite   *struct {
@@ -4552,6 +4562,45 @@ var membersPreciseP = func() []struct {
 	}{member("5")}
 }()
 
+// decodePreciseS collapses the whiteSpace of a lexical, maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the maxScale
+// of its type's {facets} and its attribute use's fixed {value constraint}, then
+// converts that value to PrecisionDecimal.
+func decodePreciseS(lexical []byte) (PrecisionDecimal, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero PrecisionDecimal
+	v, err := parseKinds4(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("1")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most 1, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if !slices.ContainsFunc(membersPreciseS, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", normalized)
+	}
+	return PrecisionDecimal(precisionDecimalOf(v)), nil
+}
+
+// patternPreciseP is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternPreciseP = regexp.MustCompile("(?:\\A(?:[.0-9]{1,3})\\z)")
+
 // decodePreciseP collapses the whiteSpace of a lexical, matches it against its
 // type's pattern facets, maps it to xs:precisionDecimal's unnamed struct,
 // compares that value with its attribute use's fixed {value constraint}, then
@@ -4568,7 +4617,7 @@ func decodePreciseP(lexical []byte) (PrecisionDecimal, error) {
 	}
 	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
 	const ruleAttributeUse xsderr.Rule = "cvc-au"
-	if !slices.ContainsFunc(membersPreciseP, func(m struct {
+	if !slices.ContainsFunc(membersPreciseS, func(m struct {
 		Signed *struct {
 			Negative bool
 			Finite   *struct {
@@ -4978,6 +5027,14 @@ func comparePrecisionDecimal(v, bound struct {
 		return r * c, true
 	}
 	return r * strings.Compare(strings.TrimRight(digits, "0"), strings.TrimRight(boundDigits, "0")), true
+}
+
+// integerOf returns the integer lexical spells, however many digits it has:
+// lexical is an optional sign and decimal digits, as each caller holds, so
+// SetString always reads it.
+func integerOf(lexical string) *big.Int {
+	n, _ := new(big.Int).SetString(lexical, 10)
+	return n
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

@@ -303,12 +303,19 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
-  <!-- Fixed values over xs:precisionDecimal, and p one beside a pattern. -->
+  <!-- Fixed values over xs:precisionDecimal, s and p each beside a facet. -->
   <xs:element name="precise">
     <xs:complexType>
       <xs:attribute name="one" type="xs:precisionDecimal" fixed="1"/>
       <xs:attribute name="zero" type="xs:precisionDecimal" fixed="0"/>
       <xs:attribute name="nan" type="xs:precisionDecimal" fixed="NaN"/>
+      <xs:attribute name="s" fixed="5">
+        <xs:simpleType>
+          <xs:restriction base="xs:precisionDecimal">
+            <xs:maxScale value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
       <xs:attribute name="p" fixed="5">
         <xs:simpleType>
           <xs:restriction base="xs:precisionDecimal">

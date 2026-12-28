@@ -246,6 +246,7 @@ type Precise struct {
 	One  PrecisionDecimal
 	Zero PrecisionDecimal
 	Nan  PrecisionDecimal
+	S    PrecisionDecimal
 	P    PrecisionDecimal
 }
 

@@ -190,19 +190,22 @@ var kindsRows = []documentRow{
 }
 
 // preciseRows are precise's documents, whose uses are fixed over
-// xs:precisionDecimal: one 1, zero 0, nan NaN and p 5 under the pattern
-// [0-9.]{1,3}.
+// xs:precisionDecimal: one 1, zero 0, nan NaN, s 5 under
+// maxScale 1 and p 5 under the pattern [0-9.]{1,3}.
 var preciseRows = []documentRow{
 	{``, ``, "", nil},
 	// Fails under literal, over one and zero by an equal value of another
 	// ·scale· or ·sign·, and over nan where the stage is of equality alone.
-	{` one="1.0" zero="-0.00" nan="NaN" p="5.0"`, ``, "", nil},
-	// These four fail under unfixed.
+	{` one="1.0" zero="-0.00" nan="NaN" s="5.0" p="5.0"`, ``, "", nil},
+	// These five fail under unfixed.
 	{` one="1.01"`, ``, "cvc-au", nil},
 	{` zero="NaN"`, ``, "cvc-au", nil},
 	{` nan="1"`, ``, "cvc-au", nil},
+	{` s="6"`, ``, "cvc-au", nil},
 	{` p="6"`, ``, "cvc-au", nil},
-	// Equal to 5, and matched by no pattern: fails under bare.
+	// Equal to 5, of ·scale· 2 and matched by no pattern: each fails under
+	// bare.
+	{` s="5.00"`, ``, "cvc-attribute", nil},
 	{` p="5.00"`, ``, "cvc-attribute", nil},
 }
 

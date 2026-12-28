@@ -279,12 +279,21 @@ type AmongUnion interface {
 	isAmongUnion()
 }
 
-// AmongUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
-type AmongUnionInt int32
+// AmongUnionDate is generated from simple type {http://www.w3.org/2001/XMLSchema}date.
+type AmongUnionDate Date
 
-func (AmongUnionInt) isAmongUnion() {}
+func (AmongUnionDate) isAmongUnion() {}
 
 // AmongUnionPrecisionDecimal is generated from simple type {http://www.w3.org/2001/XMLSchema}precisionDecimal.
 type AmongUnionPrecisionDecimal PrecisionDecimal
 
 func (AmongUnionPrecisionDecimal) isAmongUnion() {}
+
+// Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
+// TimezoneOffset is in minutes from UTC, nil when absent.
+type Date struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}

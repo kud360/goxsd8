@@ -1968,7 +1968,7 @@ func DecodeAmong(data []byte) (Among, error) {
 // value against its type's enumeration facet.
 func decodeAmong(lexical []byte) (Among, error) {
 	var zero Among
-	_, err := decodeAmongUnionInt(lexical)
+	_, err := decodeAmongUnionDate(lexical)
 	if err == nil {
 		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
 		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
@@ -2537,78 +2537,137 @@ func decodeAtLeastUnionPrecisionDecimal(lexical []byte) (PrecisionDecimal, error
 	return PrecisionDecimal(precisionDecimalOf(v)), nil
 }
 
-// parseAmong is the function an Emitter writes for int32.
-func parseAmong(lexical []byte) (int32, error) {
+// parseAmong is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; TimezoneOffset *int16 }.
+func parseAmong(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
-	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
-	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
-	i, negative := 0, false
-	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
-		negative = lexical[i] == '-'
-		i++
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
 	}
-	start := i
+	// reject is the rejection of a lexical outside xs:date's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:date, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
 	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
 		i++
 	}
-	digits, fraction := lexical[start:i], lexical[i:i]
-	if i < len(lexical) && lexical[i] == '.' {
-		i++
-		point := i
-		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
-			i++
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
 		}
-		fraction = lexical[point:i]
+		return 31
 	}
-	if i != len(lexical) || len(digits)+len(fraction) == 0 {
-		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	if day > daysIn(v.Month) {
+		return zero, reject()
 	}
-	for _, c := range fraction {
-		if c != '0' {
-			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int32 holds its value", lexical)
+	v.Day = day
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
 		}
+		v.TimezoneOffset = &offset
 	}
-	limit := uint64(2147483647)
-	if negative {
-		limit = 2147483648
+	if i != len(lexical) {
+		return zero, reject()
 	}
-	var magnitude uint64
-	for _, c := range digits {
-		d := uint64(c - '0')
-		if d > limit || magnitude > (limit-d)/10 {
-			return 0, fmt.Errorf("%q is outside the range of int32", lexical)
-		}
-		magnitude = magnitude*10 + d
-	}
-	if negative {
-		return int32(-int64(magnitude)), nil
-	}
-	return int32(magnitude), nil
+	return v, nil
 }
 
-// decodeAmongUnionInt collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, maps it to a value of type int32, returning the
-// mapping's rejection, then compares it with the bounds of its type's {facets}.
-func decodeAmongUnionInt(lexical []byte) (int32, error) {
+// decodeAmongUnionDate collapses the whiteSpace of a lexical, then maps it to
+// the unnamed struct of xs:date's fields.
+func decodeAmongUnionDate(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero int32
-	if !integerPattern.Match(normalized) {
-		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
-	}
 	v, err := parseAmong(normalized)
-	if err != nil {
-		if _, rejected := xsderr.RuleOf(err); rejected {
-			return zero, err
-		}
-	}
-	if compareInteger(normalized, "2147483647") > 0 {
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
-	}
-	if compareInteger(normalized, "-2147483648") < 0 {
-		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
-	}
-	return int32(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
 }
 
 // membersAmongUnionPrecisionDecimalEnumeration is the {value} of an enumeration
@@ -2834,10 +2893,6 @@ func countItems(lexical []byte) int {
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
 const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 
-// integerPattern is xs:integer's pattern facet, translated to RE2 at code
-// generation time.
-var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
-
 // ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
 
@@ -2849,44 +2904,6 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
-
-// compareInteger answers -1, 0 or +1 as the value of lexical, which matches
-// integerPattern, is less than, equal to or greater than bound, a canonical
-// integer. It reads sign and digits and converts neither, so no magnitude
-// overflows: a longer magnitude, leading zeros stripped, is the greater one,
-// and zero has no sign.
-func compareInteger(lexical []byte, bound string) int {
-	negative := lexical[0] == '-'
-	if negative || lexical[0] == '+' {
-		lexical = lexical[1:]
-	}
-	for len(lexical) > 1 && lexical[0] == '0' {
-		lexical = lexical[1:]
-	}
-	if len(lexical) == 1 && lexical[0] == '0' {
-		negative = false
-	}
-	boundNegative := bound[0] == '-'
-	if boundNegative {
-		bound = bound[1:]
-	}
-	sign := 1
-	if negative {
-		sign = -1
-	}
-	if negative != boundNegative {
-		return sign
-	}
-	if len(lexical) != len(bound) {
-		return sign * cmp.Compare(len(lexical), len(bound))
-	}
-	for i := range len(lexical) {
-		if lexical[i] != bound[i] {
-			return sign * cmp.Compare(lexical[i], bound[i])
-		}
-	}
-	return 0
-}
 
 // comparePrecisionDecimal answers -1, 0 or +1, ok true, as v is less than,
 // equal to or greater than bound in the order of xsd-precisionDecimal §3.1:

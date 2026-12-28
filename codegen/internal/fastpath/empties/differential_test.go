@@ -382,9 +382,9 @@ func matchRows(tag string) []documentRow {
 		{tag + ` e:fst="2020-01-02T13:00:00Z"/>`, "cvc-attribute"},
 		{tag + ` e:fdur="PT60M"/>`, ""},
 		{tag + ` e:fdur="PT61M"/>`, "cvc-attribute"},
-		// xsd_gen.go declares no PrecisionDecimal, so these two's function and
-		// e:pmin's convert nothing: dropping their stages there with the
-		// conversion decides each invalid one.
+		// xsd_gen.go declares no PrecisionDecimal, so the functions of e:fpd
+		// and e:pmin convert nothing: dropping their stages there with the
+		// conversion decides each invalid row of the two.
 		{tag + ` e:fpd="1.0"/>`, ""},
 		{tag + ` e:fpd="2"/>`, "cvc-attribute"},
 		// e:pmin's minInclusive 2, a stage of the type's own.

@@ -30,7 +30,7 @@ var options = []codec.Option{
 	codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{}),
 	codec.WithBranches[EitherUnion](EitherUnionPrecisionDecimal{}, EitherUnionBoolean(false)),
 	codec.WithBranches[AtLeastUnion](AtLeastUnionPrecisionDecimal{}, AtLeastUnionBoolean(false)),
-	codec.WithBranches[AmongUnion](AmongUnionInt(0), AmongUnionPrecisionDecimal{}),
+	codec.WithBranches[AmongUnion](AmongUnionDate{}, AmongUnionPrecisionDecimal{}),
 	codec.WithBranches[Pick](PickD{}, PickB{}),
 	codec.WithBranches[NestChoice](NestChoiceD{}, NestChoiceB{}),
 }
@@ -370,11 +370,12 @@ const (
 // after the Emitter's function, and codec.Decode's outcome on each.
 var facetRows = []stagedRow{
 	// NaN is identical to the member NaN and equal to no value: an enumeration
-	// stage of equality alone fails the first row.
+	// stage of equality alone fails this row and among's of NaN.
 	{notNumber, "NaN", ""},
 	{notNumber, "0", enumeration},
 	{notNumber, "INF", enumeration},
-	// A stage of identity alone fails the valid rows of nought and of three.
+	// An enumeration stage of identity alone fails each valid row whose value
+	// has another ·scale· or ·sign· than the member it equals.
 	{nought, "-0.00", ""},
 	{nought, "0E5", ""},
 	{nought, "1E-99999999999999999999", enumeration},
@@ -397,7 +398,7 @@ var facetRows = []stagedRow{
 	{scaleTwo, "NaN", ""},
 	{scaleTwo, "3", minScale},
 	// A zero has a scale: a stage passing it as a totalDigits one does decides
-	// this row.
+	// this row and whole's 0.0.
 	{scaleTwo, "0", minScale},
 	// An int64 ·scale· wraps this one to 0.
 	{scaleTwo, "1E-18446744073709551616", ""},
@@ -423,13 +424,15 @@ var facetRows = []stagedRow{
 	{digitsTwo, "INF", ""},
 	{digitsTwo, "-INF", ""},
 	{digitsTwo, "NaN", ""},
-	// A count that strips trailing zeros decides these two.
+	// A count that strips trailing zeros fails these two, digitsOne's 0.50 and
+	// price's 100.500.
 	{digitsTwo, "3.00", totalDigits},
 	{digitsTwo, "300", totalDigits},
 	// Each bound at 100: at it, by another scale, inside it, outside it in the
 	// digits alone and in the power of ten, and at the special values. Reading
-	// NaN as equal decides the NaN rows of the inclusive bounds, ordering it
-	// above every value that of overHundred, and below, that of underHundred.
+	// NaN as equal decides the NaN row of each inclusive bound, ordering it
+	// above every value that of each lower bound, and below, that of each upper
+	// one.
 	{fromHundred, "100", ""},
 	{fromHundred, "1E2", ""},
 	{fromHundred, "100.01", ""},
@@ -512,6 +515,7 @@ var facetRows = []stagedRow{
 	{among, "NaN", ""},
 	{among, "3.51", enumeration},
 	{among, "3", enumeration},
+	{among, "2020-01-02", enumeration},
 	{scaled, "3.00 0.125 INF", ""},
 	{scaled, "3.00 3", minScale},
 }

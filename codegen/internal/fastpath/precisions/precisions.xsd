@@ -271,7 +271,7 @@
     <xs:simpleType>
       <xs:restriction>
         <xs:simpleType>
-          <xs:union memberTypes="xs:int xs:precisionDecimal"/>
+          <xs:union memberTypes="xs:date xs:precisionDecimal"/>
         </xs:simpleType>
         <xs:enumeration value="3.5"/>
         <xs:enumeration value="NaN"/>
