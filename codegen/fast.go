@@ -14931,7 +14931,6 @@ func anyForm(string) fastdecline.Condition { return 0 }
 // Condition for a form it admits. Its Condition is BoundNoValue where
 // [value.BoundFacetValue] answers ok false, BoundNoCanonical where its Mapping
 // has no Canonical, BoundCanonicalRefused where Canonical refuses the {value},
-// one whose canonical form is beyond the backend's capacity (Datatypes §5.4),
 // and canonical's where canonical rejects the canonical form. Its error is
 // [value.BoundFacetValue]'s.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) fastdecline.Condition) (string, fastdecline.Condition, error) {
