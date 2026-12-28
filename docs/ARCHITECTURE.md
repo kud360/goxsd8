@@ -412,6 +412,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   parser/xmltree only, whose test also imports
                                   codec, parser, loader, xsd and
                                   builtin/strict; nothing imports it)
+                 codegen/internal/fastpath/assertions (codegen's golden
+                                  fast-path package: generated code importing
+                                  the standard library, xsderr and
+                                  parser/xmltree only, whose test also imports
+                                  codec, parser, loader, xsd and
+                                  builtin/strict; nothing imports it)
                  codegen/internal/fastpath/identities (codegen's golden
                                   fast-path package: generated code importing
                                   the standard library, xsderr and
@@ -441,10 +447,10 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
-`value`, `regex`, `icpath`, `internal/fastdecline`, `internal/goname`, `internal/goshape` and `internal/xmlqname` (its section says what ships).
+`value`, `regex`, `icpath`, `xpath`, `internal/fastdecline`, `internal/goname`, `internal/goshape` and `internal/xmlqname` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
-statically-check entry points, and the assertion compile and evaluate ones,
-and imports `xsd`, `value`, `regex`, `xsderr`,
+statically-check entry points, the assertion compile and evaluate ones, and
+the reads of an assertions facet's `{test}` as conditions, and imports `xsd`, `value`, `regex`, `xsderr`,
 `internal/xmlchar` and `internal/xmlqname` for real (its section says which tiers are shipped).
 
 **[2] The infoset seam, the assessment skeleton, the XML adapter and the
@@ -477,7 +483,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `internal/fastdecline`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/precisions`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codegen/internal/fastpath/alls`, `codegen/internal/fastpath/nillables`, `codegen/internal/fastpath/simplecontents`, `codegen/internal/fastpath/opencontents`, `codegen/internal/fastpath/alternatives`, `codegen/internal/fastpath/supplied`, `codegen/internal/fastpath/constraints`, `codegen/internal/fastpath/heldlists`, `codegen/internal/fastpath/identities`, `codegen/internal/fastpath/mixed`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/precisions`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codegen/internal/fastpath/alls`, `codegen/internal/fastpath/nillables`, `codegen/internal/fastpath/simplecontents`, `codegen/internal/fastpath/opencontents`, `codegen/internal/fastpath/alternatives`, `codegen/internal/fastpath/supplied`, `codegen/internal/fastpath/constraints`, `codegen/internal/fastpath/heldlists`, `codegen/internal/fastpath/assertions`, `codegen/internal/fastpath/identities`, `codegen/internal/fastpath/mixed`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -921,13 +927,13 @@ otherwise stdlib.
 **Status: the CTA required subset ships, and over the same grammar the
 first slices of assertion evaluation; the rest is the destination.**
 `xpath/doc.go` owns the exported inventory and the grammar each tier admits;
-read it there. Two consumers take the exports in two phases. `parser` calls
+read it there. Three consumers take the exports in three phases. `parser` calls
 `CTATestStaticError` at schema construction, charging `ta-props-correct`
 clause 2 over `xpath-valid` clause 2 for a Type Alternative `{test}` with an
 XPath static error — wrapping the `*xsderr.Error` this package returns,
 which carries the XPath code (`err:XPST0003`, `err:XPST0081`, or
 `err:XPST0051`/`err:XPST0080` for a cast target) as its own rule. `validate`
-takes the rest at ·assessment· time: it compiles and evaluates the same
+takes the evaluation at ·assessment· time: it compiles and evaluates the same
 `{test}` against §3.12.6's `ta-Test` grammar; it compiles and evaluates an
 assertion `{test}` over the typed values of the element's attributes, of its
 element children and of its simple content for `cvc-assertion`, keeping only
@@ -941,6 +947,11 @@ which depths an element whose ·governing type definition· was not determined
 leaves the count or the value lacking; and it injects `FacetAssertions`, the
 `value.AssertionEvaluator` for an assertions facet's `{test}`
 (`cvc-assertions-valid`), into `value.ValidateLexical`/`ValidatingType`.
+`codegen` takes three at generation time: `StringFacetConditions`,
+`IntegerFacetConditions` and `DateFacetConditions` compile an assertions
+facet's `{test}` as `FacetAssertions` does and answer a conjunction of
+comparisons of `$value` with constants, never the compiled tree, which
+`codegen` renders as Go, so a generated file imports no `xpath`.
 Read the tiers below as "does" for tier 1 and for tier 2's first slices,
 and "will" for the rest.
 
