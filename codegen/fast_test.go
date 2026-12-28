@@ -1403,7 +1403,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
 		{"choice, then a root", none, choiceDecl("", `<xs:element name="v" type="xs:boolean"/>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		// The nested choice rows fail under the mutation of childFunctions that
-		// drops its choiceSlot arm.
+		// drops its groupSlot arm.
 		{"nested choice, then a root", none, elementOnlyDecl("", `<xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested type's nested choice, then a root", none, nestedDecl(`<xs:sequence><xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		// The group alternative row fails under the mutation of branchChildren
@@ -4734,7 +4734,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"xs:anyType alternative, raw-content structs of its own", anyChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"xs:anyType nested child, no raw-content structs", anyNested, nestedType, "", nil, []string{raw}},
 		// The nested choice rows fail under the mutation of childHolders
-		// that drops its choiceSlot arm.
+		// that drops its groupSlot arm.
 		{"xs:anyType nested choice alternative, no raw-content structs", nestedChoice, "", "", nil, []string{raw}},
 		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"xs:anyType alternative of a nested type's nested choice, no raw-content structs", anyNested, `<xs:complexType name="T">` + nestedChoice + `</xs:complexType>`, "", nil, []string{raw}},
