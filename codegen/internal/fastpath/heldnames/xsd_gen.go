@@ -14,183 +14,186 @@ type Nf AnyType
 // Fx is generated from element fx declared at heldnames.xsd:24:3.
 type Fx AnyType
 
-// I is generated from element i declared at heldnames.xsd:25:3.
+// Uq is generated from element uq declared at heldnames.xsd:25:3.
+type Uq AnyType
+
+// I is generated from element i declared at heldnames.xsd:29:3.
 type I int32
 
-// Cpx is generated from element cpx declared at heldnames.xsd:29:3.
+// Cpx is generated from element cpx declared at heldnames.xsd:33:3.
 type Cpx struct {
 	Q int32
 }
 
-// Two is generated from element two declared at heldnames.xsd:31:3.
+// Two is generated from element two declared at heldnames.xsd:35:3.
 type Two interface {
 	isTwo()
 }
 
-// TwoAny is generated from element two declared at heldnames.xsd:31:3.
+// TwoAny is generated from element two declared at heldnames.xsd:35:3.
 type TwoAny struct {
 	Any []AnyElement
 }
 
 func (TwoAny) isTwo() {}
 
-// Run is generated from element run declared at heldnames.xsd:34:3.
+// Run is generated from element run declared at heldnames.xsd:38:3.
 type Run interface {
 	isRun()
 }
 
-// RunAny is generated from element run declared at heldnames.xsd:34:3.
+// RunAny is generated from element run declared at heldnames.xsd:38:3.
 type RunAny struct {
 	Any []AnyElement
 }
 
 func (RunAny) isRun() {}
 
-// Alt is generated from element alt declared at heldnames.xsd:37:3.
+// Alt is generated from element alt declared at heldnames.xsd:41:3.
 type Alt interface {
 	isAlt()
 }
 
-// AltA is generated from element a declared at heldnames.xsd:38:32.
+// AltA is generated from element a declared at heldnames.xsd:42:32.
 type AltA struct {
 	A int32
 }
 
 func (AltA) isAlt() {}
 
-// AltAny is generated from element alt declared at heldnames.xsd:37:3.
+// AltAny is generated from element alt declared at heldnames.xsd:41:3.
 type AltAny struct {
 	Any AnyElement
 }
 
 func (AltAny) isAlt() {}
 
-// Nst is generated from element nst declared at heldnames.xsd:40:3.
+// Nst is generated from element nst declared at heldnames.xsd:44:3.
 type Nst struct {
 	V V
 }
 
-// V is generated from element v declared at heldnames.xsd:43:9.
+// V is generated from element v declared at heldnames.xsd:47:9.
 type V struct {
 	Choice []VChoice
 }
 
-// VChoice is generated from element v declared at heldnames.xsd:43:9.
+// VChoice is generated from element v declared at heldnames.xsd:47:9.
 type VChoice interface {
 	isVChoice()
 }
 
-// VChoiceAny is generated from element v declared at heldnames.xsd:43:9.
+// VChoiceAny is generated from element v declared at heldnames.xsd:47:9.
 type VChoiceAny struct {
 	Any AnyElement
 }
 
 func (VChoiceAny) isVChoice() {}
 
-// VChoiceA is generated from element a declared at heldnames.xsd:44:61.
+// VChoiceA is generated from element a declared at heldnames.xsd:48:61.
 type VChoiceA struct {
 	A int32
 }
 
 func (VChoiceA) isVChoice() {}
 
-// Mix is generated from element mix declared at heldnames.xsd:49:3.
+// Mix is generated from element mix declared at heldnames.xsd:53:3.
 type Mix struct {
 	Text   string
 	Choice []MixChoice
 }
 
-// MixChoice is generated from element mix declared at heldnames.xsd:49:3.
+// MixChoice is generated from element mix declared at heldnames.xsd:53:3.
 type MixChoice interface {
 	isMixChoice()
 }
 
-// MixChoiceA is generated from element a declared at heldnames.xsd:50:67.
+// MixChoiceA is generated from element a declared at heldnames.xsd:54:67.
 type MixChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (MixChoiceA) isMixChoice() {}
 
-// MixChoiceAny is generated from element mix declared at heldnames.xsd:49:3.
+// MixChoiceAny is generated from element mix declared at heldnames.xsd:53:3.
 type MixChoiceAny struct {
 	Any AnyChild
 }
 
 func (MixChoiceAny) isMixChoice() {}
 
-// Lone is generated from element lone declared at heldnames.xsd:52:3.
+// Lone is generated from element lone declared at heldnames.xsd:56:3.
 type Lone struct {
 	Any AnyElement
 }
 
-// Wrap is generated from element wrap declared at heldnames.xsd:55:3.
+// Wrap is generated from element wrap declared at heldnames.xsd:59:3.
 type Wrap struct {
 	Any AnyElement
 }
 
-// Laxwrap is generated from element laxwrap declared at heldnames.xsd:61:3.
+// Laxwrap is generated from element laxwrap declared at heldnames.xsd:65:3.
 type Laxwrap struct {
 	Any AnyElement
 }
 
-// Laxalt is generated from element laxalt declared at heldnames.xsd:69:3.
+// Laxalt is generated from element laxalt declared at heldnames.xsd:73:3.
 type Laxalt interface {
 	isLaxalt()
 }
 
-// LaxaltAny is generated from element laxalt declared at heldnames.xsd:69:3.
+// LaxaltAny is generated from element laxalt declared at heldnames.xsd:73:3.
 type LaxaltAny struct {
 	Any AnyElement
 }
 
 func (LaxaltAny) isLaxalt() {}
 
-// LaxaltA is generated from element a declared at heldnames.xsd:72:81.
+// LaxaltA is generated from element a declared at heldnames.xsd:76:81.
 type LaxaltA struct {
 	A int32
 }
 
 func (LaxaltA) isLaxalt() {}
 
-// Wt is generated from element wt declared at heldnames.xsd:79:3.
+// Wt is generated from element wt declared at heldnames.xsd:83:3.
 type Wt struct {
 	Any AnyElement
 }
 
-// Laxwt is generated from element laxwt declared at heldnames.xsd:87:3.
+// Laxwt is generated from element laxwt declared at heldnames.xsd:91:3.
 type Laxwt struct {
 	Any AnyElement
 }
 
-// Wtc is generated from element wtc declared at heldnames.xsd:95:3.
+// Wtc is generated from element wtc declared at heldnames.xsd:99:3.
 type Wtc struct {
 	Any AnyElement
 }
 
-// Wr is generated from element wr declared at heldnames.xsd:103:3.
+// Wr is generated from element wr declared at heldnames.xsd:107:3.
 type Wr struct {
 	Any AnyElement
 }
 
-// Grp is generated from element grp declared at heldnames.xsd:108:3.
+// Grp is generated from element grp declared at heldnames.xsd:112:3.
 type Grp struct {
 	Choice []GrpChoice
 }
 
-// GrpChoice is generated from element grp declared at heldnames.xsd:108:3.
+// GrpChoice is generated from element grp declared at heldnames.xsd:112:3.
 type GrpChoice interface {
 	isGrpChoice()
 }
 
-// GrpChoiceAny is generated from element grp declared at heldnames.xsd:108:3.
+// GrpChoiceAny is generated from element grp declared at heldnames.xsd:112:3.
 type GrpChoiceAny struct {
 	Any AnyElement
 }
 
 func (GrpChoiceAny) isGrpChoice() {}
 
-// GrpChoiceSequence is generated from element grp declared at heldnames.xsd:108:3.
+// GrpChoiceSequence is generated from element grp declared at heldnames.xsd:112:3.
 type GrpChoiceSequence struct {
 	C int32
 	T int32
@@ -198,32 +201,32 @@ type GrpChoiceSequence struct {
 
 func (GrpChoiceSequence) isGrpChoice() {}
 
-// Open is generated from element open declared at heldnames.xsd:116:3.
+// Open is generated from element open declared at heldnames.xsd:120:3.
 type Open struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// OpenEnd is generated from element openEnd declared at heldnames.xsd:122:3.
+// OpenEnd is generated from element openEnd declared at heldnames.xsd:126:3.
 type OpenEnd struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// OpenMix is generated from element openMix declared at heldnames.xsd:128:3.
+// OpenMix is generated from element openMix declared at heldnames.xsd:132:3.
 type OpenMix struct {
 	Text        string
 	A           *MixedChild[int32]
 	OpenContent []AnyChild
 }
 
-// OpenT is generated from element openT declared at heldnames.xsd:134:3.
+// OpenT is generated from element openT declared at heldnames.xsd:138:3.
 type OpenT struct {
 	T           *int32
 	OpenContent []AnyElement
 }
 
-// OpenR is generated from element openR declared at heldnames.xsd:144:3.
+// OpenR is generated from element openR declared at heldnames.xsd:148:3.
 type OpenR struct {
 	A           *int32
 	OpenContent []AnyElement

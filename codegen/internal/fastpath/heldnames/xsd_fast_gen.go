@@ -104,7 +104,7 @@ func DecodeNf(data []byte) (Nf, error) {
 	}
 }
 
-// DecodeI is generated from element i declared at heldnames.xsd:25:3.
+// DecodeI is generated from element i declared at heldnames.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -122,7 +122,7 @@ func DecodeI(data []byte) (I, error) {
 	return v, nil
 }
 
-// decodeI is generated from element i declared at heldnames.xsd:25:3.
+// decodeI is generated from element i declared at heldnames.xsd:29:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a I, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -147,7 +147,7 @@ func decodeI(lexical []byte) (I, error) {
 	return I(v), err
 }
 
-// DecodeCpx is generated from element cpx declared at heldnames.xsd:29:3.
+// DecodeCpx is generated from element cpx declared at heldnames.xsd:33:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -208,7 +208,7 @@ func DecodeCpx(data []byte) (Cpx, error) {
 	return v, nil
 }
 
-// DecodeTwo is generated from element two declared at heldnames.xsd:31:3.
+// DecodeTwo is generated from element two declared at heldnames.xsd:35:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -268,7 +268,7 @@ func DecodeTwo(data []byte) (Two, error) {
 	return v, nil
 }
 
-// DecodeRun is generated from element run declared at heldnames.xsd:34:3.
+// DecodeRun is generated from element run declared at heldnames.xsd:38:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -328,7 +328,7 @@ func DecodeRun(data []byte) (Run, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element alt declared at heldnames.xsd:37:3.
+// DecodeAlt is generated from element alt declared at heldnames.xsd:41:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -406,7 +406,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeNst is generated from element nst declared at heldnames.xsd:40:3.
+// DecodeNst is generated from element nst declared at heldnames.xsd:44:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -457,7 +457,7 @@ func DecodeNst(data []byte) (Nst, error) {
 	return v, nil
 }
 
-// DecodeMix is generated from element mix declared at heldnames.xsd:49:3.
+// DecodeMix is generated from element mix declared at heldnames.xsd:53:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -561,7 +561,7 @@ func DecodeMix(data []byte) (Mix, error) {
 	return v, nil
 }
 
-// DecodeLone is generated from element lone declared at heldnames.xsd:52:3.
+// DecodeLone is generated from element lone declared at heldnames.xsd:56:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -629,7 +629,7 @@ func DecodeLone(data []byte) (Lone, error) {
 	return v, nil
 }
 
-// DecodeWrap is generated from element wrap declared at heldnames.xsd:55:3.
+// DecodeWrap is generated from element wrap declared at heldnames.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -705,7 +705,7 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	return v, nil
 }
 
-// DecodeLaxwrap is generated from element laxwrap declared at heldnames.xsd:61:3.
+// DecodeLaxwrap is generated from element laxwrap declared at heldnames.xsd:65:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -781,7 +781,7 @@ func DecodeLaxwrap(data []byte) (Laxwrap, error) {
 	return v, nil
 }
 
-// DecodeLaxalt is generated from element laxalt declared at heldnames.xsd:69:3.
+// DecodeLaxalt is generated from element laxalt declared at heldnames.xsd:73:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -859,7 +859,7 @@ func DecodeLaxalt(data []byte) (Laxalt, error) {
 	return v, nil
 }
 
-// DecodeWt is generated from element wt declared at heldnames.xsd:79:3.
+// DecodeWt is generated from element wt declared at heldnames.xsd:83:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -935,7 +935,7 @@ func DecodeWt(data []byte) (Wt, error) {
 	return v, nil
 }
 
-// DecodeLaxwt is generated from element laxwt declared at heldnames.xsd:87:3.
+// DecodeLaxwt is generated from element laxwt declared at heldnames.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1011,7 +1011,7 @@ func DecodeLaxwt(data []byte) (Laxwt, error) {
 	return v, nil
 }
 
-// DecodeWtc is generated from element wtc declared at heldnames.xsd:95:3.
+// DecodeWtc is generated from element wtc declared at heldnames.xsd:99:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1087,7 +1087,7 @@ func DecodeWtc(data []byte) (Wtc, error) {
 	return v, nil
 }
 
-// DecodeWr is generated from element wr declared at heldnames.xsd:103:3.
+// DecodeWr is generated from element wr declared at heldnames.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1163,7 +1163,7 @@ func DecodeWr(data []byte) (Wr, error) {
 	return v, nil
 }
 
-// DecodeGrp is generated from element grp declared at heldnames.xsd:108:3.
+// DecodeGrp is generated from element grp declared at heldnames.xsd:112:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1269,7 +1269,7 @@ func DecodeGrp(data []byte) (Grp, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element open declared at heldnames.xsd:116:3.
+// DecodeOpen is generated from element open declared at heldnames.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1336,7 +1336,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeOpenEnd is generated from element openEnd declared at heldnames.xsd:122:3.
+// DecodeOpenEnd is generated from element openEnd declared at heldnames.xsd:126:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1412,7 +1412,7 @@ func DecodeOpenEnd(data []byte) (OpenEnd, error) {
 	return v, nil
 }
 
-// DecodeOpenMix is generated from element openMix declared at heldnames.xsd:128:3.
+// DecodeOpenMix is generated from element openMix declared at heldnames.xsd:132:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1493,7 +1493,7 @@ func DecodeOpenMix(data []byte) (OpenMix, error) {
 	return v, nil
 }
 
-// DecodeOpenT is generated from element openT declared at heldnames.xsd:134:3.
+// DecodeOpenT is generated from element openT declared at heldnames.xsd:138:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1560,7 +1560,7 @@ func DecodeOpenT(data []byte) (OpenT, error) {
 	return v, nil
 }
 
-// DecodeOpenR is generated from element openR declared at heldnames.xsd:144:3.
+// DecodeOpenR is generated from element openR declared at heldnames.xsd:148:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1997,7 +1997,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"", "fx"}, {"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"", "fx"}, {"", "uq"}, {"", "fa"}, {"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

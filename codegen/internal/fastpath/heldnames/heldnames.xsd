@@ -1,27 +1,31 @@
 <?xml version="1.0"?>
-<!-- f, t and nf, the last nillable, are top-level declarations of no type, so
-     of xs:anyType (Structures 3.3.2.1), whose child a wildcard may hold raw;
-     fx has a fixed value beside, cpx is of a complex type that requires a
-     child, and i, of xs:int, is a match. n is a top-level attribute
+<!-- f, t, nf, nillable, fx, of a fixed value, uq, of a unique over its x
+     children's k, and fa, {abstract}, are top-level declarations of no type,
+     so of xs:anyType (Structures 3.3.2.1), and a wildcard may hold raw a child
+     naming one of the first three alone; cpx is of a complex type that
+     requires a child, and i, of xs:int, is a match. n is a top-level attribute
      declaration. Each element from two on holds a wildcard: two's a strict
-     alternative admitting no match, taking two to four children, and run's
-     the same with a match; alt's a strict one beside the element a, nst's
-     that choice, repeated, as a nested type's content, and mix's in mixed
-     content; lone's a strict wrapper admitting no match, and wrap's one with
-     one; laxwrap's, laxalt's and laxwt's a lax one on a type restricting
-     another. wt, laxwt and wr restrict to its wildcard a base whose particle
-     t gives a child its locally declared type (3.4.4.1): xs:int under wt and
-     laxwt, and xs:anyType itself, by a ref to t, under wr; wtc's base gives
-     it the complex type C; and grp's own second alternative gives it xs:int.
-     open's, openEnd's, openMix's, openT's and openR's strict wildcard is an
-     {open content}'s, of {mode} interleave but openEnd's suffix, beside a, or,
-     of openT, t, of xs:int; openR restricts a base that has a t of xs:int
-     too. -->
+     alternative admitting no match, taking two to four children, and run's the
+     same with a match; alt's a strict one beside the element a, nst's that
+     choice, repeated, as a nested type's content, and mix's in mixed content;
+     lone's a strict wrapper admitting no match, and wrap's one with one;
+     laxwrap's, laxalt's and laxwt's a lax one on a type restricting another.
+     wt, laxwt and wr restrict to its wildcard a base whose particle t gives a
+     child its locally declared type (3.4.4.1): xs:int under wt and laxwt, and
+     xs:anyType itself, by a ref to t, under wr; wtc's base gives it the
+     complex type C; and grp's own second alternative gives it xs:int. open's,
+     openEnd's, openMix's, openT's and openR's strict wildcard is an {open
+     content}'s, of {mode} interleave but openEnd's suffix, beside a, or, of
+     openT, t, of xs:int; openR restricts a base that has a t of xs:int too. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="f"/>
   <xs:element name="t"/>
   <xs:element name="nf" nillable="true"/>
   <xs:element name="fx" fixed="v"/>
+  <xs:element name="uq">
+    <xs:unique name="uqk"><xs:selector xpath="x"/><xs:field xpath="@k"/></xs:unique>
+  </xs:element>
+  <xs:element name="fa" abstract="true"/>
   <xs:element name="i" type="xs:int"/>
   <xs:complexType name="C">
     <xs:sequence><xs:element name="q" type="xs:int"/></xs:sequence>

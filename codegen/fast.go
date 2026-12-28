@@ -11014,7 +11014,6 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 			if admitted {
 				held = append(held, d.Name())
 			}
-			continue
 		}
 		st, isSimple := td.(*xsd.SimpleType)
 		_, constrained := d.ValueConstraint()
