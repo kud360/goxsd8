@@ -1633,8 +1633,8 @@ func decodeRefN(r *xmltree.Reader, n *xmltree.StartElement) (RefN, bool) {
 	choice1 := -1
 	var c1b0 RefNChoiceB
 	var c1b1 RefNChoiceSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var c1b1c1b0 NChoiceChoiceD
 	var c1b1c1b1 NChoiceChoiceE
 	var content []byte

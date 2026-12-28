@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Content sequences and alternatives holding a model group by its occurrence,
+     for heldgroups' differential tests: a, c and e of xs:int, b and d of
+     xs:string, wherever they stand but in kinds and ids. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:heldgroups" targetNamespace="urn:heldgroups" elementFormDefault="qualified">
+
+  <!-- The groups shared's <group ref> particles name. -->
+  <xs:group name="Either">
+    <xs:choice>
+      <xs:element name="b" type="xs:string"/>
+      <xs:element name="c" type="xs:int"/>
+    </xs:choice>
+  </xs:group>
+  <xs:group name="Both">
+    <xs:sequence>
+      <xs:element name="b" type="xs:string"/>
+      <xs:element name="c" type="xs:int"/>
+    </xs:sequence>
+  </xs:group>
+
+  <xs:element name="optionalChoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice minOccurs="0">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optionalSequence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="repeatedChoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="repeatedSequence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="boundedChoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice minOccurs="2" maxOccurs="3">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="boundedSequence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="2" maxOccurs="2">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- emptiable's choice is emptiable by its b, so each of its occurrences may
+       be missing. -->
+  <xs:element name="emptiable">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice minOccurs="2" maxOccurs="3">
+          <xs:element name="b" type="xs:string" minOccurs="0"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- runs' sequence holds a particle of a fixed run and an optional and a
+       repeated one; it is the last particle. -->
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="d" type="xs:string" minOccurs="0"/>
+          <xs:choice>
+            <xs:element name="c" type="xs:int" minOccurs="2" maxOccurs="3"/>
+            <xs:element name="e" type="xs:int"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- two's m and its child n hold a group each, one at either nested level, m
+       two side by side. -->
+  <xs:element name="two">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:choice minOccurs="0" maxOccurs="2">
+                <xs:element name="a" type="xs:int"/>
+                <xs:element name="n">
+                  <xs:complexType>
+                    <xs:sequence>
+                      <xs:element name="a" type="xs:int"/>
+                      <xs:sequence maxOccurs="unbounded">
+                        <xs:element name="b" type="xs:string"/>
+                        <xs:element name="c" type="xs:int"/>
+                      </xs:sequence>
+                    </xs:sequence>
+                  </xs:complexType>
+                </xs:element>
+              </xs:choice>
+              <xs:sequence minOccurs="0">
+                <xs:element name="b" type="xs:string"/>
+                <xs:element name="c" type="xs:int"/>
+              </xs:sequence>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- shared reaches Both from its p and its q, and Either from its own
+       sequence. -->
+  <xs:element name="shared">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+              <xs:group ref="s:Both" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:group ref="s:Either" maxOccurs="unbounded"/>
+        <xs:element name="q">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:group ref="s:Both" maxOccurs="unbounded"/>
+              <xs:element name="d" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- own's group holds an n of an anonymous type, which holds a group by its
+       occurrence in its turn. -->
+  <xs:element name="own">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="n">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="c" type="xs:int"/>
+                <xs:choice minOccurs="0" maxOccurs="2">
+                  <xs:element name="d" type="xs:string"/>
+                  <xs:element name="e" type="xs:int"/>
+                </xs:choice>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- nils' group holds a nillable c, and its v is nillable and holds a group. -->
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int" nillable="true"/>
+        </xs:sequence>
+        <xs:element name="v" nillable="true" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+              <xs:sequence minOccurs="0">
+                <xs:element name="b" type="xs:string"/>
+                <xs:element name="d" type="xs:string"/>
+              </xs:sequence>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- ids' group holds an xs:ID and an xs:IDREF, and refers' the type's one
+       xs:IDREF. -->
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="i" type="xs:ID"/>
+          <xs:element name="r" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="refers">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:ID" minOccurs="0"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="r" type="xs:IDREF"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- within's n holds the one xs:IDREF of its document in a group. -->
+  <xs:element name="within">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="i" type="xs:ID" minOccurs="0"/>
+              <xs:choice minOccurs="0">
+                <xs:element name="b" type="xs:string"/>
+                <xs:element name="r" type="xs:IDREF"/>
+              </xs:choice>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- mix is mixed, and so is its n. -->
+  <xs:element name="mix">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element name="d" type="xs:string"/>
+          <xs:element name="n">
+            <xs:complexType mixed="true">
+              <xs:sequence>
+                <xs:sequence minOccurs="0">
+                  <xs:element name="b" type="xs:string"/>
+                  <xs:element name="c" type="xs:int"/>
+                </xs:sequence>
+                <xs:choice minOccurs="2" maxOccurs="2">
+                  <xs:element name="d" type="xs:string"/>
+                  <xs:element name="e" type="xs:int"/>
+                </xs:choice>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- branch's and used's alternatives hold an optional choice and an optional
+       sequence, used's choice in a struct beside an attribute k, and deep's
+       one below a choice of its sequence. -->
+  <xs:element name="branch">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+          <xs:choice minOccurs="0">
+            <xs:element name="c" type="xs:int"/>
+            <xs:element name="e" type="xs:int"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="used">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+          <xs:sequence minOccurs="0">
+            <xs:element name="c" type="xs:int" minOccurs="2" maxOccurs="3"/>
+            <xs:element name="d" type="xs:string"/>
+          </xs:sequence>
+          <xs:element name="e" type="xs:int"/>
+        </xs:sequence>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:string"/>
+          <xs:sequence>
+            <xs:element name="c" type="xs:int"/>
+            <xs:sequence minOccurs="0">
+              <xs:element name="d" type="xs:string"/>
+              <xs:element name="e" type="xs:int"/>
+            </xs:sequence>
+          </xs:sequence>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- free holds children of any name, skip, among its own, and ends behind
+       them. -->
+  <xs:element name="free">
+    <xs:complexType>
+      <xs:openContent>
+        <xs:any processContents="skip"/>
+      </xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0" maxOccurs="2">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ends">
+    <xs:complexType>
+      <xs:openContent mode="suffix">
+        <xs:any processContents="skip"/>
+      </xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- none's two choices hold no particle, so only their absence matches. -->
+  <xs:element name="none">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice minOccurs="0"/>
+        <xs:element name="b" type="xs:string"/>
+        <xs:choice minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- h is the head of a group of its own declaration and m. -->
+  <xs:element name="h" type="xs:int"/>
+  <xs:element name="m" type="xs:int" substitutionGroup="s:h"/>
+
+  <!-- kinds' group holds a ref to that head, a union, an xs:anyType and an
+       xs:QName. -->
+  <xs:element name="kinds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element ref="s:h"/>
+          <xs:element name="u">
+            <xs:simpleType>
+              <xs:union memberTypes="xs:int xs:boolean"/>
+            </xs:simpleType>
+          </xs:element>
+          <xs:sequence>
+            <xs:element name="r" type="xs:anyType"/>
+            <xs:element name="q" type="xs:QName"/>
+          </xs:sequence>
+        </xs:choice>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

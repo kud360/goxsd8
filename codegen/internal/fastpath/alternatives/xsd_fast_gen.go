@@ -202,8 +202,8 @@ func DecodeCho(data []byte) (Cho, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 ChoA
 	var b1 ChoChoice
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c0b0 ChoChoice2B
 	var b1c0b1 ChoChoice2C
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -294,8 +294,8 @@ func DecodeBoth(data []byte) (Both, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 BothChoice
 	var b1 BothChoice3
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b0c0b0 BothChoice2A
 	var b1c0b0 BothChoice4B
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -378,8 +378,8 @@ func DecodeTold(data []byte) (Told, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 ToldChoice
 	var b1 ToldChoice3
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b0c0b0 ToldChoice2A
 	var b0c0b1 ToldChoice2B
 	var b1c0b0 ToldChoice4A
@@ -1136,8 +1136,8 @@ func DecodeInner(data []byte) (Inner, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 InnerChoiceA
 	var b1 InnerChoiceSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c1b0 InnerChoiceChoiceC
 	var b1c1b1 InnerChoiceChoiceSequence
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -1275,8 +1275,8 @@ func DecodeLead(data []byte) (Lead, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 LeadChoiceSequence
 	var b1 LeadChoiceE
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b0c0b0 LeadChoiceChoiceA
 	var b0c0b1 LeadChoiceChoiceChoice
 	var b0c0b1c0b0 LeadChoiceChoiceChoice2B
@@ -1552,8 +1552,8 @@ func DecodeSlots(data []byte) (Slots, error) {
 	choice0 := -1
 	var c0b0 SlotsChoiceA
 	var c0b1 SlotsChoiceSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var c0b1c1b0 SlotsChoiceChoiceC
 	var c0b1c1b1 SlotsChoiceChoiceD
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -2415,8 +2415,8 @@ func DecodeVoids(data []byte) (Voids, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 VoidsChoiceA
 	var b1 VoidsChoiceSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c1b1 VoidsChoiceChoiceC
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.

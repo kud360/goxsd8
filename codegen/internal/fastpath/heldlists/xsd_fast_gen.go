@@ -770,8 +770,8 @@ func DecodeBlocks(data []byte) (Blocks, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 BlocksChoiceA
 	var b1 BlocksChoiceSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c3b0 BlocksChoiceChoiceE
 	var b1c3b1 BlocksChoiceChoiceF
 	r := xmltree.NewReader("", bytes.NewReader(data))
