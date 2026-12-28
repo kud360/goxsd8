@@ -17,17 +17,19 @@ read them. One stamp for the whole section, so a reader can tell staleness
 from wrongness at a glance. Never add a dated paragraph beside the old
 one — appending is what this replaces.
 
-## Status — 2026-12-23 (`/backlog`, on `main` at `d4260733`)
+## Status — 2026-12-28 (`/backlog`, on `main` at `3ca62ff4`)
 
-**M10 is still the north star, and the decision that holds most of its fast path is the {value constraint}, 174 cases: an attribute use's (85, #4906) and an element's (89, #4934).** `fastcensus` at `d4260733` reads 13370 cases fast-decoded equal, up from 12908, with 5 punted and 1100 with no `Decode<N>`, down from 1560. **The band opens with #4933 all the same.** The 87 cases the census labels "mixed content" under `wildcardContentOf` are all one other shape, a document element of xs:anyType, and the function that holds one raw exists. This pass filed the four largest uncovered rows: **#4933** (87), **#4934** (89), **#4935**, an {open content} (52), and **#4936**, mixed content (33). Every condition row of 25 or more now has an issue.
+**M10 is still the north star, and the decision that holds most of its fast path is the wildcard particle at a position of a content sequence: 88 cases, and 19 more behind the same work, both #4965.** `fastcensus` reads 13969 cases fast-decoded equal, up from 13370, with 31 punted and 475 with no `Decode<N>`, down from 1100. #4965 lands a parked branch whose yield is measured, 62 cases at its own base, and it closes #4964, the one false decode known on `main`. The next largest decision is a complex type's {assertions}, 63 (#4931).
 
-Ten develop sessions landed between the `daaa4a7f` stamp and this pass's base, all M10 fast-path slices: #4751, #4870, #4865, #4889, #4886, #4896, #4859, #4752, #4858 and #4895. They are the last stamp's Tier A rows 1–7, 11 and 15, with #4751.
+**Sixteen develop landings since the `d4260733` stamp, all M10 fast-path slices:** #4890, #4871, #4933, #4935, #4906, #4900, #4922, #4934, #4913, #4936, #4930, #4919, #4868, #4901, #4869 (with #4996) and #4904. A seventeenth session parked #4911 on its second reject, and #4965 replaces it.
 
-**Lean: product, unchanged.** All ten were product, and none was rejected. **The repeated cost is siblings landing under each other's claims** (#4577, now fourteen sightings, nine of which cost a round): every Tier A row edits `codegen/fast.go`, and #4895 paid three mason rounds and two judge rounds with no finding against it. #4577 therefore enters the band. The gate's costs repeat too: part 1 times out in `codec` when anything runs beside it (#4733, 31 sightings), and go1.27.5, the container's default toolchain, fails it (#4874 and #4872, banded; #4754).
+**The fast path's tail is now thin.** Outside the first five census rows (241 cases), no row holds more than 23 and most hold under 10. The band ranks a slice by its chain, not its own row: #4953 holds 9 and gates 22 more.
+
+**Lean: product, unchanged.** All seventeen sessions were product. **The repeated costs are the same three:** siblings landing under each other's claims (#4577), gate part 1 timing out in `codec`, now on CI and on `docs/LOG`-only pull requests (#4733, 47 sightings), and the container's go1.27.5 (#4754, #4872, #4874). The overdue `/retro` holds the remedy for the first two.
 
 ### Conformance lanes
 
-**This table is `go tool lanestatus`, pasted verbatim, on `main` at `d4260733`.** It is the committed expectations census, which `docs/WORKFLOW.md` names as the lane score (#1120).
+**This table is `go tool lanestatus`, pasted verbatim, on `main` at `3ca62ff4`.** It is the committed expectations census, which `docs/WORKFLOW.md` names as the lane score (#1120).
 
 | Lane | Pass | Fail | Total |
 |---|---:|---:|---:|
@@ -38,7 +40,7 @@ Ten develop sessions landed between the `daaa4a7f` stamp and this pass's base, a
 | `schema` | 15303 | 95 | 15398 |
 | `xpath` | — | — | 0 |
 
-**No lane moved since `9caabc00`.** `git diff daaa4a7f d4260733 -- conformance/testdata/expectations/` is empty. **`datatypes ⊆ instance` is intended** (#1507). **An em dash means a lane with no cases yet, not a lane scoring zero.**
+**No lane moved since `9caabc00`.** `git diff d4260733 3ca62ff4 -- conformance/testdata/expectations/` is empty. **`datatypes ⊆ instance` is intended** (#1507). **An em dash means a lane with no cases yet, not a lane scoring zero.**
 
 - `datatypes` is M3, and it is complete.
 - `schema` is M4, `instance` is M5 and `json` is M8, and all three are active. `json` moves only by the curated cases a landing adds.
@@ -57,47 +59,42 @@ The clusters of five or more:
 - `schema`: `MS-Wildcards` 49 (#1809's recorded divergence), `MS-Schema` 6 indeterminate, `Open` 5 (#1374, `blocked`) and `Simple` 5.
 - `instance`: `MS-Regex` 18 (#1899's ruling), `MS-Attribute` 11 (#2151's ruling) and `MS-Additional` 5 (decided against the suite; `lanepartition` named no open issue).
 
-**No session lever is left on a W3C lane.** What remains are rulings. #2081 is the owner's, and #3477 also waits on it. The other is #1809's divergence. M4 and M5 stay active at their ruled floors. The window's one `builtin/strict` landing, #4886, banked `Ratchet: unchanged`.
+**No session lever is left on a W3C lane.** What remains are rulings. #2081 is the owner's, and #3477 also waits on it. The other is #1809's divergence. M4 and M5 stay active at their ruled floors. Every landing of the window banked `Ratchet: unchanged`.
 
 **M9 is not re-run.** It read 11865 of 11867 assembled documents generated at `0bb68d78`; the two declines are struct-value recursion, permanent by #3256.
 
 **Decode and encode are not re-run.** `fastcensus`' population, `encodecensus`' "decoded", reads 14475, unchanged. **Decode is done**: its decline rows are rulings (#3291 R5, #3588, #3692). **No liftable encode row is left.**
 
-**M10 fast path: `go tool fastcensus` at `d4260733`, exit 0.** Of 14475 decoded, **13370 are fast-decoded equal**, 5 punted and 1100 have no `Decode<N>`, under 52 conditions. The two defect rows, "fast-decoded unequal" and "fast error, codec decodes", read 0. Each condition row bounds from above what lifting that condition alone makes fast-decode. The rows of 19 or more:
+**M10 fast path: `go tool fastcensus` at `3ca62ff4`, exit 0.** Of 14475 decoded, **13969 are fast-decoded equal**, 31 punted and 475 have no `Decode<N>`, under 45 conditions. The two defect rows, "fast-decoded unequal" and "fast error, codec decodes", read 0; the census does not reach #4964. Each condition row bounds from above what lifting that condition alone makes fast-decode. The rows of 12 or more:
 
 | declining condition | cases | held by |
 |---|---:|---|
-| `admissible`: a {value constraint} | 89 | **#4934** |
-| `wildcardContentOf`: mixed content, every case a root of xs:anyType | 87 | **#4933** |
-| `attributeUsesOf`: an attribute use with a {value constraint} | 85 | **#4906** |
-| `particleDeclaration`: a wildcard at a sequence's or an all's position | 69 | **#4911** 58, **#4925** 11 |
-| `atomicLeaf`: a simple type of {variety} list | 62 | **#4913** |
-| `attributeUsesOf`: {assertions} | 55 | **#4931**, after #4930 |
-| `sequenceOf`: an {open content} | 52 | **#4935** |
-| `wildcardChildOf`: a choice alternative's wildcard with no match | 51 | **#4919** about 26, then **#4920** |
-| `sequenceTerms`: a nested model group held by its occurrence | 49 | **#4869** |
-| `particleDeclaration`: an `<element ref>` whose type is a sealed interface | 40 | **#4909** |
-| `admissible`: {nillable} true | 39 | **#4871** |
-| `nestedChildOf`: an attribute use of role xs:ID | 32 | **#4922** |
-| `sequenceOf`: mixed content | 32 | **#4936** |
-| `nestedChildOf`: a content sequence's nested choice | 30 | **#4868** |
-| `particleDeclaration`: an inline model group term, 27, or a `<group ref>` term, 24 | 51 | **#4900** |
-| `admissible`: a {type table} | 24 | none |
-| `nestedChildOf`: a content particle whose term is an all | 20 | **#4926** |
-| `sequenceOf`: a sequence or an all of no particle | 20 | **#4901** |
+| `particleDeclaration`: a wildcard other than an alternative of a content choice | 88 | **#4965**, but 12 of them #4925's |
+| `attributeUsesOf`: {assertions} | 63 | **#4931** |
+| `particleDeclaration`: an `<element ref>` whose type is a sealed interface | 41 | **#4909**, about 10 of them |
+| `admissible`: a {type table} | 25 | **#4957** |
+| `nestedChildOf`: a content particle whose term is an all | 24 | **#4926** |
+| `innerParticleOf`: a nested type below the second level, or one that reaches itself | 23 | **#4877** |
 | `uniqueStageOf`: a member of another Go type | 20 | **#4802**, 11 of them |
-| `wildcardContentOf`: a wildcard particle not occurring exactly once | 19 | **#4911**'s pre-flight |
+| `wildcardContentOf`: a wildcard particle not occurring exactly once | 19 | **#4965** |
+| `wildcardChildOf`: a choice alternative's wildcard with no match | 15 | **#4920** |
+| `patternsAlone`: a facet of another kind | 14 | **#4929** |
+| `atomicLeaf`: a simple type of {variety} union | 13 | **#4972** |
+| `particleTerms`: two particles of one expanded name | 13 | **#4958** |
+| `particleTerms`: a declaration with identity-constraint definitions | 12 | **#5003** |
 
-Below 19, #4930 holds 14 + 12 + 4, #4904 8 + 6 + 4 + 3, #4890 11 + 8, #4877 17, #4929 14, #4881 7, #4884 2 + 2, #4885 2 and #4880 1. A particle's {identity-constraint definitions} (12) has no issue.
+Below 12, #4941 holds 6 + 6 + 4, #4953 and #4973 9 each, #4881 7, #4980 4 + 2, and #4940 and #4885 5 each. An attribute use in the XML Schema Instance namespace (9, one author's saxon cases) has no issue, dismissed by two post-land passes. **Of the 31 punts, 16 are in #4920's bound and 10 in #4949's, which waits on it**: children of a wildcard, or of raw content, that a declaration governs. Both are readings of the fixtures, not runs.
 
 ### Branch namespace, `origin` (report-only; this pass deletes no ref)
 
-**`go tool wipsurvey`, fed by `go tool issuefeed`** (`rows 4931 distinct 4931 min 1 max 4931 no gaps`), on a checkout unshallowed during the pass. Every `wip/issue-<N>` of the window's ten landings was deleted at merge.
+**`go tool wipsurvey`, fed by `go tool issuefeed`** (`rows 5002 distinct 5002 min 1 max 5002 no gaps`), on an unshallowed checkout. Every `wip/issue-<N>` of the window's sixteen landings was deleted at merge.
 
-- **LIVE at the survey:** `wip/issue-4890`, its code pushed and unjudged, and `wip/issue-4871`, grounded and pre-flighted with no code, which passed the 2h TTL before the pass ended.
+- **LIVE at the survey:** `wip/issue-4909`, its mason round done and its warden review next.
+- **RETIRED, keep until #4965 lands:** `wip/issue-4911`. Its issue is closed `not_planned`, and #4965's Acceptance starts by merging its tip.
 - **RETIRED, deletable now:** `wip/issue-2013`, `wip/issue-2332`, `wip/issue-2696`, `wip/issue-2699`, `wip/issue-2722`, `wip/issue-2896`, `wip/issue-2899`, `wip/issue-3577`, `wip/issue-3619`, `wip/issue-3688`, `wip/issue-4093`, `wip/issue-4161`, `wip/issue-4274` and `wip/issue-4398`. Each one's issue is closed. #4398 was closed `not_planned`, so its one commit is unlanded by decision.
 - **BLOCKED, keep:** `wip/issue-2081`, a parked grounding with no code, and `wip/issue-3477`, which holds the claim commit alone. Both wait on the owner's PRINCIPLES 25 ruling.
 - **Deletable now, landed passes:** `meta/backlog-2026-10-01-b` (1 ahead), whose tip is the head PR #2011 squash-merged, and `meta/backlog-20261013-0808` (2 ahead), whose Status PR #2609 resumed and landed. `wipsurvey` prints each, and this pass's live claim, as `STRANDED PASS`, which is #4155.
+- **Deletable once this pass lands:** `post-land/issue-4934`, with its open PR #4974 closed. Its one commit is #4934's post-land entry, which conflicted on the `docs/LOG` tail; this pass carries the entry verbatim.
 - **Deletable now, landed:** `claude/gifted-bell-u9gv81` (0 ahead) and `claude/gifted-bell-q4u8k8` (5 ahead, squash-landed as read at earlier stamps).
 - **Deletable now:** `post-land-3688` and `postland/3688-park`, each 0 ahead.
 - **Parked, deletable:** `parked/untriaged-20261026-084521`, `parked/untriaged-20261103-194004`, `parked/untriaged-20261106-124613`, `parked/untriaged-20261107-124629` and `parked/untriaged-20261114-234304`. Each one's single commit removes a landed `docs/LOG` entry, which is #3398.
@@ -107,7 +104,7 @@ Below 19, #4930 holds 14 + 12 + 4, #4904 8 + 6 + 4 + 3, #4890 11 + 8, #4877 17, 
 
 ### Marker census
 
-**`go tool gapaudit` on `d4260733`, fed the same way.** It reports 241 markers across 14 areas, up from 240.
+**`go tool gapaudit` on `3ca62ff4`, fed the same way.** It reports 241 markers across 14 areas, unchanged.
 
 - Group 1 prints 14 rows, as at the last stamp: eight are #2719's, `value/valuespace.go:152` is #462's, `tools/landcheck/keywords.go:48` is #2541's, and `value/restriction.go:106`, :444, :448 and :450 are #4821's false rows.
 - Group 2 prints 29 rows, unchanged. #4827 and #4828 are #4821's false rows. #4848 and #4785 are `kind/gap` with no marker site.
@@ -115,16 +112,18 @@ Below 19, #4930 holds 14 + 12 + 4, #4904 8 + 6 + 4 + 3, #4890 11 + 8, #4877 17, 
 **`go tool queueaudit`, re-run after this pass filed:**
 
 - Classes 1–6 report 0.
-- Class 7 reports 4 candidates of 123 lane-visible `ready` issues: #584, #785, #1049 and #2455, as at the last stamp. #785 is a false candidate (#779's verdict). #584, #1049 and #2455 owe a ratchet sentence from whichever session takes them.
+- Class 7 reports 4 candidates of 130 lane-visible `ready` issues: #584, #785, #1049 and #2455, as at the last stamp. #785 is a false candidate (#779's verdict). #584, #1049 and #2455 owe a ratchet sentence from whichever session takes them.
 
 ### Milestones and queue
 
-**Read from GitHub after this pass's edits: 406 open issues.** `go tool issuefeed` then read `rows 4936 distinct 4936 min 1 max 4936 no gaps`. The milestone rows count each milestone's issue list.
-- Nine issues closed since the last stamp's count, all landings: #4870, #4865, #4889, #4886, #4896, #4859, #4752, #4858 and #4895.
-- Sixteen were filed by the window's post-land passes: fifteen M10 fast-path slices and #4903, M12's.
-- This pass filed four, #4933, #4934, #4935 and #4936, and edited two:
-  - #4906: names #4934 as the element half of its question.
-  - #4911: its pre-flight rules on the adjacent 19-case row.
+**Read from GitHub after this pass's edits: 421 open issues.** `go tool issuefeed` then read `rows 5004 distinct 5004 min 1 max 5004 no gaps`. The milestone rows count each milestone's issue list.
+- Eighteen issues closed since the last stamp's count: the sixteen landings, #4996 with #4869, and #4911, `not_planned`.
+- Thirty-one were filed by the window's passes: twenty-eight on the fast path, #4945 (tooling), and #4967 and #4968 (process).
+- This pass filed two: #5003, a constraint on a child's declaration, and #5004, the facet conditions' docs.
+- This pass edited:
+  - #4852: gains row 9, from the libuser round.
+  - #4941, #4983, #4984, #4986 and #4987: name #5003 or #5004 as a neighbour.
+  - Milestone M10 set on thirteen slices filed without it: #4945, #4971, #4972, #4973, #4976, #4977, #4980, #4983 to #4987 and #4999.
 
 | milestone | open | closed | state |
 |---|---:|---:|---|
@@ -137,26 +136,28 @@ Below 19, #4930 holds 14 + 12 + 4, #4904 8 + 6 + 4 + 3, #4890 11 + 8, #4877 17, 
 | M7 — XPath 2.0 growth | 1 | 1 | #2619 open |
 | **M8 — JSON instance adapter** | **2** | **57** | active; #4872 `ready`, #2670 `blocked` |
 | M9 — Codegen | 3 | 88 | **done**. Residue: #3286 (tooling), #3178 (low) and #2977 (`blocked`) |
-| **M10 — Codec** | **35** | **257** | **north star**: thirty-one fast-path slices, two of them `blocked` (#4920, #4931), with #4789 (union enumeration pins), #4803 (the Condition-contract test), #4830 (golden regeneration) and #4753 (an alloc refactor) |
+| **M10 — Codec** | **47** | **275** | **north star**: fast-path slices, five of them `blocked` (#4949, #4966, #4972, #4973, #4987), with #4964 (a false decode), #4789 (union enumeration pins), #4803 and #4945 (test tooling), #4830 (golden regeneration), #4942 (docs) and #4753 (an alloc refactor) |
 | M11 — BER instance adapter | 0 | 0 | no issue; no instance-encoding ruling yet |
 | **M12 — Native backend completion** | **4** | **16** | #4793 and #4903 `ready`, both `backendtest` coverage; #4678 and #4686 each `blocked` on an agent ruling. No ruling is filed for a native family beyond int64 |
 
-The open issues are **382 `ready`, 22 `blocked` and 2 `epic`**, which sums to 406. No issue is `needs-replan` or unlabelled. The open `kind/process` issues:
+The open issues are **394 `ready`, 25 `blocked` and 2 `epic`**, which sums to 421. No issue is `needs-replan` or unlabelled. The open `kind/process` issues:
 - #1885 (`blocked`).
 - #4577 and #4649, banded (Tier C), each on a grounding.
-- Twenty-six for the next `/retro`: #4498, #4515, #4516, #4524, #4531, #4537, #4559, #4560, #4585, #4624, #4639, #4676, #4680, #4684, #4706, #4733, #4754, #4764, #4771, #4775, #4787, #4825, #4846, #4849, #4860 and #4873. With them goes #3273, plus #4577 or #4649 where its grounding rules a document edit.
+- Twenty-eight for the next `/retro`: #4498, #4515, #4516, #4524, #4531, #4537, #4559, #4560, #4585, #4624, #4639, #4676, #4680, #4684, #4706, #4733, #4754, #4764, #4771, #4775, #4787, #4825, #4846, #4849, #4860, #4873, #4967 and #4968. With them goes #3273, plus #4577 or #4649 where its grounding rules a document edit.
 
-- **`blocked` is 22**, up two: #4920 waits on #4919 and #4931 on #4930. The window's passes unblocked #4903, #4904 and #4911.
-  - `go tool issuefeed -owner-comments` prints "no owner comment since the blocked label on any of the 22 open blocked issues".
+- **`blocked` is 25**, up three: #4949 waits on #4920, #4966 on #4965, #4972 and #4973 on #4953, and #4987 on #4983; #4920 and #4931 were unblocked by the window's landings.
+  - `go tool issuefeed -owner-comments` prints "no owner comment since the blocked label on any of the 25 open blocked issues".
   - `queueaudit` class 3 reads 0: no blocked issue's `## Depends on` is fully closed.
-  - **#4678 still waits on a warden verdict** ruling its (A) versus (B), and **#4686 on a steward ruling** naming the codec-conversion edge. Neither thread has changed since 2026-12-15.
-  - #1609's arms read `schema` Fail 95 (arm 1 fires at 0) and Total 15398. No landing touched `xsd` or `xpath`, so neither its arm 3 nor #2533's trigger has fired.
+  - **#4678 still waits on a warden verdict** ruling its (A) versus (B), and **#4686 on a steward ruling** naming the codec-conversion edge. Neither issue has been updated since 2026-12-23.
+  - #1609's arms read `schema` Fail 95 (arm 1 fires at 0) and Total 15398. No landing touched `xsd`, so its arm 3 has not fired. #4930 touched `xpath`, reading {test}s for codegen and declining none at evaluation time, so #2533's trigger has not fired either.
   - #2977's consumer trigger has not fired, and #4112 still waits on #486 (open).
-- **Measured refactors.** Every recorded command was re-run at `d4260733`. **None grew:** #363 2, #1080 8, #1735 5, #1757 1, #1865 2, #1958 2, #2101 0/1, #2205 1, #2237 24, #2239 2, #2329 1, #2359 14, #2373 16, #2374 22, #2375 1/1, #2595's first figure 1, #2600 2, #2601 0, #2663 4, #2675 3/1, #2793 3, #3294 5, #3301 2, #3531 6, #3532 2, #3533 6, #3551 1, #3648 2, #3656 2, #3699 4, #3700 3, #3701 2, #3918 1, #4488 2 and #4589 58. #4753, #4474, #3392, #3307 and #3324 are unmeasured.
+- **Measured refactors.** Every recorded command was re-run at `3ca62ff4`. **None grew:** #363 2, #1080 8, #1735 5, #1757 1, #1865 2, #1958 2, #2101 0/1, #2205 1, #2237 24, #2239 2, #2329 1, #2359 14, #2373 16, #2374 22, #2375 1/1, #2595's first figure 1, #2600 2, #2601 0, #2663 4, #2675 3/1, #2793 3, #3294 5, #3301 2, #3531 6, #3532 2, #3533 6, #3551 1, #3648 2, #3656 2, #3699 4, #3700 3, #3701 2, #3918 1, #4488 2 and #4589 58. #4753, #4474, #3392, #3307 and #3324 are unmeasured.
 
 ### Persona consultations
 
-**Neither the exported API nor the CLI has changed since its persona's last round.** `go tool surface -base 126c36f4`, the base of the last libuser round, prints `+2 -0`, and both lines are methods of `builtin/strict`'s unexported `precisionDecimalEmitter`, #2539's false rows. Every non-test file under `cmd/`, `usage` included, is unchanged since #4540 (`537ef0a7`), the last cliuser round. The published prose moved: README's two sentences on what writes the fast functions (#4896); `codegen`'s "# The Emitter seam", which widened with each Tier A landing; `value.LeastScaled`'s, which #4852 row 4 covers; and what `builtin/strict.New`'s, `value.Emitter`'s and `value/backendtest`'s docs say of xs:precisionDecimal's Emitter (#4886). The last two libuser rounds stand unconsumed as #4852 and #4820.
+**libuser was consulted this pass; cliuser was not owed.** `go tool surface -base 126c36f4`, the base of the last libuser round, prints `+37 -0`: 35 `xpath` identifiers, #4930's facet conditions, and two methods of `builtin/strict`'s unexported `precisionDecimalEmitter`, #2539's false rows. The round's thirteen findings became #5004 and row 9 of #4852; #5004's Notes say which were not taken and why. No non-test file under `cmd/` has changed since #4540 (`537ef0a7`), the last cliuser round.
+
+**The two earlier libuser rounds, #4852 and #4820, still stand unconsumed.** This round was run all the same because its surface is new, in a package neither covers. All three are doc-only and enter Tier B together, ahead of the coverage rows.
 
 M10 faces the API through `codec` and `codegen`'s fast file, and M12 through `builtin/native`, `builtin/strict`, `value` and `value/backendtest`. M9 faces the API through `codegen` and the CLI through `goxsd8 gen`. M4, M5, M6 and M8 face the API through `parser`, `loader`, `xsd`, `validate`, `value`, `xpath` and `validate/jsonsrc`, and the CLI through `goxsd8 parse` and `validate`.
 
@@ -166,115 +167,115 @@ This is ordered for a `/develop` session: take the highest row you can start. **
 
 **Take a Tier B row when any Tier A issue is LIVE.** Every Tier A row edits `codegen/fast.go`, often the same functions, and the sibling that lands second pays a merge and often a fresh judge round (#4577).
 
-**Tier A: the north star.** Ordered by condition bound, except where a row gates another or its yield should sit nearer its bound.
+**Tier A: the north star.** Ordered by expected yield, counting the rows a slice gates.
 
 | # | issue | why here |
 |---|---|---|
-| 1 | #4933 | **A document element of xs:anyType**, held raw. 87. The function that holds an xs:anyType child exists, and 74 of the 87 roots have no child, so its yield should sit nearest its bound; a hypothesis. |
-| 2 | #4906 | **An attribute use with a {value constraint}.** 85. With #4934 it is the largest decision left. |
-| 3 | #4934 | **An element with a {value constraint}.** 89. The fixed check and the supplied value are #4906's; whichever lands first settles both. |
-| 4 | #4911 | **A wildcard at a sequence position.** 58, and its pre-flight rules on 19 more. |
-| 5 | #4913 | **A list as a child, an attribute use or simple content.** 62. |
-| 6 | #4900 | **A model group as a choice's alternative.** 51. Most of #4909's 40 wait on it. |
-| 7 | #4935 | **An {open content}.** 52. It reuses #4911's order of element cases ahead of a wildcard's. |
-| 8 | #4869 | **A nested model group held by its occurrence.** 49. |
-| 9 | #4871 | **A nillable element.** 39. Its claim lapsed during this pass, grounded and pre-flighted with no code: a TAKEOVER starts at the mason round. |
-| 10 | #4922 | **`cvc-id` decided across the document.** 37. |
-| 11 | #4936 | **Mixed content over a sequence, an all or a choice.** 33. |
-| 12 | #4930 | **An atomic type's assertions over `$value`.** 30. It unblocks #4931's 55. |
-| 13 | #4919 | **A strict wildcard's child that a declaration of xs:anyType governs.** About 26 of 55. It unblocks #4920's 32. |
-| 14 | #4868 | **An inline choice inside a nested type's content sequence.** 30. |
-| 15 | #4909 | **An `<element ref>` to a choice or union type.** 40, about 6 before #4900. |
-| 16 | #4926 | **A nested type whose content is an `all`.** 20. |
-| 17 | #4901 | **A sequence or an `all` of no particle.** 20. |
-| 18 | #4904 | **xs:precisionDecimal's other facets.** 20. |
-| 19 | #4890 | **A flattened content sequence or choice.** 11 + 8. LIVE at the survey, its mason round done and unjudged. |
-| 20 | #4877 | **A nested type three or more levels deep, or one that reaches itself.** 17. |
-| 21 | #4929 | **The two duration subtypes under bounds and enumeration.** 14. |
-| 22 | #4802 | **A unique's xs:QName, xs:integer or xs:decimal member across targets.** 11. |
-| 23 | #4925 | **A wildcard of a root `all`.** 11. |
-| 24 | #4881 | **An identity constraint's field `@*`.** 7. |
-| 25 | #4884 | **A union with an xs:ID family member**, as an attribute use or a child. 4. |
-| 26 | #4885 | **A list among a union's basic members.** 2. |
-| 27 | #4880 | **A unique's member of union type.** 1. |
-| 28 | #4759 | **An enumeration on a list over xs:dateTimeStamp.** Bound 0. |
-| 29 | #4761 | **A stamp's explicitTimezone at its {facets} position.** Bound 0. |
+| 1 | #4965 | **A wildcard at a sequence position**, on the parked `wip/issue-4911`. 88 + 19, of which 62 measured equal at the branch's base. One open finding, its remedy run by the arbiter. It closes #4964 and unblocks #4966. |
+| 2 | #4964 | **`Decode<N>` decides a child codec charges.** The one false decode known on `main`. Take it only where row 1 cannot be started: #4965's branch already holds the fix. |
+| 3 | #4920 | **A wildcard's child that a declaration of a complex type governs.** 32, half of them punts. It unblocks #4949's 10. |
+| 4 | #4931 | **A complex type's {assertions}.** 63, and its body expects well below that. #4957 reuses its attribute reads. |
+| 5 | #4953 | **A fixed {value constraint} over a union.** 9, and it unblocks #4972's 13 and #4973's 9. |
+| 6 | #4926 | **A nested type whose content is an `all`.** 24. |
+| 7 | #4957 | **A {type table}.** 25. It goes after #4931 or before it; the second reuses the first's attribute reads. |
+| 8 | #4877 | **A nested type three or more levels deep, or one that reaches itself.** 23. |
+| 9 | #4929 | **The two duration subtypes under bounds and enumeration.** 14. It also owes `FixedNoStage`'s retirement. |
+| 10 | #4909 | **An `<element ref>` to a choice or union type.** 41, about 10 of them. LIVE at the survey, its mason round done; row 1's merge follows it. |
+| 11 | #4958 | **Two particles of one expanded name.** 13. |
+| 12 | #5003 | **A constraint on a child's own declaration.** 12, and some then meet #4802's decline. |
+| 13 | #4941 | **A unique through a choice, a flattened content or a substitution group.** 16, about 10 of them. |
+| 14 | #4925 | **A wildcard of a root `all`.** 12. |
+| 15 | #4802 | **A unique's xs:QName, xs:integer or xs:decimal member across targets.** 11. |
+| 16 | #4881 | **An identity constraint's field `@*`.** 7. |
+| 17 | #4884 | **A union with an xs:ID family member**, as an attribute use or a child. 7. |
+| 18 | #4980 | **A fixed {value constraint} over mixed content or xs:anyType.** 6. |
+| 19 | #4940 | **A flattened group nested in a sequence.** 5. |
+| 20 | #4885 | **A list among a union's basic members.** 5. |
+| 21 | #4976 | **A fixed {value constraint} over a list.** 4. |
+| 22 | #4995 | **An optional content choice of no particle.** 4. |
+| 23 | #4939 | **A model group inside a flattened content sequence or choice.** 3. |
+| 24 | #4999 | **A repeated model group in a choice's alternative.** 1, and 6 once #4909 lands. |
 
-Every Tier A row, #4789, #4803 and #4830 share `codegen/fast.go`, `fast_test.go`, `codegen/doc.go`, `codegen/share.go` or `internal/fastdecline`. They merge by position. Whichever lands second regenerates the goldens by `go test ./codegen -run 'TestFastGolden|TestGenerateGolden' -update`. **Refill the seam by hand to the base width, never with `commentwrap -fix`** (#3214).
+Every Tier A row, #4789, #4803, #4830, #4945 and #4971 share `codegen/fast.go`, `fast_test.go`, `codegen/doc.go`, `codegen/share.go` or `internal/fastdecline`. They merge by position. Whichever lands second regenerates the goldens by `go test ./codegen -run 'TestFastGolden|TestGenerateGolden' -update`. **Refill the seam by hand to the base width, never with `commentwrap -fix`** (#3214). #4789's body is near GitHub's size limit: note it by comment, as #4759, #4761, #4802 and #4803 are.
 
 **Tier B: the product defects and the persona docs.**
 
 | # | issue | why here |
 |---|---|---|
-| 30 | #4872 | **`jsonsrc.Validate` drops a reader's fault when built with go1.27**, against its own doc. A library user meets it on the current toolchain. M8. |
-| 31 | #4789 | **Pin a root union enumeration over float NaN/-0 and over an unzoned date** against `codec.Decode`, or fix the `Decode<N>` that disagrees. |
-| 32 | #4843 | **A bound {value} tested against each base facet separately**, not against their joint value space. #4842 added a second accepted row to it. |
-| 33 | #4848 | **A NaN bound on precisionDecimal, float or double is accepted.** The oracle rules against the float Note first. |
-| 34 | #4785 | **`CheckDerivation` accepts an explicitTimezone or whiteSpace facet outside its three-token domain.** It cross-references #1851. |
-| 35 | #4827 | **A bound {value} against base patterns over float, double, duration, date/time and precisionDecimal.** It owns #4783's narrowed marker. |
-| 36 | #4828 | **The over-budget arm of #4783's product search**: decide it, or measure that no schema reaches the cap. |
-| 37 | #4852 | **`value.LeastScaled`'s and `value.MemberContext`'s docs, from the 2026-12-21 libuser round.** Same files as #4820 and #2954. |
-| 38 | #4820 | **`value.ScopedEmitter`'s docs, from the libuser round before it.** |
-| 39 | #4793 | **`value/backendtest` drives no `EmitScoped`.** M12. |
-| 40 | #4903 | **`backendtest.Run` certifies nothing of xs:precisionDecimal.** M12. Same package as #4793. |
-| 41 | #4770 | **`checkCapabilities`' doc quotes the capability rule from the wrong doc.** Same package as #2954. |
+| 25 | #4872 | **`jsonsrc.Validate` drops a reader's fault when built with go1.27**, against its own doc. A library user meets it on the current toolchain. M8. |
+| 26 | #4789 | **Pin a root union enumeration over float NaN/-0 and over an unzoned date** against `codec.Decode`, or fix the `Decode<N>` that disagrees. |
+| 27 | #4843 | **A bound {value} tested against each base facet separately**, not against their joint value space. #4842 added a second accepted row to it. |
+| 28 | #4848 | **A NaN bound on precisionDecimal, float or double is accepted.** The oracle rules against the float Note first. |
+| 29 | #4785 | **`CheckDerivation` accepts an explicitTimezone or whiteSpace facet outside its three-token domain.** It cross-references #1851. |
+| 30 | #4827 | **A bound {value} against base patterns over float, double, duration, date/time and precisionDecimal.** It owns #4783's narrowed marker. |
+| 31 | #4828 | **The over-budget arm of #4783's product search**: decide it, or measure that no schema reaches the cap. |
+| 32 | #4852 | **`value.LeastScaled`'s and `value.MemberContext`'s docs, from the 2026-12-21 libuser round**, with one row of this pass's. Same files as #4820 and #2954; a session can take both. |
+| 33 | #4820 | **`value.ScopedEmitter`'s docs, from the libuser round before it.** |
+| 34 | #5004 | **`xpath`'s facet conditions' docs, from the 2026-12-28 libuser round.** One file. Same file as #4983, #4984 and #4986. |
+| 35 | #4971 | **`Append<N>` for an element with a constraint over an integer or a defaulted bool.** Its edits are run; no census reads it. |
+| 36 | #4793 | **`value/backendtest` drives no `EmitScoped`.** M12. |
+| 37 | #4903 | **`backendtest.Run` certifies nothing of xs:precisionDecimal.** M12. Same package as #4793. |
+| 38 | #4770 | **`checkCapabilities`' doc quotes the capability rule from the wrong doc.** Same package as #2954. |
 
 **Tier C: process and tooling that cost rounds, then the last stamp's order.**
 
 | # | issue | why here |
 |---|---|---|
-| 42 | #4577 | **A same-file landing under a live claim costs a mason or a judge round**: nine of fourteen sightings, and #4895 alone paid three mason and two judge rounds. Its grounding rules among five arms. An arm that is a document edit is the `/retro`'s to make. |
-| 43 | #4874 | **The gate fails under go1.27**: `go tool lint` at typecheck and one `issuefeed` test. The container's default is go1.27.5, and every session of the window pinned a go1.26 toolchain by hand. |
-| 44 | #4830 | **A `go:generate` directive that rewrites the codegen goldens.** Every Tier A landing regenerates them. |
-| 45 | #4803 | **A test holds `fastdecline`'s Condition contract over `fast.go`.** Eight of the window's ten landings changed its file; the block reads 196. |
-| 46 | #4649 | **A false clause the mason writes into a comment reaches the judge.** Its grounding picks a tool, a hand-off block or a pre-judge read. A hand-off block alone is the `/retro`'s to make. |
-| 47 | #3214 | **`commentwrap -fix` refills a whole paragraph at the edited line's width.** Sighting 15 this window. Same tool as #4073. |
-| 48 | #4073 | **`commentwrap -fix` fills at the pre-reflow width.** Same tool as #3214. |
-| 49 | #4570 | **A command writes the mason brief's gate line.** |
-| 50 | #4589 | **parser/xmltree's well-formedness messages drop `§`** (58). Same files as #2953. |
-| 51 | #4821 | **`gapaudit` drops a citation on the line that opens the next marker.** Four false Group 1 rows and two false Group 2 rows, as at the last stamp. Same tool as #1735. |
-| 52 | #1735 | **gapaudit and wipsurvey migrate onto `tools/internal/issuefeed`** (5 functions over 3 files). |
-| 53 | #4561 | **queueaudit's class 7 over-report, struck-trigger row and three known limits.** |
-| 54 | #4089 | **`restatements` separates owner-level flags.** Same tool as #4027. |
-| 55 | #4021 | **A probe's `go build` of `cmd/goxsd8` leaves a binary `git add -A` commits.** |
-| 56 | #4155 | **`wipsurvey` prints a landed pass and a live claim as `STRANDED PASS`**, three refs again this pass. Same function as #1897. |
-| 57 | #3533 | **One home for the anonymous-type label** (6). |
-| 58 | #4027 | **`restatements` reads a `.md`-only diff as clean.** Same tool as #4089. |
-| 59 | #3398 | **A landed `docs/LOG` entry left as a removal and parked.** |
-| 60 | #2539 | **`surface` counts an unexported receiver's method.** Same tool as #2203. |
-| 61 | #3880 | **`backendtestgen` derives no `xs:string` Invalid vectors from Char's complement.** |
-| 62 | #4488 | **`TargetError` marks a `Package` refusal, so `gen` stops re-running `CheckTargets`** (2). |
-| 63 | #3700 | **An opaque `validate.Inherited`** (3). It needs its own grounding first. |
-| 64 | #3701 | **One shared attribute adapter** (2). Same file as #3700. |
-| 65 | #3699 | **`SchemaView`'s four methods with no consumer through the view** (4). |
-| 66 | #3656 | **One key-dflt-att clause 4 predicate** (2). |
-| 67 | #3648 | **One exported xsderr constructor for a delegating charge** (2). |
-| 68 | #3551 | **One exported `<group ref>` resolver** (1). |
-| 69 | #3918 | **`normalizedLexical`'s replace branch calls `value.ApplyWhiteSpace`** (1). |
-| 70 | #3532 | **`LookupNamespace` renamed `LookupPrefix`** (2, six implementers). |
-| 71 | #3446 | **A phrase census that sees a phrase wrapped across comment lines.** |
-| 72 | #3393 | **`rulecat` emits no dotted rule IDs.** |
-| 73 | #3363 | **Pin doc.go's `"12,50"` exemplar.** |
-| 74 | #3531 | **`UnfollowedDirective` carries its kind, schemaLocation and namespace** (6). |
-| 75 | #3286 | **`gencensus` type-checks what it counts.** It is M9's measure. |
-| 76 | #2203 | **`surface` is blind to signature changes.** Same tool as #2539. |
-| 77 | #3324 | **Pin the text of `validate`'s remaining unpinned messages.** |
-| 78 | #3204 | **A § number cited beside an anchor ID, or bare, is unchecked.** |
-| 79 | #3294 | **Retire `xsd`'s planned Walker** (5). |
-| 80 | #2748 | **`issuefeed -comments`.** |
-| 81 | #3301 | **The third whitespace copy moves onto `value.ApplyWhiteSpace`** (2). It goes with #3918. |
-| 82 | #4380 | **A STYLE ID's gloss in a draft issue body is checked by no tool.** |
+| 39 | #4577 | **A same-file landing under a live claim costs a mason or a judge round**: more than twenty sightings, one of which ended in #4911's park. Its grounding rules among five arms. An arm that is a document edit is the `/retro`'s to make. |
+| 40 | #4874 | **The gate fails under go1.27**: `go tool lint` at typecheck and one `issuefeed` test. The container's default is go1.27.5, and sessions pin a go1.26 toolchain by hand. |
+| 41 | #4830 | **A `go:generate` directive that rewrites the codegen goldens.** Every Tier A landing regenerates them. |
+| 42 | #4803 | **A test holds `fastdecline`'s Condition contract over `fast.go`.** Nearly every landing of the window changed its file. |
+| 43 | #4945 | **`declinesSchema`'s counter names collide across branches without a conflict.** Five merges. Take it while no fast-path slice is under judgment. |
+| 44 | #4649 | **A false clause the mason writes into a comment reaches the judge.** Its grounding picks a tool, a hand-off block or a pre-judge read. A hand-off block alone is the `/retro`'s to make. |
+| 45 | #3214 | **`commentwrap -fix` refills a whole paragraph at the edited line's width.** Twenty sightings. Same tool as #4073. |
+| 46 | #4073 | **`commentwrap -fix` fills at the pre-reflow width.** Same tool as #3214. |
+| 47 | #4570 | **A command writes the mason brief's gate line.** |
+| 48 | #4589 | **parser/xmltree's well-formedness messages drop `§`** (58). Same files as #2953. |
+| 49 | #4821 | **`gapaudit` drops a citation on the line that opens the next marker.** Four false Group 1 rows and two false Group 2 rows, as at the last stamp. Same tool as #1735. |
+| 50 | #1735 | **gapaudit and wipsurvey migrate onto `tools/internal/issuefeed`** (5 functions over 3 files). |
+| 51 | #4561 | **queueaudit's class 7 over-report, struck-trigger row and three known limits.** |
+| 52 | #4089 | **`restatements` separates owner-level flags.** Same tool as #4027. |
+| 53 | #4021 | **A probe's `go build` of `cmd/goxsd8` leaves a binary `git add -A` commits.** |
+| 54 | #4155 | **`wipsurvey` prints a landed pass and a live claim as `STRANDED PASS`**, three refs again this pass. Same function as #1897. |
+| 55 | #3533 | **One home for the anonymous-type label** (6). |
+| 56 | #4027 | **`restatements` reads a `.md`-only diff as clean.** Same tool as #4089. |
+| 57 | #3398 | **A landed `docs/LOG` entry left as a removal and parked.** |
+| 58 | #2539 | **`surface` counts an unexported receiver's method.** Same tool as #2203. |
+| 59 | #3880 | **`backendtestgen` derives no `xs:string` Invalid vectors from Char's complement.** |
+| 60 | #4488 | **`TargetError` marks a `Package` refusal, so `gen` stops re-running `CheckTargets`** (2). |
+| 61 | #3700 | **An opaque `validate.Inherited`** (3). It needs its own grounding first. |
+| 62 | #3701 | **One shared attribute adapter** (2). Same file as #3700. |
+| 63 | #3699 | **`SchemaView`'s four methods with no consumer through the view** (4). |
+| 64 | #3656 | **One key-dflt-att clause 4 predicate** (2). |
+| 65 | #3648 | **One exported xsderr constructor for a delegating charge** (2). |
+| 66 | #3551 | **One exported `<group ref>` resolver** (1). |
+| 67 | #3918 | **`normalizedLexical`'s replace branch calls `value.ApplyWhiteSpace`** (1). |
+| 68 | #3532 | **`LookupNamespace` renamed `LookupPrefix`** (2, six implementers). |
+| 69 | #3446 | **A phrase census that sees a phrase wrapped across comment lines.** |
+| 70 | #3393 | **`rulecat` emits no dotted rule IDs.** |
+| 71 | #3363 | **Pin doc.go's `"12,50"` exemplar.** |
+| 72 | #3531 | **`UnfollowedDirective` carries its kind, schemaLocation and namespace** (6). |
+| 73 | #3286 | **`gencensus` type-checks what it counts.** It is M9's measure. |
+| 74 | #2203 | **`surface` is blind to signature changes.** Same tool as #2539. |
+| 75 | #3324 | **Pin the text of `validate`'s remaining unpinned messages.** |
+| 76 | #3204 | **A § number cited beside an anchor ID, or bare, is unchecked.** |
+| 77 | #3294 | **Retire `xsd`'s planned Walker** (5). |
+| 78 | #2748 | **`issuefeed -comments`.** |
+| 79 | #3301 | **The third whitespace copy moves onto `value.ApplyWhiteSpace`** (2). It goes with #3918. |
+| 80 | #4380 | **A STYLE ID's gloss in a draft issue body is checked by no tool.** |
 
 **Named below the band, on purpose.**
 - **M10:**
-  - The condition rows with no issue: a {type table} (24) and a particle's {identity-constraint definitions} (12). Each post-land pass re-reads the condition table and files the largest uncovered row.
-  - #4920 (32) is `blocked` on #4919, and #4931 (55) on #4930.
+  - Slices of bound 2 or less: #4977, #4983 and #4984 (2 each), #4985, #4990, #4956, #4961 and #4880 (1 each), and #4986, #4759 and #4761 (0). #4986 rises where #4931 or #4957 meets an `or`.
+  - `blocked`: #4949 on #4920, #4966 on #4965, #4972 and #4973 on #4953, and #4987 on #4983.
+  - #4942 is false doc sentences; a slice in the same files absorbs it.
+  - An attribute use in the XML Schema Instance namespace (9) has no issue. Each post-land pass re-reads the condition table and files the largest uncovered row.
   - #4753 (`bindingsOf`'s toolchain-dependent allocation) is unmeasured until its alloc row exists; #4754's ruling decides which toolchain measures it.
   - The xsi:type decode row (122) and the by-design encode rows are rulings, not unfiled work.
 - **M12:**
-  - #4678 and #4686 are `blocked` on a warden verdict and a steward ruling. Next action 4 asks for both.
-  - No representation ruling is filed for a `native/doc.go` family beyond int64 (`time.Time` and the floats). Next action 3 asks for it.
-- **For the next `/retro`, not a develop session:** the twenty-six under **Milestones and queue**, and #3273. Each one's whole deliverable is a process-document edit (cartographer.md step 4). #4754's arm (A) also edits `go.mod`, and the retro names who lands it. #4846's remedy may be a tool, and it earns a row once one is chosen.
+  - #4678 and #4686 are `blocked` on a warden verdict and a steward ruling. Next action 5 asks for both.
+  - No representation ruling is filed for a `native/doc.go` family beyond int64 (`time.Time` and the floats). Next action 4 asks for it.
+- **For the next `/retro`, not a develop session:** the twenty-eight under **Milestones and queue**, and #3273. Each one's whole deliverable is a process-document edit (cartographer.md step 4). #4754's arm (A) also edits `go.mod`, and the retro names who lands it. #4846's and #4967's remedies may be tools, and each earns a row once one is chosen.
 - **`loader` and `internal/schemaloc`:** #4474 (unmeasured), #466 and #845.
 - **`cmd/goxsd8`:** #4384 (a ruling on schema-side paths; raised three times by cliuser), and the `usage` editors #1432, #1549 and #1185.
 - **M4:**
@@ -326,16 +327,18 @@ Every Tier A row, #4789, #4803 and #4830 share `codegen/fast.go`, `fast_test.go`
 
 ### Next planning action
 
-1. **The `/retro` is overdue by two cycles: it was due 2026-12-13 and 2026-12-20, and none has run since 2026-12-06.** Run it before the next `/backlog`. It discharges the twenty-six process issues listed under **Milestones and queue** and #3273. Take three first:
+1. **The `/retro` is overdue by three cycles: it was due 2026-12-13, 2026-12-20 and 2026-12-27, and none has run since 2026-12-06.** Run it before the next `/backlog`. It discharges the twenty-eight process issues listed under **Milestones and queue** and #3273. Take four first:
+   - #4733: part 1 as CLAUDE.md spells it does not reliably pass on this container, and now not on CI either. Its arm (A) edits CLAUDE.md's gate block and `gate.yml`.
    - #4577: rule its arms, or send it to a grounding. It costs the most rounds.
-   - #4733: part 1 as CLAUDE.md spells it does not reliably pass on this container, and sessions add their own `-timeout`.
-   - #4764: the same-file re-notes each landing adds to more than twenty bodies have taken #4759, #4761, #4802 and #4803 past 40,000 characters, which cartographer.md's "Issue bodies" rules against.
+   - #4764: the same-file re-notes each landing adds to more than thirty bodies have taken #4789 and #4803 within 6,200 characters of GitHub's 65,536 limit, which cartographer.md's "Issue bodies" rules against.
+   - #4968: a merge round decided what it could have declined, and it cost #4911 its landing.
 
-   It reads the product share of the last windows: 7 of 11 sessions, 9 of 11, 7 of 9, 1 of 1, 9 of 9, 11 of 11, 9 of 9, 10 of 11, 9 of 11, 9 of 11, 8 of 8, 10 of 10, then 10 of 10.
-2. **Take row 1, #4933, then row 2, #4906.** Each landing's post-land pass re-reads `fastcensus`' condition table and files the largest uncovered row.
-3. **M12's representation ruling.** File the next ruling: `time.Time` for the temporal family, or a decision that M12 closes at int64.
-4. **Request the warden's (A)-versus-(B) verdict on #4678 and the steward's codec-conversion ruling on #4686.** Each is one agent round on its thread, and each verdict fires its issue's trigger. Both have been owed for seven stamps.
-5. **Owed to a human:** #1885, #2081, #1790, #2022, #2749, #3031 and #3791, the ref deletions listed above, and PRs #3337 and #2735.
+   It reads the product share of the last windows: 7 of 11 sessions, 9 of 11, 7 of 9, 1 of 1, 9 of 9, 11 of 11, 9 of 9, 10 of 11, 9 of 11, 9 of 11, 8 of 8, 10 of 10, 10 of 10, then 17 of 17.
+2. **Take row 1, #4965, once #4909 lands**, then row 3, #4920. Take a pre-flight's yield by a throwaway lift with `fastcensus` over it: a first-decline row does not see the next decline (#4869).
+3. **State M10's exit.** 506 of 14475 decoded cases are left, in 45 rows whose median is under 5. The next `/backlog` writes M10's exit sentence in its scope paragraph: which rows are lifted and which a ruling closes, and what freezes `value.Emitter`.
+4. **M12's representation ruling.** File the next ruling: `time.Time` for the temporal family, or a decision that M12 closes at int64. M12 is the milestone after M10.
+5. **Request the warden's (A)-versus-(B) verdict on #4678 and the steward's codec-conversion ruling on #4686.** Each is one agent round on its thread, and each verdict fires its issue's trigger. Both have been owed for eight stamps.
+6. **Owed to a human:** #1885, #2081, #1790, #2022, #2749, #3031 and #3791, the ref deletions listed above, and PRs #3337 and #2735.
 
 ## Milestones
 
