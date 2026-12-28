@@ -1199,9 +1199,9 @@
 //     content} paragraph below admits one, its content particle's term, a
 //     model group here and below being written inline or named by a <group
 //     ref>, whose own {min occurs} and {max occurs} are then the particle's
-//     (§3.7.2 declare-namedModelGroup), either a sequence holding one or more
-//     particles, README's order.xsd holding one, or, for the declaration's own
-//     type alone, an all holding one or more particles, or, for the
+//     (§3.7.2 declare-namedModelGroup), either a sequence or, for the
+//     declaration's own type alone, an all, each of any number of particles,
+//     none included, README's order.xsd holding one, or, for the
 //     declaration's own type or a nested type (below), a choice holding one or
 //     more particles, the particle, whatever its occurrence, spliced, held by
 //     its occurrence or flattened ("# Particles"), but, unless it is spliced,
@@ -1212,8 +1212,8 @@
 //     one name, two that codec.Decode may decline as of one shape, a
 //     sequence's or an all's particles counted after "# Particles" splices
 //     each particle of it whose term is a sequence, or, in an all, an all,
-//     holding one or more particles, at any depth, its own particles then in
-//     its place, and, for the declaration's own type whose content particle is
+//     holding any number of particles, at any depth, its own particles then in
+//     its place, and, for any type, nested or not, whose content particle is
 //     spliced, each particle of it whose term is a choice holding one or more
 //     particles, occurring exactly once and not flattened, counted as its own
 //     particles, each a choice's particle, and, in any choice so read but a
@@ -1412,7 +1412,7 @@
 //
 // An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at either
 // level, whose content particle's term is a sequence or, of the declaration's own type, an all,
-// holding one or more particles, only where that particle is spliced ("# Particles"), and, of a
+// holding any number of particles, only where that particle is spliced ("# Particles"), and, of a
 // strict {wildcard}, only where it has a match or a declaration whose child it holds raw, a child
 // naming neither being undecided. The {wildcard} decides a child as a wildcard alternative's of the
 // same {process contents} does, its matches chosen as those are, but for a lax one: it holds a
@@ -1491,8 +1491,8 @@
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
 // is no choice, no wildcard wrapper and not xs:anyType itself, its content sequence or all, spliced
-// ("# Particles") or not, but not flattened, holds no nested choice, the content of each nested
-// type among its particles, at either level, is empty, simple or a sequence not flattened, never a
+// ("# Particles") or not, but not flattened, holds no nested choice, nor does that of a nested type
+// among its particles, at either level, which is empty, simple or a sequence not flattened, never a
 // choice, neither it nor any of theirs holds an <element ref> to a head whose field "Substitution
 // groups" makes a sealed interface, whether or not a path reaches it, and it holds no element of
 // xs:anyType itself, as a particle of its own or of a nested type, nor has it or a nested type an
