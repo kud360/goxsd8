@@ -15,9 +15,11 @@
 // return; and package codegen calls StringFacetConditions,
 // IntegerFacetConditions and DateFacetConditions at generation time, each of
 // which reads an assertions facet's {test} as a conjunction of comparisons of
-// `$value` with constants, whose forms its doc states, for the Go code codegen
-// writes to decide where no XPath runs. The full grammar and function library
-// are tier 3 below.
+// `$value` with constants, whose forms its doc states, and
+// AssertionTest.Conditions, which reads a compiled assertion {test} as a
+// conjunction of conditions on E's attributes on the same terms, for the Go
+// code codegen writes to decide where no XPath runs. The full grammar and
+// function library are tier 3 below.
 //
 // Identity-constraint {selector}/{fields} (§3.11.6.2/3) are compiled and
 // evaluated by icpath against the restricted selector/field path grammar those
