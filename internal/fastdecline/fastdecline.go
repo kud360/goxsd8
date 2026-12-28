@@ -23,6 +23,7 @@ const (
 	UniqueSubstitutionSum
 	UniqueNestedChoiceType
 	UniqueNestedFlattenedType
+	UniqueNestedTypeSlot
 	UniqueNestedChoice
 	UniqueChoice
 	UniqueFlattened
@@ -41,7 +42,6 @@ const (
 	RootValueID
 	RootValueIDREF
 	AbstractDeclaration
-	ValueConstraint
 	TypeTable
 	AbstractType
 	KeyrefElsewhere
@@ -57,8 +57,12 @@ const (
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
+	ConstraintScoped
+	ConstraintFixedList
+	ConstraintFixedUnion
+	ConstraintFixedAnyType
+	ConstraintFixedMixed
 	AtomicUnion
-	AtomicList
 	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
@@ -108,25 +112,14 @@ const (
 	WildcardAttributeWildcard
 	WildcardNoMatch
 	WildcardNoMatcher
-	MatchID
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
 	ElementOnlyHeldChoice
-	ElementOnlyHeldID
-	ElementOnlyHeldIDREF
-	NillableChildID
-	NillableChildIDREF
 	AlternativeNoMatch
 	OpenContentNoMatch
-	NestedValueID
-	NestedValueIDREF
 	NestedContentAll
-	NestedContentChoice
-	NestedChildID
-	NestedChildIDREF
-	NestedUseID
-	NestedUseIDREF
+	NestedHeldChoice
 	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
@@ -134,29 +127,25 @@ const (
 	UnionChildIDREF
 	UnionChildENTITY
 	ContentNoMatcher
-	SequenceMixed
-	SequenceEmpty
 	SequenceUnsplicedOpenContent
 	SequenceFlattenedGroup
 	SequenceNestedEmpty
 	SequenceNestedFlattened
 	SequenceNestedHeld
 	ChoiceNotChoice
-	ChoiceMixed
 	ChoiceOpenContent
 	ChoiceEmpty
 	ChoiceFlattenedGroup
 	ParticleDuplicateName
 	ParticleIdentityConstraints
 	SumMemberNillable
-	ChoiceBranchID
-	ChoiceBranchIDREF
 	ChoiceSharedBranch
 	FlattenedSharedBranch
 	Assertions
 	UseXSI
 	UseConstraintScoped
 	UseFixedUnion
+	UseFixedList
 	UseFixedTwice
 	UnionUseID
 	UnionUseIDREF
@@ -184,6 +173,14 @@ const (
 	TemporalTimezone
 	TemporalFacet
 	StampNoTimezone
+	DayNoMapping
+	DayUnparsed
+	AssertionUnevaluated
+	AssertionContextItem
+	AssertionCurrentDate
+	AssertionCastable
+	AssertionCast
+	AssertionForm
 	ParsedUnparsed
 	ParsedNoCanonical
 	ParsedCanonicalRefused
@@ -242,6 +239,7 @@ var labels = [...]string{
 	UniqueSubstitutionSum:        "site: an <element ref> to a substitution sum",
 	UniqueNestedChoiceType:       "site: a nested type's choice content",
 	UniqueNestedFlattenedType:    "site: a nested type's flattened content",
+	UniqueNestedTypeSlot:         "site: a nested type's nested choice",
 	UniqueNestedChoice:           "site: a content sequence's nested choice",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueFlattened:              "site: a flattened content",
@@ -260,7 +258,6 @@ var labels = [...]string{
 	RootValueID:                  "fastFunction: simple content of role xs:ID",
 	RootValueIDREF:               "fastFunction: simple content of role xs:IDREF",
 	AbstractDeclaration:          "admissible: {abstract} true",
-	ValueConstraint:              "admissible: a {value constraint}",
 	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
 	KeyrefElsewhere:              "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
@@ -276,14 +273,18 @@ var labels = [...]string{
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:          "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
+	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
+	ConstraintFixedList:          "listWhenEmpty: a fixed {value constraint} over a list",
+	ConstraintFixedUnion:         "unionWhenEmpty: a fixed {value constraint} over a union",
+	ConstraintFixedAnyType:       "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
+	ConstraintFixedMixed:         "mixedConstraint: a fixed {value constraint} over mixed content",
 	AtomicUnion:                  "atomicLeaf: a simple type of {variety} union",
-	AtomicList:                   "atomicLeaf: a simple type of {variety} list",
 	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
-	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
-	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
-	ListFacet:                    "listRootOf: a facet of another kind",
+	ListWhiteSpace:               "listLeafOf: a whiteSpace facet other than collapse",
+	ListStampEnumeration:         "listLeafOf: an enumeration facet over stamp stages",
+	ListFacet:                    "listLeafOf: a facet of another kind",
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
 	UnionMemberFacets:            "unionLeafOf: a member union with a facet of its own",
 	UnionListMember:              "unionLeafOf: a basic member of {variety} list",
@@ -327,25 +328,14 @@ var labels = [...]string{
 	WildcardAttributeWildcard:    "wildcardContentOf: an {attribute wildcard}",
 	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
 	WildcardNoMatcher:            "attributesTo: no content matcher",
-	MatchID:                      "matchContentOf: a choice alternative's match of role xs:ID",
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
-	ElementOnlyHeldID:            "elementOnlyOf: a held sequence's or all's child of role xs:ID",
-	ElementOnlyHeldIDREF:         "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
-	NillableChildID:              "nillableChildOf: a nillable child of role xs:ID",
-	NillableChildIDREF:           "nillableChildOf: a nillable child of role xs:IDREF",
 	AlternativeNoMatch:           "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
-	NestedValueID:                "nestedChildOf: simple content of role xs:ID",
-	NestedValueIDREF:             "nestedChildOf: simple content of role xs:IDREF",
 	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
-	NestedContentChoice:          "nestedChildOf: a content sequence's nested choice",
-	NestedChildID:                "nestedChildOf: a child of role xs:ID",
-	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
-	NestedUseID:                  "nestedChildOf: an attribute use of role xs:ID",
-	NestedUseIDREF:               "nestedChildOf: an attribute use of role xs:IDREF",
+	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
 	NestedParticleComplex:        "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
@@ -353,29 +343,25 @@ var labels = [...]string{
 	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
 	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	ContentNoMatcher:             "contentTracked: no content matcher",
-	SequenceMixed:                "sequenceOf: mixed content",
-	SequenceEmpty:                "sequenceOf: a sequence or an all of no particle",
 	SequenceUnsplicedOpenContent: "sequenceOf: an {open content} beside a content sequence or all not spliced",
 	SequenceFlattenedGroup:       "sequenceOf: a model group in a flattened content sequence",
-	SequenceNestedEmpty:          "sequenceTerms: a nested model group of no particle",
+	SequenceNestedEmpty:          "sequenceTerms: a nested choice of no particle",
 	SequenceNestedFlattened:      "sequenceTerms: a flattened nested model group",
 	SequenceNestedHeld:           "sequenceTerms: a nested model group held by its occurrence",
 	ChoiceNotChoice:              "choiceOf: no choice",
-	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
-	ChoiceBranchID:               "branchChildOf: a child of role xs:ID in an alternative",
-	ChoiceBranchIDREF:            "branchChildOf: a child of role xs:IDREF in an alternative",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
 	Assertions:                   "attributeUsesOf: {assertions}",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
 	UseFixedUnion:                "constrainedMapping: an attribute use of a union with a fixed {value constraint}",
+	UseFixedList:                 "constrainedMapping: an attribute use of a list with a fixed {value constraint}",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
@@ -403,6 +389,14 @@ var labels = [...]string{
 	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than one optional, required or prohibited",
 	TemporalFacet:                "temporalFacets: a facet of another kind",
 	StampNoTimezone:              "temporalFacets: no explicitTimezone facet, over xs:dateTimeStamp",
+	DayNoMapping:                 "dayForm: no governing mapping of xs:date",
+	DayUnparsed:                  "dayForm: an xs:date constant of a {test} its mapping refuses",
+	AssertionUnevaluated:         "unreadCondition: a {test} xpath.FacetAssertions declines",
+	AssertionContextItem:         "unreadCondition: a {test} reading the context item, position or size",
+	AssertionCurrentDate:         "unreadCondition: a {test} calling fn:current-date",
+	AssertionCastable:            "unreadCondition: a {test} holding a castable as",
+	AssertionCast:                "unreadCondition: a {test} holding a cast of no Literal",
+	AssertionForm:                "unreadCondition: a {test} in no form xpath reads as conditions",
 	ParsedUnparsed:               "parsedBy: a form the mapping refuses",
 	ParsedNoCanonical:            "parsedBy: a mapping with no Canonical",
 	ParsedCanonicalRefused:       "parsedBy: a value Canonical refuses",

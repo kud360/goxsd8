@@ -133,11 +133,11 @@ var refRows = []documentRow{
 	{refTag + `/>`, ""},
 	{refTag + ` id="a" to="a"/>`, ""},
 	{entityDTD + refTag + ` file="a"/>`, ""},
-	// An IDREF no ID matches (cvc-id clause 1): dropping idrefTest decides
-	// it.
+	// An IDREF no ID matches (cvc-id clause 1): useStore recording no xs:IDREF
+	// decides it.
 	{refTag + ` id="a" to="b"/>`, "cvc-id"},
 	// A name the DTD declares no unparsed entity for (cvc-simple-type clause
-	// 3, under cvc-attribute): dropping entityTest decides it.
+	// 3, under cvc-attribute): dropping identityTest's entity test decides it.
 	{entityDTD + refTag + ` file="b"/>`, "cvc-attribute"},
 }
 
@@ -246,7 +246,7 @@ var definedRows = []documentRow{
 const definedValid, definedInvalid = 1, 1
 
 // The mutations of codegen's attributeWildcardOf, attributeMatchOf,
-// fixedChain, withEnumeration, wildcardCases and idrefTest the guard rows below
+// fixedChain, withEnumeration, wildcardCases and useStore the guard rows below
 // name, each by its word: "held" holds a match's mapped value, what its
 // function returns, in place of the raw value; "refused" refuses every declared
 // match; "unchecked" drops a match's value check, holding it unchecked; "base"
@@ -256,10 +256,10 @@ const definedValid, definedInvalid = 1, 1
 // declared match by AllowsNamespace alone; "constrained" refuses a declaration
 // with any {value constraint}; "defaulted" holds a default declaration's
 // default in place of the value; "claimed" refuses a match whose type is of a
-// datatype struct the walk claimed no name for; "idless" and "refless" join no
-// xs:ID match, and no xs:IDREF match, to idrefTest; "raw" joins the raw value
-// of each in place of the mapped one; "unparsed" drops an xs:ENTITY match's
-// entityTest; "unfixed" drops the stage of a fixed {value constraint};
+// datatype struct the walk claimed no name for; "idless" and "refless" record
+// no xs:ID match, and no xs:IDREF match, in the idTable; "raw" records the raw
+// value of each in place of the mapped one; "unparsed" drops an xs:ENTITY
+// match's test; "unfixed" drops the stage of a fixed {value constraint};
 // "lexical" compares the raw value with the constraint's lexical in its place;
 // "collapsed" collapses both sides whatever the type's whiteSpace; and "bare"
 // gives the chain that stage alone, as enumerationChain does, without the
@@ -408,28 +408,31 @@ func matchRows(tag string) []documentRow {
 		// under unfixed.
 		{tag + ` e:fbool="1"/>`, ""},
 		{tag + ` e:fbool="0"/>`, "cvc-attribute"},
+		// A list of xs:int: the first fails where a list is refused a match.
+		{tag + ` e:ints="1 2"/>`, ""},
+		{tag + ` e:ints="1 x"/>`, "cvc-attribute"},
 	}
 }
 
 // matchValid and matchInvalid are matchRows' valid and invalid documents.
-const matchValid, matchInvalid = 26, 21
+const matchValid, matchInvalid = 27, 22
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
-// a declaration whose type is a list (e:ints) or a union (e:either), each no
-// leaf type, which fail where a declaration of no leaf type is admitted,
-// checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
-// wildcardCases passing its function no lookup; and of a fixed {value
-// constraint} over xs:anySimpleType (e:fany, which names no type and is fixed
-// 1), one of 01, which xs:decimal maps to the same value, failing under
-// unfixed; and over each kind of leaf with no stage for one, xs:dayTimeDuration
-// (e:fdtd), xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each
-// a value equal to the fixed one of another lexical, which fail under unfixed.
-// Every name among them stays undecided without declining the type, which would
-// leave this package without the entry.
+// a declaration whose type is a union (e:either), which fails where one is
+// admitted, checked as xs:string; of a list of xs:int fixed 1 2 (e:fints),
+// which fails where a fixed list is admitted; of xs:QName (e:qn), which
+// admitting fails to compile, wildcardCases passing its function no lookup;
+// and of a fixed {value constraint} over xs:anySimpleType (e:fany, which names
+// no type and is fixed 1), one of 01, which xs:decimal maps to the same value,
+// failing under unfixed; and over each kind of leaf with no stage for one,
+// xs:dayTimeDuration (e:fdtd), xs:yearMonthDuration (e:fymd) and
+// xs:precisionDecimal (e:fpd), each a value equal to the fixed one of another
+// lexical, which fail under unfixed. Every name among them stays undecided
+// without declining the type, which would leave this package without the entry.
 func matchHeld(tag string) []string {
 	return []string{
-		tag + ` e:ints="1 2"/>`,
+		tag + ` e:fints="1 2"/>`,
 		tag + ` e:either="true"/>`,
 		tag + ` e:qn="e:a"/>`,
 		tag + ` e:fany="01"/>`,
@@ -506,14 +509,14 @@ const laxTargetValid, laxTargetInvalid = 1, 1
 // xs:IDREF beside an {attribute wildcard} of any, strict or lax.
 func idUseRows(tag string) []documentRow {
 	return []documentRow{
-		// A match's IDREF and a use's ID: testing the match's against the
-		// matches' alone fails it.
+		// A match's IDREF and a use's ID: useStore recording no xs:ID where
+		// there is a wildcard fails it.
 		{tag + ` myid="a" e:idr="a"/>`, ""},
 		// A use's IDREF and a match's ID: fails under idless.
 		{tag + ` to="a" e:id="a"/>`, ""},
 		// Fails under refless.
 		{tag + ` myid="a" e:idr="b"/>`, "cvc-id"},
-		// Dropping the uses from idrefTest where there is a wildcard decides it.
+		// useStore recording no xs:IDREF where there is a wildcard decides it.
 		{tag + ` to="b" e:id="a"/>`, "cvc-id"},
 	}
 }

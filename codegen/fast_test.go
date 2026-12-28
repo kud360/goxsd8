@@ -76,9 +76,17 @@ var fastGoldens = []struct {
 	{"alls", filepath.Join("internal", "fastpath", "alls"), strict.New()},
 	{"nillables", filepath.Join("internal", "fastpath", "nillables"), strict.New()},
 	{"simplecontents", filepath.Join("internal", "fastpath", "simplecontents"), strict.New()},
+	{"identities", filepath.Join("internal", "fastpath", "identities"), strict.New()},
 	{"opencontents", filepath.Join("internal", "fastpath", "opencontents"), strict.New()},
+	{"supplied", filepath.Join("internal", "fastpath", "supplied"), strict.New()},
 	{"alternatives", filepath.Join("internal", "fastpath", "alternatives"), strict.New()},
+	{"slots", filepath.Join("internal", "fastpath", "slots"), strict.New()},
 	{"constraints", filepath.Join("internal", "fastpath", "constraints"), strict.New()},
+	{"mixed", filepath.Join("internal", "fastpath", "mixed"), strict.New()},
+	{"heldlists", filepath.Join("internal", "fastpath", "heldlists"), strict.New()},
+	{"heldnames", filepath.Join("internal", "fastpath", "heldnames"), strict.New()},
+	{"assertions", filepath.Join("internal", "fastpath", "assertions"), strict.New()},
+	{"noparticles", filepath.Join("internal", "fastpath", "noparticles"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -377,17 +385,15 @@ func TestEmitFastNone(t *testing.T) {
 		backend    value.Backend
 	}{
 		{"abstract", `<xs:element name="b" type="xs:boolean" abstract="true"/>`, strict.New()},
-		{"nillable default", `<xs:element name="b" type="xs:boolean" nillable="true" default="true"/>`, strict.New()},
-		{"nillable fixed", `<xs:element name="b" type="xs:boolean" nillable="true" fixed="true"/>`, strict.New()},
+		{"nillable fixed", `<xs:element name="b" type="xs:dayTimeDuration" nillable="true" fixed="P1D"/>`, strict.New()},
 		// xsi:nil is read by xs:boolean's own Emitter's function.
 		{"nillable, no xs:boolean Emitter", `<xs:element name="s" type="xs:string" nillable="true"/>`, value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"nillable child, no xs:boolean Emitter", elementOnlyDecl("", `<xs:element name="i" type="xs:string" nillable="true"/>`, ""), value.Override(strict.New(), emitterBackend{local: "boolean"})},
-		{"fixed", `<xs:element name="b" type="xs:boolean" fixed="true"/>`, strict.New()},
-		{"default", `<xs:element name="b" type="xs:boolean" default="true"/>`, strict.New()},
+		{"fixed", `<xs:element name="b" type="xs:dayTimeDuration" fixed="P1D"/>`, strict.New()},
+		{"scoped default", `<xs:element name="q" type="xs:QName" default="xs:int"/>`, strict.New()},
 		{"key", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="@x"/></xs:key></xs:element>`, strict.New()},
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
-		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:NMTOKENS"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
 		{"list pattern RE2 rejects", restrictList("xs:int", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"decimal", refusing("2")})},
@@ -427,7 +433,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"decimal enumeration no Canonical", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(nil)})},
 		{"decimal enumeration Canonical fails", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(func(value.Value) (string, error) { return "1.5", errors.New("no canonical form") })})},
 		{"int totalDigits past int32", restrictInt(`<xs:totalDigits value="2147483648"/>`), strict.New()},
-		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"int assertion", restrictInt(`<xs:assertion test="$value gt 1.5"/>`), strict.New()},
 		{"int pattern Translate refuses", restrictInt(`<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"int pattern RE2 rejects", restrictInt(`<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"string leaf nil Emitter", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{local: "string"})},
@@ -435,7 +441,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"string leaf foreign import", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{stringFunction(t), []string{"example.com/x"}}})},
 		{"string leaf no function literal", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{"parseS", nil}})},
 		{"abstract type", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>`, strict.New()},
-		{"mixed", elementOnlyDecl(` mixed="true"`, child, attribute), strict.New()},
+		// The mixed fixed rows fail each where mixedConstraint's decline is dropped.
+		{"mixed fixed", `<xs:element name="o" fixed="a"><xs:complexType mixed="true"><xs:sequence minOccurs="0">` + child + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
 		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
 		// The open content row fails where openContentOf admits a strict
 		// wildcard of no match, and the two after it where sequenceOf admits
@@ -451,24 +458,16 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		// The choice rows fail each under its own mutation: empty choice under
-		// dropping choiceOf's {particles} test, choice mixed its mixed test, choice
-		// open content its {open content} test; choice assertion under ignoring a
-		// bare choice's attributeUsesOf decline, and it and held choice assertion
-		// under dropping attributeUsesOf's {assertions} test; choice of ID and choice
-		// of IDREF under dropping branchChildOf's test of that role; choice child
-		// nillable ID under dropping nillableChildOf's xs:ID test; and choice nested
-		// ID leaf under dropping nestedChildOf's xs:ID leaf test.
+		// dropping choiceOf's {particles} test, choice open content its {open
+		// content} test; and choice assertion under ignoring a bare choice's
+		// attributeUsesOf decline, and it and held choice assertion under dropping
+		// attributeUsesOf's {assertions} test.
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
-		{"choice mixed", `<xs:element name="o"><xs:complexType mixed="true"><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
+		{"choice mixed fixed", `<xs:element name="o" fixed="a"><xs:complexType mixed="true"><xs:choice minOccurs="0">` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice assertion", choiceDecl("", child, `<xs:assert test="true()"/>`), strict.New()},
 		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
-		{"choice of ID", choiceDecl("", `<xs:element name="i" type="xs:ID"/>`, ""), strict.New()},
-		{"choice of IDREF", choiceDecl("", `<xs:element name="i" type="xs:IDREF"/>`, ""), strict.New()},
-		{"choice child nillable ID", choiceDecl("", `<xs:element name="i" type="xs:ID" nillable="true"/>`, ""), strict.New()},
-		{"choice nested ID leaf", `<xs:complexType name="T"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>` + choiceDecl("", `<xs:element name="c" type="T"/>`, ""), strict.New()},
-		{"second particle nillable IDREF", elementOnlyDecl("", child+`<xs:element name="j" type="xs:IDREF" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
-		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
+		{"second particle scoped default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:QName" maxOccurs="unbounded" default="xs:int"/>`, attribute), strict.New()},
 		{"second particle unique", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle pattern Translate refuses", elementOnlyDecl("", child+`<xs:element name="j" maxOccurs="unbounded"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element>`, attribute), strict.New()},
@@ -485,7 +484,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard anyType's shape", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType><xs:element name="o" type="U"/>`, strict.New()},
 		{"wildcard open content", idDecl + `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard sequence occurs twice", idDecl + `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
-		{"wildcard choice", idDecl + `<xs:element name="o"><xs:complexType><xs:choice>` + strictAny + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard nested", idDecl + nestedDecl(`<xs:sequence>`+strictAny+`</xs:sequence>`), strict.New()},
 		{"wildcard notQName defined", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" notQName="##defined"/>`, ""), strict.New()},
 		{"wildcard other", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" namespace="##other"/>`, ""), strict.New()},
@@ -499,8 +497,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
-		{"child nillable ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
-		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
+		{"child fixed", elementOnlyDecl("", `<xs:element name="i" type="xs:dayTimeDuration" maxOccurs="unbounded" fixed="P1D"/>`, attribute), strict.New()},
 		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute pattern Translate refuses", elementOnlyDecl("", child, attribute+`<xs:attribute name="l"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:attribute>`), strict.New()},
@@ -508,16 +505,14 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern RE2 rejects", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="((\d{100}){100}){100}"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
-		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
+		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 1.5"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
-		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 1.5"/>`), strict.New()},
 		{"integer pattern Translate refuses", restrict("xs:integer", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"decimal pattern Translate refuses", restrict("xs:decimal", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"list of int pattern Translate refuses", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:pattern value="\d{0,2000}"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"decimal fractionDigits past int32", restrict("xs:decimal", `<xs:fractionDigits value="2147483648"/>`), strict.New()},
-		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
-		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
 		{"list of date enumeration canonical form refused", restrictList("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date enumeration canonical form refused", restrict("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
@@ -566,20 +561,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
 		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:IDREF"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable ID element", `<xs:element name="b" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
-		{"nested empty ID attribute", nestedDecl(`<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
-		{"nested empty IDREF attribute", nestedDecl(`<xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
 		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
 		{"nested empty depth 3", `<xs:complexType name="U">` + attribute + `</xs:complexType>` + deeperType + nestedDecl(`<xs:sequence><xs:element name="v" type="V"/></xs:sequence>`), strict.New()},
 		{"nested reaches itself, optional", recursiveType + `<xs:element name="o" type="T"/>`, strict.New()},
 		{"nested reaches itself, repeated", recursiveType + elementOnlyDecl("", `<xs:element name="r" type="T" maxOccurs="unbounded"/>`, ""), strict.New()},
 		{"nested depth 3", `<xs:complexType name="U"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + deeperType + nestedDecl(`<xs:sequence><xs:element name="v" type="V"/></xs:sequence>`), strict.New()},
 		{"nested anyType's shape depth 2", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
-		{"nested ID leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence>`), strict.New()},
-		{"nested IDREF leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:IDREF" minOccurs="0"/></xs:sequence>`), strict.New()},
-		{"nested ID attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:ID"/>`), strict.New()},
-		{"nested IDREF attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
 		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
-		{"nested list leaf", nestedDecl(`<xs:sequence>` + childOf(`<xs:list itemType="xs:boolean"/>`) + `</xs:sequence>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -816,14 +804,22 @@ func uniqueDecl(unique string) string {
 // xsd_gen.go: an xs:ENTITY root, and a list of xs:ENTITY, xs:ENTITIES among
 // them, tests its value, or each item, against the Reader rootContent
 // returns; an element-only type tests an xs:ENTITY child's or attribute's
-// value as it maps it; an xs:IDREF child or attribute is tested against each
-// xs:ID child and attribute by identified, in children and then uses order,
-// and against none, identified answering false, where the type has no xs:ID
-// leaf; and an xs:ID leaf beside no xs:IDREF one renders no test.
+// value as it maps it; a type with an xs:IDREF child or attribute records
+// each xs:ID and xs:IDREF value in an idTable as it maps it, tested once the
+// document is read; an xs:ID leaf beside no xs:IDREF one renders none; and a
+// choice of a strict wildcard whose one match is of xs:ID binds that match's
+// value to the parent of the child naming it.
 func TestEmitFastIdentity(t *testing.T) {
 	const undecided = "return zero, errUndecided"
 	entity := "\t\tif !r.HasUnparsedEntity(s) {"
-	identified := "\tidentified := func(id string) bool {"
+	const (
+		table    = "\tself := idElement{table: &idTable{}}"
+		resolved = "\tif !self.table.resolved() {\n\t\t" + undecided
+		// bound and referred follow a child's end tag, and an attribute's
+		// the same two tabs deeper.
+		bound    = "\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t" + undecided + "\n\t\t\t\t}\n\t\t\t\t"
+		referred = "\t\t\t\tself.refer(s)\n\t\t\t\t"
+	)
 	for _, tc := range []struct {
 		name, body, n   string
 		present, absent []string
@@ -831,41 +827,48 @@ func TestEmitFastIdentity(t *testing.T) {
 		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, "S", []string{
 			"\tlexical, _, r, ok := rootContent(data, \"\", \"s\")",
 			"\tif !r.HasUnparsedEntity(string(v)) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, "L", []string{
 			"\tlexical, _, r, ok := rootContent(data, \"\", \"l\")",
 			"\tfor _, item := range v {",
 			"\t\tif !r.HasUnparsedEntity(item) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"list of ENTITY", restrictList("xs:ENTITY", ""), "L", []string{
 			"\t\tif !r.HasUnparsedEntity(item) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"string", `<xs:element name="s" type="xs:NCName"/>`, "S", []string{
 			"\tlexical, _, _, ok := rootContent(data, \"\", \"s\")",
-		}, []string{"HasUnparsedEntity", identified}},
+		}, []string{"HasUnparsedEntity", "idTable"}},
 		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), "O", []string{
 			"\t\t\t\tif !r.HasUnparsedEntity(s) {",
-		}, []string{identified, "\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		}, []string{"idTable", "\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
 		{"attribute ENTITY", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", []string{
 			"\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {",
-		}, []string{identified, "\n\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
-		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), "O", nil, []string{identified, entity}},
-		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), "O", nil, []string{identified, entity}},
+		}, []string{"idTable", "\n\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), "O", nil, []string{"idTable", entity}},
+		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), "O", nil, []string{"idTable", entity}},
+		{"wildcard match ID alone", idDecl + `<xs:element name="o"><xs:complexType><xs:choice>` + strictAny + `</xs:choice></xs:complexType></xs:element>`, "O", []string{
+			table, resolved,
+			"\t\ts, err := decodeI(content)",
+			"\t\tif !parent.bind(string(s)) {\n\t\t\treturn zero, false",
+		}, []string{entity}},
 		{"child IDREF", elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, attribute), "O", []string{
-			identified,
-			"\t\treturn false",
-			"\tfor _, ref := range v.I {",
-			"\t\tif !identified(ref) {",
+			table, resolved,
+			referred + "v.I = append(v.I, s)",
 		}, []string{entity}},
 		{"IDs and IDREFs", elementOnlyDecl("",
 			`<xs:element name="a" type="xs:ID"/><xs:element name="b" type="xs:ID" minOccurs="0"/><xs:element name="c" type="xs:ID" maxOccurs="unbounded"/><xs:element name="d" type="xs:IDREF"/><xs:element name="e" type="xs:IDREF" minOccurs="0"/><xs:element name="f" type="xs:IDREF" minOccurs="0" maxOccurs="unbounded"/>`,
 			`<xs:attribute name="g" type="xs:ID" use="required"/><xs:attribute name="h" type="xs:ID"/><xs:attribute name="k" type="xs:IDREF"/>`), "O", []string{
-			identified,
-			"\t\treturn v.A == id ||\n\t\t\tv.B != nil && *v.B == id ||\n\t\t\tslices.Contains(v.C, id) ||\n\t\t\tv.G == id ||\n\t\t\tv.H != nil && *v.H == id",
-			"\tif !identified(v.D) {\n\t\t" + undecided,
-			"\tif v.E != nil && !identified(*v.E) {\n\t\t" + undecided,
-			"\tfor _, ref := range v.F {\n\t\tif !identified(ref) {\n\t\t\t" + undecided,
-			"\tif v.K != nil && !identified(*v.K) {\n\t\t" + undecided,
+			table, resolved,
+			bound + "v.A = s",
+			bound + "v.B = &s",
+			bound + "v.C = append(v.C, s)",
+			referred + "v.D = s",
+			referred + "v.E = &s",
+			referred + "v.F = append(v.F, s)",
+			"\t\t\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t\t\t" + undecided + "\n\t\t\t\t\t\t}\n\t\t\t\t\t\tv.G = s",
+			"\t\t\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t\t\t" + undecided + "\n\t\t\t\t\t\t}\n\t\t\t\t\t\tv.H = &s",
+			"\t\t\t\t\t\tself.refer(s)\n\t\t\t\t\t\tv.K = &s",
 		}, []string{entity}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1164,52 +1167,49 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 	return e.fn, e.imports, e.fn != ""
 }
 
-// TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a gate
-// of renderFast's, appends', appendable's or emittedLeaf's doc per row: each
-// row's schema, in readmeLayout unless the row says otherwise, gets DecodeN, and
-// AppendN exactly where the row's appends holds. The xs:boolean rows replace
-// strict's xs:boolean EmitAppend by appendingEmitter's, the xs:integer row
-// strict's xs:decimal one, whose function for big.Int emittedLeaf never asks for,
-// and the element-only rows apply the same replacement to a bool leaf. The
-// xs:string root, which carries no append function, gets no AppendS, and neither
-// does one of xs:anySimpleType, though a child or an attribute of it gets
-// AppendO; of the element-only string rows under strict's backend, a restriction
-// of xs:string by no facet but its whiteSpace preserve, a bare leaf, gets
-// AppendO, and an xs:token child, a maxLength-restricted xs:string attribute, a
-// pattern-restricted xs:string child or attribute, or an enumeration-restricted
-// xs:string child, whose stages AppendO would not test, none: codec.Append
-// rejects a value its pattern does not match, "b" against pattern "a", or its
-// enumeration does not list. A sized integer root or attribute leaf carrying
-// totalDigits, whose digits stage has no appendTest capability, gets no AppendI
-// and no AppendO, and neither does one carrying a pattern but xs:integer's, whose
-// canonical lexical AppendN would not test: codec.Append rejects 5 under
-// [0-9]{3}. One restating xs:integer's pattern, which adds no pattern stage, gets
-// AppendI. An xs:ENTITY root, and an element-only type whose child and attribute
-// are of xs:ID, xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN: the root
-// carries no append function, as the xs:string root does not, and appendable
-// withholds AppendO for each leaf, whose chain has xs:NCName's pattern stages and
-// a whiteSpace collapse. Of order.xsd's shape carrying a unique, uniqueDecl, one
-// over the children, whose DecodeO tests clause 4.1, gets no AppendO, since
-// codec.Append rejects two children of one value; one over the document element
-// itself, which no document holds two of, gets AppendO, and one over it by the
-// child, of which it can hold two, whose DecodeO tests clause 3 alone, none,
-// since codec.Append rejects a value of two. One over the document element with a
-// keyref to it at which no {fields} member selects a node, which so has no
-// target, gets AppendO. A child of order.xsd's shape but for its {max occurs}, 3,
-// gets no AppendO, whose loop writes every value its field holds with no test of
-// their count. A child of xs:int beside an attribute of a union type, whose field
-// holds no one leaf's value, gets no AppendO, though the union's each basic
-// member is appendable. An attribute whose use is required, or whose default or
-// fixed {value constraint} supplies an absent one's value, so whose field is no
-// pointer, gets no AppendO; the file of the fixed one over a special type, whose
-// stage charges no rule, imports no xsderr, and that of the fixed one over
-// xs:boolean imports it for the stage alone, its Emitter's function using none.
-// An all of order.xsd's one child gets a DecodeO and no AppendO, as does
-// order.xsd's shape with an {open content}, whose field AppendO would drop. A
-// nillable root, simple or of order.xsd's shape, whose DecodeN returns its
-// Nillable, and order.xsd's shape with a nillable child get their DecodeN and no
-// AppendN, the first where rootAppends, the second where appends, asks of f's
-// nillable, and the third where appends asks for a leafChild.
+// TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a gate of renderFast's,
+// appends', appendable's or emittedLeaf's doc per row: each row's schema, in readmeLayout unless
+// the row says otherwise, gets DecodeN, and AppendN exactly where the row's appends holds. The
+// xs:boolean rows replace strict's xs:boolean EmitAppend by appendingEmitter's, the xs:integer row
+// strict's xs:decimal one, whose function for big.Int emittedLeaf never asks for, and the
+// element-only rows apply the same replacement to a bool leaf. The xs:string root, which carries no
+// append function, gets no AppendS, and neither does one of xs:anySimpleType, though a child or an
+// attribute of it gets AppendO; of the element-only string rows under strict's backend, a
+// restriction of xs:string by no facet but its whiteSpace preserve, a bare leaf, gets AppendO, and
+// an xs:token child, a maxLength-restricted xs:string attribute, a pattern-restricted xs:string
+// child or attribute, or an enumeration-restricted xs:string child, whose stages AppendO would not
+// test, none: codec.Append rejects a value its pattern does not match, "b" against pattern "a", or
+// its enumeration does not list. A sized integer root or attribute leaf carrying totalDigits, whose
+// digits stage has no appendTest capability, gets no AppendI and no AppendO, and neither does one
+// carrying a pattern but xs:integer's, whose canonical lexical AppendN would not test: codec.Append
+// rejects 5 under [0-9]{3}. One restating xs:integer's pattern, which adds no pattern stage, gets
+// AppendI. An xs:ENTITY root, and an element-only type whose child and attribute are of xs:ID,
+// xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN: the root carries no append function, as
+// the xs:string root does not, and appendable withholds AppendO for each leaf, whose chain has
+// xs:NCName's pattern stages and a whiteSpace collapse. Of order.xsd's shape carrying a unique,
+// uniqueDecl, one over the children, whose DecodeO tests clause 4.1, gets no AppendO, since
+// codec.Append rejects two children of one value; one over the document element itself, which no
+// document holds two of, gets AppendO, and one over it by the child, of which it can hold two,
+// whose DecodeO tests clause 3 alone, none, since codec.Append rejects a value of two. One over the
+// document element with a keyref to it at which no {fields} member selects a node, which so has no
+// target, gets AppendO. A child of order.xsd's shape but for its {max occurs}, 3, gets no AppendO,
+// whose loop writes every value its field holds with no test of their count. A child of xs:int
+// beside an attribute of a union type, whose field holds no one leaf's value, gets no AppendO,
+// though the union's each basic member is appendable, and nor does a child or an attribute of a
+// list of xs:int. An attribute whose use is required, or whose default or fixed {value constraint}
+// supplies an absent one's value, so whose field is no pointer, gets no AppendO; the file of the
+// fixed one over a special type, whose stage charges no rule, imports no xsderr, and that of the
+// fixed one over xs:boolean imports it for the stage alone, its Emitter's function using none. A
+// root or a child of a default other than the empty string, which an element written empty would
+// hold, or of a fixed {value constraint} gets no AppendN, the empty string fixed over xs:string or
+// a special type by its chain's fixed stage, and one of a default of the empty string gets it.
+// Order.xsd's shape with a sequence of no particle beside its one, which "# Particles" splices,
+// gets AppendO. An all of order.xsd's one child gets a DecodeO and no AppendO, as does order.xsd's
+// shape with an {open content}, whose field AppendO would drop, and of mixed content, whose Text
+// and Tails it would. A nillable root, simple or of order.xsd's shape, whose DecodeN returns its
+// Nillable, and order.xsd's shape with a nillable child get their DecodeN and no AppendN, the first
+// where rootAppends, the second where appends, asks of f's nillable, and the third where appends
+// asks for a leafChild.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1235,6 +1235,10 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"leaf EmitAppend declines", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
 		{"attribute EmitAppend declines", readmeLayout, elementOnlyDecl("", child, boolAttribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
 		{"string root", readmeLayout, `<xs:element name="s" type="xs:string"/>`, "S", strict.New(), false},
+		{"assertion int root", readmeLayout, restrictInt(`<xs:assertion test="$value mod 2 = 0"/>`), "I", strict.New(), false},
+		{"assertion string root", readmeLayout, restrict("xs:string", `<xs:assertion test="$value = 'a'"/>`), "I", strict.New(), false},
+		{"assertion string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:assertion test="$value = 'a'"/></xs:restriction>`), attribute), "O", strict.New(), false},
+		{"assertion int attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:assertion test="$value mod 2 = 0"/></xs:restriction>`)), "O", strict.New(), false},
 		{"restricted string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"/>`), attribute), "O", strict.New(), true},
 		{"token child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), "O", strict.New(), false},
 		{"maxLength attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:maxLength value="2"/></xs:restriction>`)), "O", strict.New(), false},
@@ -1260,7 +1264,18 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"held sequence", readmeLayout, `<xs:element name="o"><xs:complexType><xs:sequence minOccurs="0">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"all", readmeLayout, `<xs:element name="o"><xs:complexType><xs:all>` + child + `</xs:all>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"union attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"/>`, attributeOf(`<xs:union memberTypes="xs:int xs:boolean"/>`)), "O", strict.New(), false},
+		{"list child", readmeLayout, elementOnlyDecl("", childOf(`<xs:list itemType="xs:int"/>`), attribute), "O", strict.New(), false},
+		{"list attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:int"/>`)), "O", strict.New(), false},
 		{"open content", readmeLayout, openDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute), "O", strict.New(), false},
+		{"nested empty sequence", readmeLayout, elementOnlyDecl("", child+`<xs:sequence/>`, attribute), "O", strict.New(), true},
+		{"mixed", readmeLayout, elementOnlyDecl(` mixed="true"`, child, attribute), "O", strict.New(), false},
+		{"default root", readmeLayout, `<xs:element name="i" type="xs:int" default="7"/>`, "I", strict.New(), false},
+		{"fixed root", readmeLayout, `<xs:element name="i" type="xs:int" fixed="1"/>`, "I", strict.New(), false},
+		{"default child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), "O", strict.New(), false},
+		{"fixed child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded" fixed="3"/>`, attribute), "O", strict.New(), false},
+		{"empty fixed child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" fixed=""/>`, attribute), "O", strict.New(), false},
+		{"special child, empty fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded" fixed=""/>`, attribute), "O", strict.New(), false},
+		{"empty default child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default=""/>`, attribute), "O", strict.New(), true},
 		{"defaulted attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), "O", strict.New(), false},
 		{"required attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), "O", strict.New(), false},
 		{"special attribute, fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, `<xs:attribute name="k" fixed="1"/>`), "O", strict.New(), false},
@@ -1314,40 +1329,35 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 	return signature + "{\n\t_ = " + e.use + "\n" + body, imports, true
 }
 
-// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's
-// function importing a path whose package name another path holds: each row's
-// file holds its present lines and none of its absent ones and type-checks with
-// xsd_gen.go. xs:boolean's Emit imports math/rand, or math/rand/v2, and its
-// EmitAppend crypto/rand, and xs:string's Emit crypto/rand. With a namespace
-// name, xs:boolean's two functions withhold AppendB at a root, and AppendO in
-// an element-only type whose attribute is strict's xs:string, and keep the
-// DecodeN; with none, no AppendB calls the EmitAppend function and DecodeB is
-// written whole. An element-only type whose particle is xs:boolean and whose
-// attribute is xs:string declines whole, and a later xs:boolean root, whose
-// Emit function nothing admitted reaches first, keeps DecodeB. Across
-// declarations the earlier keeps the name: xs:boolean's root, reached first
-// directly, through an empty or element-only type's attribute use or particle,
-// a type of simple content's value, at the root or nested, a choice's
-// alternative, a nested choice's alternative, a union particle's or union
-// attribute use's variant, a nested type's particle, choice alternative, each
-// at either level, or attribute use, a list's item, a strict wildcard wrapper's
-// atomic or list match or a lax one's atomic or list match, a content choice's
-// or a nested type's choice's wildcard alternative's match, a strict {open
-// content}'s match, the declaration's own type's or a nested one's, a nillable
-// root's or child's xsi:nil, or an empty, element-only, choice or nested type's
-// {attribute wildcard}'s declared match v, keeps rand, and xs:string's
-// declaration gets no DecodeS, and the wrapper no match s. Within o, an
-// attribute use's Emit function is reached before a declared match's, so a use
-// of xs:string keeps rand and v's match is refused, DecodeO kept; and a
-// declared match's before a particle's, an alternative's or a simple content's
-// value's, so one of xs:string, reached after v, declines o. An Emit function
-// importing both math/rand and crypto/rand declines its root alone. A literal
-// reached again, a restriction u of xs:boolean whose Emitter returns
-// xs:boolean's literal with crypto/rand added, is not judged again, since the
-// fast file renders it once under the imports it was first reached with, so
-// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with
-// no namespace name, xs:boolean's, importing crypto/rand, leaves a later
-// xs:string root importing math/rand its DecodeS.
+// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's function importing a
+// path whose package name another path holds: each row's file holds its present lines and none
+// of its absent ones and type-checks with xsd_gen.go. xs:boolean's Emit imports math/rand, or
+// math/rand/v2, and its EmitAppend crypto/rand, and xs:string's Emit crypto/rand. With a
+// namespace name, xs:boolean's two functions withhold AppendB at a root, and AppendO in an
+// element-only type whose attribute is strict's xs:string, and keep the DecodeN; with none, no
+// AppendB calls the EmitAppend function and DecodeB is written whole. An element-only type whose
+// particle is xs:boolean and whose attribute is xs:string declines whole, and a later xs:boolean
+// root, whose Emit function nothing admitted reaches first, keeps DecodeB. Across declarations
+// the earlier keeps the name: xs:boolean's root, reached first directly, through an empty or
+// element-only type's attribute use or particle, a type of simple content's value, at the root
+// or nested, a choice's alternative, a nested choice's alternative, a union particle's or union
+// attribute use's variant, a nested type's particle, choice alternative, each at either level,
+// or attribute use, a list's item, the list a document element's, a child's, an attribute use's,
+// simple content's or a declared match's, a strict wildcard wrapper's atomic or list match or a
+// lax one's atomic or list match, a content choice's or a nested type's choice's wildcard
+// alternative's match, a strict {open content}'s match, the declaration's own type's or a nested
+// one's, a nillable root's or child's xsi:nil, or an empty, element-only, choice or nested
+// type's {attribute wildcard}'s declared match v, keeps rand, and xs:string's declaration gets
+// no DecodeS, and the wrapper no match s. Within o, an attribute use's Emit function is reached
+// before a declared match's, so a use of xs:string keeps rand and v's match is refused, DecodeO
+// kept; and a declared match's before a particle's, an alternative's or a simple content's
+// value's, so one of xs:string, reached after v, declines o. An Emit function importing both
+// math/rand and crypto/rand declines its root alone. A literal reached again, a restriction u of
+// xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand added, is not judged
+// again, since the fast file renders it once under the imports it was first reached with, so
+// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with no namespace name,
+// xs:boolean's, importing crypto/rand, leaves a later xs:string root importing math/rand its
+// DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1371,6 +1381,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// match of laxAnyAttribute.
 		v               = `<xs:attribute name="v" type="xs:boolean"/>`
 		laxAnyAttribute = `<xs:anyAttribute processContents="lax"/>`
+		boolList        = `<xs:simpleType name="BL"><xs:list itemType="xs:boolean"/></xs:simpleType>`
 		intChild        = `<xs:element name="i" type="xs:int"/>`
 		intRun          = `<xs:element name="i" type="xs:int" maxOccurs="2"/>`
 		strictOpen      = `<xs:openContent>` + strictAny + `</xs:openContent><xs:sequence>` + intChild + `</xs:sequence>`
@@ -1391,9 +1402,10 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"two roots", none, b + s, both("math/rand"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
 		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
 		{"choice, then a root", none, choiceDecl("", `<xs:element name="v" type="xs:boolean"/>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
-		// The nested choice row fails under the mutation of childFunctions that
+		// The nested choice rows fail under the mutation of childFunctions that
 		// drops its choiceSlot arm.
 		{"nested choice, then a root", none, elementOnlyDecl("", `<xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"nested type's nested choice, then a root", none, nestedDecl(`<xs:sequence><xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		// The group alternative row fails under the mutation of branchChildren
 		// that returns each branch's first child alone.
 		{"group alternative, then a root", none, choiceDecl("", `<xs:element name="i" type="xs:int"/><xs:sequence><xs:element name="j" type="xs:int"/><xs:element name="v" type="xs:boolean"/></xs:sequence>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
@@ -1473,6 +1485,12 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// childFunctions that drops a nestedVariety's attributeWildcard's
 		// matches.
 		{"nested type's {attribute wildcard}'s declared match, then a root", none, v + nestedDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The four rows of a list in a field each fail with a listValue's
+		// functions none.
+		{"list child, then a root", none, elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"list attribute, then a root", none, emptyDecl(attributeOf(`<xs:list itemType="xs:boolean"/>`)) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"list simple content, then a root", none, boolList + emptyDecl(simpleBody("BL", "")) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"attribute wildcard's list match, then a root", none, boolList + `<xs:attribute name="v" type="BL"/>` + emptyDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
 		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
 		{"element-only without AppendO, then a root", none, elementOnlyDecl("", boolChild, boolAttribute) + s, appendOnly, []string{decode("O"), decode("S")}, nil},
@@ -1619,38 +1637,39 @@ func TestFastSpecialBackends(t *testing.T) {
 }
 
 // declinesSchema declares one top-level element per row of TestFastDeclinesNameEachCondition: ok, which the fast file
-// admits, and one declining on each Condition its row names. nv and nf are nillable with a default and a fixed {value
-// constraint}, declining on that; ni's and nr's nillable child is of xs:ID and of xs:IDREF, nr's an alternative; nk
-// carries a key over its optional nillable child and ns, a nillable simple root, and nsv, a nillable root of simple
-// content, one over itself each; and nx carries a unique over a repeated nillable child's @xsi:nil, which np's over
-// itself, of xs:int and not nillable, may not carry, so that np gets a DecodeN. un's list root of a union {item type
-// definition} declines on AtomicUnion, lc's list child on AtomicList. pd, of xs:precisionDecimal, gets a DecodeN; each
-// element from pdmi to pdxs, a restriction of it by one facet, a minInclusive, a minExclusive, a maxInclusive, a
-// maxExclusive, an enumeration, a totalDigits, a minScale and a maxScale in turn, declines on that kind's Condition,
-// and pdas, by a pattern and an assertion, on the assertion's; each element from scl to nsidr holds simple content,
-// itself or in its child n: scl's of a list and scu's of a union, scid's and nsid's of xs:ID, and scidr's and nsidr's
-// of xs:IDREF, a document element's and a nested type's declining on Conditions of their own; scfw's and, in its child
-// n, nsfw's has an {attribute wildcard}, under a unique whose field selects an attribute of it; pdue is a union root
-// with an enumeration over an xs:precisionDecimal variant, pdle a list root of xs:precisionDecimal with one, and pdum
-// a unique over a repeated child of it. Each element from vqd to vpd has empty content and one constrained attribute
-// use, declining on its row's Condition: vqd, vqf and vnd one of xs:QName, by default and required and fixed, and of
-// an enumerated xs:NOTATION by default; vuf a fixed one of a union; vtw one fixed 01 of the declaration gfix, fixed 1;
-// and vdt, vym and vpd a fixed one of xs:dayTimeDuration, xs:yearMonthDuration and xs:precisionDecimal. tw holds an
-// element particle and, beside it, an <xs:any>, declining on TermSequenceWildcard, and tm a choice of an element
-// particle and a sequence whose second particle is of xs:ID, declining on ChoiceBranchID. tzl restates
-// xs:dateTimeStamp's explicitTimezone after its own enumeration, which its {facets} then hold ahead of it. Each
-// element from uid to uq is a union root declining on its row's Condition: uid, uidr and uent a basic member of role
-// xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS member; ua an assertion; um a
-// member union Pos restricts with a pattern; ub an enumeration over an xs:boolean variant; uf the member 1.5 of
-// xs:int's ·primitive·, which its enumeration stage does not admit; uq an xs:QName member. Each element from ucid to
-// ucq holds a union child c declining on its row's Condition: ucid, ucidr and ucent a basic member of role xs:ID,
-// xs:IDREF and xs:ENTITY, each after an xs:int one but ucid, ucl an xs:NMTOKENS member and ucq an xs:QName one; urf's
-// particle refers to ub, whose union type the walk emits as a sealed interface. Each element from uaid to uakr has,
-// itself or on its child, a use of an attribute a of a union type, declining on its row's Condition: uaid, of empty
-// content, a basic member of role xs:ID after an xs:int one, uaidr, of a sequence, one of xs:IDREF ahead of one of
-// xs:ID, the first in basic-member order naming the Condition, uaent, of a choice, one of xs:ENTITY after an xs:int
-// one, uann's child n, of the nested type UAN, one of xs:ID, before nestedChildOf tests its uses' roles; ual an
-// xs:NMTOKENS member and uaq an xs:QName one; uamt's repeated child c, of UAT, under a unique over its @a, and uakr,
+// admits, and one declining on each Condition its row names. nv is nillable with a default {value constraint}, fx of
+// xs:boolean and ecsp of xs:anySimpleType with a fixed one, and each gets a DecodeN; nf, which is nillable, ecdt, ecym
+// and ecpd are of a type fixedChain gives no stage and a fixed one; and each from ecq to ecan has, itself or its child
+// c, a {value constraint} of its Condition: from ecq to ecqf a default and a fixed one over xs:QName, eca a fixed one
+// over xs:anyType itself, ecql and ecqlf over a list of xs:QName, ecqs over simple content of it, ecqc's c over it and
+// ecnc's over xs:NOTATION, ecu's and ecuc's c a fixed one over a union, ecl's over a list, and ecac's c, and ecan's at
+// the second nested level, over xs:anyType itself; nk carries a key over its optional nillable child and ns, a nillable
+// simple root, and nsv, a nillable root of simple content, one over itself each; and nx carries a unique over a
+// repeated nillable child's @xsi:nil, which np's over itself, of xs:int and not nillable, may not carry, so that np
+// gets a DecodeN. un's list root of a union {item type definition} declines on AtomicUnion. pd, of xs:precisionDecimal,
+// gets a DecodeN; each element from pdmi to pdxs, a restriction of it by one facet, a minInclusive, a minExclusive, a
+// maxInclusive, a maxExclusive, an enumeration, a totalDigits, a minScale and a maxScale in turn, declines on that
+// kind's Condition, and pdas, by a pattern and an assertion, on the assertion's; each element from scu to scidr holds
+// simple content: scu's of a union, scid's of xs:ID and scidr's of xs:IDREF; scfw's and, in its child n, nsfw's has an
+// {attribute wildcard}, under a unique whose field selects an attribute of it; pdue is a union root with an enumeration
+// over an xs:precisionDecimal variant, pdle a list root of xs:precisionDecimal with one, and pdum a unique over a
+// repeated child of it. Each element from vqd to vpd has empty content and one constrained attribute use, declining on
+// its row's Condition: vqd, vqf and vnd one of xs:QName, by default and required and fixed, and of an enumerated
+// xs:NOTATION by default; vuf a fixed one of a union; vtw one fixed 01 of the declaration gfix, fixed 1; and vdt, vym
+// and vpd a fixed one of xs:dayTimeDuration, xs:yearMonthDuration and xs:precisionDecimal. tw holds an element particle
+// and, beside it, an <xs:any>, declining on TermSequenceWildcard. tzl restates xs:dateTimeStamp's explicitTimezone
+// after its own enumeration, which its {facets} then hold ahead of it. Each element from uid to uq is a union root
+// declining on its row's Condition: uid, uidr and uent a basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after
+// an xs:int one but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos restricts with a pattern; ub
+// an enumeration over an xs:boolean variant; uf the member 1.5 of xs:int's ·primitive·, which its enumeration stage
+// does not admit; uq an xs:QName member. Each element from ucid to ucq holds a union child c declining on its row's
+// Condition: ucid, ucidr and ucent a basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but
+// ucid, ucl an xs:NMTOKENS member and ucq an xs:QName one; urf's particle refers to ub, whose union type the walk emits
+// as a sealed interface. Each element from uaid to uakr has, itself or on its child, a use of an attribute a of a union
+// type, declining on its row's Condition: uaid, of empty content, a basic member of role xs:ID after an xs:int one,
+// uaidr, of a sequence, one of xs:IDREF ahead of one of xs:ID, the first in basic-member order naming the Condition,
+// uaent, of a choice, one of xs:ENTITY after an xs:int one, uann's child n, of the nested type UAN, one of xs:ID; ual
+// an xs:NMTOKENS member and uaq an xs:QName one; uamt's repeated child c, of UAT, under a unique over its @a, and uakr,
 // of UAT itself, under a key over its @a and a keyref to it, a use of a union carrying no leaf for either to compare.
 // ql, a list of xs:QName with an enumeration, qe, a restriction of xs:QName with an enumeration, and ne, a restriction
 // of xs:NOTATION with an enumeration naming the declared notation png, each get a DecodeN; qa, a restriction of
@@ -1667,113 +1686,131 @@ func TestFastSpecialBackends(t *testing.T) {
 // {attribute wildcard}, ukh one over @x of its root of xs:boolean, which every document holds and which has no @x, ukn
 // one over the field e at the selector .|c of its root of type KO, which holds no e, and at its one child c, of type
 // KW, whose e repeats, so declining on the root's short target, ukc one of ukn's selector and field whose child c, of
-// type KC, holds an e of the complex type ET, so declining on c's field before the root's short target, ukm one over
-// @x at the selector .|p|q of its root, which has no @x, and of its children p of PT and q of QT, whose @x differ in
-// type, so declining on the root's short target before the members' types, ukp one over @y at the selector .|p of its
-// root and of its optional child p of PT, neither of which has a @y, so declining on the root's short target though
-// p's, after it, is not one every document holds, umt over a child of xs:string and one of xs:token, umg and umn over
+// type KC, holds an e of the complex type ET, so declining on c's field before the root's short target, ukm one over @x
+// at the selector .|p|q of its root, which has no @x, and of its children p of PT and q of QT, whose @x differ in type,
+// so declining on the root's short target before the members' types, ukp one over @y at the selector .|p of its root
+// and of its optional child p of PT, neither of which has a @y, so declining on the root's short target though p's,
+// after it, is not one every document holds, umt over a child of xs:string and one of xs:token, umg and umn over
 // repeated children of xs:decimal and of xs:QName, whose Go types are big.Rat and xs:QName's datatype struct, and umq
-// over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified node set, and a child
-// q whose @x is an xs:int, umu over a repeated child of a union type, whose site carries no leaf, and umc over a
-// repeated child's a|b, an xs:int and an xs:string; ums and uma over a repeated child's @k, untyped, so of
-// xs:anySimpleType, and of xs:anyAtomicType, and umk a key over its child p's untyped @k and a keyref to it over its
-// child q's, each child occurring once, and umr a key over its optional child p's @y, which p has not, and a keyref to
-// it over q's @k, so that the keyref's leaf alone is one of a special type. Each element after umr but ufm, ufo and
-// ufd has a unique of one target, the document element or its one child, declining on a field that selects: of ufs,
-// the root of xs:boolean, @*, both xsi attributes every element may carry; of ufk, its one child of a nested type of
-// empty content, itself; of ufy, the empty root itself; of ufe, an attribute of the element-only root, which has an
-// {attribute wildcard}; of ufh, the use b of its one child h, of the nested type UW of empty content, which has an
-// {attribute wildcard}; of ufp, the empty root itself and @*, declining on the complex node before the xsi attributes;
-// and of ufq, @* of the empty root, which has an {attribute wildcard}, declining on the xsi attributes before it. ufn,
-// ufm, ufo and ufd each get a DecodeN, whose unique of one target, the document element, has a field that can select
-// two nodes, counted at run time: a repeated child, two children, two attribute uses beside a child, and two of an
-// empty root. uhs, unh and xuh each get one too, under a unique whose path crosses a held content sequence: the
-// root's, that of its child h of NH, and that of h's child q of XUHQ. shi and shr are a held sequence of a child of
-// xs:ID and of xs:IDREF, and, each a child h of a nested type whose content sequence is held, snhc's NHC holding a
-// choice, snhi's NHI a child of xs:ID, snhr's NHR one of xs:IDREF, and snhg's NHG one of the nested type CC. The
-// content particle of each element from snt to ceu but snu, cfo and unf occurs other than once. snt's, a sequence of c
-// 1..2, and sht's and cht's, a sequence and a choice of c 2..2, which "# Particles" does not flatten, each occur at
-// most 70000 times, too wide for an xsd.Matcher, and snu's n is of the nested type SNU of snt's content. "# Particles"
-// flattens that of each from sfg to ufl, cfo's among them, whose choice occurs once and is flattened by its emptiable
-// alternative, a sequence: sfg's and sfr's a sequence holding, after c 1..2, an optional sequence, inline and by
-// <group ref>; sfw's one holding a wildcard there, and sfm's a mixed one; cfg's, cfr's and cfm's a choice, its second
-// alternative a sequence, inline and by <group ref>, and its content mixed; sfi's and sfj's a sequence holding an
-// xs:ID and an xs:IDREF, and cfi's a choice holding an xs:ID; fsb's a choice of aB and a-b, two names one field name
-// renders, and fsw's one of an element any and a wildcard; and ufl's a sequence, and that of unf's child n, of the
-// nested type UNF, a choice, each under a unique. cem and ceu are choices of no particle occurring at most twice and
-// without bound, which choiceOf declines on {particles} before their occurrence. Each element from tsa to sdu holds,
-// after an element particle c, a model group particle of its content sequence: tsa a choice occurring once whose
-// alternative is a sequence whose second particle is of xs:IDREF, declining on ChoiceBranchIDREF; snm a sequence
-// occurring at most twice, declining on SequenceNestedHeld, since goshape.ParticleHold splices no group of {max
-// occurs} other than 1; sne a sequence of no particle; snf a choice whose alternative is an emptiable sequence, which
-// "# Particles" flattens; sno a sequence occurring at most once of a required element, held as *S; snc a choice
-// occurring at most once, held as its bare interface; and sdu a sequence of a second c, which sequenceTerms splices
-// and which declines where particleTerms tests the names admitted ahead of it. Each of smt, sct and swt holds, after
-// c, a particle occurring exactly twice that no element declaration is the term of: smt a sequence and sct a choice,
-// each declining on SequenceNestedHeld, and swt a skip wildcard, on TermSequenceWildcard, as scw does, which holds,
-// after c, a choice occurring once with a skip wildcard alternative. Each element from sdc on holds a choice occurring
-// once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d, after the element particle c, declining
-// where particleTerms tests the names admitted ahead of the alternatives; scd's d and e, before a second d, declining
-// where sequenceTerms counts the alternatives among the names ahead of d; sci's an xs:IDREF i and d, which
-// branchChildOf declines; shc's, after c, in a content sequence occurring at most once, so held; snx's in the content
-// sequence of NC, the type of its child n; and unc's, after c, under a unique over c, whose site is the content's.
-// Each element from nca on holds a child n of a nested type whose content particle's term is no sequence: nca's NA an
-// all; ncg's NG a choice whose alternative c is of the nested type CC; ncr's NR and nci's NI a choice whose
-// alternative i is an xs:IDREF and an xs:ID; ncw's NW a choice beside whose alternative z sit a strict ##other
-// wildcard, which no top-level declaration matches, and a skip ##local one, which every declaration's name goes to, so
-// that attributesTo reading any wildcard's answer as the first one's admits ncw; ncm's NM a mixed choice; and unt's NT
-// a choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr to xuy declines below
-// a child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach each other; xah's child h is
-// of XAH, whose particle q is of XA, whose particle c is of an anonymous type, a third level; and xai's and xar's
-// child h is of an anonymous type holding a child of xs:ID and of xs:IDREF. The child h of each other one is of a
-// nested type whose one particle q is of a second one: xcc's a choice with an alternative of type C, a third level;
-// xci's and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and
-// xbr's a choice with an alternative of either; and, under a unique, xut's a choice, and xuy's an element of
-// xs:anyType itself, which the selector descends into. Each element from grc on reaches a <group ref>. grc's, in its
-// content choice, and grs's, in a choice of its content sequence, is an alternative, to the sequence group GS, that
-// repeats, so held. grh's is to GS and occurs at most twice, so held. grd's, to GS, and gre's, to the choice group GC,
-// each follow an element c, whose name their group declares, and each decline where particleTerms tests the names
-// admitted ahead of the <group ref>. That of grn's child n of NGA is the content particle, to the all group GA. grw's
-// is to a sequence of one skip wildcard, whose <any> joins the particles of grw's own sequence, so that soleWildcard
-// finds none. gry's type YT holds, through GY, a child y of YT itself. Each element from gsi on reaches an <element
-// ref> to the head of a substitution group declared from sh to dm, whose Condition is one of its members': gsi's im is
-// of xs:ID, gsr's rm of xs:IDREF, gsl's lm is nillable, which itself gets a DecodeN, gsk's km carries a unique and
-// gsz's zm is of a union type, where the head is none of these. gsu's content sequence, under a unique over its child
-// c, holds the ref, and gsn's holds a child n of a nested type that does. gsf's holds a ref to the member sm after the
-// one to its head sh, and gst's before it; gsa's a local va after the ref to the abstract head va; and gsc's a local
-// sm after a choice whose alternative is the ref. gsd's ref is at the second nested level, its members of the complex
-// type C. Each element from aw to ahr has an all for its content particle's term: aw's holds a wildcard after c; ae's
-// is the <group ref> to GE, an all of no particle, which an's holds after c; and ahi's and ahr's, of one child of
-// xs:ID and of xs:IDREF, occur at most once, so held. Each element from ocn to ocv has an {open content}, itself or in
-// its child t: ocn's and ocm's strict, admitting no top-level declaration's name; och's beside a held sequence, oca's
-// a held all and ocf's a flattened sequence; oce's beside no particle; and ocu's and ocv's lax, under a unique whose
-// selector reaches its children. Each element from cah on has a choice one alternative of which, or two of cas's, is a
-// model group: cah's a sequence occurring without bound, so held; cao's a sequence holding a choice occurring at most
-// once, held as its bare interface, cae's one holding a sequence of no particle, caf's one holding a choice "#
-// Particles" flattens and caw's one holding a wildcard, which is no alternative; cad's a sequence of c and d beside d,
-// which declines where the sequence's names are ahead of the next alternative's, cat's one of c, d and c beside d, and
-// cai's the same beside e, which declines where a particle's are ahead of the next one's of its own sequence alone;
-// cas's two choices of two elements each beside an element choice, whose three branch structs each have one field
-// Choice; and cau's under a unique over its sequence's d.
+// over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified node set, and a child q
+// whose @x is an xs:int, umu over a repeated child of a union type, whose site carries no leaf, and umc over a repeated
+// child's a|b, an xs:int and an xs:string; ums and uma over a repeated child's @k, untyped, so of xs:anySimpleType, and
+// of xs:anyAtomicType, and umk a key over its child p's untyped @k and a keyref to it over its child q's, each child
+// occurring once, and umr a key over its optional child p's @y, which p has not, and a keyref to it over q's @k, so
+// that the keyref's leaf alone is one of a special type. Each element after umr but ufm, ufo and ufd has a unique of
+// one target, the document element or its one child, declining on a field that selects: of ufs, the root of xs:boolean,
+// @*, both xsi attributes every element may carry; of ufk, its one child of a nested type of empty content, itself; of
+// ufy, the empty root itself; of ufe, an attribute of the element-only root, which has an {attribute wildcard}; of ufh,
+// the use b of its one child h, of the nested type UW of empty content, which has an {attribute wildcard}; of ufp, the
+// empty root itself and @*, declining on the complex node before the xsi attributes; and of ufq, @* of the empty root,
+// which has an {attribute wildcard}, declining on the xsi attributes before it. ufn, ufm, ufo and ufd each get a
+// DecodeN, whose unique of one target, the document element, has a field that can select two nodes, counted at run
+// time: a repeated child, two children, two attribute uses beside a child, and two of an empty root. uhs, unh and xuh
+// each get one too, under a unique whose path crosses a held content sequence: the root's, that of its child h of NH,
+// and that of h's child q of XUHQ. snhc and snhg are, each a child h of a nested type whose content sequence is held,
+// snhc's NHC holding a choice and snhg's NHG one of the nested type CC. The content particle of each element from snt
+// to ceu but snu, cfo and unf occurs other than once. snt's, a sequence of c 1..2, and sht's and cht's, a sequence and
+// a choice of c 2..2, which "# Particles" does not flatten, each occur at most 70000 times, too wide for an
+// xsd.Matcher, and snu's n is of the nested type SNU of snt's content. "# Particles" flattens that of each from sfg to
+// ufl, cfo's among them, whose choice occurs once and is flattened by its emptiable alternative, a sequence: sfg's and
+// sfr's a sequence holding, after c 1..2, an optional sequence, inline and by <group ref>; sfw's one holding a wildcard
+// there, and sfm's a mixed one, fixed; cfg's, cfr's and cfm's a choice, its second alternative a sequence, inline and
+// by <group ref>, and its content mixed, fixed; fsb's a choice of aB and a-b, two names one field name renders, and
+// fsw's one of an element any and a wildcard; and ufl's a sequence, and that of unf's child n, of the nested type UNF,
+// a choice, each under a unique. cem and ceu are choices of no particle occurring at most twice and without bound,
+// which choiceOf declines on {particles} before their occurrence. Each element from snm to sdu holds, after an element
+// particle c, a model group particle of its content sequence: snm a sequence occurring at most twice, declining on
+// SequenceNestedHeld, since goshape.ParticleHold splices no group of {max occurs} other than 1; sne and snq a choice of
+// no particle, occurring exactly once, which goshape.ParticleHold answers OnceChoice for, and at most once, which it
+// answers Occurrence for; snn a child n of a nested type whose content sequence holds the required one, declining as
+// sne does; snr the <group ref> to the empty sequence GQ, which repeats and which "# Particles" so flattens, and snv a
+// choice, occurring once, one alternative of which is an empty sequence, flattened too; snf a choice whose alternative
+// is an emptiable sequence, which "# Particles" flattens; sno a sequence occurring at most once of a required element,
+// held as *S; snc a choice occurring at most once, held as its bare interface; and sdu a sequence of a second c, which
+// sequenceTerms splices and which declines where particleTerms tests the names admitted ahead of it. Each of smt, sct
+// and swt holds, after c, a particle occurring exactly twice that no element declaration is the term of: smt a sequence
+// and sct a choice, each declining on SequenceNestedHeld, and swt a skip wildcard, on TermSequenceWildcard, as scw does,
+// which holds, after c, a choice occurring once with a skip wildcard alternative. Each element from sdc on holds a
+// choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d, after the element
+// particle c, declining where particleTerms tests the names admitted ahead of the alternatives; scd's d and e, before a
+// second d, declining where sequenceTerms counts the alternatives among the names ahead of d; shc's, after c, in a
+// content sequence occurring at most once, so held; snxu's in that of NC, its child n's type, under a unique over n's y,
+// at n's site; and unc's, after c, under one over c, at its content's. Each element from nca on holds a child n of a
+// nested type whose content particle's term is no sequence: nca's NA an all; ncg's NG a choice whose alternative c is of
+// the nested type CC; ncw's NW a choice beside whose alternative z sit a strict ##other wildcard, which no top-level
+// declaration matches, and a skip ##local one, which every declaration's name goes to, so that attributesTo reading any
+// wildcard's answer as the first one's admits ncw; ncm's NM a mixed choice, n fixed; and unt's NT a choice of two
+// xs:boolean alternatives, after c, under a unique over c. Each element from xr to xuy declines below a child of a
+// nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach each other; xah's child h is of XAH, whose
+// particle q is of XA, whose particle c is of an anonymous type, a third level. The child h of each other one is of a
+// nested type whose one particle q is of a second one: xcc's a choice with an alternative of type C, a third level; and,
+// under a unique, xut's a choice, and xuy's an element of xs:anyType itself, which the selector descends into. Each
+// element from grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its content
+// sequence, is an alternative, to the sequence group GS, that repeats, so held. grh's is to GS and occurs at most twice,
+// so held. grd's, to GS, and gre's, to the choice group GC, each follow an element c, whose name their group declares,
+// and each decline where particleTerms tests the names admitted ahead of the <group ref>. That of grn's child n of NGA
+// is the content particle, to the all group GA. grw's is to a sequence of one skip wildcard, whose <any> joins the
+// particles of grw's own sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of YT
+// itself. Each element from gsi on reaches an <element ref> to the head of a substitution group declared from sh to dm,
+// whose Condition is one of its members': gsi's im is of xs:ID, gsr's rm of xs:IDREF, gsl's lm is nillable, which itself
+// gets a DecodeN, gsk's km carries a unique and gsz's zm is of a union type, where the head is none of these. gsu's
+// content sequence, under a unique over its child c, holds the ref, and gsn's holds a child n of a nested type that
+// does. gsf's holds a ref to the member sm after the one to its head sh, and gst's before it; gsa's a local va after the
+// ref to the abstract head va; and gsc's a local sm after a choice whose alternative is the ref. gsd's ref is at the
+// second nested level, its members of the complex type C. aw has an all for its content particle's term, which holds a
+// wildcard after c. Each element from ocn to ocv has an {open content}, itself or in its child t: ocn's and ocm's
+// strict, admitting no top-level declaration's name; och's beside a held sequence, oca's a held all and ocf's a
+// flattened sequence; and ocu's and ocv's lax, under a unique whose selector reaches its children. Each element from cah
+// to cay has a choice one alternative of which, or two of cas's, is a model group: cah's a sequence occurring without
+// bound, so held; cao's a sequence holding a choice occurring at most once, held as its bare interface, cae's a sequence
+// of no particle, by which "# Particles" flattens the content choice, caf's one holding a choice "# Particles" flattens
+// and caw's one holding a wildcard, which is no alternative; cad's a sequence of c and d beside d, which declines where
+// the sequence's names are ahead of the next alternative's, cat's one of c, d and c beside d, and cai's the same beside
+// e, which declines where a particle's are ahead of the next one's of its own sequence alone; cas's two choices of two
+// elements each beside an element choice, whose three branch structs each have one field Choice; cau's under a unique
+// over its sequence's d; and caq's, cav's, by <group ref>, and cay's a sequence whose second particle has a {value
+// constraint} of its Condition, a default one over xs:QName and a fixed one over a union and over xs:anyType itself.
+// Each element from ltd on is of a list type or holds a list in a field, and declines on its row's Condition: ltd and
+// ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple
+// content is one of each; lu's child is a list of a union, ls's a list of xs:dateTimeStamp with an enumeration, and la's
+// a list with an assertion; ltf's use of a list is fixed, lt2's fixed to another value than its declaration's, which
+// UseFixedTwice would name were it asked first, and lq's a list of xs:QName with a default; lk is under a unique over
+// its repeated list child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's
+// simple content are a list of xs:QName with a default {value constraint}; and lcf's child, lvf's simple content and
+// lgf's d, in a choice's model group alternative, are a list with a fixed one.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
   <xs:element name="abs" type="xs:boolean" abstract="true"/>
   <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
-  <xs:element name="nf" type="xs:boolean" nillable="true" fixed="true"/>
-  <xs:element name="ni"><xs:complexType><xs:sequence><xs:element name="c" type="xs:ID" nillable="true"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="nr"><xs:complexType><xs:choice><xs:element name="c" type="xs:IDREF" nillable="true"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="nf" type="xs:dayTimeDuration" nillable="true" fixed="P1D"/>
   <xs:element name="nk"><xs:complexType><xs:sequence><xs:element name="c" type="xs:int" nillable="true" minOccurs="0"/></xs:sequence></xs:complexType><xs:key name="i51"><xs:selector xpath="."/><xs:field xpath="c"/></xs:key></xs:element>
   <xs:element name="ns" type="xs:int" nillable="true"><xs:key name="i52"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>
   <xs:element name="nsv" nillable="true"><xs:complexType><xs:simpleContent><xs:extension base="xs:int"/></xs:simpleContent></xs:complexType><xs:key name="i53"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>
   <xs:element name="nx"><xs:complexType><xs:sequence><xs:element name="c" type="xs:int" nillable="true" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i54" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><xs:selector xpath="c"/><xs:field xpath="@xsi:nil"/></xs:unique></xs:element>
   <xs:element name="np" type="xs:int"><xs:unique name="i55" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><xs:selector xpath="."/><xs:field xpath="@xsi:nil"/></xs:unique></xs:element>
   <xs:element name="fx" type="xs:boolean" fixed="true"/>
+  <xs:element name="ecdt" type="xs:dayTimeDuration" fixed="P1D"/>
+  <xs:element name="ecym" type="xs:yearMonthDuration" fixed="P1M"/>
+  <xs:element name="ecpd" type="xs:precisionDecimal" fixed="1"/>
+  <xs:element name="ecsp" type="xs:anySimpleType" fixed="1"/>
+  <xs:element name="ecq" type="xs:QName" default="xs:int"/>
+  <xs:element name="ecqf" type="xs:QName" fixed="xs:int"/>
+  <xs:element name="eca" fixed="a"/>
+  <xs:element name="ecql" default="xs:int"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="ecqlf" fixed="xs:int"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="ecqs" default="xs:int"><xs:complexType><xs:simpleContent><xs:extension base="xs:QName"/></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="ecqc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:QName" default="xs:int"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ecnc"><xs:complexType><xs:sequence><xs:element name="c" default="png"><xs:simpleType><xs:restriction base="xs:NOTATION"><xs:enumeration value="png"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ecu" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+  <xs:element name="ecuc"><xs:complexType><xs:sequence><xs:element name="c" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ecl" fixed="1"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>
+  <xs:element name="ecac"><xs:complexType><xs:sequence><xs:element name="c" fixed="a"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ecan"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="c" fixed="a"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="key" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key><xs:keyref name="kr" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element>
   <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>
-  <xs:element name="lc"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="pd" type="xs:precisionDecimal"/>
   <xs:element name="pdmi"><xs:simpleType><xs:restriction base="xs:precisionDecimal"><xs:minInclusive value="1"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="pdme"><xs:simpleType><xs:restriction base="xs:precisionDecimal"><xs:minExclusive value="1"/></xs:restriction></xs:simpleType></xs:element>
@@ -1789,18 +1826,15 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="pdum"><xs:complexType><xs:sequence><xs:element name="c" type="xs:precisionDecimal" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="ipd"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="id" type="xs:ID"/>
   <xs:simpleType name="UB"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
-  <xs:element name="scl"><xs:complexType><xs:simpleContent><xs:extension base="xs:NMTOKENS"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="scu"><xs:complexType><xs:simpleContent><xs:extension base="UB"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:complexType name="SCI"><xs:simpleContent><xs:extension base="xs:ID"/></xs:simpleContent></xs:complexType>
   <xs:complexType name="SCR"><xs:simpleContent><xs:extension base="xs:IDREF"/></xs:simpleContent></xs:complexType>
   <xs:element name="scid" type="SCI"/>
   <xs:element name="scidr" type="SCR"/>
-  <xs:element name="nsid"><xs:complexType><xs:sequence><xs:element name="n" type="SCI"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="nsidr"><xs:complexType><xs:sequence><xs:element name="n" type="SCR"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="SCW"><xs:simpleContent><xs:extension base="xs:int"><xs:anyAttribute processContents="skip"/></xs:extension></xs:simpleContent></xs:complexType>
   <xs:element name="scfw" type="SCW"><xs:unique name="i47"><xs:selector xpath="."/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:element name="nsfw"><xs:complexType><xs:sequence><xs:element name="n" type="SCW"/></xs:sequence></xs:complexType><xs:unique name="i48"><xs:selector xpath="n"/><xs:field xpath="@k"/></xs:unique></xs:element>
-  <xs:element name="mx"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="mx" fixed="a"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
   <xs:attribute name="gfix" type="xs:int" fixed="1"/>
   <xs:element name="vqd"><xs:complexType><xs:attribute name="a" type="xs:QName" default="xs:int"/></xs:complexType></xs:element>
@@ -1812,7 +1846,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="vym"><xs:complexType><xs:attribute name="a" type="xs:yearMonthDuration" fixed="P1Y"/></xs:complexType></xs:element>
   <xs:element name="vpd"><xs:complexType><xs:attribute name="a" type="xs:precisionDecimal" fixed="1"/></xs:complexType></xs:element>
   <xs:element name="tw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any processContents="skip"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="tm"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="i" type="xs:ID"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="tzl"><xs:simpleType><xs:restriction base="xs:dateTimeStamp"><xs:enumeration value="2000-01-01T00:00:00Z"/><xs:explicitTimezone value="required"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uid"><xs:simpleType><xs:union memberTypes="xs:ID xs:int"/></xs:simpleType></xs:element>
   <xs:element name="uidr"><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:element>
@@ -1902,14 +1935,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ufp"><xs:complexType/><xs:unique name="i39"><xs:selector xpath="."/><xs:field xpath=".|@*"/></xs:unique></xs:element>
   <xs:element name="ufq"><xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i40"><xs:selector xpath="."/><xs:field xpath="@*"/></xs:unique></xs:element>
   <xs:element name="uhs"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i24"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
-  <xs:element name="shi"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:ID"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="shr"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NHC"><xs:sequence maxOccurs="unbounded"><xs:element name="y" type="xs:boolean"/><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType>
   <xs:element name="snhc"><xs:complexType><xs:sequence><xs:element name="h" type="NHC"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NHI"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:ID"/></xs:sequence></xs:complexType>
-  <xs:element name="snhi"><xs:complexType><xs:sequence><xs:element name="h" type="NHI"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NHR"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:IDREF"/></xs:sequence></xs:complexType>
-  <xs:element name="snhr"><xs:complexType><xs:sequence><xs:element name="h" type="NHR"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NHG"><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="CC"/></xs:sequence></xs:complexType>
   <xs:element name="snhg"><xs:complexType><xs:sequence><xs:element name="h" type="NHG"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NH"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
@@ -1924,23 +1951,25 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="sfg"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:sequence minOccurs="0"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sfr"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:group ref="SFR" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sfw"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:any namespace="##other" processContents="skip" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="sfm"><xs:complexType mixed="true"><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sfm" fixed="a"><xs:complexType mixed="true"><xs:sequence minOccurs="0" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="cfg"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:sequence><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="cfo"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:sequence><xs:element name="d" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="cfr"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:group ref="SFR"/></xs:choice></xs:complexType></xs:element>
-  <xs:element name="cfm"><xs:complexType mixed="true"><xs:choice maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:choice></xs:complexType></xs:element>
-  <xs:element name="sfi"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:element name="i" type="xs:ID" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="sfj"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:element name="i" type="xs:IDREF" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="cfi"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:element name="i" type="xs:ID"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cfm" fixed="a"><xs:complexType mixed="true"><xs:choice minOccurs="0" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="fsb"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="aB" type="xs:boolean" maxOccurs="2"/><xs:element name="a-b" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="fsw"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="any" type="xs:boolean" maxOccurs="2"/><xs:any namespace="##other" processContents="skip"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="ufl"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType><xs:unique name="i49"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
   <xs:element name="unf"><xs:complexType><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="n" type="UNF"/></xs:sequence></xs:complexType><xs:unique name="i50"><xs:selector xpath="."/><xs:field xpath="d"/></xs:unique></xs:element>
   <xs:element name="cem"><xs:complexType><xs:choice maxOccurs="2"/></xs:complexType></xs:element>
   <xs:element name="ceu"><xs:complexType><xs:choice maxOccurs="unbounded"/></xs:complexType></xs:element>
-  <xs:element name="tsa"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:sequence><xs:element name="e" type="xs:boolean"/><xs:element name="i" type="xs:IDREF"/></xs:sequence></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="snm"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="sne"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sne"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snq"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NE"><xs:sequence><xs:element name="y" type="xs:boolean"/><xs:choice/></xs:sequence></xs:complexType>
+  <xs:element name="snn"><xs:complexType><xs:sequence><xs:element name="n" type="NE"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GQ"><xs:sequence/></xs:group>
+  <xs:element name="snr"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GQ" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snv"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:sequence/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="snf"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:sequence><xs:element name="d" type="xs:boolean" minOccurs="0"/></xs:sequence><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sno"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="0"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
   <xs:element name="snc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="0"><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
@@ -1951,23 +1980,18 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="scw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="scd"><xs:complexType><xs:sequence><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="sci"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="shc"><xs:complexType><xs:sequence minOccurs="0"><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NC"><xs:sequence><xs:element name="y" type="xs:boolean"/><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType>
-  <xs:element name="snx"><xs:complexType><xs:sequence><xs:element name="n" type="NC"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snxu"><xs:complexType><xs:sequence><xs:element name="n" type="NC"/></xs:sequence></xs:complexType><xs:unique name="i65"><xs:selector xpath="n"/><xs:field xpath="y"/></xs:unique></xs:element>
   <xs:element name="unc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType><xs:unique name="i29"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
   <xs:complexType name="NA"><xs:all><xs:element name="z" type="xs:boolean"/></xs:all></xs:complexType>
   <xs:element name="nca"><xs:complexType><xs:sequence><xs:element name="n" type="NA"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NG"><xs:choice><xs:element name="c" type="CC"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:element name="ncg"><xs:complexType><xs:sequence><xs:element name="n" type="NG"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NR"><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
-  <xs:element name="ncr"><xs:complexType><xs:sequence><xs:element name="n" type="NR"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NI"><xs:choice><xs:element name="i" type="xs:ID"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
-  <xs:element name="nci"><xs:complexType><xs:sequence><xs:element name="n" type="NI"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NW"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:any namespace="##other" processContents="strict"/><xs:any namespace="##local" processContents="skip"/></xs:choice></xs:complexType>
   <xs:element name="ncw"><xs:complexType><xs:sequence><xs:element name="n" type="NW"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NM" mixed="true"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
-  <xs:element name="ncm"><xs:complexType><xs:sequence><xs:element name="n" type="NM"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NM" mixed="true"><xs:choice minOccurs="0"><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="ncm"><xs:complexType><xs:sequence><xs:element name="n" type="NM" fixed="a"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NT"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:element name="unt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:element name="n" type="NT"/></xs:sequence></xs:complexType><xs:unique name="i33"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
   <xs:complexType name="XR"><xs:sequence><xs:element name="r" type="XR" minOccurs="0"/></xs:sequence></xs:complexType>
@@ -1981,24 +2005,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XCCQ"><xs:choice><xs:element name="c" type="C"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:complexType name="XCCH"><xs:sequence><xs:element name="q" type="XCCQ"/></xs:sequence></xs:complexType>
   <xs:element name="xcc"><xs:complexType><xs:sequence><xs:element name="h" type="XCCH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XCIQ"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>
-  <xs:complexType name="XCIH"><xs:sequence><xs:element name="q" type="XCIQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xci"><xs:complexType><xs:sequence><xs:element name="h" type="XCIH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XCRQ"><xs:sequence><xs:element name="i" type="xs:IDREF"/></xs:sequence></xs:complexType>
-  <xs:complexType name="XCRH"><xs:sequence><xs:element name="q" type="XCRQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xcr"><xs:complexType><xs:sequence><xs:element name="h" type="XCRH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XUIQ"><xs:attribute name="k" type="xs:ID"/></xs:complexType>
-  <xs:complexType name="XUIH"><xs:sequence><xs:element name="q" type="XUIQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xui"><xs:complexType><xs:sequence><xs:element name="h" type="XUIH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XURQ"><xs:attribute name="k" type="xs:IDREF"/></xs:complexType>
-  <xs:complexType name="XURH"><xs:sequence><xs:element name="q" type="XURQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xur"><xs:complexType><xs:sequence><xs:element name="h" type="XURH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XBIQ"><xs:choice><xs:element name="i" type="xs:ID"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType>
-  <xs:complexType name="XBIH"><xs:sequence><xs:element name="q" type="XBIQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xbi"><xs:complexType><xs:sequence><xs:element name="h" type="XBIH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="XBRQ"><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType>
-  <xs:complexType name="XBRH"><xs:sequence><xs:element name="q" type="XBRQ"/></xs:sequence></xs:complexType>
-  <xs:element name="xbr"><xs:complexType><xs:sequence><xs:element name="h" type="XBRH"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="XUHQ"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUHH"><xs:sequence><xs:element name="q" type="XUHQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuh"><xs:complexType><xs:sequence><xs:element name="h" type="XUHH"/></xs:sequence></xs:complexType><xs:unique name="i34"><xs:selector xpath="h/q"/><xs:field xpath="b"/></xs:unique></xs:element>
@@ -2008,8 +2014,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XUYQ"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUYH"><xs:sequence><xs:element name="q" type="XUYQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuy"><xs:complexType><xs:sequence><xs:element name="h" type="XUYH"/></xs:sequence></xs:complexType><xs:unique name="i36"><xs:selector xpath="h/q/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
-  <xs:element name="xai"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="xar"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="i" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GS"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
   <xs:group name="GC"><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:group>
   <xs:group name="GA"><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:group>
@@ -2056,12 +2060,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="GSD"><xs:sequence><xs:element ref="dh"/></xs:sequence></xs:complexType>
   <xs:complexType name="GSH"><xs:sequence><xs:element name="q" type="GSD"/></xs:sequence></xs:complexType>
   <xs:element name="gsd"><xs:complexType><xs:sequence><xs:element name="h" type="GSH"/></xs:sequence></xs:complexType></xs:element>
-  <xs:group name="GE"><xs:all/></xs:group>
   <xs:element name="aw"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:any namespace="##other" processContents="skip"/></xs:all></xs:complexType></xs:element>
-  <xs:element name="ae"><xs:complexType><xs:group ref="GE"/></xs:complexType></xs:element>
-  <xs:element name="an"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:group ref="GE"/></xs:all></xs:complexType></xs:element>
-  <xs:element name="ahi"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:ID"/></xs:all></xs:complexType></xs:element>
-  <xs:element name="ahr"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:IDREF"/></xs:all></xs:complexType></xs:element>
   <xs:complexType name="OCN"><xs:openContent><xs:any namespace="urn:none" processContents="strict"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:complexType name="OCF"><xs:openContent><xs:any processContents="lax"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ocn" type="OCN"/>
@@ -2069,12 +2068,11 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="och"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="oca"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:all minOccurs="0"><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="ocf"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="oce"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent></xs:complexType></xs:element>
   <xs:element name="ocu" type="OCF"><xs:unique name="i60"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ocv"><xs:complexType><xs:sequence><xs:element name="t" type="OCF"/></xs:sequence></xs:complexType><xs:unique name="i61"><xs:selector xpath="t/*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="cah"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence maxOccurs="unbounded"><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="cao"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:choice minOccurs="0"><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:choice></xs:complexType></xs:element>
-  <xs:element name="cae"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:sequence/></xs:sequence></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cae"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence/></xs:choice></xs:complexType></xs:element>
   <xs:element name="caf"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:choice><xs:sequence><xs:element name="e" type="xs:boolean" minOccurs="0"/></xs:sequence><xs:element name="f" type="xs:boolean"/></xs:choice></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="caw"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:any processContents="skip"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="cad"><xs:complexType><xs:choice><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:sequence><xs:element name="d" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
@@ -2082,6 +2080,35 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="cai"><xs:complexType><xs:choice><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:element name="e" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cas"><xs:complexType><xs:choice><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice><xs:choice><xs:element name="e" type="xs:boolean"/><xs:element name="f" type="xs:boolean"/></xs:choice><xs:element name="choice" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cau"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType><xs:unique name="ucau"><xs:selector xpath="d"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="caq"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:QName" default="xs:int"/></xs:sequence></xs:choice></xs:complexType></xs:element>
+  <xs:group name="GV"><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:group>
+  <xs:element name="cav"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:group ref="GV"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cay"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" fixed="a"/></xs:sequence></xs:choice></xs:complexType></xs:element>
+  <xs:simpleType name="LI"><xs:list itemType="xs:ID"/></xs:simpleType>
+  <xs:simpleType name="LN"><xs:list itemType="xs:int"/></xs:simpleType>
+  <xs:attribute name="lfix" type="LN" fixed="1 2"/>
+  <xs:element name="ltd" type="LI"/>
+  <xs:element name="ltdr" type="xs:IDREFS"/>
+  <xs:element name="lrd"><xs:complexType><xs:sequence><xs:element ref="ltd"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="lrdr"><xs:complexType><xs:sequence><xs:element ref="ltdr"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="LVI"><xs:simpleContent><xs:extension base="LI"/></xs:simpleContent></xs:complexType>
+  <xs:complexType name="LVR"><xs:simpleContent><xs:extension base="xs:IDREFS"/></xs:simpleContent></xs:complexType>
+  <xs:element name="lvd" type="LVI"/>
+  <xs:element name="lvdr" type="LVR"/>
+  <xs:element name="lu"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="UB"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ls"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:dateTimeStamp"/></xs:simpleType><xs:enumeration value="2020-01-01T00:00:00Z"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="la"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:restriction base="LN"><xs:assertion test="true()"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ltf"><xs:complexType><xs:attribute name="f" type="LN" fixed="1 2"/></xs:complexType></xs:element>
+  <xs:element name="lt2"><xs:complexType><xs:attribute ref="lfix" fixed="3"/></xs:complexType></xs:element>
+  <xs:element name="lq"><xs:complexType><xs:attribute name="q" default="a b"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
+  <xs:element name="lk"><xs:complexType><xs:sequence><xs:element name="c" type="LN" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i62"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="lkr"><xs:complexType><xs:attribute name="k" type="xs:NMTOKENS" use="required"/></xs:complexType><xs:key name="i63"><xs:selector xpath="."/><xs:field xpath="@k"/></xs:key><xs:keyref name="i64" refer="i63"><xs:selector xpath="."/><xs:field xpath="@k"/></xs:keyref></xs:element>
+  <xs:element name="lcq"><xs:complexType><xs:sequence><xs:element name="c" default="xs:int"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:simpleType name="LQ"><xs:list itemType="xs:QName"/></xs:simpleType>
+  <xs:element name="lvq" default="xs:int"><xs:complexType><xs:simpleContent><xs:extension base="LQ"/></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="lcf"><xs:complexType><xs:sequence><xs:element name="c" type="LN" fixed="1 2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="lvf" fixed="1 2"><xs:complexType><xs:simpleContent><xs:extension base="LN"/></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="lgf"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="d" type="LN" fixed="1"/></xs:sequence></xs:choice></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -2096,20 +2123,31 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 	}
 	want := []fastdecline.Decline{
 		{Element: xsd.QName{Local: "abs"}, Condition: fastdecline.AbstractDeclaration},
-		{Element: xsd.QName{Local: "nv"}, Condition: fastdecline.ValueConstraint},
-		{Element: xsd.QName{Local: "nf"}, Condition: fastdecline.ValueConstraint},
-		{Element: xsd.QName{Local: "ni"}, Condition: fastdecline.NillableChildID},
-		{Element: xsd.QName{Local: "nr"}, Condition: fastdecline.NillableChildIDREF},
+		{Element: xsd.QName{Local: "nf"}, Condition: fastdecline.FixedNoStage},
 		{Element: xsd.QName{Local: "nk"}, Condition: fastdecline.UniqueKeyNillable},
 		{Element: xsd.QName{Local: "ns"}, Condition: fastdecline.UniqueKeyNillable},
 		{Element: xsd.QName{Local: "nsv"}, Condition: fastdecline.UniqueKeyNillable},
 		{Element: xsd.QName{Local: "nx"}, Condition: fastdecline.UniqueFieldXSI},
-		{Element: xsd.QName{Local: "fx"}, Condition: fastdecline.ValueConstraint},
+		{Element: xsd.QName{Local: "ecdt"}, Condition: fastdecline.FixedNoStage},
+		{Element: xsd.QName{Local: "ecym"}, Condition: fastdecline.FixedNoStage},
+		{Element: xsd.QName{Local: "ecpd"}, Condition: fastdecline.FixedNoStage},
+		{Element: xsd.QName{Local: "ecq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecqf"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "eca"}, Condition: fastdecline.ConstraintFixedAnyType},
+		{Element: xsd.QName{Local: "ecql"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecqlf"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecqs"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecqc"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecnc"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "ecu"}, Condition: fastdecline.ConstraintFixedUnion},
+		{Element: xsd.QName{Local: "ecuc"}, Condition: fastdecline.ConstraintFixedUnion},
+		{Element: xsd.QName{Local: "ecl"}, Condition: fastdecline.ConstraintFixedList},
+		{Element: xsd.QName{Local: "ecac"}, Condition: fastdecline.ConstraintFixedAnyType},
+		{Element: xsd.QName{Local: "ecan"}, Condition: fastdecline.ConstraintFixedAnyType},
 		{Element: xsd.QName{Local: "key"}, Condition: fastdecline.KeyrefMemberTypes},
 		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTable},
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicUnion},
-		{Element: xsd.QName{Local: "lc"}, Condition: fastdecline.AtomicList},
 		{Element: xsd.QName{Local: "pdmi"}, Condition: fastdecline.PrecisionDecimalBound},
 		{Element: xsd.QName{Local: "pdme"}, Condition: fastdecline.PrecisionDecimalBound},
 		{Element: xsd.QName{Local: "pdxi"}, Condition: fastdecline.PrecisionDecimalBound},
@@ -2123,15 +2161,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "pdle"}, Condition: fastdecline.MemberFormUncovered},
 		{Element: xsd.QName{Local: "pdum"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
-		{Element: xsd.QName{Local: "scl"}, Condition: fastdecline.AtomicList},
 		{Element: xsd.QName{Local: "scu"}, Condition: fastdecline.AtomicUnion},
 		{Element: xsd.QName{Local: "scid"}, Condition: fastdecline.RootValueID},
 		{Element: xsd.QName{Local: "scidr"}, Condition: fastdecline.RootValueIDREF},
-		{Element: xsd.QName{Local: "nsid"}, Condition: fastdecline.NestedValueID},
-		{Element: xsd.QName{Local: "nsidr"}, Condition: fastdecline.NestedValueIDREF},
 		{Element: xsd.QName{Local: "scfw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "nsfw"}, Condition: fastdecline.UniqueFieldWildcard},
-		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
+		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.ConstraintFixedMixed},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
 		{Element: xsd.QName{Local: "vqd"}, Condition: fastdecline.UseConstraintScoped},
 		{Element: xsd.QName{Local: "vqf"}, Condition: fastdecline.UseConstraintScoped},
@@ -2142,7 +2177,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "vym"}, Condition: fastdecline.FixedNoStage},
 		{Element: xsd.QName{Local: "vpd"}, Condition: fastdecline.FixedNoStage},
 		{Element: xsd.QName{Local: "tw"}, Condition: fastdecline.TermSequenceWildcard},
-		{Element: xsd.QName{Local: "tm"}, Condition: fastdecline.ChoiceBranchID},
 		{Element: xsd.QName{Local: "tzl"}, Condition: fastdecline.StampTimezoneAfterStage},
 		{Element: xsd.QName{Local: "uid"}, Condition: fastdecline.UnionMemberID},
 		{Element: xsd.QName{Local: "uidr"}, Condition: fastdecline.UnionMemberIDREF},
@@ -2206,11 +2240,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ufh"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "ufp"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufq"}, Condition: fastdecline.UniqueFieldXSI},
-		{Element: xsd.QName{Local: "shi"}, Condition: fastdecline.ElementOnlyHeldID},
-		{Element: xsd.QName{Local: "shr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
-		{Element: xsd.QName{Local: "snhc"}, Condition: fastdecline.NestedContentChoice},
-		{Element: xsd.QName{Local: "snhi"}, Condition: fastdecline.NestedChildID},
-		{Element: xsd.QName{Local: "snhr"}, Condition: fastdecline.NestedChildIDREF},
+		{Element: xsd.QName{Local: "snhc"}, Condition: fastdecline.NestedHeldChoice},
 		{Element: xsd.QName{Local: "snhg"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "snt"}, Condition: fastdecline.ContentNoMatcher},
 		{Element: xsd.QName{Local: "sht"}, Condition: fastdecline.ContentNoMatcher},
@@ -2219,23 +2249,23 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "sfg"}, Condition: fastdecline.SequenceFlattenedGroup},
 		{Element: xsd.QName{Local: "sfr"}, Condition: fastdecline.SequenceFlattenedGroup},
 		{Element: xsd.QName{Local: "sfw"}, Condition: fastdecline.TermSequenceWildcard},
-		{Element: xsd.QName{Local: "sfm"}, Condition: fastdecline.SequenceMixed},
+		{Element: xsd.QName{Local: "sfm"}, Condition: fastdecline.ConstraintFixedMixed},
 		{Element: xsd.QName{Local: "cfg"}, Condition: fastdecline.ChoiceFlattenedGroup},
 		{Element: xsd.QName{Local: "cfo"}, Condition: fastdecline.ChoiceFlattenedGroup},
 		{Element: xsd.QName{Local: "cfr"}, Condition: fastdecline.ChoiceFlattenedGroup},
-		{Element: xsd.QName{Local: "cfm"}, Condition: fastdecline.ChoiceMixed},
-		{Element: xsd.QName{Local: "sfi"}, Condition: fastdecline.ChoiceBranchID},
-		{Element: xsd.QName{Local: "sfj"}, Condition: fastdecline.ChoiceBranchIDREF},
-		{Element: xsd.QName{Local: "cfi"}, Condition: fastdecline.ChoiceBranchID},
+		{Element: xsd.QName{Local: "cfm"}, Condition: fastdecline.ConstraintFixedMixed},
 		{Element: xsd.QName{Local: "fsb"}, Condition: fastdecline.FlattenedSharedBranch},
 		{Element: xsd.QName{Local: "fsw"}, Condition: fastdecline.FlattenedSharedBranch},
 		{Element: xsd.QName{Local: "ufl"}, Condition: fastdecline.UniqueFlattened},
 		{Element: xsd.QName{Local: "unf"}, Condition: fastdecline.UniqueNestedFlattenedType},
 		{Element: xsd.QName{Local: "cem"}, Condition: fastdecline.ChoiceEmpty},
 		{Element: xsd.QName{Local: "ceu"}, Condition: fastdecline.ChoiceEmpty},
-		{Element: xsd.QName{Local: "tsa"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "snm"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "sne"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "snq"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "snn"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "snr"}, Condition: fastdecline.SequenceNestedFlattened},
+		{Element: xsd.QName{Local: "snv"}, Condition: fastdecline.SequenceNestedFlattened},
 		{Element: xsd.QName{Local: "snf"}, Condition: fastdecline.SequenceNestedFlattened},
 		{Element: xsd.QName{Local: "sno"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "snc"}, Condition: fastdecline.SequenceNestedHeld},
@@ -2246,16 +2276,13 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "scw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "sdc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "scd"}, Condition: fastdecline.ParticleDuplicateName},
-		{Element: xsd.QName{Local: "sci"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "shc"}, Condition: fastdecline.ElementOnlyHeldChoice},
-		{Element: xsd.QName{Local: "snx"}, Condition: fastdecline.NestedContentChoice},
+		{Element: xsd.QName{Local: "snxu"}, Condition: fastdecline.UniqueNestedTypeSlot},
 		{Element: xsd.QName{Local: "unc"}, Condition: fastdecline.UniqueNestedChoice},
 		{Element: xsd.QName{Local: "nca"}, Condition: fastdecline.NestedContentAll},
 		{Element: xsd.QName{Local: "ncg"}, Condition: fastdecline.NestedParticleComplex},
-		{Element: xsd.QName{Local: "ncr"}, Condition: fastdecline.ChoiceBranchIDREF},
-		{Element: xsd.QName{Local: "nci"}, Condition: fastdecline.ChoiceBranchID},
 		{Element: xsd.QName{Local: "ncw"}, Condition: fastdecline.AlternativeNoMatch},
-		{Element: xsd.QName{Local: "ncm"}, Condition: fastdecline.ChoiceMixed},
+		{Element: xsd.QName{Local: "ncm"}, Condition: fastdecline.ConstraintFixedMixed},
 		{Element: xsd.QName{Local: "unt"}, Condition: fastdecline.UniqueNestedChoiceType},
 		// Building xr's or xm's type without the bound of the chain
 		// elementChildOf states overflows the stack.
@@ -2263,16 +2290,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "xm"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "xah"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "xcc"}, Condition: fastdecline.NestedParticleComplex},
-		{Element: xsd.QName{Local: "xci"}, Condition: fastdecline.NestedChildID},
-		{Element: xsd.QName{Local: "xcr"}, Condition: fastdecline.NestedChildIDREF},
-		{Element: xsd.QName{Local: "xui"}, Condition: fastdecline.NestedUseID},
-		{Element: xsd.QName{Local: "xur"}, Condition: fastdecline.NestedUseIDREF},
-		{Element: xsd.QName{Local: "xbi"}, Condition: fastdecline.ChoiceBranchID},
-		{Element: xsd.QName{Local: "xbr"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "xut"}, Condition: fastdecline.UniqueNestedChoiceType},
 		{Element: xsd.QName{Local: "xuy"}, Condition: fastdecline.UniqueRawContent},
-		{Element: xsd.QName{Local: "xai"}, Condition: fastdecline.NestedChildID},
-		{Element: xsd.QName{Local: "xar"}, Condition: fastdecline.NestedChildIDREF},
 		{Element: xsd.QName{Local: "grc"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "grs"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "grh"}, Condition: fastdecline.SequenceNestedHeld},
@@ -2297,16 +2316,11 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "gsc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gsd"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "aw"}, Condition: fastdecline.TermSequenceWildcard},
-		{Element: xsd.QName{Local: "ae"}, Condition: fastdecline.SequenceEmpty},
-		{Element: xsd.QName{Local: "an"}, Condition: fastdecline.SequenceNestedEmpty},
-		{Element: xsd.QName{Local: "ahi"}, Condition: fastdecline.ElementOnlyHeldID},
-		{Element: xsd.QName{Local: "ahr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
 		{Element: xsd.QName{Local: "ocn"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "ocm"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "och"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
 		{Element: xsd.QName{Local: "oca"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
 		{Element: xsd.QName{Local: "ocf"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
-		{Element: xsd.QName{Local: "oce"}, Condition: fastdecline.SequenceEmpty},
 		// Two children of one top-level declaration the {open content} takes
 		// may share a value, which a DecodeN of either row would hold raw
 		// untested (cvc-identity-constraint clause 4.1).
@@ -2314,7 +2328,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ocv"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "cah"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "cao"}, Condition: fastdecline.SequenceNestedHeld},
-		{Element: xsd.QName{Local: "cae"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "cae"}, Condition: fastdecline.ChoiceFlattenedGroup},
 		{Element: xsd.QName{Local: "caf"}, Condition: fastdecline.SequenceNestedFlattened},
 		{Element: xsd.QName{Local: "caw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "cad"}, Condition: fastdecline.ParticleDuplicateName},
@@ -2322,6 +2336,28 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "cai"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "cas"}, Condition: fastdecline.ChoiceSharedBranch},
 		{Element: xsd.QName{Local: "cau"}, Condition: fastdecline.UniqueChoice},
+		{Element: xsd.QName{Local: "caq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "cav"}, Condition: fastdecline.ConstraintFixedUnion},
+		{Element: xsd.QName{Local: "cay"}, Condition: fastdecline.ConstraintFixedAnyType},
+		{Element: xsd.QName{Local: "ltd"}, Condition: fastdecline.RootListItemID},
+		{Element: xsd.QName{Local: "ltdr"}, Condition: fastdecline.RootListItemIDREF},
+		{Element: xsd.QName{Local: "lrd"}, Condition: fastdecline.LeafChildID},
+		{Element: xsd.QName{Local: "lrdr"}, Condition: fastdecline.LeafChildIDREF},
+		{Element: xsd.QName{Local: "lvd"}, Condition: fastdecline.RootValueID},
+		{Element: xsd.QName{Local: "lvdr"}, Condition: fastdecline.RootValueIDREF},
+		{Element: xsd.QName{Local: "lu"}, Condition: fastdecline.AtomicUnion},
+		{Element: xsd.QName{Local: "ls"}, Condition: fastdecline.ListStampEnumeration},
+		{Element: xsd.QName{Local: "la"}, Condition: fastdecline.ListFacet},
+		{Element: xsd.QName{Local: "ltf"}, Condition: fastdecline.UseFixedList},
+		{Element: xsd.QName{Local: "lt2"}, Condition: fastdecline.UseFixedList},
+		{Element: xsd.QName{Local: "lq"}, Condition: fastdecline.UseConstraintScoped},
+		{Element: xsd.QName{Local: "lk"}, Condition: fastdecline.UniqueMemberTypes},
+		{Element: xsd.QName{Local: "lkr"}, Condition: fastdecline.KeyrefMemberTypes},
+		{Element: xsd.QName{Local: "lcq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "lvq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "lcf"}, Condition: fastdecline.ConstraintFixedList},
+		{Element: xsd.QName{Local: "lvf"}, Condition: fastdecline.ConstraintFixedList},
+		{Element: xsd.QName{Local: "lgf"}, Condition: fastdecline.ConstraintFixedList},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -2577,6 +2613,173 @@ func TestFastDeclinesNameAssertionUndecided(t *testing.T) {
 	}
 }
 
+// TestFastDeclinesAssertions pins the Condition a {test} of an assertions facet
+// declines its element on where stringStagesOf, integerStagesOf and
+// temporalFacets do not admit it, one per xpath.FacetUnread and per test
+// dayForm makes of an xs:date constant, and, by declining, that no such element
+// has a Decode<N>: a {test} the runtime path declines too, one reading the
+// context item, which charges every value, and one reading the current date
+// among them. The admitted rows are the declined ones' nearest forms.
+func TestFastDeclinesAssertions(t *testing.T) {
+	const onU = `<xs:simpleType name="u"><xs:restriction base="xs:date"/></xs:simpleType>`
+	noDate := unmappedBackend{userDate(t, canonicalOfDate(t)), "date"}
+	for _, tc := range []struct {
+		base, test string
+		backend    value.Backend
+		want       fastdecline.Condition
+	}{
+		{"xs:string", "contains($value, 'a')", strict.New(), 0},
+		{"xs:string", "matches($value, 'a')", strict.New(), fastdecline.AssertionUnevaluated},
+		{"xs:string", ". = 'a'", strict.New(), fastdecline.AssertionContextItem},
+		{"xs:string", "$value castable as xs:double", strict.New(), fastdecline.AssertionCastable},
+		{"xs:string", "xs:integer($value) gt 3", strict.New(), fastdecline.AssertionCast},
+		{"xs:string", "$value = 'a' or $value = 'b'", strict.New(), fastdecline.AssertionForm},
+		{"xs:integer", "$value mod 2 = 0", strict.New(), 0},
+		{"xs:integer", "$value mod 0 = 0", strict.New(), fastdecline.AssertionForm},
+		{"xs:integer", "$value idiv 2 = 0", strict.New(), fastdecline.AssertionForm},
+		{"xs:int", "count(@a) = 0", strict.New(), fastdecline.AssertionUnevaluated},
+		{"xs:date", "$value lt xs:date('2010-01-01')", strict.New(), 0},
+		{"xs:date", "$value lt current-date()", strict.New(), fastdecline.AssertionCurrentDate},
+		{"xs:date", "$value lt xs:date('junk')", strict.New(), fastdecline.DayUnparsed},
+		{"xs:date", "$value lt xs:date('2010-01-01')", value.Override(strict.New(), editedBackend{"date", canonicalBy(nil)}), fastdecline.MembersNoCanonical},
+		{"xs:date", "$value lt xs:date('2010-01-01-00:00')", value.Override(strict.New(), editedBackend{"date", refusing("2010-01-01Z")}), fastdecline.ParsedUnparsed},
+		{"u", "$value lt xs:date('2010-01-01')", userDate(t, canonicalOfDate(t)), 0},
+		{"u", "$value lt xs:date('2010-01-01')", noDate, fastdecline.DayNoMapping},
+		{"u", "year-from-date($value) = 2008", noDate, 0},
+		{"xs:dateTimeStamp", "year-from-date($value) = 2008", strict.New(), fastdecline.AssertionForm},
+		{"xs:dateTime", "$value lt xs:dateTime('2010-01-01T00:00:00')", strict.New(), fastdecline.AssertionForm},
+	} {
+		t.Run(tc.base+" "+tc.test, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+onU+restrict(tc.base, `<xs:assertion test="`+tc.test+`"/>`)+`</xs:schema>`)
+			var want []fastdecline.Decline
+			if tc.want != 0 {
+				want = []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+			}
+			if got, err := fastdecline.Declines(schema, tc.backend); err != nil || !slices.Equal(got, want) {
+				t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
+			}
+			if fast := string(fastSource(t, schema, tc.backend)); strings.Contains(fast, "func DecodeI(") != (tc.want == 0) {
+				t.Errorf("the fast file holds DecodeI: %t, want %t", tc.want != 0, tc.want == 0)
+			}
+		})
+	}
+}
+
+// TestFastDeclinesAssertionUndecided pins the declines of the conditions that a
+// lexical be Datatype Valid against a type with an admitted assertions facet,
+// which codegen, evaluating no {test}, never finds met: an item of a list's
+// enumeration, a member of a union's, and a fixed {value constraint}. A default
+// one asks no such thing, and its element gets a Decode<N>.
+func TestFastDeclinesAssertionUndecided(t *testing.T) {
+	const even = `<xs:simpleType name="E"><xs:restriction base="xs:integer"><xs:assertion test="$value mod 2 = 0"/></xs:restriction></xs:simpleType>`
+	for _, tc := range []struct {
+		name, body string
+		want       fastdecline.Condition
+	}{
+		{"list enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="E"/></xs:simpleType><xs:enumeration value="2 4"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.EnumItemUndecided},
+		{"union enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="E xs:string"/></xs:simpleType><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.UnionEnumUndecided},
+		{"fixed", `<xs:element name="i" type="E" fixed="2"/>`, fastdecline.FixedUndecided},
+		{"default", `<xs:element name="i" type="E" default="2"/>`, 0},
+	} {
+		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+even+tc.body+`</xs:schema>`)
+		var want []fastdecline.Decline
+		if tc.want != 0 {
+			want = []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+		}
+		if got, err := fastdecline.Declines(schema, strict.New()); err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
+	}
+}
+
+// unmappedBackend is Backend but mapping the builtin type named local by none.
+type unmappedBackend struct {
+	value.Backend
+	local string
+}
+
+func (b unmappedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ == (xsd.QName{Space: xsd.XMLSchemaNS, Local: b.local}) {
+		return value.Mapping{}, false
+	}
+	return b.Backend.Mapping(typ)
+}
+
+// canonicalOfDate is the Canonical of strict's xs:date Mapping.
+func canonicalOfDate(t *testing.T) func(value.Value) (string, error) {
+	t.Helper()
+	m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	if !ok {
+		t.Fatal("strict maps no xs:date")
+	}
+	return m.Canonical
+}
+
+// TestFastDeclinesInapplicableFacet pins StringFacet, IntegerFacet and
+// TemporalFacet on a facet cos-applicable-facets admits on no type over the
+// row's builtin, which no parsed schema holds and a schema built through the
+// xsd constructors can.
+func TestFastDeclinesInapplicableFacet(t *testing.T) {
+	for _, tc := range []struct {
+		local string
+		facet xsd.Facet
+		want  fastdecline.Condition
+	}{
+		{"string", xsd.NewFacet(xsd.FacetTotalDigits, []string{"1"}, false), fastdecline.StringFacet},
+		{"integer", xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false), fastdecline.IntegerFacet},
+		{"date", xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false), fastdecline.TemporalFacet},
+	} {
+		schema := constructed(t, xsd.QName{Local: "i"}, tc.local, func(st *xsd.SimpleType) *xsd.SimpleType { return st }, tc.facet)
+		want := []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+		if got, err := fastdecline.Declines(schema, strict.New()); err != nil || !slices.Equal(got, want) {
+			t.Errorf("a %s of xs:%s: fastdecline.Declines = %v, %v, want %v", tc.facet.Kind(), tc.local, got, err, want)
+		}
+	}
+}
+
+// TestEmitFastAssertionHelpers pins the helpers an assertion stage brings to a
+// fast file: each row's holds its present lines and none of its absent ones,
+// and type-checks with xsd_gen.go, so holds each helper and import its chains
+// name and no import they do not. A sized integer's bounds call compareInteger
+// and its assertion integerOf, an xs:integer's assertion alone no comparison; a
+// string's match calls neither helper, and its fn:normalize-space
+// collapseWhiteSpace; and a day comparison reads instant with no
+// compareInstant, which a bound beside it calls, and a year neither.
+func TestEmitFastAssertionHelpers(t *testing.T) {
+	const (
+		rule     = `const ruleAssertionsValid xsderr.Rule = "cvc-assertions-valid"`
+		reads    = "func integerOf(lexical string) *big.Int {"
+		compares = "func compareInteger("
+		collapse = "func collapseWhiteSpace(lexical []byte) []byte {"
+		timeline = "func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {"
+		window   = "func compareInstant("
+	)
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"integer", restrict("xs:integer", `<xs:assertion test="$value lt 5"/>`), []string{rule, reads}, []string{compares, "ruleMinInclusiveValid", "func countDigits("}},
+		{"integer totalDigits", restrict("xs:integer", `<xs:totalDigits value="2"/><xs:assertion test="$value lt 5"/>`), []string{rule, reads, "func countDigits(lexical []byte) (total, fraction int) {"}, []string{compares}},
+		{"int", restrictInt(`<xs:assertion test="$value lt 5"/>`), []string{rule, reads, "func compareInteger(lexical []byte, bound string) int {"}, nil},
+		{"string match", restrict("xs:string", `<xs:assertion test="contains($value, 'a')"/>`), []string{rule}, []string{"func integerOf(", "func collapseWhiteSpace("}},
+		{"string length", restrict("xs:string", `<xs:assertion test="string-length($value) = 1"/>`), []string{rule, reads}, []string{"func collapseWhiteSpace("}},
+		{"string normalized", restrict("xs:string", `<xs:assertion test="normalize-space($value) = 'a'"/>`), []string{rule, collapse}, []string{"func integerOf("}},
+		{"string text", restrict("xs:string", `<xs:assertion test="$value = 'a'"/>`), []string{rule}, []string{"func integerOf(", "func collapseWhiteSpace("}},
+		{"day", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/>`), []string{rule, timeline}, []string{window, "type temporalValue", "func integerOf(", "ruleMinInclusiveValid"}},
+		{"day and bound", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/><xs:minInclusive value="2000-01-01"/>`), []string{rule, timeline, "func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {"}, nil},
+		{"year", restrict("xs:date", `<xs:assertion test="year-from-date($value) = 2008"/>`), []string{rule, reads}, []string{"func instant(", window}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
 // everyPrefixBound is an edit of an xs:QName Mapping whose Parse binds every
 // prefix, to urn:any, whatever Context it is given: a Parse breaking
 // value.Context's doc, which charges a lexical of an unbound prefix.
@@ -2702,13 +2905,13 @@ func TestChainStepsDurations(t *testing.T) {
 	}
 }
 
-// TestEmitFastFixedUnfolded pins what fixedChain does where the {value} of
-// a top-level attribute declaration's fixed {value constraint} folds to no form
+// TestEmitFastFixedUnfolded pins what fixedChain does where the {value} of a
+// top-level attribute declaration's fixed {value constraint} folds to no form
 // its chain's enumeration stage admits: a lax {attribute wildcard} refuses the
 // declaration's name, f, and its type keeps its DecodeO, while a type of a use
-// f so fixed declines on the row's Condition. The first row is f admitted under
-// strict, unedited; each other row's comment names the test of fixedChain, or
-// of what it calls, whose deletion admits f.
+// f so fixed, and an element f so fixed, each decline on the row's Condition.
+// The first row is f admitted under strict, unedited; each other row's comment
+// names the test of fixedChain, or of what it calls, whose deletion admits f.
 func TestEmitFastFixedUnfolded(t *testing.T) {
 	const match, refused = `case [2]string{"", "f"}:`, `, [2]string{"", "f"}:`
 	edited := func(local string, edit func(value.Mapping) value.Mapping) value.Backend {
@@ -2758,14 +2961,20 @@ func TestEmitFastFixedUnfolded(t *testing.T) {
 			if got := strings.Contains(src, refused); got == admitted {
 				t.Errorf("f among the refused names: %t, want %t:\n%s", got, !admitted, src)
 			}
-			use := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+emptyDecl(`<xs:attribute name="f" type="`+tc.typ+`" fixed="`+tc.fixed+`"/>`)+`</xs:schema>`)
-			got, err := fastdecline.Declines(use, tc.b)
-			var want []fastdecline.Decline
-			if !admitted {
-				want = []fastdecline.Decline{{Element: xsd.QName{Local: "o"}, Condition: tc.declined}}
+			// want is the Decline of the declaration local, where f is refused.
+			want := func(local string) []fastdecline.Decline {
+				if admitted {
+					return nil
+				}
+				return []fastdecline.Decline{{Element: xsd.QName{Local: local}, Condition: tc.declined}}
 			}
-			if err != nil || !slices.Equal(got, want) {
-				t.Errorf("fastdecline.Declines of a use f so fixed = %v, %v, want %v", got, err, want)
+			use := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+emptyDecl(`<xs:attribute name="f" type="`+tc.typ+`" fixed="`+tc.fixed+`"/>`)+`</xs:schema>`)
+			if got, err := fastdecline.Declines(use, tc.b); err != nil || !slices.Equal(got, want("o")) {
+				t.Errorf("fastdecline.Declines of a use f so fixed = %v, %v, want %v", got, err, want("o"))
+			}
+			element := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="f" type="`+tc.typ+`" fixed="`+tc.fixed+`"/></xs:schema>`)
+			if got, err := fastdecline.Declines(element, tc.b); err != nil || !slices.Equal(got, want("f")) {
+				t.Errorf("fastdecline.Declines of an element f so fixed = %v, %v, want %v", got, err, want("f"))
 			}
 		})
 	}
@@ -2929,11 +3138,11 @@ func TestTemporalFacetsTimezoneResidual(t *testing.T) {
 	}
 }
 
-// TestEmitFastBuiltEmptySequence pins elementOnlyOf's decline of a sequence
-// of no particle in element-only content with no {open content}, built
-// through the xsd constructors: the type T of element o, its content
-// replaced by such a sequence occurring exactly once, its one attribute use
-// kept, gets no fast file.
+// TestEmitFastBuiltEmptySequence pins that a sequence of no particle in
+// element-only content with no {open content}, built through the xsd
+// constructors, is admitted as a parsed one is: the type T of element o, its
+// content replaced by such a sequence occurring exactly once, its one
+// attribute use kept, gets a DecodeO and, holding no child, no AppendO.
 func TestEmitFastBuiltEmptySequence(t *testing.T) {
 	parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="o" type="T"/><xs:complexType name="T"><xs:sequence>`+child+`</xs:sequence>`+attribute+`</xs:complexType></xs:schema>`)
 	declared, _ := parsed.Type(xsd.QName{Local: "T"})
@@ -2954,9 +3163,8 @@ func TestEmitFastBuiltEmptySequence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if src := fastSource(t, replacedSchema(t, parsed, empty), strict.New()); src != nil {
-		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
-	}
+	src := string(fastSource(t, replacedSchema(t, parsed, empty), strict.New()))
+	assertLines(t, fastFileName, src, []string{"func DecodeO(data []byte) (O, error) {"}, []string{"func AppendO("})
 }
 
 // TestEmitFastElementOnlyCollision pins renderFast's collision rule, each
@@ -4234,6 +4442,77 @@ func TestEmitFastAliasedNillable(t *testing.T) {
 	}, []string{"func DecodeN(", "func DecodeW(", "func DecodeO(", "func DecodeR(", "func DecodeL("})
 }
 
+// TestEmitFastAliasedMixed pins the package doc's "# The Emitter seam" withholding
+// of a DecodeN that fills an imported type with a MixedChild, which each package
+// declares for itself: b takes shared.xsd's m and its types from a, each of mixed
+// content, T a sequence, H a held one, C a choice and F a flattened sequence, and
+// holds no DecodeN of m, nor of mc, mf and ms, whose own contents are a choice, a
+// flattened sequence and a sequence holding a choice, nor of its own ot, oh, oc and
+// of, a child of each, or of its own nil, whose nillable child is of T. It holds
+// DecodeOwn, of its own mixed content over the imported element-only P, by its own
+// MixedChild. Both packages type-check together, which each DecodeN withheld fails
+// where b holds it.
+func TestEmitFastAliasedMixed(t *testing.T) {
+	const include = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
+	const a = `<xs:element name="a" type="xs:int"/>`
+	mixed := func(name, content string) string {
+		return `<xs:complexType name="` + name + `" mixed="true">` + content + `</xs:complexType>`
+	}
+	of := func(name, attrs, child string) string {
+		return `<xs:element name="` + name + `" xmlns:s="urn:s"><xs:complexType` + attrs + `><xs:sequence><xs:element name="x" ` + child + `/></xs:sequence></xs:complexType></xs:element>`
+	}
+	types := of("w", "", `type="s:T"`) + of("wh", "", `type="s:H"`) + of("wc", "", `type="s:C"`) + of("wf", "", `type="s:F"`) + of("wp", "", `type="s:P"`)
+	root := func(name, content string) string {
+		return `<xs:element name="` + name + `"><xs:complexType mixed="true">` + content + `</xs:complexType></xs:element>`
+	}
+	const b = `<xs:element name="b" type="xs:int"/>`
+	const flat = `<xs:sequence maxOccurs="2"><xs:element name="a" type="xs:int" maxOccurs="2"/></xs:sequence>`
+	srcs, fast := generateShared(t, []schemaDoc{
+		{location: "shared.xsd", targetNamespace: "urn:s", body: root("m", `<xs:sequence>`+a+`</xs:sequence>`) +
+			root("mc", `<xs:choice>`+a+b+`</xs:choice>`) + root("mf", flat) +
+			root("ms", `<xs:sequence><xs:choice>`+a+b+`</xs:choice></xs:sequence>`) +
+			mixed("T", `<xs:sequence>`+a+`</xs:sequence>`) +
+			mixed("H", `<xs:sequence minOccurs="0">`+a+`</xs:sequence>`) +
+			mixed("C", `<xs:choice>`+a+b+`</xs:choice>`) +
+			mixed("F", flat) +
+			`<xs:complexType name="P"><xs:sequence>` + a + `</xs:sequence></xs:complexType>` + types},
+		{location: "a.xsd", body: include},
+		{location: "b.xsd", body: include +
+			of("ot", "", `type="s:T"`) + of("oh", "", `type="s:H"`) + of("oc", "", `type="s:C"`) + of("of", "", `type="s:F"`) +
+			of("nil", "", `type="s:T" nillable="true"`) + of("own", ` mixed="true"`, `type="s:P"`)},
+	}, []string{"a.xsd", "b.xsd"})
+	assertLines(t, "a's fast file", fast[0], []string{"func DecodeM(data []byte) (M, error) {", "func DecodeWf(data []byte) (Wf, error) {"}, nil)
+	assertLines(t, "b's file", srcs[1], []string{"type M = a.M", "type T = a.T", "type H = a.H", "type C = a.C", "type F = a.F", "type P = a.P", "type MixedChild[T any] struct {"}, nil)
+	assertLines(t, "b's fast file", fast[1], []string{"func DecodeOwn(data []byte) (Own, error) {", "func DecodeWp(data []byte) (Wp, error) {"},
+		[]string{"func DecodeM(", "func DecodeMc(", "func DecodeMf(", "func DecodeMs(", "func DecodeOt(", "func DecodeOh(", "func DecodeOc(", "func DecodeOf(", "func DecodeNil(", "func DecodeW("})
+}
+
+// TestEmitFastMixedHelpers pins which helpers a file holds by the content its
+// decode functions read: a mixed one's reads by runReader, tests no character
+// data and stores a pointer to MixedChild, so holds neither whiteSpaceOnly nor
+// pointTo; an element-only one's the reverse; and each content's nested in the
+// other both readers' helpers, the nested function asking of its own.
+func TestEmitFastMixedHelpers(t *testing.T) {
+	const day, runs, spaces, points = `<xs:element name="d" type="xs:date" minOccurs="0"/>`, "type runReader struct {", "func whiteSpaceOnly(data string) bool {", "func pointTo[T any](p **T, s T) {"
+	mixed := func(is bool, content string) string {
+		return fmt.Sprintf(`<xs:complexType mixed="%t"><xs:sequence>%s</xs:sequence></xs:complexType>`, is, content)
+	}
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"mixed", mixed(true, day), []string{runs}, []string{spaces, points}},
+		{"element-only", mixed(false, day), []string{spaces, points}, []string{runs}},
+		{"element-only in mixed", mixed(true, `<xs:element name="n">`+mixed(false, day)+`</xs:element>`), []string{runs, spaces, points}, nil},
+		{"mixed in element-only", mixed(false, `<xs:element name="n">`+mixed(true, day)+`</xs:element>`), []string{runs, spaces}, []string{points}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="o">`+tc.body+`</xs:element></xs:schema>`)
+			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), tc.present, tc.absent)
+		})
+	}
+}
+
 // TestEmitFastNillableHolders pins that what a nillable child's Content holds
 // withholds the DecodeN of its own v as a plain child's does, the package doc's
 // "# The Emitter seam" sentences on an imported type filled with a raw-content
@@ -4287,15 +4566,17 @@ func TestEmitFastMatchReserved(t *testing.T) {
 // sentence on a datatype struct's chain for a child, an attribute and a list's
 // item: c imports shared.xsd's e from a, aliasing E = a.E, and its fast file still
 // declares DecodeE over the alias, and a's and c's files type-check together, where e
-// reaches a datatype struct through a child, an attribute use or a list item, c
+// reaches a datatype struct through a child, an attribute use or a list item, that of
+// a list a child, an attribute use or simple content holds among them, c
 // declaring no such struct of its own or, its own z, o or o's k reaching one, its
 // own, and where c's own o reaches e by <element ref>. Each two-target row but the
 // "guard" ones fails c's type check when the staged function returns the declared
 // struct, with an undefined datatype struct or cannot use Date as a.Date; the "guard"
-// rows type-check either way, and a withholding of every aliased DecodeE fails each
-// two-target row's DecodeE line. The single-target rows pin pointTo: an optional
-// child or attribute use of a datatype struct stores through it, and one of int32 by
-// &s, pointTo then unrendered.
+// rows type-check either way. A function of a list in a field that returns a slice of
+// the declared struct fails each such row of xs:date and xs:duration, and a
+// withholding of every aliased DecodeE fails each two-target row's DecodeE line. The
+// single-target rows pin pointTo: an optional child or attribute use of a datatype
+// struct stores through it, and one of int32 by &s, pointTo then unrendered.
 func TestEmitFastAliasedDatatypes(t *testing.T) {
 	child := func(d string) string {
 		return `<xs:element name="e"><xs:complexType><xs:sequence>` + d + `</xs:sequence></xs:complexType></xs:element>`
@@ -4304,6 +4585,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 	const z = `<xs:element name="z" type="xs:date"/>`
 	const ref = `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:e"/></xs:sequence></xs:complexType></xs:element>`
 	const list = `<xs:element name="e"><xs:simpleType><xs:list itemType="xs:date"/></xs:simpleType></xs:element>`
+	const dates = `<xs:simpleType name="D"><xs:list itemType="xs:date"/></xs:simpleType>`
 	type row struct {
 		name, e, c string
 		lines      []string
@@ -4325,6 +4607,12 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 		{"empty content required attribute date", `<xs:element name="e"><xs:complexType><xs:attribute name="d" type="xs:date" use="required"/></xs:complexType></xs:element>`, "", []string{"\t\t\t\t\t\tv.D = s"}},
 		{"element-only attribute date", `<xs:element name="e"><xs:complexType><xs:sequence><xs:element name="x" type="xs:int"/></xs:sequence><xs:attribute name="d" type="xs:date"/></xs:complexType></xs:element>`, "", []string{"\t\t\t\t\t\tpointTo(&v.D, s)"}},
 		{"named type", `<xs:complexType name="T"><xs:sequence><xs:element name="d" type="xs:date"/></xs:sequence></xs:complexType><xs:element name="e" type="T"/>`, "", nil},
+		{"child list of date, each shape", child(`<xs:element name="a" type="D"/><xs:element name="b" type="D" minOccurs="0"/><xs:element name="d" type="D" maxOccurs="unbounded"/>`) + dates, "", []string{"\t\t\t\tv.A = listLike(&v.A, len(s))", "\t\t\t\tx := listLike(v.B, len(s))", "\t\t\t\t*last = listLike(last, len(s))"}},
+		{"attribute list of date", `<xs:element name="e"><xs:complexType><xs:attribute name="a" type="D" use="required"/><xs:attribute name="b" type="D"/></xs:complexType></xs:element>` + dates, "", nil},
+		{"simple content list of date", `<xs:element name="e"><xs:complexType><xs:simpleContent><xs:extension base="D"/></xs:simpleContent></xs:complexType></xs:element>` + dates, "", nil},
+		{"list of date, own o's ref", list, ref, []string{"func DecodeO(data []byte) (O, error) {"}},
+		{"child list of duration enumeration", child(`<xs:element name="d"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:duration"/></xs:simpleType><xs:enumeration value="P1D P1M"/></xs:restriction></xs:simpleType></xs:element>`), "", nil},
+		{"guard: child list of int", child(`<xs:element name="d"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`), "", []string{"\t\t\t\tv.D = s"}},
 		{"guard: child xs:integer", of("xs:integer"), "", nil},
 		{"guard: simple date", `<xs:element name="e" type="xs:date"/>`, "", nil},
 		{"guard: restricted simple date", `<xs:element name="e"><xs:simpleType><xs:restriction base="xs:date"><xs:minInclusive value="2000-01-01"/></xs:restriction></xs:simpleType></xs:element>`, "", nil},
@@ -4449,6 +4737,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		// that drops its choiceSlot arm.
 		{"xs:anyType nested choice alternative, no raw-content structs", nestedChoice, "", "", nil, []string{raw}},
 		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
+		{"xs:anyType alternative of a nested type's nested choice, no raw-content structs", anyNested, `<xs:complexType name="T">` + nestedChoice + `</xs:complexType>`, "", nil, []string{raw}},
 		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The nested choice type rows fail under the mutation of childHolders
 		// that drops its nestedChoice arm.
@@ -4535,18 +4824,17 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 	}
 }
 
-// TestEmitFastPrecisionDecimalUndeclared pins that a chain over
-// xs:precisionDecimal converts only where xsd_gen.go declares PrecisionDecimal
-// (the package doc's "# The Emitter seam"): each row's last package holds an o
-// of a strict <xs:anyAttribute>, which matches the attribute ga of
-// xs:precisionDecimal and discards its value, and declares no
-// PrecisionDecimal, and its two files type-check. In the first row no walk
-// claims the name; in the second that package's walk claims it for
-// shared.xsd's h, which it takes from a. A chain that always converts fails
-// both, and one that converts where the walk claimed the name the second
+// TestEmitFastPrecisionDecimalUndeclared pins that a chain over xs:precisionDecimal
+// converts only where xsd_gen.go declares PrecisionDecimal (the package doc's "# The
+// Emitter seam"): each row's last package holds an o of a strict <xs:anyAttribute>,
+// which matches the attributes ga, of xs:precisionDecimal, and gl, a list of it, and
+// discards their values, and declares no PrecisionDecimal, and its two files
+// type-check. In the first row no walk claims the name; in the second that package's
+// walk claims it for shared.xsd's h, which it takes from a. A chain that always
+// converts fails both, and one that converts where the walk claimed the name the second
 // alone.
 func TestEmitFastPrecisionDecimalUndeclared(t *testing.T) {
-	const match = `<xs:attribute name="ga" type="xs:precisionDecimal"/><xs:element name="o"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`
+	const match = `<xs:attribute name="ga" type="xs:precisionDecimal"/><xs:attribute name="gl"><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType></xs:attribute><xs:element name="o"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`
 	const include = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
 	docs := []schemaDoc{
 		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="h" type="xs:precisionDecimal"/>`},
@@ -4569,6 +4857,7 @@ func TestEmitFastPrecisionDecimalUndeclared(t *testing.T) {
 			assertLines(t, "p's fast file", fast[p], []string{
 				"func DecodeO(data []byte) (O, error) {",
 				"\t\t\t\t\tcase [2]string{\"\", \"ga\"}:",
+				"\t\t\t\t\tcase [2]string{\"\", \"gl\"}:",
 			}, []string{"PrecisionDecimal", "precisionDecimalOf"})
 		})
 	}
@@ -4600,23 +4889,25 @@ func generateShared(t *testing.T, docs []schemaDoc, roots []string) (srcs, fast 
 
 // TestEmitFastPrecisionDecimalAliased pins the package doc's "# The Emitter
 // seam" withholding of a function that fills a type imported from an earlier
-// target with a PrecisionDecimal: b takes shared.xsd's r, l, m, sv, T and S from
-// a and declares its own PrecisionDecimal for k, whose arms implement no
+// target with a PrecisionDecimal: b takes shared.xsd's r, l, m, sv, T, S, P and
+// I from a and declares its own PrecisionDecimal for k, whose arms implement no
 // interface of a's. b holds neither DecodeN nor decodeN of r, a root of
 // xs:precisionDecimal, and of l, a list of it; and no DecodeN of m, whose
-// children are of T and S, of ref, of an <element ref> to r, of kid and of deep,
-// of a child of T and of a child of a type holding one, of sv, of simple content
-// extending xs:precisionDecimal, of sub, whose child is of S, of the same
-// content, and of wild, whose strict wildcard matches r; nor, each for a strict
-// wildcard alternative matching r, of alt, whose own choice holds it, of line
-// and two, at the first and second nested level, of sh and, through its members,
-// of sum, of flat and of the child of fold, whose choices "# Particles"
-// flattens, and of slot, in a branch of a choice its sequence holds; nor, for a
-// strict {open content} matching r, of open and, in its child's type, of openIn.
-// It holds DecodeN and decodeN of its own k, DecodeOwn of its child and
-// attribute of xs:precisionDecimal, DecodeOf of an element of type T, whose
-// fields b's own Of declares again, DecodeNear, whose strict wildcard matches k
-// and no declaration of shared.xsd, DecodeVal of its own simple content
+// children are of T and S, of ref, of an <element ref> to r, of refL, of one to
+// l, of kid and of deep, of a child of T and of a child of a type holding one,
+// of kidP, whose child is of P, a sequence holding a choice of an
+// xs:precisionDecimal, of sv, of simple content extending xs:precisionDecimal, of
+// sub, whose child is of S, of the same content, and of wild, whose strict
+// wildcard matches r; nor, each for a strict wildcard alternative matching r, of
+// alt, whose own choice holds it, of line and two, at the first and second nested
+// level, of sh and, through its members, of sum, of flat and of the child of fold,
+// whose choices "# Particles" flattens, and of slot, in a branch of a choice its
+// sequence holds; nor, for a strict {open content} matching r, of open and, in its
+// child's type, of openIn. It holds DecodeN and decodeN of its own k, DecodeOwn of
+// its child and attribute of xs:precisionDecimal, DecodeOf of an element of type
+// T, whose fields b's own Of declares again, DecodeKidI, whose child is of I, P's
+// shape over xs:int, its branch structs aliased, DecodeNear, whose strict wildcard
+// matches k and no declaration of shared.xsd, DecodeVal of its own simple content
 // extending xs:precisionDecimal, and DecodeN of shared.xsd's n, of xs:int, which
 // reaches no PrecisionDecimal. Both packages type-check together, which each
 // function withheld fails where b holds it.
@@ -4635,13 +4926,19 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			`<xs:element name="l"><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType></xs:element>` +
 			`<xs:complexType name="T"><xs:sequence><xs:element name="c" type="xs:precisionDecimal"/></xs:sequence></xs:complexType>` +
 			`<xs:element name="m"><xs:complexType><xs:sequence><xs:element name="t" type="T"/><xs:element name="s" type="S"/></xs:sequence></xs:complexType></xs:element>` +
+			`<xs:complexType name="P"><xs:sequence><xs:choice><xs:element name="c" type="xs:precisionDecimal"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence></xs:complexType>` +
+			`<xs:complexType name="I"><xs:sequence><xs:choice><xs:element name="c" type="xs:int"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence></xs:complexType>` +
+			`<xs:element name="pi"><xs:complexType><xs:sequence><xs:element name="p" type="P"/><xs:element name="i" type="I"/></xs:sequence></xs:complexType></xs:element>` +
 			`<xs:complexType name="S">` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType><xs:element name="sv"><xs:complexType>` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType></xs:element>`},
 		{location: "a.xsd", body: include},
 		{location: "b.xsd", body: include + `<xs:element name="k" type="xs:precisionDecimal"/>` +
 			of("own", `<xs:sequence><xs:element name="c" type="xs:precisionDecimal"/></xs:sequence><xs:attribute name="d" type="xs:precisionDecimal"/>`) +
 			of("near", `<xs:sequence><xs:any namespace="##local" processContents="strict"/></xs:sequence>`) +
 			of("ref", `<xs:sequence><xs:element ref="s:r"/></xs:sequence>`) +
+			of("refL", `<xs:sequence><xs:element ref="s:l"/></xs:sequence>`) +
 			of("kid", `<xs:sequence><xs:element name="c" type="s:T"/></xs:sequence>`) +
+			of("kidP", `<xs:sequence><xs:element name="c" type="s:P"/></xs:sequence>`) +
+			of("kidI", `<xs:sequence><xs:element name="c" type="s:I"/></xs:sequence>`) +
 			`<xs:complexType name="D"><xs:sequence><xs:element name="c" type="s:T" xmlns:s="urn:s"/></xs:sequence></xs:complexType>` +
 			of("deep", `<xs:sequence><xs:element name="c" type="D"/></xs:sequence>`) +
 			`<xs:element name="of" type="s:T" xmlns:s="urn:s"/>` +
@@ -4660,9 +4957,9 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			of("fold", `<xs:sequence><xs:element name="c"><xs:complexType>`+flattened+`</xs:complexType></xs:element></xs:sequence>`) +
 			of("slot", `<xs:sequence><xs:choice><xs:element name="c" type="V"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence>`)},
 	}, []string{"a.xsd", "b.xsd"})
-	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type S = a.S", "type Sv = a.Sv", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
+	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type S = a.S", "type Sv = a.Sv", "type P = a.P", "type I = a.I", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
 	var withheld []string
-	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Sv", "Sub", "Alt", "Line", "Two", "Sh", "Sum", "Flat", "Open", "OpenIn", "Fold", "Slot"} {
+	for _, n := range []string{"R", "L", "M", "Ref", "RefL", "Kid", "KidP", "Deep", "Wild", "Sv", "Sub", "Alt", "Line", "Two", "Sh", "Sum", "Flat", "Open", "OpenIn", "Fold", "Slot"} {
 		withheld = append(withheld, "func Decode"+n+"(", "func decode"+n+"(")
 	}
 	assertLines(t, "b's fast file", fast[1], []string{
@@ -4670,6 +4967,7 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 		"func decodeK(lexical []byte) (K, error) {",
 		"func DecodeOwn(data []byte) (Own, error) {",
 		"func DecodeOf(data []byte) (Of, error) {",
+		"func DecodeKidI(data []byte) (KidI, error) {",
 		"func DecodeNear(data []byte) (Near, error) {",
 		"func DecodeVal(data []byte) (Val, error) {",
 		"func DecodeN(data []byte) (N, error) {",
@@ -4689,22 +4987,24 @@ func TestEmitFastImports(t *testing.T) {
 
 // TestEmitFastWildcard pins the wildcardContent fastFunction admits, the
 // admission TestEmitFastNone's wildcard rows each break one condition of:
-// each row's o, a sequence of one strict wildcard but in the last seven rows,
-// a choice of one wildcard in the last three, under strict's backend gets its
-// DecodeO, holding the row's lines and none of its absent ones, type-checking
-// with xsd_gen.go. A lax wildcard holds a child no match names raw, refusing
-// every top-level declaration's name but one it attributes that rawFollowed
-// reports, with a match or none; on a named base it is decided as a strict
-// one, its matches alone; and a skip wildcard holds every child raw, with no
-// match and no refused name where its Matcher attributes every one. A match
-// is a top-level declaration the Matcher attributes to the wildcard, so the
-// notQName row holds no case for s; a list of xs:ID is a match, its decodeN a
-// listRoot's; a match's decodeN is reserved ahead of every staged function,
-// so o's staged function for q, whose candidate is decodeOQ, is decodeOQ2;
-// and a match's decodeN is rendered once however many entries reach it, so
-// the rows whose string or list declaration gets a root entry as well, ahead
-// of o and behind it, or which a second wrapper matches too, hold it once,
-// the duplicate failing the type check.
+// each row's o, a sequence of one strict wildcard but in the rows whose names
+// say lax, skip, alternative, a choice of one wildcard, or open content,
+// under strict's backend gets its DecodeO, holding the row's lines and none
+// of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
+// child no match names raw, refusing every top-level declaration's name but
+// one it attributes that rawFollowed reports, with a match or none; on a
+// named base it is decided as a strict one, by its matches and the
+// declarations whose child it holds raw alone; and a skip wildcard holds
+// every child raw, with no match and no refused name where its Matcher
+// attributes every one. A match is a top-level declaration the Matcher
+// attributes to the wildcard, so the notQName row holds no case for s; a list
+// of xs:ID is a match, its decodeN a listRoot's; a match's decodeN is
+// reserved ahead of every staged function, so o's staged function for q,
+// whose candidate is decodeOQ, is decodeOQ2; and a match's decodeN is
+// rendered once however many entries reach it, so the rows whose string or
+// list declaration gets a root entry as well, ahead of o and behind it, or
+// which a second wrapper matches too, hold it once, the duplicate failing the
+// type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
 		decode  = "func DecodeO(data []byte) (O, error) {"
@@ -4716,6 +5016,8 @@ func TestEmitFastWildcard(t *testing.T) {
 		endI    = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
 		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
 	)
+	// heldDecl declares f, of xs:anyType itself, and a type DecodeF.
+	const heldDecl = `<xs:element name="f"/><xs:element name="decodeF" type="xs:IDREF"/>`
 	wrapper := func(name string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
 	}
@@ -4742,6 +5044,13 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictAny, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{rawed, skipped}, []string{"func decodeS("}},
 		{"lax alternative", choiceDecl("", laxAny, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && !(slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()})):"}, []string{leaf, skipped}, nil},
 		{"skip alternative", choiceDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, raw, skipped, "\t\t\tcase depth == 1 && particle == -1:"}, []string{leaf, rawed}, nil},
+		// The last three hold f's child raw, its own DecodeF, which calls
+		// rawContent too, withheld by a type of that name: dropping
+		// wildcardFunction's setting of held for a namedWildcard fails the first
+		// two's type check. The wrapper calls no rawContent.
+		{"strict alternative holding a name", heldDecl + choiceDecl("", strictAny, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{"func DecodeF(", leaf, skipped}, nil},
+		{"strict open content holding a name", heldDecl + `<xs:element name="o"><xs:complexType><xs:openContent>` + strictAny + `</xs:openContent><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, raw, rawed}, []string{"func DecodeF(", skipped}, nil},
+		{"strict wrapper holding a name", heldDecl + wrapper("o"), []string{decode, raw, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif !slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func DecodeF(", leaf, rawed, skipped}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)

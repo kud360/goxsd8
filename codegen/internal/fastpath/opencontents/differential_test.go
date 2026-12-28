@@ -91,6 +91,7 @@ var laxFreeRows = []contentRow{
 	{`<n>1</n><n> 2 </n>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 	{`<w>x</w><a>1</a>`, ""},
+	{`<zz/><nid>i</nid>`, ""},
 	{`<w><n>x</n></w>`, "cvc-type"},
 	{`<nn>1</nn>`, ""},
 	{`<nn/>`, "cvc-type"},
@@ -100,6 +101,7 @@ var laxFreeRows = []contentRow{
 var laxEndRows = []contentRow{
 	{`<a>1</a><zz>x</zz>`, ""},
 	{`<a>1</a><w k="v">t<w/>u</w>`, ""},
+	{`<zz/><nid>i</nid>`, ""},
 	{`<a>1</a><a>x</a>`, "cvc-type"},
 	{`<zz/><a>x</a>`, "cvc-type"},
 	{`<n>1</n>`, ""},
@@ -108,7 +110,7 @@ var laxEndRows = []contentRow{
 
 // laxHeld are laxFree's and laxEnd's contents codec.Decode decodes and their
 // entries leave undecided.
-var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz/><nid>i</nid>`, `<zz><n>1</n></zz>`, `<nn xsi:nil="true"/>`}
+var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz><n>1</n></zz>`, `<nn xsi:nil="true"/>`}
 
 // wRows are the contents of w, of xs:anyType itself, and wHeld those
 // codec.Decode decodes and DecodeW leaves undecided: a child naming w is held
@@ -124,6 +126,7 @@ var wHeld = []string{`<n>1</n>`, `<laxFree><zz/></laxFree>`}
 // strictFreeRows are strictFree's contents, a? among children of any name, strict.
 var strictFreeRows = []contentRow{
 	{`<a>1</a><n>1</n>`, ""},
+	{`<w>x</w>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 	{`<a>1</a><a>x</a>`, "cvc-type"},
 }
@@ -443,7 +446,7 @@ var entries = []entry{
 	entryOf("skipEnd", DecodeSkipEnd, skipEndRows, nil),
 	entryOf("laxFree", DecodeLaxFree, laxFreeRows, laxHeld),
 	entryOf("laxEnd", DecodeLaxEnd, laxEndRows, laxHeld),
-	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`, `<w>x</w>`}),
+	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`}),
 	entryOf("misfit", DecodeMisfit, misfitRows, []string{`<n>true</n><n>1</n>`}),
 	entryOf("shadowed", DecodeShadowed, shadowedRows, []string{`<w>1</w><w>2</w>`}),
 	entryOf("narrowed", DecodeNarrowed, narrowedRows, []string{`<a>1</a>`}),

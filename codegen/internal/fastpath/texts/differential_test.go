@@ -1098,13 +1098,14 @@ func TestReplaceWhiteSpace(t *testing.T) {
 // The testing.AllocsPerRun figures of DecodeAtMost on atMostDocument, of
 // DecodeRecord on recordDocument, of DecodeColonFree on colonFreeDocument, of
 // DecodeSpaced on spacedDocument, of DecodeLinked on linkedDocument, of
-// DecodeEntity on entityDocument and of AppendNotes on allocsNotes.
+// DecodeEntity on entityDocument and of AppendNotes on allocsNotes. Three of
+// DecodeLinked's are its idTable's: two of its map and one of its refs.
 const (
 	atMostAllocs    = 38
 	recordAllocs    = 102
 	colonFreeAllocs = 36
 	spacedAllocs    = 38
-	linkedAllocs    = 90
+	linkedAllocs    = 93
 	entityAllocs    = 57
 	appendAllocs    = 5
 )

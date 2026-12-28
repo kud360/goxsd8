@@ -1,18 +1,23 @@
-// Package xpath is the XPath 2.0 engine that package parser and package
-// validate call to compile and evaluate the {test} of a Type Alternative
+// Package xpath is the XPath 2.0 engine that packages parser, validate and
+// codegen call to compile, evaluate or read the {test} of a Type Alternative
 // (conditional type assignment, CTA) and of an assertion, and most callers
-// never import it: its entry points are exported because those two packages
-// call them across a package boundary, and a library caller reads their
-// answers off parser's and validate's results, save where package validate's
-// Contract section routes it to CompileCTATest. It offers no free-standing
-// Compile(expr) and no evaluation of an expression outside a schema
-// component. CompileCTATest, CTATestStaticError and CompileAssertionTest take
-// xsd components, an xsd.XPathExpression and an xsd.TypeResolver among them,
-// and FacetAssertions returns the value.AssertionEvaluator that does. Package
-// parser calls CTATestStaticError when it assembles a schema; package validate
-// calls the rest when it assesses an instance, and drives the compiled tests
-// and the Tally they return. The full grammar and function library are tier 3
-// below.
+// never import it: its entry points are exported because those three packages
+// call them across a package boundary, and a library caller reads their answers
+// off parser's and validate's results and codegen's files, save where package
+// validate's Contract section routes it to CompileCTATest. It offers no
+// free-standing Compile(expr) and no evaluation of an expression outside a
+// schema component. CompileCTATest, CTATestStaticError and CompileAssertionTest
+// take xsd components, an xsd.XPathExpression and an xsd.TypeResolver among
+// them, and FacetAssertions returns the value.AssertionEvaluator that does.
+// Package parser calls CTATestStaticError when it assembles a schema; package
+// validate calls CompileCTATest, CompileAssertionTest and FacetAssertions when
+// it assesses an instance, and drives the compiled tests and the Tally they
+// return; and package codegen calls StringFacetConditions,
+// IntegerFacetConditions and DateFacetConditions at generation time, each of
+// which reads an assertions facet's {test} as a conjunction of comparisons of
+// `$value` with constants, whose forms its doc states, for the Go code codegen
+// writes to decide where no XPath runs. The full grammar and function library
+// are tier 3 below.
 //
 // Identity-constraint {selector}/{fields} (§3.11.6.2/3) are compiled and
 // evaluated by icpath against the restricted selector/field path grammar those

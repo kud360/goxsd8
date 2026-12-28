@@ -223,7 +223,7 @@ var idsRows = []documentRow{
 var idrefsRows = []documentRow{
 	{` i="a"`, ``, "", nil},
 	{` i="b" r="b"`, ``, "", nil},
-	// Leaving a supplied xs:IDREF out of idrefTest decides these two.
+	// Leaving a supplied xs:IDREF unrecorded decides these two.
 	{``, ``, "cvc-id", nil},
 	{` i="b"`, ``, "cvc-id", nil},
 }
@@ -235,7 +235,7 @@ var entsRows = []documentRow{
 	// The default names no entity where e is present, which leaves it unread:
 	// fails under eager.
 	{` e="b"`, ``, "", []string{"b"}},
-	// Dropping entityTest from the supplied statements decides these two.
+	// Dropping identityTest from the supplied statements decides these two.
 	{``, ``, "cvc-complex-type", nil},
 	{``, ``, "cvc-complex-type", []string{"b"}},
 	{` e="b"`, ``, "cvc-attribute", []string{"a"}},

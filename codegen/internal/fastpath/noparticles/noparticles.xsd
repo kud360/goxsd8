@@ -1,0 +1,278 @@
+<?xml version="1.0"?>
+<!-- Each element declaration's type, or one it nests, has element-only or
+     mixed content whose particle's term is a sequence or an all of no
+     particle, or holds such a group beside a particle (Structures 3.8.4.3,
+     cvc-model-group's note). Such a content is a <group ref> to the empty
+     sequence ES or the empty all EA, or a sequence or an all whose one child
+     is a b of maxOccurs 0 (3.4.2.3.3 dcl.ctd.ctcc.common clause 2.2), that of
+     a mixed type of no model group (clause 3.1.1), or that of a type of no
+     model group but an {open content} (clause 6.2). ref to allDropped are
+     element-only roots; nest holds, repeated, a child of a type of dropped's
+     shape, and deep holds it a level below. The content particle of twice,
+     runs and mixedRuns, and of the types of nestRuns' children, repeats. bare
+     to mixedAll are mixed roots, the constraint of mixedDropped supplying no
+     Text; nestBare holds children of bare's shape in element-only content and
+     mixedNest in mixed content. nilDropped and nilBare are nillable, as are
+     nilNest's children. Each element from oFree on to skipOpen has an {open
+     content}, or children that do: lax and of ##other, of {mode} interleave
+     where its name or its type's ends in Free and suffix where it ends in End,
+     but for skipOpen's, skip and of every name. uniq's targets are mixed. Of
+     the elements behind it, onlyNested's sequence holds empty sequences alone,
+     and each other content, that of nestBesides' children among them, holds
+     one beside an element particle. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:v="urn:noparticles"
+           targetNamespace="urn:noparticles" elementFormDefault="qualified">
+  <xs:group name="ES"><xs:sequence/></xs:group>
+  <xs:group name="EA"><xs:all/></xs:group>
+  <xs:element name="ref">
+    <xs:complexType><xs:group ref="v:ES"/></xs:complexType>
+  </xs:element>
+  <xs:element name="dropped">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="allRef">
+    <xs:complexType><xs:group ref="v:EA"/></xs:complexType>
+  </xs:element>
+  <xs:element name="allDropped">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="inNest">
+    <xs:sequence>
+      <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="k" type="xs:int"/>
+  </xs:complexType>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="v:inNest" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="u">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="n" type="v:inNest" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="twice">
+    <xs:complexType><xs:group ref="v:ES" maxOccurs="2"/></xs:complexType>
+  </xs:element>
+  <xs:element name="runs">
+    <xs:complexType><xs:group ref="v:ES" maxOccurs="unbounded"/></xs:complexType>
+  </xs:element>
+  <xs:element name="mixedRuns">
+    <xs:complexType mixed="true"><xs:group ref="v:ES" maxOccurs="unbounded"/></xs:complexType>
+  </xs:element>
+  <xs:complexType name="inNestTwice">
+    <xs:group ref="v:ES" maxOccurs="2"/>
+  </xs:complexType>
+  <xs:complexType name="inNestRuns">
+    <xs:group ref="v:ES" maxOccurs="unbounded"/>
+  </xs:complexType>
+  <xs:element name="nestRuns">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="v:inNestRuns" maxOccurs="unbounded"/>
+        <xs:element name="t" type="v:inNestTwice" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="bare">
+    <xs:complexType mixed="true">
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mixedRef">
+    <xs:complexType mixed="true"><xs:group ref="v:ES"/></xs:complexType>
+  </xs:element>
+  <xs:element name="mixedDropped" default="ab">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mixedAll">
+    <xs:complexType mixed="true"><xs:group ref="v:EA"/></xs:complexType>
+  </xs:element>
+  <xs:complexType name="inBare" mixed="true">
+    <xs:attribute name="k" type="xs:int"/>
+  </xs:complexType>
+  <xs:element name="nestBare">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="v:inBare" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mixedNest">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="n" type="v:inBare" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilDropped" nillable="true">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilBare" nillable="true">
+    <xs:complexType mixed="true"/>
+  </xs:element>
+  <xs:element name="nilNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="v:inNest" nillable="true" maxOccurs="unbounded"/>
+        <xs:element name="m" type="v:inBare" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="inFree">
+    <xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+  </xs:complexType>
+  <xs:complexType name="inEnd">
+    <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+  </xs:complexType>
+  <xs:complexType name="inMixedFree" mixed="true">
+    <xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+  </xs:complexType>
+  <xs:complexType name="inMixedEnd" mixed="true">
+    <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+  </xs:complexType>
+  <xs:element name="oFree">
+    <xs:complexType>
+      <xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+      <xs:group ref="v:EA"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oMixedFree">
+    <xs:complexType mixed="true">
+      <xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oMixedEnd">
+    <xs:complexType mixed="true">
+      <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="f" type="v:inFree" minOccurs="0"/>
+        <xs:element name="e" type="v:inEnd" minOccurs="0"/>
+        <xs:element name="g" type="v:inMixedFree" minOccurs="0"/>
+        <xs:element name="h" type="v:inMixedEnd" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="skipOpen">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="uniq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="c">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="val" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="uniqU">
+      <xs:selector xpath=".//v:t/v:c"/>
+      <xs:field xpath="@val"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="besides">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence/>
+        <xs:element name="b" type="xs:int"/>
+        <xs:group ref="v:ES" minOccurs="0"/>
+        <xs:element name="c" type="xs:int" minOccurs="0"/>
+        <xs:sequence/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="onlyNested">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence/>
+        <xs:sequence><xs:sequence/></xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mixedBesides">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:sequence/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="allBesides">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="b" type="xs:int"/>
+        <xs:group ref="v:EA"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="inBesides">
+    <xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+      <xs:sequence/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nestBesides">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="v:inBesides" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="b" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="c" type="xs:int"/>
+          <xs:sequence/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
