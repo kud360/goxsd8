@@ -464,7 +464,7 @@ func TestEmitFastNone(t *testing.T) {
 		// dropping choiceOf's {particles} test, choice open content its {open
 		// content} test; and choice assertion under ignoring a bare choice's
 		// attributeUsesOf decline, and it and held choice assertion under dropping
-		// attributeUsesOf's {assertions} test.
+		// attributeUsesOf's TypeAssertionForm return.
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
 		{"choice mixed fixed", `<xs:element name="o" fixed="a"><xs:complexType mixed="true"><xs:choice minOccurs="0">` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
@@ -1205,12 +1205,13 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // hold, or of a fixed {value constraint} gets no AppendN, the empty string fixed over xs:string or
 // a special type by its chain's fixed stage, and one of a default of the empty string gets it.
 // Order.xsd's shape with a sequence of no particle beside its one, which "# Particles" splices,
-// gets AppendO. An all of order.xsd's one child gets a DecodeO and no AppendO, as does order.xsd's
-// shape with an {open content}, whose field AppendO would drop, and of mixed content, whose Text
-// and Tails it would. A nillable root, simple or of order.xsd's shape, whose DecodeN returns its
-// Nillable, and order.xsd's shape with a nillable child get their DecodeN and no AppendN, the first
-// where rootAppends, the second where appends, asks of f's nillable, and the third where appends
-// asks for a leafChild.
+// gets AppendO. Order.xsd's shape whose type has {assertions} gets a DecodeO and no AppendO, which
+// would test none of them, as codec.Append does. An all of order.xsd's one child gets a DecodeO and
+// no AppendO, as does order.xsd's shape with an {open content}, whose field AppendO would drop, and
+// of mixed content, whose Text and Tails it would. A nillable root, simple or of order.xsd's shape,
+// whose DecodeN returns its Nillable, and order.xsd's shape with a nillable child get their DecodeN
+// and no AppendN, the first where rootAppends, the second where appends, asks of f's nillable, and
+// the third where appends asks for a leafChild.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1238,6 +1239,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"string root", readmeLayout, `<xs:element name="s" type="xs:string"/>`, "S", strict.New(), false},
 		{"assertion int root", readmeLayout, restrictInt(`<xs:assertion test="$value mod 2 = 0"/>`), "I", strict.New(), false},
 		{"assertion string root", readmeLayout, restrict("xs:string", `<xs:assertion test="$value = 'a'"/>`), "I", strict.New(), false},
+		{"assertion on the type", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/>`), "O", strict.New(), false},
+		{"assertion on a pair of ints", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/><xs:assert test="@x le @y"/>`), "O", strict.New(), false},
 		{"assertion string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:assertion test="$value = 'a'"/></xs:restriction>`), attribute), "O", strict.New(), false},
 		{"assertion int attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:assertion test="$value mod 2 = 0"/></xs:restriction>`)), "O", strict.New(), false},
 		{"restricted string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"/>`), attribute), "O", strict.New(), true},
@@ -1784,7 +1787,10 @@ func TestFastSpecialBackends(t *testing.T) {
 // were it asked first, and lq's a list of xs:QName with a default; lk is under a unique over its repeated list child,
 // and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple content are a list
 // of xs:QName with a default {value constraint}; and lcf's child, lvf's simple content and lgf's d, in a choice's model
-// group alternative, are a list with a fixed one.
+// group alternative, are a list with a fixed one. as and each element from asu to asp has an {assertions}: the {test}
+// of asu calls fn:matches, of asw names an attribute its {attribute wildcard} alone admits, of asl one of a list type,
+// of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf compiles; and asp's
+// second of two is in no form read, its first in one.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1838,6 +1844,18 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
   <xs:element name="wmx"><xs:complexType mixed="true"><xs:sequence><xs:any processContents="skip" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="wox"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence minOccurs="0"><xs:any namespace="##other" processContents="skip"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="asu"><xs:complexType><xs:attribute name="x" type="xs:string"/><xs:assert test="matches(string(@x),'1')"/></xs:complexType></xs:element>
+  <xs:element name="asw"><xs:complexType><xs:anyAttribute/><xs:assert test="@x"/></xs:complexType></xs:element>
+  <xs:element name="asl"><xs:complexType><xs:attribute name="x" type="xs:NMTOKENS"/><xs:assert test="@x"/></xs:complexType></xs:element>
+  <xs:element name="asb"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:attribute name="x" type="xs:int"/></xs:complexType></xs:element></xs:sequence><xs:assert test="sum(n/@x) = 1"/></xs:complexType></xs:element>
+  <xs:element name="asx"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="m" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="data(n/m) instance of xs:int*"/></xs:complexType></xs:element>
+  <xs:element name="asd"><xs:complexType><xs:attribute name="x" type="xs:date"/><xs:assert test="@x lt current-date()"/></xs:complexType></xs:element>
+  <xs:element name="asc"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x eq count(./a)"/></xs:complexType></xs:element>
+  <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="a gt 1"/></xs:complexType></xs:element>
+  <xs:element name="asv"><xs:complexType><xs:simpleContent><xs:extension base="xs:integer"><xs:assert test="$value gt 5"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="asi"><xs:complexType><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>
+  <xs:element name="ass"><xs:complexType><xs:attribute name="x"/><xs:assert test="@x > 300"/></xs:complexType></xs:element>
+  <xs:element name="asp"><xs:complexType><xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/><xs:assert test="@x = 4 or @x = 5"/></xs:complexType></xs:element>
   <xs:attribute name="gfix" type="xs:int" fixed="1"/>
   <xs:element name="vqd"><xs:complexType><xs:attribute name="a" type="xs:QName" default="xs:int"/></xs:complexType></xs:element>
   <xs:element name="vqf"><xs:complexType><xs:attribute name="a" type="xs:QName" use="required" fixed="xs:int"/></xs:complexType></xs:element>
@@ -2172,9 +2190,21 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "scfw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "nsfw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.ConstraintFixedMixed},
-		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
+		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.TypeAssertionForm},
 		{Element: xsd.QName{Local: "wmx"}, Condition: fastdecline.WildcardMixed},
 		{Element: xsd.QName{Local: "wox"}, Condition: fastdecline.WildcardOpenContent},
+		{Element: xsd.QName{Local: "asu"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "asw"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "asl"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "asb"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "asx"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "asd"}, Condition: fastdecline.TypeAssertionCurrentDate},
+		{Element: xsd.QName{Local: "asc"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "ast"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asv"}, Condition: fastdecline.TypeAssertionValue},
+		{Element: xsd.QName{Local: "asi"}, Condition: fastdecline.TypeAssertionForm},
+		{Element: xsd.QName{Local: "ass"}, Condition: fastdecline.TypeAssertionForm},
+		{Element: xsd.QName{Local: "asp"}, Condition: fastdecline.TypeAssertionForm},
 		{Element: xsd.QName{Local: "vqd"}, Condition: fastdecline.UseConstraintScoped},
 		{Element: xsd.QName{Local: "vqf"}, Condition: fastdecline.UseConstraintScoped},
 		{Element: xsd.QName{Local: "vnd"}, Condition: fastdecline.UseConstraintScoped},

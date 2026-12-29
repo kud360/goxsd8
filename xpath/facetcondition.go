@@ -45,10 +45,7 @@ func StringFacetConditions(test xsd.XPathExpression, r xsd.TypeResolver, st *xsd
 // type that is or derives from xs:integer, on [StringFacetConditions]' terms,
 // its forms being `$value op n` and `$value mod m op n`.
 func IntegerFacetConditions(test xsd.XPathExpression, r xsd.TypeResolver, st *xsd.SimpleType) ([]IntegerCondition, FacetUnread) {
-	is := ctaSubject(func(atom *xsd.SimpleType) bool {
-		at, err := ctaTypes{resolver: r}.ancestor(atom, ctaBuiltin("integer"))
-		return err == nil && at != nil
-	})
+	is := ctaIntegerSubject(r)
 	return ctaFacetConditions(test, r, st, func(x ctaExpr, negated bool) (IntegerCondition, bool) {
 		return ctaIntegerCondition(x, negated, is.value)
 	})
@@ -98,7 +95,9 @@ func (c IntegerCondition) Modulus() (m *big.Int, ok bool) {
 	return new(big.Int).Set(c.modulus), true
 }
 
-// Comparator is op, with any fn:not over the comparison applied.
+// Comparator is op: with any fn:not over the comparison applied in a condition
+// an assertions facet's reader answers, and as the {test} writes it in one
+// [AttributeInteger.Of] does.
 func (c IntegerCondition) Comparator() Comparator { return c.op }
 
 // Operand is n, a new copy.
@@ -240,7 +239,16 @@ func ctaFacetConditions[C any](test xsd.XPathExpression, r xsd.TypeResolver, st 
 	if defect.kind != ctaNoDefect {
 		return nil, FacetUnevaluated
 	}
-	var conditions []C
+	conditions, read := ctaConditions(root, member)
+	if !read {
+		return nil, ctaUnread(root)
+	}
+	return conditions, 0
+}
+
+// ctaConditions reads root as the conjunction ctaFacetConditions states, ok
+// false where member reports false for one of its members.
+func ctaConditions[C any](root ctaExpr, member func(x ctaExpr, negated bool) (C, bool)) (conditions []C, ok bool) {
 	for _, x := range ctaConjuncts(root, nil) {
 		negated := false
 		for not, isNot := x.(ctaNot); isNot; not, isNot = x.(ctaNot) {
@@ -248,11 +256,11 @@ func ctaFacetConditions[C any](test xsd.XPathExpression, r xsd.TypeResolver, st 
 		}
 		c, read := member(x, negated)
 		if !read {
-			return nil, ctaUnread(root)
+			return nil, false
 		}
 		conditions = append(conditions, c)
 	}
-	return conditions, 0
+	return conditions, true
 }
 
 // ctaConjuncts appends to into the members of the conjunction x is, in written
@@ -327,6 +335,15 @@ func ctaReadsAbsentFocus(n ctaNode) bool {
 // ctaSubject reports whether a type is one whose values the conditions of an
 // exported function here are over.
 type ctaSubject func(atom *xsd.SimpleType) bool
+
+// ctaIntegerSubject is the ctaSubject of the types that are or derive from
+// xs:integer, their base chains resolved by r.
+func ctaIntegerSubject(r xsd.TypeResolver) ctaSubject {
+	return func(atom *xsd.SimpleType) bool {
+		at, err := ctaTypes{resolver: r}.ancestor(atom, ctaBuiltin("integer"))
+		return err == nil && at != nil
+	}
+}
 
 // value reports whether v is `$value`, one atomic value of a type is admits: a
 // type each function called on it here takes, so that no such call is mistyped.
