@@ -2109,8 +2109,7 @@ func (nillableChild) isTypedChild() {}
 // memberChild is the elementChild of a sumBranch: a leafChild, a unionChild, an
 // anyTypeChild, a nestedChild or a tabledChild, sealed by isMemberChild, so never
 // a sumChild, a group's members being its declarations themselves, nor a
-// nillableChild, whose declaration particleTerms declines on SumMemberNillable,
-// as it does a tabledChild's.
+// nillableChild, whose declaration particleTerms declines on SumMemberNillable.
 type memberChild interface {
 	soloChild
 	// gathered reports whether elementCases renders an end case for the

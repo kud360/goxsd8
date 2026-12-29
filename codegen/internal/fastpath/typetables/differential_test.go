@@ -65,7 +65,7 @@ const (
 // eRows are e's, T, or I where kind is i: at 788a86a4 e had no entry. The second
 // fails where the declared type decides, the fourth where an absent kind reads
 // as a match or stops the decode, the fifth where kind's value is collapsed
-// ahead of the {test}, and the last two where a selection stands beside an
+// ahead of the {test}, and the last three where a selection stands beside an
 // xsi:type, which overrides it (cvc-elt clause 4).
 var eRows = []docRow{
 	{`kind="i"`, one, "", false},
@@ -85,8 +85,8 @@ var eRows = []docRow{
 }
 
 // twoRows are two's: I where kind is i, then P where it is i or p. The first
-// fails where the last true alternative wins, the third where one disjunct is
-// read.
+// fails where the last true alternative wins, the third and the fourth where the
+// first disjunct alone is read.
 var twoRows = []docRow{
 	{`kind="i"`, zero, "", false},
 	{`kind="i"`, half, value, false},
@@ -146,9 +146,10 @@ var bothRows = []docRow{
 }
 
 // xiRows are xi's, whose {test} names xsi:noNamespaceSchemaLocation, which each
-// start test passes over: they fail where the {test} reads claimed uses alone.
-// The rows of the declarations of one governing type that is no complex type of
-// attribute uses follow, that attribute, or raw's kind, selecting xs:error.
+// start test passes over: the first two fail where the {test} reads claimed uses
+// alone. The rows of the declarations of one governing type that is no complex
+// type of attribute uses follow, that attribute, or raw's kind, selecting
+// xs:error.
 const xsiX, xsiY = `xsi:noNamespaceSchemaLocation="x"`, `xsi:noNamespaceSchemaLocation="y"`
 
 var xiRows = []docRow{
@@ -340,10 +341,10 @@ var defaultedRows = []docRow{
 }
 
 // nestsRows are nests', which hands kind to an e below each other shape of
-// content a nested type has: each charged one fails, decided, where the function
-// of that shape passes nothing on, gt's where it passes its own tag alone. Those
-// of ga, gb and gx, each of an all, hold e behind its sibling too, and the
-// second of ga's an e its {open content} holds raw, whatever its v.
+// content a nested type has: each charged for a v fails, decided, where the
+// function of that shape passes nothing on, gt's where it passes its own tag
+// alone. Those of ga, gb and gx, each of an all, hold e behind its sibling too,
+// and the second of ga's an e its {open content} holds raw, whatever its v.
 var nestsRows = []docRow{
 	{`kind="i"`, `<gc><e>` + one + `</e></gc><gf><e>` + one + `</e><w>1</w></gf><gs><e>` + one + `</e></gs><gm><head>` + one + `</head></gm><gh><e>` + one + `</e><w>1</w></gh><gh/>`, "", false},
 	{`kind="i"`, `<gc><e>` + half + `</e></gc>`, value, false},
@@ -435,16 +436,20 @@ var idsRows = []docRow{
 
 // The wildcard guard's rows. A child of a wildcard, or an element below one or
 // below an element of xs:anyType itself, that names a declaration with a {type
-// table}, or whose content does, is undecided whatever codec.Decode makes of it.
-// The first and the third of guardRows, e's and err's, fail where a wildcard's
-// match is read from such a declaration's own {type definition}, the third
-// decided, and box's and crate's first where one is from a type holding one's
-// element, crate's in an all; the valid ones pin that the child is undecided and
-// not refused, and plain's that the entry decides another.
+// table}, or whose content does, is undecided whatever codec.Decode makes of it,
+// the valid ones too. Of guardRows, day's and list's fail, decided, where
+// wildcardDecisionOf alone reads such a declaration's own {type definition}, a
+// simple type's match needing no more, and err's, of a complex type, where
+// complexMatchesOf reads err's too. No row fails for e, on which Generate then
+// errors, nor for box and crate, whose content holds an e, crate's in an all:
+// where complexMatchesOf keeps them the file does not compile. plain's and
+// untabled's pin that the entry decides another child.
 var guardRows = []docRow{
 	{``, `<e kind="i">` + half + `</e>`, value, false},
 	{``, `<e kind="i">` + one + `</e>`, "", true},
 	{``, `<err kind="x">` + one + `</err>`, noType, false},
+	{``, `<day ` + xsiX + `>2001-01-02</day>`, noType, false},
+	{``, `<list ` + xsiX + `>2001-01-02</list>`, noType, false},
 	{``, `<box><e kind="i">` + half + `</e></box>`, value, false},
 	{``, `<box><e kind="i">` + one + `</e></box>`, "", true},
 	{``, `<crate><w>1</w><e kind="i">` + half + `</e></crate>`, value, false},
@@ -457,7 +462,7 @@ var guardRows = []docRow{
 }
 
 // wildRows are wild's, one of whose types holds a strict wildcard: a child it
-// admits is decided by its own declaration, as strict's is.
+// admits is decided by its own declaration, or left undecided, as strict's is.
 var wildRows = []docRow{
 	{`kind="i"`, `<plain>1</plain>`, "", false},
 	{`kind="i"`, `<plain>x</plain>`, value, false},
@@ -469,9 +474,9 @@ var wildRows = []docRow{
 }
 
 // laxlyRows are the rows of laxly, whose lax wildcard holds an undeclared child
-// raw, and heldRows held's, whose c is of xs:anyType itself: each second one
-// fails, decided, where a raw hold follows raw's declaration, of the one
-// governing type xs:anyType itself.
+// raw, and heldRows held's, whose c is of xs:anyType itself: each second and
+// third one fails, decided, where a raw hold follows raw's declaration, of the
+// one governing type xs:anyType itself.
 var laxlyRows = []docRow{
 	{``, `<q xmlns="urn:q"/>`, "", false},
 	{``, `<raw kind="x"/>`, noType, false},

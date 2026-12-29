@@ -2531,21 +2531,22 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 }
 
 // TestFastDeclinesTypeTables pins the Conditions of an element declaration with
-// a {type table}. Each from una to frm has a {test} of the form its Condition
-// names, una one xpath.CompileCTATest declines and mix one it does behind one
-// xpath reads, a table of which declines whole. nl2 and nlx are nillable, of two
-// governing types and of one beside a slot of xs:error, which codec.Decode
-// decodes neither of, and nl1, of one each slot holds, declines on none, as all,
-// a root whose table selects a type of an all, does; non's slots hold xs:error
-// and the abstract A alone. The branch structs of shb's two types, t and T, have
-// a field of one name. Each from mem to fxd declines as one of its governing
-// types does as a particle's: mem as the type of an xsi:type alone, for the
-// abstract default, whose content codec.Decode binds no branch for; dep, a
-// particle at the third level, as a complex type there; and fxd as the {value
-// constraint} is no integer's. Each from rid to rsi is a root that may be of
-// xs:ID or xs:IDREF, or of simple content of it. uni carries a unique, as unc
-// does over its child and unl over the child of its own child's all, pic is a
-// particle that carries one, and smn a head whose member is nillable.
+// a {type table}. Each from una to frm but mix has a {test} of the form its
+// Condition names, una one xpath.CompileCTATest declines and mxu one xpath does
+// not read behind one it does, a table of which declines whole; mix, an or of
+// two it reads, declines on none. nl2 and nlx are nillable, of two governing
+// types and of one beside a slot of xs:error, which codec.Decode decodes
+// neither of, and nl1, of one each slot holds, declines on none, as all, a root
+// whose table selects a type of an all, does; non's slots hold xs:error and the
+// abstract A alone. The branch structs of shb's two types, t and T, have a
+// field of one name. Each from mem to fxd but all declines as one of its
+// governing types does as a particle's: mem as the type of an xsi:type alone,
+// for the abstract default, whose content codec.Decode binds no branch for;
+// dep, a particle at the third level, as a complex type there; and fxd as the
+// {value constraint} is no integer's. Each from rid to rsi is a root that may
+// be of xs:ID or xs:IDREF, or of simple content of it. uni carries a unique, as
+// unc does over its child and unl over the child of its own child's all, pic is
+// a particle that carries one, and smn a head whose member is nillable.
 func TestFastDeclinesTypeTables(t *testing.T) {
 	const x = ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" test="@xsi:noNamespaceSchemaLocation='x'"`
 	tabled := func(name, attrs, alternatives string) string {
