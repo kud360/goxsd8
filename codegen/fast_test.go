@@ -24,6 +24,7 @@ import (
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/value"
+	"github.com/kud360/goxsd8/xpath"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -2974,6 +2975,16 @@ func TestEmitFastAssertionHelpers(t *testing.T) {
 			assertLines(t, fastFileName, fast, tc.present, tc.absent)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// TestTypeConditionOfUnknownForm pins that a condition of no form codegen has a
+// case for is an error, so that Generate fails where xpath grows a form codegen
+// does not render: the zero AssertionCondition's form is nil, the one value
+// outside the sealed sum a package other than xpath can build.
+func TestTypeConditionOfUnknownForm(t *testing.T) {
+	if c, err := typeConditionOf(xpath.AssertionCondition{}); err == nil {
+		t.Errorf("typeConditionOf of a condition of no form = %+v, want an error", c)
 	}
 }
 
