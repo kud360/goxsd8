@@ -110,7 +110,7 @@ func TestDecodeAnonymousTwins(t *testing.T) {
 	}
 }
 
-// TestTableMatchedUnmatched pins governing.matched where the selected type is
+// TestTableMatchedUnmatched pins goshape.MatchedType where the selected type is
 // none of the table's governing types, which no instance Decode validated
 // reaches: xs:error at its slot, which goshape.GoverningTypes drops, and an
 // anonymous type at a slot no governing type holds, each false; and
@@ -140,8 +140,8 @@ func TestTableMatchedUnmatched(t *testing.T) {
 		t.Fatal("atTwoSchema's first alternative holds no anonymous type")
 	}
 	for _, td := range []xsd.TypeDefinition{xsError, anonymous} {
-		if i, matched := gs.matched(goshape.AlternativeSlot(1), td); matched {
-			t.Errorf("matched(alternative 1, %s) = %d, true; want false", td.Name(), i)
+		if i, matched := goshape.MatchedType(gs, goshape.AlternativeSlot(1), td); matched {
+			t.Errorf("MatchedType(alternative 1, %s) = %d, true; want false", td.Name(), i)
 		}
 	}
 	if i, matched, err := gs.slotIndex(schema, table, 0); matched || err != nil {

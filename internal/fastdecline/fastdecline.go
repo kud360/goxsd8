@@ -44,7 +44,6 @@ const (
 	RootValueID
 	RootValueIDREF
 	AbstractDeclaration
-	TypeTable
 	AbstractType
 	KeyrefElsewhere
 	UniqueRawContent
@@ -138,6 +137,7 @@ const (
 	ChoiceEmpty
 	ChoiceFlattenedGroup
 	ParticleDuplicateName
+	TypeTable
 	ParticleIdentityConstraints
 	SumMemberNillable
 	ChoiceSharedBranch
@@ -263,7 +263,6 @@ var labels = [...]string{
 	RootValueID:                  "fastFunction: simple content of role xs:ID",
 	RootValueIDREF:               "fastFunction: simple content of role xs:IDREF",
 	AbstractDeclaration:          "admissible: {abstract} true",
-	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
 	KeyrefElsewhere:              "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
 	UniqueRawContent:             "uniqueStageOf: content holding an element of xs:anyType itself",
@@ -357,6 +356,7 @@ var labels = [...]string{
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
+	TypeTable:                    "fastFunction and particleTerms: a {type table}",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",

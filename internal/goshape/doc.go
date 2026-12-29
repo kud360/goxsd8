@@ -18,6 +18,7 @@
 //	type DeclaredSlot struct{}
 //	func TableSlot(table xsd.TypeTable, index int) (slot Slot, ref xsd.TypeDefinitionOrRef, ok bool)
 //	func GoverningTypes(schema *xsd.Schema, decl xsd.ElementDeclaration) (types []GoverningType, errorSlot bool, err error)
+//	func MatchedType(types []GoverningType, slot Slot, td xsd.TypeDefinition) (index int, ok bool)
 //	func BasicMembers(r xsd.TypeResolver, st *xsd.SimpleType) ([]*xsd.SimpleType, error)
 //	func AnyTypeItself(td xsd.TypeDefinition) bool
 //	type Hold uint8
@@ -54,9 +55,9 @@
 // ("# Simple types", "# Complex types", "# Substitution groups",
 // "# Particles", "# Attributes", "# Element declarations"): those sections
 // own them, and this package is their one implementation. ExactlyOnce,
-// ModelGroupTerm and TableSlot are the reads those rules are made from,
-// exported for the packages that make the same reads around them: ExactlyOnce
-// and ModelGroupTerm for codegen and codec, and TableSlot for codec.
+// ModelGroupTerm, TableSlot and MatchedType are the reads those rules are made
+// from, exported for the packages that make the same reads around them, codegen
+// and codec.
 //
 // It imports xsd, xsderr and the standard library.
 package goshape

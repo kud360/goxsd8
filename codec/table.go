@@ -220,7 +220,7 @@ func (s tableSelector) selected(t *tableRoot, p *pipeline, start *xmltree.StartE
 // slotIndex returns the index in g of the type at position index of the {type
 // table} table, a position as validate.Validator.ConditionallySelectedIndex's
 // doc numbers them, mapped to its slot (goshape.TableSlot), resolved in schema
-// and matched to its branch (governing.matched), and matched true; matched
+// and matched to its branch (goshape.MatchedType), and matched true; matched
 // false where that type is none of g, xs:error's included. A position no slot
 // holds and a slot that does not resolve are a plain error naming no element,
 // which its caller, Decode's tableSelector.selected or Append's
@@ -235,7 +235,7 @@ func (g governing) slotIndex(schema *xsd.Schema, table xsd.TypeTable, index int)
 	if !resolved {
 		return 0, false, fmt.Errorf("the type its {type table} selects (key-cta-ta-select) at its %s does not resolve", slot.Name())
 	}
-	i, matched = g.matched(slot, td)
+	i, matched = goshape.MatchedType(g, slot, td)
 	return i, matched, nil
 }
 
@@ -248,7 +248,7 @@ type instanceSelector struct{}
 // bindings (xmltree.StartElement.LookupPrefix) by xmlqname.Resolve, looked up
 // among the schema's top-level type definitions, as validate's walk resolves
 // it (cvc-resolve-instance), and matched to its branch by name
-// (governing.matched). Decode validated the instance first, and no instance
+// (goshape.MatchedType). Decode validated the instance first, and no instance
 // of that {type definition} is valid without an xsi:type that overrides it
 // (cvc-type clause 2), each such type being a member (codegen/doc.go "An
 // element declaration's governing types"), so no xsi:type, one that does not
@@ -265,29 +265,11 @@ func (instanceSelector) selected(t *tableRoot, p *pipeline, start *xmltree.Start
 	if !ok || !resolved {
 		return 0, fmt.Errorf("codec: %s: element %s: its xsi:type %q names no type definition, but one overriding its {type definition} (key-overrides) is required", start.Loc(), name.Display(), a.Value())
 	}
-	i, matched := t.types.matched(goshape.DeclaredSlot{}, td)
+	i, matched := goshape.MatchedType(t.types, goshape.DeclaredSlot{}, td)
 	if !matched {
 		return 0, fmt.Errorf("codec: %s: element %s: its xsi:type %q names %s, none of its governing types, the types that override its {type definition} (key-overrides)", start.Loc(), name.Display(), a.Value(), td.Name().Display())
 	}
 	return i, nil
-}
-
-// matched returns the index in gs of td, the type selected for an element at
-// slot, as codegen's identity holds types one (goshape.GoverningTypes) and as
-// Decode's doc matches them: for a named td, the first type named as td is,
-// which holds a type a later slot holds too, and for an anonymous td, the type
-// whose Slot is slot (validate.Validator.ConditionallySelectedIndex's doc says
-// why), and false where td is none of gs, xs:error's included, which
-// GoverningTypes drops. No type is compared to td by value.
-func (gs governing) matched(slot goshape.Slot, td xsd.TypeDefinition) (int, bool) {
-	name := td.Name()
-	anonymous := name == (xsd.QName{})
-	for i, g := range gs {
-		if anonymous && g.Slot() == slot || !anonymous && g.Type().Name() == name {
-			return i, true
-		}
-	}
-	return 0, false
 }
 
 // handDown sets p.inherited to the [inherited attributes] of the children of

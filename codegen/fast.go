@@ -9849,10 +9849,15 @@ func stagedHeader(name, result string, ls leafStages) string {
 // loc is decl's Loc, rendered against e.base. {variety} is a closed sum, so
 // each switch on it is STYLE T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
-	td, c, err := e.admissible(decl)
+	g, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
 		return fastFunc{}, c, err
 	}
+	declared, isDeclared := g.(declaredGoverned)
+	if !isDeclared {
+		return fastFunc{}, fastdecline.TypeTable, nil
+	}
+	td := declared.td
 	name := e.elements[decl.Name()].name
 	var content entryContent
 	switch t := td.(type) {
@@ -9971,31 +9976,47 @@ func rootRole(c fastdecline.Condition, role identity, id, idref fastdecline.Cond
 	return 0
 }
 
-// admissible returns decl's resolved {type definition}, which
-// is then its one governing type, and the zero Condition, where decl meets
-// the conditions the package doc's "# The Emitter seam" sets
-// a declaration, the top-level one and each particle's of a complex
-// type alike, and the Condition of the first it fails for any other decl. It
-// tests no {value constraint}, whose stages (cvc-elt clause 5) each caller
-// gives its elements or refuses decl for.
-func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, fastdecline.Condition, error) {
+// governed is what governs an element of a declaration admissible admits: a
+// declaredGoverned or a tableGoverned, sealed by isGoverned, the sealed sum
+// STYLE T2 allows a schema-closed set. A declaration's own {type definition} is
+// read off a declaredGoverned alone, so that no caller of admissible takes it
+// for the type of an element a {type table} selects another one for
+// (key-selected-type).
+type governed interface{ isGoverned() }
+
+// declaredGoverned is a declaration with no {type table}: td, its resolved
+// {type definition}, its one governing type.
+type declaredGoverned struct{ td xsd.TypeDefinition }
+
+func (declaredGoverned) isGoverned() {}
+
+// tableGoverned is a declaration with a {type table}.
+type tableGoverned struct{}
+
+func (tableGoverned) isGoverned() {}
+
+// admissible returns what governs an element of decl and the zero Condition,
+// where decl meets the conditions the package doc's "# The Emitter seam" sets a
+// declaration, the top-level one and each particle's of a complex type alike,
+// and the Condition of the first it fails for any other decl. It tests no
+// {value constraint}, whose stages (cvc-elt clause 5) each caller gives its
+// elements or refuses decl for.
+func (e *emitter) admissible(decl xsd.ElementDeclaration) (governed, fastdecline.Condition, error) {
 	if decl.Abstract() {
 		return nil, fastdecline.AbstractDeclaration, nil
 	}
-	// The package doc's "# The Emitter seam" states why a {type table} and a
-	// complex type with {abstract} true decline (key-selected-type, cvc-type
-	// clause 2).
 	if _, hasTable := decl.TypeTable(); hasTable {
-		return nil, fastdecline.TypeTable, nil
+		return tableGoverned{}, 0, nil
 	}
 	td, ok := e.schema.ResolvedType(decl.TypeDefinition())
 	if !ok {
 		return nil, 0, fmt.Errorf("element %s at %s: its {type definition} does not resolve", decl.Name().Display(), decl.Loc())
 	}
 	if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
+		// No instance is valid against it (cvc-type clause 2).
 		return nil, fastdecline.AbstractType, nil
 	}
-	return td, 0, nil
+	return declaredGoverned{td}, 0, nil
 }
 
 // nillableDeclaration reports whether the walk holds an element of decl, whose
@@ -12101,24 +12122,24 @@ const (
 // decision, the zero Condition and a nil error reporting that it has neither.
 // attributed answers whether an element's expanded name is attributed to w. A
 // declaration is a match of a strict or a lax w where attributed reports its
-// expanded name, admissible admits it, it has no {value constraint}, as the
-// package doc requires of a match, and no {identity-constraint definitions},
-// whose stage uniqueStageOf emits for a document element alone, matchContentOf
-// admits its governing type, a simple type, under b, or e.complexMatches holds
-// it, of a complex one, and locallyAdmits reports that type for a child of its
-// name in an element of type t. A namedWildcard holds raw a child naming a
-// declaration both attributed and rawFollowed report whose governing type,
-// xs:anyType itself, locallyAdmits reports so: the child is strictly assessed
-// (cvc-assess-elt clause 1) against that declaration, its governing one
-// (key-governing-ed clause 3, or, of an {open content}, clause 4), or, of an
-// {open content}, against the ·locally declared type· it has, xs:anyType too
-// (clause 4.3). A raw child's refused names are listed from
-// e.schema.Elements(), each declaration's name where w is lax, but one
-// attributed reports that rawFollowed does too, and, where skip, each
-// attributed does not report, then each of w's DisallowedNames, then the name
-// of each of t's ContainedElementDeclarations attributed does not report, a
-// local declaration's, which no top-level list holds, among them, or, of a lax
-// w at particlePlace, locallyContradicted reports, and then, of a lax w at
+// expanded name, admissible gives a declaredGoverned, it has no {value
+// constraint}, as the package doc requires of a match, and no
+// {identity-constraint definitions}, whose stage uniqueStageOf emits for a
+// document element alone, matchContentOf admits its governing type, a simple
+// type, under b, or e.complexMatches holds it, of a complex one, and
+// locallyAdmits reports that type for a child of its name in an element of type
+// t. A namedWildcard holds raw a child naming a declaration both attributed and
+// rawFollowed report whose governing type, xs:anyType itself, locallyAdmits
+// reports so: the child is strictly assessed (cvc-assess-elt clause 1) against
+// that declaration, its governing one (key-governing-ed clause 3, or, of an
+// {open content}, clause 4), or, of an {open content}, against the ·locally
+// declared type· it has, xs:anyType too (clause 4.3). A raw child's refused
+// names are listed from e.schema.Elements(), each declaration's name where w is
+// lax, but one attributed reports that rawFollowed does too, and, where skip,
+// each attributed does not report, then each of w's DisallowedNames, then the
+// name of each of t's ContainedElementDeclarations attributed does not report,
+// a local declaration's, which no top-level list holds, among them, or, of a
+// lax w at particlePlace, locallyContradicted reports, and then, of a lax w at
 // openContentPlace, locallyDeclaredNames' names, whatever rawFollowed reports,
 // since the ·locally declared type· of a child of one governs it
 // (key-governing-ed clause 4.3), first occurrence kept; namespaceTestOf tests
@@ -12149,12 +12170,16 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		if !admits || process == xsd.ProcessSkip {
 			continue
 		}
-		td, c, err := e.admissible(d)
+		g, c, err := e.admissible(d)
 		if err != nil {
 			return nil, 0, err
 		}
+		declared, isDeclared := g.(declaredGoverned)
+		if c != 0 || !isDeclared {
+			continue
+		}
 		if followed {
-			admitted, err := e.locallyAdmits(t, d.Name(), td)
+			admitted, err := e.locallyAdmits(t, d.Name(), declared.td)
 			if err != nil {
 				return nil, 0, err
 			}
@@ -12163,14 +12188,14 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 			}
 		}
 		_, constrained := d.ValueConstraint()
-		if c != 0 || constrained || len(d.IdentityConstraints()) > 0 {
+		if constrained || len(d.IdentityConstraints()) > 0 {
 			continue
 		}
-		st, isSimple := td.(*xsd.SimpleType)
+		st, isSimple := declared.td.(*xsd.SimpleType)
 		if !isSimple && !slices.ContainsFunc(e.complexMatches, func(m matchedDecl) bool { return m.decl.Name() == d.Name() }) {
 			continue
 		}
-		admitted, err := e.locallyAdmits(t, d.Name(), td)
+		admitted, err := e.locallyAdmits(t, d.Name(), declared.td)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -12222,9 +12247,9 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 // complexMatchesOf returns, in the schema's declaration order (STYLE D2), each
 // top-level element declaration that a wildcard admitting its name decides a
 // child by as a complexMatch under b and e.withheld, before locallyAdmits is
-// asked: admissible admits it, it has no {value constraint}, as the package doc
-// requires of a match, and no {identity-constraint definitions}, whose stage
-// uniqueStageOf emits for a document element alone, its governing type is a
+// asked: admissible gives a declaredGoverned, it has no {value constraint}, as
+// the package doc requires of a match, and no {identity-constraint definitions},
+// whose stage uniqueStageOf emits for a document element alone, its type is a
 // complex type other than xs:anyType itself, and nestedChildOf admits that type
 // as an <element ref> particle's occurring once whose own particles are
 // elementChildOf's, a document element's. A content's wildcard may need another
@@ -12244,12 +12269,13 @@ func (e *emitter) complexMatchesOf(b value.Backend) ([]matchedDecl, error) {
 	defer func() { e.complexMatches = found }()
 	var left []matchedDecl
 	for _, d := range e.schema.Elements() {
-		td, c, err := e.admissible(d)
+		g, c, err := e.admissible(d)
 		if err != nil {
 			return nil, err
 		}
 		_, constrained := d.ValueConstraint()
-		t, isComplex := td.(xsd.ComplexType)
+		declared, _ := g.(declaredGoverned)
+		t, isComplex := declared.td.(xsd.ComplexType)
 		if c != 0 || !isComplex || goshape.AnyTypeItself(t) || constrained || len(d.IdentityConstraints()) > 0 {
 			continue
 		}
@@ -12477,16 +12503,18 @@ func (e *emitter) laxNamesOf() (laxNames, error) {
 // element of its name that a raw hold, of a laxWildcard's child, a
 // namedWildcard's or rawContent's element, holds as rawContent holds one no
 // declaration names, as the package doc's "# The Emitter seam" states:
-// admissible admits d, its one governing type is xs:anyType itself, and it has
-// no {value constraint} and no {identity-constraint definitions}. Its error is
-// admissible's.
+// admissible gives a declaredGoverned of xs:anyType itself, and d has no {value
+// constraint} and no {identity-constraint definitions}. A tableGoverned d never
+// does, whatever its types: a table can select xs:error, and a raw hold runs no
+// {test}. Its error is admissible's.
 func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
-	td, c, err := e.admissible(d)
+	g, c, err := e.admissible(d)
 	if err != nil || c != 0 {
 		return false, err
 	}
+	declared, isDeclared := g.(declaredGoverned)
 	_, constrained := d.ValueConstraint()
-	return goshape.AnyTypeItself(td) && !constrained && len(d.IdentityConstraints()) == 0, nil
+	return isDeclared && goshape.AnyTypeItself(declared.td) && !constrained && len(d.IdentityConstraints()) == 0, nil
 }
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
@@ -13864,14 +13892,18 @@ func (e *emitter) particleTerms(particles []xsd.Particle, first int, held func(x
 	// typed returns s with its governing type, where its declaration passes
 	// the two tests.
 	typed := func(s sequenceTerm) (sequenceTerm, fastdecline.Condition, error) {
-		td, c, err := e.admissible(s.decl)
+		g, c, err := e.admissible(s.decl)
 		if err != nil || c != 0 {
 			return sequenceTerm{}, c, err
+		}
+		declared, isDeclared := g.(declaredGoverned)
+		if !isDeclared {
+			return sequenceTerm{}, fastdecline.TypeTable, nil
 		}
 		if len(s.decl.IdentityConstraints()) > 0 {
 			return sequenceTerm{}, fastdecline.ParticleIdentityConstraints, nil
 		}
-		s.td = td
+		s.td = declared.td
 		return s, 0, nil
 	}
 	terms := make([]childTerm, 0, len(particles))
