@@ -5760,25 +5760,25 @@ func importName(path string) string {
 // nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or
 // of the first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged function decodeV
 // and its enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name, with patternV and membersVFixed, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's
-// or a unionUse's patternI, unless a function or variable of other source holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is
-// rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where a
-// wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other
-// than an entry DecodeN or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a
-// rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content
-// structs, where a wildcardContent's is, or the decode function of a wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an
-// anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard or calls holdMatch,
-// holdMatch where one decides a wildcard's complexMatch, leafContent where one holds a wildcardChild with a leafMatch, characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, isNilled,
-// calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type,
-// idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it,
-// which none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered
-// unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp,
-// duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item is a
-// date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal
-// where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an
-// xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function
-// of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's
-// whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function,
-// collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// or a unionUse's patternI, unless a function or variable of other source, or, for the decode function of a recursive nestedType, any at all, holds that name, in which case it appends the least integer from 2 that frees it. The helpers the
+// rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a
+// listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a
+// nestedFlattened, nodeReader where a rendered function other than an entry DecodeN or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk
+// claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted
+// with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with
+// raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds
+// a wildcardChild's skipWildcard or calls holdMatch, holdMatch where one decides a wildcard's complexMatch, leafContent where one holds a wildcardChild with a leafMatch, characterContent where one does or holds a nillableChild whose
+// content is a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the
+// DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered
+// chain of precisionDecimal stages converts by it, which none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered
+// list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an
+// enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage
+// that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where
+// such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an
+// assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is
+// collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is
+// rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and
+// isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -9940,16 +9940,16 @@ func stagedHeader(name, result string, ls leafStages) string {
 // one of soleWildcard's shape, a sequence of one wildcard particle, choiceOf as
 // one whose content is a choice, choiceGroup's shape, with flattenedReachOf,
 // where that is Flattened, its answer the flattenedContent's, and otherwise
-// choiceContentOf, over the same, its branches and heldChoice the
-// choiceContent's, and elementOnlyOf as any other, each declining, through
-// attributeUsesOf, one with a member of {assertions} it does not admit, and
-// wildcardContentOf one with an {attribute wildcard}; the nested types those
-// walked are closed (nestedTable.close), whatever they answer;
-// nillableWrapOf admits a nillable decl (nillableDeclaration), its nillable
-// the wrap it gives; and uniqueStageOf admits each unique, key and keyref of
-// decl over that content and wrap, its uniques the stages it gives them. Its
-// loc is decl's Loc, rendered against e.base. {variety} is a closed sum, so
-// each switch on it is STYLE T2's sealed-sum exception.
+// choiceContentOf, its branches and heldChoice the choiceContent's, and
+// elementOnlyOf as any other, each declining, through attributeUsesOf, one with
+// a member of {assertions} it does not admit, and wildcardContentOf one with an
+// {attribute wildcard}; the nested types those walked are closed
+// (nestedTable.close), whatever they answer; nillableWrapOf admits a nillable
+// decl (nillableDeclaration), its nillable the wrap it gives; and uniqueStageOf
+// admits each unique, key and keyref of decl over that content and wrap, its
+// uniques the stages it gives them. Its loc is decl's Loc, rendered against
+// e.base. {variety} is a closed sum, so each switch on it is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
@@ -13286,7 +13286,10 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 func (e *emitter) nestedTypeOf(own scope, t xsd.ComplexType, b value.Backend, typ emittedType) (*nestedType, fastdecline.Condition, error) {
 	table := e.admission.nested
 	if nested, stored := table.types[typ.name]; stored {
-		return nested, table.declined[nested], nil
+		if c := table.declined[nested]; c != 0 {
+			return nil, c, nil
+		}
+		return nested, 0, nil
 	}
 	nested := &nestedType{}
 	table.types[typ.name] = nested
@@ -14271,7 +14274,7 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []alternativeT
 // branchOf returns the choiceBranch of terms, the particles of one alternative of
 // a choice or of a sequence held by its occurrence, whose struct the walk named
 // name, in a type of mixed content where mixed holds, whose struct's scope is
-// parent, and the zero Condition: its children those particlesOf gives terms over
+// parent, and the zero Condition: its children those particlesOf gives terms,
 // each field the one declFields reads from that struct. Its Condition is
 // particlesOf's, and its error particlesOf's or declFields'.
 func branchOf(e *emitter, parent scope, name string, terms []contentTerm, mixed bool, b value.Backend) (choiceBranch, fastdecline.Condition, error) {
