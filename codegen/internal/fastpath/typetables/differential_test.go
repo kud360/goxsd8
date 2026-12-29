@@ -340,7 +340,8 @@ var defaultedRows = []docRow{
 
 // nestsRows are nests', which hands kind to an e below each other shape of
 // content a nested type has: each charged one fails, decided, where the function
-// of that shape passes nothing on, gt's where it passes its own tag alone.
+// of that shape passes nothing on, gt's where it passes its own tag alone. Those
+// of ga, gb and gx, each of an all, hold e behind its sibling too.
 var nestsRows = []docRow{
 	{`kind="i"`, `<gc><e>` + one + `</e></gc><gf><e>` + one + `</e><w>1</w></gf><gs><e>` + one + `</e></gs><gm><head>` + one + `</head></gm><gh><e>` + one + `</e><w>1</w></gh><gh/>`, "", false},
 	{`kind="i"`, `<gc><e>` + half + `</e></gc>`, value, false},
@@ -351,6 +352,18 @@ var nestsRows = []docRow{
 	{`kind="i"`, `<gt tag="t"><e>` + half + `</e></gt>`, value, false},
 	{`kind="i"`, `<gt tag="t"><e>` + one + `</e></gt><gt><e kind="z">` + half + `</e></gt>`, "", false},
 	{`kind="i"`, `<gh><e>` + half + `</e><w>1</w></gh>`, value, false},
+	{`kind="i"`, `<ga><w>1</w><e>` + one + `</e><e kind="z">` + half + `</e><q xmlns="urn:q"/></ga><gb><w>1</w><e>` + one + `</e></gb><gb/><gx>t<head>` + one + `</head>u<e>` + one + `</e>v</gx>`, "", false},
+	{`kind="i"`, `<ga><w>1</w><e>` + half + `</e></ga>`, value, false},
+	{`kind="i"`, `<ga><e>` + one + `</e><e>` + half + `</e></ga>`, value, false},
+	{`kind="i"`, `<ga><e z="1">` + one + `</e></ga>`, attr, false},
+	{`kind="i"`, `<ga><e/><e/><e/></ga>`, model, false},
+	{`kind="i"`, `<ga><w>1</w></ga>`, model, false},
+	{`kind="i"`, `<gb><w>1</w><e>` + half + `</e></gb>`, value, false},
+	{`kind="i"`, `<gb><e>` + one + `</e></gb>`, model, false},
+	{`kind="i"`, `<gx><head>` + half + `</head><e>` + one + `</e></gx>`, value, false},
+	{`kind="i"`, `<gx><head>` + one + `</head><e>` + half + `</e></gx>`, value, false},
+	{`kind="p"`, `<gx><member>` + zero + `</member><e>` + half + `</e></gx>`, value, false},
+	{``, `<ga><w>1</w><e>` + half + `</e></ga><gb><w>1</w><e>` + half + `</e></gb><gx><head>` + half + `</head><e>` + half + `</e></gx>`, "", false},
 	{``, `<gc><e>` + half + `</e></gc><gf><e>` + half + `</e></gf><gm><head>` + half + `</head></gm><gs/><gh><e>` + half + `</e><w>1</w></gh>`, "", false},
 }
 
@@ -371,6 +384,17 @@ var flatRows = []docRow{
 	{`kind="i"`, `<e kind="z">` + half + `</e>`, "", false},
 }
 
+// tallRows are tall's, of K, whose content is an all, or of xs:anyType itself,
+// which holds no e raw.
+var tallRows = []docRow{
+	{`kind="z"`, `<w>1</w><e>` + half + `</e>`, "", false},
+	{`kind="i"`, `<w>1</w><e>` + one + `</e>`, "", false},
+	{`kind="i"`, `<w>1</w><e>` + half + `</e>`, value, false},
+	{`kind="i"`, `<e>` + one + `</e>`, model, false},
+	{``, `t`, "", false},
+	{``, `<w>1</w><e>` + half + `</e>`, "", true},
+}
+
 // laxRows are lax's, whose {attribute wildcard} attributes s:kind to the
 // inheritable top-level declaration, and skipRows skip's, whose does not.
 var laxRows = []docRow{
@@ -383,7 +407,8 @@ var skipRows = []docRow{
 }
 
 // itRows are it's, the document element's own ID one of the document's, and
-// idsRows ids', x's content an xs:ID, bound by ids itself, where kind is i.
+// idsRows ids', x's content an xs:ID, bound by the element holding x, ids or
+// its ia, where kind is i.
 var itRows = []docRow{
 	{`id="a"`, ``, "", false},
 	{`id="a" kind="i"`, `<r>a</r>`, "", false},
@@ -398,6 +423,11 @@ var idsRows = []docRow{
 	{``, `<it id="a"/><it id="a"/>`, identID, false},
 	{``, `<it id="a"/><it id="b"><r>a</r></it>`, "", false},
 	{`kind="i"`, `<x>1</x>`, value, false},
+	{`kind="i"`, `<ia><it kind="z"><r>a</r></it><x>a</x><x>a</x></ia>`, "", false},
+	{`kind="i"`, `<x>a</x><ia><x>a</x></ia>`, identID, false},
+	{`kind="i"`, `<ia><x>a</x></ia><ia><x>a</x></ia>`, identID, false},
+	{``, `<ia><it id="a"/></ia><ia><it id="a"/></ia>`, identID, false},
+	{``, `<ia><it id="a"/></ia><ia><it id="b"><r>a</r></it></ia>`, "", false},
 }
 
 // The wildcard guard's rows. A child of a wildcard, or an element below one or
@@ -405,15 +435,17 @@ var idsRows = []docRow{
 // table}, or whose content does, is undecided whatever codec.Decode makes of it.
 // The first and the third of guardRows, e's and err's, fail where a wildcard's
 // match is read from such a declaration's own {type definition}, the third
-// decided, and the fourth where one is from a type holding one's element; the
-// valid ones pin that the child is undecided and not refused, and plain's that
-// the entry decides another.
+// decided, and box's and crate's first where one is from a type holding one's
+// element, crate's in an all; the valid ones pin that the child is undecided and
+// not refused, and plain's that the entry decides another.
 var guardRows = []docRow{
 	{``, `<e kind="i">` + half + `</e>`, value, false},
 	{``, `<e kind="i">` + one + `</e>`, "", true},
 	{``, `<err kind="x">` + one + `</err>`, noType, false},
 	{``, `<box><e kind="i">` + half + `</e></box>`, value, false},
 	{``, `<box><e kind="i">` + one + `</e></box>`, "", true},
+	{``, `<crate><w>1</w><e kind="i">` + half + `</e></crate>`, value, false},
+	{``, `<crate><w>1</w><e kind="i">` + one + `</e></crate>`, "", true},
 	{``, `<raw kind="x"/>`, noType, false},
 	{``, `<raw kind="y"/>`, "", true},
 	{``, `<plain>1</plain>`, "", false},
@@ -526,14 +558,16 @@ var branches = []codec.Option{
 	codec.WithBranches[LocalsX](LocalsXI{}, LocalsXT{}),
 	codec.WithBranches[LocalsY](LocalsYAlternative1{}, LocalsYDefault{}),
 	codec.WithBranches[DefaultedChoice](DefaultedChoiceE{}, DefaultedChoiceH{}),
-	codec.WithBranches[NestsChoice](NestsChoiceGc{}, NestsChoiceGf{}, NestsChoiceGs{}, NestsChoiceGm{}, NestsChoiceGt{}, NestsChoiceGh{}),
+	codec.WithBranches[NestsChoice](NestsChoiceGc{}, NestsChoiceGf{}, NestsChoiceGs{}, NestsChoiceGm{}, NestsChoiceGt{}, NestsChoiceGh{}, NestsChoiceGa{}, NestsChoiceGb{}, NestsChoiceGx{}),
 	codec.WithBranches[GC](GCE{}, GCW{}),
 	codec.WithBranches[GFChoice](GFChoiceE{}, GFChoiceW{}),
 	codec.WithBranches[GSChoice](GSChoiceE{}, GSChoiceW{}),
 	codec.WithBranches[FlatChoice](FlatChoiceE{}, FlatChoiceW{}),
+	codec.WithBranches[Tall](TallK{}, TallAnyType{}),
 	codec.WithBranches[Qe](QeI{}, QeT{}),
 	codec.WithBranches[It](ItIR{}, ItIT{}),
 	codec.WithBranches[IdsX](IdsXID{}, IdsXString{}),
+	codec.WithBranches[IAX](IAXID{}, IAXString{}),
 	codec.WithBranches[Wild](WildW{}, WildAnyType{}),
 }
 
@@ -547,7 +581,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []docRow)
 }
 
 // entries are the entries of typetables.xsd's declarations but plain, untabled,
-// box, qe, head and member, which its others reach, in its order.
+// box, crate, qe, head and member, which its others reach, in its order.
 var entries = []entry{
 	entryOf("e", DecodeE, eRows),
 	entryOf("two", DecodeTwo, twoRows),
@@ -579,6 +613,7 @@ var entries = []entry{
 	entryOf("defaulted", DecodeDefaulted, defaultedRows),
 	entryOf("nests", DecodeNests, nestsRows),
 	entryOf("flat", DecodeFlat, flatRows),
+	entryOf("tall", DecodeTall, tallRows),
 	entryOf("beside", DecodeBeside, besideRows),
 	entryOf("lax", DecodeLax, laxRows),
 	entryOf("skip", DecodeSkip, skipRows),

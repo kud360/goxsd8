@@ -2541,8 +2541,8 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 // particle at the third level, as a complex type there; and fxd as the {value
 // constraint} is no integer's. Each from rid to rsi is a root that may be of
 // xs:ID or xs:IDREF, or of simple content of it. uni carries a unique, as unc
-// does over its child, pic is a particle that carries one, and smn a head whose
-// member is nillable.
+// does over its child and unl over the child of its own child's all, pic is a
+// particle that carries one, and smn a head whose member is nillable.
 func TestFastDeclinesTypeTables(t *testing.T) {
 	const x = ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" test="@xsi:noNamespaceSchemaLocation='x'"`
 	tabled := func(name, attrs, alternatives string) string {
@@ -2585,6 +2585,7 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		tabled("rsi", `type="xs:anyType"`, `<xs:alternative test="@k='a'" type="SD"/>`)+
 		tabled("uni", `type="T"`, `<xs:alternative test="@k='a'" type="T2"/>`+fmt.Sprintf(unique, "u1"))+
 		`<xs:element name="unc"><xs:complexType><xs:sequence><xs:element ref="mix"/></xs:sequence></xs:complexType>`+fmt.Sprintf(unique, "u2")+`</xs:element>`+
+		`<xs:element name="unl"><xs:complexType><xs:sequence><xs:element name="c"><xs:complexType><xs:all><xs:element ref="mix"/></xs:all></xs:complexType></xs:element></xs:sequence></xs:complexType>`+fmt.Sprintf(unique, "u4")+`</xs:element>`+
 		holds("pic", `<xs:element name="c" type="T"><xs:alternative test="@k='a'" type="T2"/>`+fmt.Sprintf(unique, "u3")+`</xs:element>`)+
 		`<xs:element name="hd" type="T"/>`+tabled("hdm", kind+` substitutionGroup="hd"`, `<xs:alternative test="@k='a'" type="T"/>`)+
 		holds("smn", `<xs:element ref="hd"/>`)+
@@ -2619,6 +2620,7 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		{"rsi", fastdecline.RootValueID},
 		{"uni", fastdecline.UniqueTypeTable},
 		{"unc", fastdecline.UniqueTypeTable},
+		{"unl", fastdecline.UniqueTypeTable},
 		{"pic", fastdecline.ParticleIdentityConstraints},
 		{"smn", fastdecline.SumMemberNillable},
 	} {
@@ -4809,15 +4811,15 @@ func TestEmitFastNillableHolders(t *testing.T) {
 	}
 }
 
-// TestEmitFastAliasedTypeTable pins that what a type a {type table} selects holds
-// withholds the DecodeN filling it as a plain child's does, the package doc's
-// "# The Emitter seam" sentences on an imported type: b takes shared.xsd's declarations and
-// types from a, and holds no DecodeN of r and q, whose tables select xs:anyType beside U and
-// X, of n, a nillable one of the one governing type U, or of y, whose child is of r; nor,
-// below a table of its own, of ox, one of whose types is the imported X, holding an element of
+// TestEmitFastAliasedTypeTable pins that what a type a {type table} selects holds withholds the
+// DecodeN filling it as a plain child's does, the package doc's "# The Emitter seam" sentences on
+// an imported type: b takes shared.xsd's declarations and types from a, and holds no DecodeN of r
+// and q, whose tables select xs:anyType beside U and X, of n, a nillable one of the one governing
+// type U, of y, whose child is of r, or of z, whose child's type is of an all holding r; nor, below
+// a table of its own, of ox, one of whose types is the imported X, holding an element of
 // xs:anyType. It holds DecodeP of the imported p, of the two types U and V alone, filling the
-// branch structs a declares, and DecodeOwn of its own own, of xs:anyType beside U. Each
-// withheld row fails under the mutation of childHolders that drops its tabledChild arm.
+// branch structs a declares, and DecodeOwn of its own own, of xs:anyType beside U. Each withheld
+// row fails under the mutation of childHolders that drops its tabledChild arm.
 func TestEmitFastAliasedTypeTable(t *testing.T) {
 	const include = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
 	const v = `<xs:element name="v" type="xs:int"/>`
@@ -4831,12 +4833,13 @@ func TestEmitFastAliasedTypeTable(t *testing.T) {
 			of("r", "", "s:U") + of("q", "", "s:X") + of("n", `type="s:U" nillable="true"`, "s:U") + of("p", `type="s:U"`, "s:V")},
 		{location: "a.xsd", body: include},
 		{location: "b.xsd", body: include + of("ox", "", "s:X") + of("own", "", "s:U") +
-			`<xs:element name="y"><xs:complexType><xs:sequence><xs:element ref="s:r" xmlns:s="urn:s"/></xs:sequence></xs:complexType></xs:element>`},
+			`<xs:element name="y"><xs:complexType><xs:sequence><xs:element ref="s:r" xmlns:s="urn:s"/></xs:sequence></xs:complexType></xs:element>` +
+			`<xs:element name="z"><xs:complexType><xs:sequence><xs:element name="c"><xs:complexType><xs:all><xs:element ref="s:r" xmlns:s="urn:s"/></xs:all></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>`},
 	}, []string{"a.xsd", "b.xsd"})
 	assertLines(t, "a's fast file", fast[0], []string{"func DecodeR(data []byte) (R, error) {", "func DecodeN(data []byte) (Nillable[N, NAttributes], error) {"}, nil)
 	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type RAnyType = a.RAnyType", "type X = a.X", "type N = a.N", "type P = a.P"}, nil)
 	assertLines(t, "b's fast file", fast[1], []string{"func DecodeP(data []byte) (P, error) {", "func DecodeOwn(data []byte) (Own, error) {"},
-		[]string{"func DecodeR(", "func DecodeQ(", "func DecodeN(", "func DecodeOx(", "func DecodeY("})
+		[]string{"func DecodeR(", "func DecodeQ(", "func DecodeN(", "func DecodeOx(", "func DecodeY(", "func DecodeZ("})
 }
 
 // TestEmitFastMatchReserved pins that a match of a wildcard alternative reserves

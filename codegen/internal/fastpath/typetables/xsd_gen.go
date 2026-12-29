@@ -635,25 +635,25 @@ type DefaultedChoiceH struct {
 
 func (DefaultedChoiceH) isDefaultedChoice() {}
 
-// Nests is generated from element {urn:typetables}nests declared at typetables.xsd:199:3.
+// Nests is generated from element {urn:typetables}nests declared at typetables.xsd:207:3.
 type Nests struct {
 	Choice []NestsChoice
 	Kind   *string
 }
 
-// NestsChoice is generated from element {urn:typetables}nests declared at typetables.xsd:199:3.
+// NestsChoice is generated from element {urn:typetables}nests declared at typetables.xsd:207:3.
 type NestsChoice interface {
 	isNestsChoice()
 }
 
-// NestsChoiceGc is generated from element {urn:typetables}gc declared at typetables.xsd:202:9.
+// NestsChoiceGc is generated from element {urn:typetables}gc declared at typetables.xsd:210:9.
 type NestsChoiceGc struct {
 	Gc GC
 }
 
 func (NestsChoiceGc) isNestsChoice() {}
 
-// GC is generated from complex type {urn:typetables}GC declared at typetables.xsd:193:3.
+// GC is generated from complex type {urn:typetables}GC declared at typetables.xsd:195:3.
 type GC interface {
 	isGC()
 }
@@ -665,26 +665,26 @@ type GCE struct {
 
 func (GCE) isGC() {}
 
-// GCW is generated from element {urn:typetables}w declared at typetables.xsd:193:63.
+// GCW is generated from element {urn:typetables}w declared at typetables.xsd:195:63.
 type GCW struct {
 	W int32
 }
 
 func (GCW) isGC() {}
 
-// NestsChoiceGf is generated from element {urn:typetables}gf declared at typetables.xsd:202:44.
+// NestsChoiceGf is generated from element {urn:typetables}gf declared at typetables.xsd:210:44.
 type NestsChoiceGf struct {
 	Gf GF
 }
 
 func (NestsChoiceGf) isNestsChoice() {}
 
-// GF is generated from complex type {urn:typetables}GF declared at typetables.xsd:194:3.
+// GF is generated from complex type {urn:typetables}GF declared at typetables.xsd:196:3.
 type GF struct {
 	Choice []GFChoice
 }
 
-// GFChoice is generated from complex type {urn:typetables}GF declared at typetables.xsd:194:3.
+// GFChoice is generated from complex type {urn:typetables}GF declared at typetables.xsd:196:3.
 type GFChoice interface {
 	isGFChoice()
 }
@@ -696,26 +696,26 @@ type GFChoiceE struct {
 
 func (GFChoiceE) isGFChoice() {}
 
-// GFChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:194:91.
+// GFChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:196:91.
 type GFChoiceW struct {
 	W int32
 }
 
 func (GFChoiceW) isGFChoice() {}
 
-// NestsChoiceGs is generated from element {urn:typetables}gs declared at typetables.xsd:202:79.
+// NestsChoiceGs is generated from element {urn:typetables}gs declared at typetables.xsd:210:79.
 type NestsChoiceGs struct {
 	Gs GS
 }
 
 func (NestsChoiceGs) isNestsChoice() {}
 
-// GS is generated from complex type {urn:typetables}GS declared at typetables.xsd:197:3.
+// GS is generated from complex type {urn:typetables}GS declared at typetables.xsd:199:3.
 type GS struct {
 	Choice GSChoice
 }
 
-// GSChoice is generated from complex type {urn:typetables}GS declared at typetables.xsd:197:3.
+// GSChoice is generated from complex type {urn:typetables}GS declared at typetables.xsd:199:3.
 type GSChoice interface {
 	isGSChoice()
 }
@@ -727,63 +727,109 @@ type GSChoiceE struct {
 
 func (GSChoiceE) isGSChoice() {}
 
-// GSChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:197:90.
+// GSChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:199:90.
 type GSChoiceW struct {
 	W int32
 }
 
 func (GSChoiceW) isGSChoice() {}
 
-// NestsChoiceGm is generated from element {urn:typetables}gm declared at typetables.xsd:202:114.
+// NestsChoiceGm is generated from element {urn:typetables}gm declared at typetables.xsd:210:114.
 type NestsChoiceGm struct {
 	Gm GM
 }
 
 func (NestsChoiceGm) isNestsChoice() {}
 
-// GM is generated from complex type {urn:typetables}GM declared at typetables.xsd:196:3.
+// GM is generated from complex type {urn:typetables}GM declared at typetables.xsd:198:3.
 type GM struct {
 	Head HeadSubstitutionGroup
 }
 
-// NestsChoiceGt is generated from element {urn:typetables}gt declared at typetables.xsd:202:149.
+// NestsChoiceGt is generated from element {urn:typetables}gt declared at typetables.xsd:210:149.
 type NestsChoiceGt struct {
 	Gt GT
 }
 
 func (NestsChoiceGt) isNestsChoice() {}
 
-// GT is generated from complex type {urn:typetables}GT declared at typetables.xsd:195:3.
+// GT is generated from complex type {urn:typetables}GT declared at typetables.xsd:197:3.
 type GT struct {
 	E   E
 	Tag *string
 }
 
-// NestsChoiceGh is generated from element {urn:typetables}gh declared at typetables.xsd:202:184.
+// NestsChoiceGh is generated from element {urn:typetables}gh declared at typetables.xsd:210:184.
 type NestsChoiceGh struct {
 	Gh GH
 }
 
 func (NestsChoiceGh) isNestsChoice() {}
 
-// GH is generated from complex type {urn:typetables}GH declared at typetables.xsd:198:3.
+// GH is generated from complex type {urn:typetables}GH declared at typetables.xsd:200:3.
 type GH struct {
 	Sequence *GHSequence
 }
 
-// GHSequence is generated from complex type {urn:typetables}GH declared at typetables.xsd:198:3.
+// GHSequence is generated from complex type {urn:typetables}GH declared at typetables.xsd:200:3.
 type GHSequence struct {
 	E E
 	W int32
 }
 
-// Flat is generated from element {urn:typetables}flat declared at typetables.xsd:207:3.
+// NestsChoiceGa is generated from element {urn:typetables}ga declared at typetables.xsd:211:9.
+type NestsChoiceGa struct {
+	Ga GA
+}
+
+func (NestsChoiceGa) isNestsChoice() {}
+
+// GA is generated from complex type {urn:typetables}GA declared at typetables.xsd:201:3.
+type GA struct {
+	E           []E
+	W           *int32
+	OpenContent []AnyElement
+}
+
+// NestsChoiceGb is generated from element {urn:typetables}gb declared at typetables.xsd:211:44.
+type NestsChoiceGb struct {
+	Gb GB
+}
+
+func (NestsChoiceGb) isNestsChoice() {}
+
+// GB is generated from complex type {urn:typetables}GB declared at typetables.xsd:205:3.
+type GB struct {
+	All *GBAll
+}
+
+// GBAll is generated from complex type {urn:typetables}GB declared at typetables.xsd:205:3.
+type GBAll struct {
+	E E
+	W int32
+}
+
+// NestsChoiceGx is generated from element {urn:typetables}gx declared at typetables.xsd:211:79.
+type NestsChoiceGx struct {
+	Gx GX
+}
+
+func (NestsChoiceGx) isNestsChoice() {}
+
+// GX is generated from complex type {urn:typetables}GX declared at typetables.xsd:206:3.
+type GX struct {
+	Text string
+	E    MixedChild[E]
+	Head *MixedChild[HeadSubstitutionGroup]
+}
+
+// Flat is generated from element {urn:typetables}flat declared at typetables.xsd:216:3.
 type Flat struct {
 	Choice []FlatChoice
 	Kind   *string
 }
 
-// FlatChoice is generated from element {urn:typetables}flat declared at typetables.xsd:207:3.
+// FlatChoice is generated from element {urn:typetables}flat declared at typetables.xsd:216:3.
 type FlatChoice interface {
 	isFlatChoice()
 }
@@ -795,159 +841,216 @@ type FlatChoiceE struct {
 
 func (FlatChoiceE) isFlatChoice() {}
 
-// FlatChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:209:69.
+// FlatChoiceW is generated from element {urn:typetables}w declared at typetables.xsd:218:69.
 type FlatChoiceW struct {
 	W int32
 }
 
 func (FlatChoiceW) isFlatChoice() {}
 
-// Qe is generated from the {type table} of element {urn:typetables}qe declared at typetables.xsd:215:3.
+// Tall is generated from the {type table} of element {urn:typetables}tall declared at typetables.xsd:224:3.
+type Tall interface {
+	isTall()
+}
+
+// TallK is generated from {type table} alternative 1 of element {urn:typetables}tall declared at typetables.xsd:224:3.
+type TallK struct {
+	K K
+}
+
+func (TallK) isTall() {}
+
+// K is generated from complex type {urn:typetables}K declared at typetables.xsd:223:3.
+type K struct {
+	E    E
+	W    int32
+	Kind *string
+}
+
+// TallAnyType is generated from {default type definition} of element {urn:typetables}tall declared at typetables.xsd:224:3.
+type TallAnyType struct {
+	AnyType AnyType
+}
+
+func (TallAnyType) isTall() {}
+
+// Qe is generated from the {type table} of element {urn:typetables}qe declared at typetables.xsd:227:3.
 type Qe interface {
 	isQe()
 }
 
-// QeI is generated from {type table} alternative 1 of element {urn:typetables}qe declared at typetables.xsd:215:3.
+// QeI is generated from {type table} alternative 1 of element {urn:typetables}qe declared at typetables.xsd:227:3.
 type QeI struct {
 	I I
 }
 
 func (QeI) isQe() {}
 
-// QeT is generated from {default type definition} of element {urn:typetables}qe declared at typetables.xsd:215:3.
+// QeT is generated from {default type definition} of element {urn:typetables}qe declared at typetables.xsd:227:3.
 type QeT struct {
 	T T
 }
 
 func (QeT) isQe() {}
 
-// Lax is generated from element {urn:typetables}lax declared at typetables.xsd:216:3.
+// Lax is generated from element {urn:typetables}lax declared at typetables.xsd:228:3.
 type Lax struct {
 	Qe           Qe
 	AnyAttribute []AnyAttribute
 }
 
-// Skip is generated from element {urn:typetables}skip declared at typetables.xsd:217:3.
+// Skip is generated from element {urn:typetables}skip declared at typetables.xsd:229:3.
 type Skip struct {
 	Qe           Qe
 	AnyAttribute []AnyAttribute
 }
 
-// Beside is generated from element {urn:typetables}beside declared at typetables.xsd:221:3.
+// Beside is generated from element {urn:typetables}beside declared at typetables.xsd:233:3.
 type Beside struct {
 	E   E
 	Any []AnyElement
 }
 
-// It is generated from the {type table} of element {urn:typetables}it declared at typetables.xsd:233:3.
+// It is generated from the {type table} of element {urn:typetables}it declared at typetables.xsd:246:3.
 type It interface {
 	isIt()
 }
 
-// ItIR is generated from {type table} alternative 1 of element {urn:typetables}it declared at typetables.xsd:233:3.
+// ItIR is generated from {type table} alternative 1 of element {urn:typetables}it declared at typetables.xsd:246:3.
 type ItIR struct {
 	IR IR
 }
 
 func (ItIR) isIt() {}
 
-// IR is generated from complex type {urn:typetables}IR declared at typetables.xsd:232:3.
+// IR is generated from complex type {urn:typetables}IR declared at typetables.xsd:245:3.
 type IR struct {
 	R    string
 	Kind *string
 	Id   *string
 }
 
-// ItIT is generated from {default type definition} of element {urn:typetables}it declared at typetables.xsd:233:3.
+// ItIT is generated from {default type definition} of element {urn:typetables}it declared at typetables.xsd:246:3.
 type ItIT struct {
 	IT IT
 }
 
 func (ItIT) isIt() {}
 
-// IT is generated from complex type {urn:typetables}IT declared at typetables.xsd:228:3.
+// IT is generated from complex type {urn:typetables}IT declared at typetables.xsd:241:3.
 type IT struct {
 	R    *string
 	Kind *string
 	Id   *string
 }
 
-// Ids is generated from element {urn:typetables}ids declared at typetables.xsd:234:3.
+// Ids is generated from element {urn:typetables}ids declared at typetables.xsd:253:3.
 type Ids struct {
 	X    []IdsX
 	It   []It
+	Ia   []IA
 	Kind *string
 }
 
-// IdsX is generated from the {type table} of element {urn:typetables}x declared at typetables.xsd:237:9.
+// IdsX is generated from the {type table} of element {urn:typetables}x declared at typetables.xsd:256:9.
 type IdsX interface {
 	isIdsX()
 }
 
-// IdsXID is generated from {type table} alternative 1 of element {urn:typetables}x declared at typetables.xsd:237:9.
+// IdsXID is generated from {type table} alternative 1 of element {urn:typetables}x declared at typetables.xsd:256:9.
 type IdsXID struct {
 	ID string
 }
 
 func (IdsXID) isIdsX() {}
 
-// IdsXString is generated from {default type definition} of element {urn:typetables}x declared at typetables.xsd:237:9.
+// IdsXString is generated from {default type definition} of element {urn:typetables}x declared at typetables.xsd:256:9.
 type IdsXString struct {
 	String string
 }
 
 func (IdsXString) isIdsX() {}
 
-// Box is generated from element {urn:typetables}box declared at typetables.xsd:246:3.
+// IA is generated from complex type {urn:typetables}IA declared at typetables.xsd:247:3.
+type IA struct {
+	X  []IAX
+	It It
+}
+
+// IAX is generated from the {type table} of element {urn:typetables}x declared at typetables.xsd:249:7.
+type IAX interface {
+	isIAX()
+}
+
+// IAXID is generated from {type table} alternative 1 of element {urn:typetables}x declared at typetables.xsd:249:7.
+type IAXID struct {
+	ID string
+}
+
+func (IAXID) isIAX() {}
+
+// IAXString is generated from {default type definition} of element {urn:typetables}x declared at typetables.xsd:249:7.
+type IAXString struct {
+	String string
+}
+
+func (IAXString) isIAX() {}
+
+// Box is generated from element {urn:typetables}box declared at typetables.xsd:267:3.
 type Box struct {
 	E E
 }
 
-// Plain is generated from element {urn:typetables}plain declared at typetables.xsd:247:3.
+// Crate is generated from element {urn:typetables}crate declared at typetables.xsd:268:3.
+type Crate struct {
+	All *GBAll
+}
+
+// Plain is generated from element {urn:typetables}plain declared at typetables.xsd:269:3.
 type Plain int32
 
-// Untabled is generated from element {urn:typetables}untabled declared at typetables.xsd:248:3.
+// Untabled is generated from element {urn:typetables}untabled declared at typetables.xsd:270:3.
 type Untabled struct {
 	V    big.Rat
 	Kind *string
 }
 
-// Wild is generated from the {type table} of element {urn:typetables}wild declared at typetables.xsd:250:3.
+// Wild is generated from the {type table} of element {urn:typetables}wild declared at typetables.xsd:272:3.
 type Wild interface {
 	isWild()
 }
 
-// WildW is generated from {type table} alternative 1 of element {urn:typetables}wild declared at typetables.xsd:250:3.
+// WildW is generated from {type table} alternative 1 of element {urn:typetables}wild declared at typetables.xsd:272:3.
 type WildW struct {
 	W W
 }
 
 func (WildW) isWild() {}
 
-// W is generated from complex type {urn:typetables}W declared at typetables.xsd:249:3.
+// W is generated from complex type {urn:typetables}W declared at typetables.xsd:271:3.
 type W struct {
 	Any  AnyElement
 	Kind *string
 }
 
-// WildAnyType is generated from {default type definition} of element {urn:typetables}wild declared at typetables.xsd:250:3.
+// WildAnyType is generated from {default type definition} of element {urn:typetables}wild declared at typetables.xsd:272:3.
 type WildAnyType struct {
 	AnyType AnyType
 }
 
 func (WildAnyType) isWild() {}
 
-// Strict is generated from element {urn:typetables}strict declared at typetables.xsd:251:3.
+// Strict is generated from element {urn:typetables}strict declared at typetables.xsd:273:3.
 type Strict struct {
 	Any AnyElement
 }
 
-// Laxly is generated from element {urn:typetables}laxly declared at typetables.xsd:252:3.
+// Laxly is generated from element {urn:typetables}laxly declared at typetables.xsd:274:3.
 type Laxly struct {
 	Any AnyElement
 }
 
-// Held is generated from element {urn:typetables}held declared at typetables.xsd:253:3.
+// Held is generated from element {urn:typetables}held declared at typetables.xsd:275:3.
 type Held struct {
 	C AnyType
 }
