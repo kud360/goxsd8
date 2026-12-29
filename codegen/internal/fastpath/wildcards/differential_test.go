@@ -201,9 +201,9 @@ var laxRows = []documentRow{
 	// A complex-typed match, out, the child's governing declaration
 	// (key-governing-ed clause 3): matchOut decides no text.
 	{`<lax><out>bad</out></lax>`, "cvc-complex-type"},
-	// A match's name failing admitted, so its case does not take it:
-	// dropping the matches' names from the raw case's refused list decides
-	// it.
+	// A match's child carrying an attribute no simple type admits: the raw
+	// case standing ahead of the matches', whose names it does not refuse,
+	// decides it, the row before it and the next.
 	{`<lax><before k="1">x</before></lax>`, "cvc-type"},
 	{`<lax><nums>x</nums></lax>`, "cvc-type"},
 	{`<lax><ref>a</ref></lax>`, "cvc-id"},

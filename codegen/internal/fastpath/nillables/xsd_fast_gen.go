@@ -941,9 +941,8 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -972,183 +971,9 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 					w = Nilled[Wrap, struct{}]{Attributes: v}
 					continue
 				}
-			case depth == 1 && match == -1 && admitted(n, "urn:nillables", "nillable"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "nilled":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchNilled2)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "content":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchContent2)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:nillables", "listed"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "everything":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchEverything)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "empty":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchEmpty)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "held":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchHeld)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "pick":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchPick)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "fields":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchFields)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "alternative":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchAlternative)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "slot":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchSlot)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "shared":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchShared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "deep":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchDeep)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "amount":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchAmount)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "text":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchText)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "term":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchTerm)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "values":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchValues)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "runs":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchRuns)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "bursts":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchBursts)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "stream":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchStream)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "heap":
-				match = 21
-				s, ok := holdMatch(r, n, self, matchHeap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "flats":
-				match = 22
-				s, ok := holdMatch(r, n, self, matchFlats)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "sum":
-				match = 23
-				s, ok := holdMatch(r, n, self, matchSum)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1164,7 +989,7 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 						return zero, errUndecided
 					}
 				}
-				match = 24
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1185,16 +1010,6 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeNillable(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeListed(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 24:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -4765,6 +4580,91 @@ func decodeEmptyId(lexical []byte) (string, error) {
 	return string(v), err
 }
 
+// decodeWrapAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWrapAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:nillables", "nillable"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNillable(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:nillables", "nilled"}:
+		return holdMatch(r, n, parent, matchNilled2)
+	case [2]string{"urn:nillables", "content"}:
+		return holdMatch(r, n, parent, matchContent2)
+	case [2]string{"urn:nillables", "listed"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeListed(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:nillables", "everything"}:
+		return holdMatch(r, n, parent, matchEverything)
+	case [2]string{"urn:nillables", "empty"}:
+		return holdMatch(r, n, parent, matchEmpty)
+	case [2]string{"urn:nillables", "held"}:
+		return holdMatch(r, n, parent, matchHeld)
+	case [2]string{"urn:nillables", "pick"}:
+		return holdMatch(r, n, parent, matchPick)
+	case [2]string{"urn:nillables", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	case [2]string{"urn:nillables", "fields"}:
+		return holdMatch(r, n, parent, matchFields)
+	case [2]string{"urn:nillables", "alternative"}:
+		return holdMatch(r, n, parent, matchAlternative)
+	case [2]string{"urn:nillables", "slot"}:
+		return holdMatch(r, n, parent, matchSlot)
+	case [2]string{"urn:nillables", "shared"}:
+		return holdMatch(r, n, parent, matchShared)
+	case [2]string{"urn:nillables", "deep"}:
+		return holdMatch(r, n, parent, matchDeep)
+	case [2]string{"urn:nillables", "amount"}:
+		return holdMatch(r, n, parent, matchAmount)
+	case [2]string{"urn:nillables", "text"}:
+		return holdMatch(r, n, parent, matchText)
+	case [2]string{"urn:nillables", "term"}:
+		return holdMatch(r, n, parent, matchTerm)
+	case [2]string{"urn:nillables", "values"}:
+		return holdMatch(r, n, parent, matchValues)
+	case [2]string{"urn:nillables", "runs"}:
+		return holdMatch(r, n, parent, matchRuns)
+	case [2]string{"urn:nillables", "bursts"}:
+		return holdMatch(r, n, parent, matchBursts)
+	case [2]string{"urn:nillables", "stream"}:
+		return holdMatch(r, n, parent, matchStream)
+	case [2]string{"urn:nillables", "heap"}:
+		return holdMatch(r, n, parent, matchHeap)
+	case [2]string{"urn:nillables", "flats"}:
+		return holdMatch(r, n, parent, matchFlats)
+	case [2]string{"urn:nillables", "sum"}:
+		return holdMatch(r, n, parent, matchSum)
+	}
+	return zero, false
+}
+
+// admitsWrapAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWrapAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "runs"}, {"urn:nillables", "bursts"}, {"urn:nillables", "stream"}, {"urn:nillables", "heap"}, {"urn:nillables", "flats"}, {"urn:nillables", "sum"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeFieldsOptNillable decodes, from the start tag n the reader r has just
 // read through its end tag, a child of a nillable element declaration, nilled
 // or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -5744,6 +5644,13 @@ func decodeWildAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsWildAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWildAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "runs"}, {"urn:nillables", "bursts"}, {"urn:nillables", "stream"}, {"urn:nillables", "heap"}, {"urn:nillables", "flats"}, {"urn:nillables", "sum"}, {"urn:nillables", "head"}, {"urn:nillables", "member"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeWild decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Wild nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -5771,7 +5678,7 @@ func decodeWild(r nodeReader, n *xmltree.StartElement, parent idElement) (Wild, 
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "w"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "runs"}, {"urn:nillables", "bursts"}, {"urn:nillables", "stream"}, {"urn:nillables", "heap"}, {"urn:nillables", "flats"}, {"urn:nillables", "sum"}, {"urn:nillables", "head"}, {"urn:nillables", "member"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 1
 				s, ok := decodeWildAny(r, n, self)
 				if !ok {
@@ -7377,7 +7284,7 @@ func decodeWrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrap, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "runs"}, {"urn:nillables", "bursts"}, {"urn:nillables", "stream"}, {"urn:nillables", "heap"}, {"urn:nillables", "flats"}, {"urn:nillables", "sum"}, {"urn:nillables", "head"}, {"urn:nillables", "member"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 0
 				s, ok := decodeWildAny(r, n, self)
 				if !ok {

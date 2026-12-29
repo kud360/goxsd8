@@ -41,207 +41,6 @@ func decodeBefore(lexical []byte) (Before, error) {
 	return Before(v), err
 }
 
-// DecodeOut is generated from element out declared at wildcards.xsd:31:3.
-// It decodes a document whose document element that declaration governs,
-// as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam". A non-nil error is no verdict: package
-// github.com/kud360/goxsd8/codec's Decode gives one.
-func DecodeOut(data []byte) (Out, error) {
-	var zero, v Out
-	r := xmltree.NewReader("", bytes.NewReader(data))
-	// depth is 0 outside the document element, 1 in it and 2 in its child.
-	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
-	match := -1
-	// self is the document element, of the document's ID/IDREF table.
-	self := idElement{table: &idTable{}}
-	var content []byte
-	for {
-		n, err := r.Token()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil {
-			return zero, errUndecided
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			switch {
-			case depth == 0 && admitted(n, "", "out"):
-			case depth == 1 && match == -1 && admitted(n, "", "before"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
-				match = 1
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 5
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 14
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1:
-				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
-					return zero, errUndecided
-				}
-				for _, a := range n.Attributes() {
-					name := [2]string{a.Name().Space(), a.Name().Local()}
-					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
-						return zero, errUndecided
-					}
-				}
-				match = 16
-				v.Any = rawElement(n)
-			default:
-				return zero, errUndecided
-			}
-			content = content[:0]
-			depth++
-		case *xmltree.CharData:
-			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return zero, errUndecided
-			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
-		case *xmltree.EndElement:
-			depth--
-			if depth != 1 {
-				continue
-			}
-			switch match {
-			case 0:
-				if _, err := decodeBefore(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 5:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 14:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 16:
-				v.Any.Content.Text = string(content)
-			}
-		}
-	}
-	if match == -1 {
-		return zero, errUndecided
-	}
-	if !self.table.resolved() {
-		return zero, errUndecided
-	}
-	return v, nil
-}
-
 // decodeAfter is generated from element after declared at wildcards.xsd:51:3.
 // It maps a lexical of xs:string to a After.
 func decodeAfter(lexical []byte) (After, error) {
@@ -323,19 +122,18 @@ func decodeIds(lexical []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodePicky is generated from element picky declared at wildcards.xsd:39:3.
+// DecodeOut is generated from element out declared at wildcards.xsd:31:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
-func DecodePicky(data []byte) (Picky, error) {
-	var zero, v Picky
+func DecodeOut(data []byte) (Out, error) {
+	var zero, v Out
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -351,97 +149,10 @@ func DecodePicky(data []byte) (Picky, error) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 0 && admitted(n, "", "picky"):
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
-				match = 0
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
+			case depth == 0 && admitted(n, "", "out"):
+			case depth == 1 && match == -1 && admitsOutAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 2
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 12
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodeOutAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -457,7 +168,7 @@ func DecodePicky(data []byte) (Picky, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 15
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -477,32 +188,87 @@ func DecodePicky(data []byte) (Picky, error) {
 				continue
 			}
 			switch match {
-			case 2:
-				if _, err := decodeAfter(content); err != nil {
+			case 0:
+				v.Any.Content.Text = string(content)
+			}
+		}
+	}
+	if match == -1 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodePicky is generated from element picky declared at wildcards.xsd:39:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePicky(data []byte) (Picky, error) {
+	var zero, v Picky
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in its child.
+	depth := 0
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
+	match := -1
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "picky"):
+			case depth == 1 && match == -1 && admitsPickyAny(n):
+				match = 1
+				s, ok := decodePickyAny(r, n, self)
+				if !ok {
 					return zero, errUndecided
 				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeNums(content); err != nil {
+				v.Any = s
+				continue
+			case depth == 1 && match == -1:
+				if !slices.Contains([][2]string{{"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
+				for _, a := range n.Attributes() {
+					name := [2]string{a.Name().Space(), a.Name().Local()}
+					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+						return zero, errUndecided
+					}
 				}
-				v.Any.Content.Text = string(content)
-			case 12:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 15:
+				match = 0
+				v.Any = rawElement(n)
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch match {
+			case 0:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -580,9 +346,8 @@ func DecodeLax(data []byte) (Lax, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -599,106 +364,16 @@ func DecodeLax(data []byte) (Lax, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "lax"):
-			case depth == 1 && match == -1 && admitted(n, "", "before"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
+			case depth == 1 && match == -1 && admitsOutAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 5
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 14
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodeOutAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "ref"}, {"", "refs"}, {"", "abs"}, {"", "fix"}, {"", "uq"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -707,7 +382,7 @@ func DecodeLax(data []byte) (Lax, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 16
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -728,36 +403,6 @@ func DecodeLax(data []byte) (Lax, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeBefore(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 5:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 14:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 16:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -781,9 +426,8 @@ func DecodeSkip(data []byte) (Skip, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	var content []byte
 	for {
@@ -843,9 +487,8 @@ func DecodeUndeclared(data []byte) (Undeclared, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	var content []byte
 	for {
@@ -905,9 +548,8 @@ func DecodeLaxdefined(data []byte) (Laxdefined, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	var content []byte
 	for {
@@ -1003,9 +645,8 @@ func DecodeWrs(data []byte) (Wrs, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1022,96 +663,9 @@ func DecodeWrs(data []byte) (Wrs, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wrs"):
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
-				match = 0
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
+			case depth == 1 && match == -1 && admitsPickyAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 2
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 12
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodePickyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1127,7 +681,7 @@ func DecodeWrs(data []byte) (Wrs, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 15
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1147,32 +701,7 @@ func DecodeWrs(data []byte) (Wrs, error) {
 				continue
 			}
 			switch match {
-			case 2:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 12:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 15:
+			case 0:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1196,9 +725,8 @@ func DecodeWrl(data []byte) (Wrl, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1215,96 +743,9 @@ func DecodeWrl(data []byte) (Wrl, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wrl"):
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
-				match = 0
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
+			case depth == 1 && match == -1 && admitsPickyAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 2
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 12
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodePickyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1320,7 +761,7 @@ func DecodeWrl(data []byte) (Wrl, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 15
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1340,32 +781,7 @@ func DecodeWrl(data []byte) (Wrl, error) {
 				continue
 			}
 			switch match {
-			case 2:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 12:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 15:
+			case 0:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1389,9 +805,8 @@ func DecodeWq(data []byte) (Wq, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1408,99 +823,9 @@ func DecodeWq(data []byte) (Wq, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wq"):
-			case depth == 1 && match == -1 && admitted(n, "", "before"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
+			case depth == 1 && match == -1 && admitsOutAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 5
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 14
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodeOutAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1516,7 +841,7 @@ func DecodeWq(data []byte) (Wq, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 16
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1537,36 +862,6 @@ func DecodeWq(data []byte) (Wq, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeBefore(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 5:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 14:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 16:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1590,9 +885,8 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1609,99 +903,9 @@ func DecodeWrap(data []byte) (Wrap, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:wildcards", "wrap"):
-			case depth == 1 && match == -1 && admitted(n, "", "before"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "out":
+			case depth == 1 && match == -1 && admitsOutAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchOut)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "picky":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchPicky)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "", "after"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "nums"):
-				match = 4
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
-				match = 5
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lax":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchLax)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "skip":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchSkip)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "undeclared":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchUndeclared)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxdefined":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxdefined)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrs":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrl":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWrl)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wq":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchWq)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
-				match = 14
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:wildcards" && n.Name().Local() == "wrap":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchWrap)
+				s, ok := decodeOutAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1717,7 +921,7 @@ func DecodeWrap(data []byte) (Wrap, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 16
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1738,36 +942,6 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeBefore(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeAfter(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 4:
-				if _, err := decodeNums(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 5:
-				if _, err := decodeStamp(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeId(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 14:
-				if _, err := decodeIds(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 16:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -2177,70 +1351,14 @@ func decodeOutAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyE
 	case [2]string{"urn:wildcards", "wrap"}:
 		return holdMatch(r, n, parent, matchWrap)
 	}
-	content, ok := rawContent(r, n)
-	if !ok {
-		return zero, false
-	}
-	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+	return zero, false
 }
 
-// decodeOut decodes, from the start tag n the reader r has just read through
-// its end tag, an element of type Out nested in a document element, as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero Out, for an element it does not decide, its
-// caller then reading r no further.
-func decodeOut(r nodeReader, n *xmltree.StartElement, parent idElement) (Out, bool) {
-	var zero, v Out
-	self := parent.child()
-	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
-	depth := 1
-	// particle is the index, in {particles} order, of the particle the last
-	// child matched, -1 before the first child.
-	particle := -1
-	for depth > 0 {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
-				particle = 0
-				s, ok := decodeOutAny(r, n, self)
-				if !ok {
-					return zero, false
-				}
-				v.Any = s
-				continue
-			default:
-				return zero, false
-			}
-		case *xmltree.CharData:
-			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			depth--
-		}
-	}
-	if particle != 0 {
-		return zero, false
-	}
-	return v, true
-}
-
-// matchOut reports whether it decides, from the start tag n the reader r has
-// just read through its end tag, a wildcard's child naming element out declared
-// at wildcards.xsd:31:3, parent the element holding it, as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
-// caller reading r no further where it does not.
-func matchOut(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
-	if !admitted(n, "", "out") {
-		return false
-	}
-	_, ok := decodeOut(r, n, parent)
-	return ok
+// admitsOutAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsOutAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodePickyAny decodes, from the start tag n the reader r has just read
@@ -2337,11 +1455,300 @@ func decodePickyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	case [2]string{"urn:wildcards", "wrap"}:
 		return holdMatch(r, n, parent, matchWrap)
 	}
+	return zero, false
+}
+
+// admitsPickyAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsPickyAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
+// decodeOutAny2 decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeOutAny2(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"", "before"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeBefore(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "out"}:
+		return holdMatch(r, n, parent, matchOut)
+	case [2]string{"", "picky"}:
+		return holdMatch(r, n, parent, matchPicky)
+	case [2]string{"", "after"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeAfter(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "nums"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNums(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "stamp"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeStamp(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "lax"}:
+		return holdMatch(r, n, parent, matchLax)
+	case [2]string{"", "skip"}:
+		return holdMatch(r, n, parent, matchSkip)
+	case [2]string{"", "undeclared"}:
+		return holdMatch(r, n, parent, matchUndeclared)
+	case [2]string{"", "laxdefined"}:
+		return holdMatch(r, n, parent, matchLaxdefined)
+	case [2]string{"", "wrs"}:
+		return holdMatch(r, n, parent, matchWrs)
+	case [2]string{"", "wrl"}:
+		return holdMatch(r, n, parent, matchWrl)
+	case [2]string{"", "wq"}:
+		return holdMatch(r, n, parent, matchWq)
+	case [2]string{"urn:wildcards", "id"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeId(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:wildcards", "ids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeIds(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:wildcards", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	}
 	content, ok := rawContent(r, n)
 	if !ok {
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsOutAny2 reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsOutAny2(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
+// decodeOut decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Out nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Out, for an element it does not decide, its
+// caller then reading r no further.
+func decodeOut(r nodeReader, n *xmltree.StartElement, parent idElement) (Out, bool) {
+	var zero, v Out
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitsOutAny2(n):
+				particle = 0
+				s, ok := decodeOutAny2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.Any = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchOut reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element out declared
+// at wildcards.xsd:31:3, parent the element holding it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
+// caller reading r no further where it does not.
+func matchOut(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "", "out") {
+		return false
+	}
+	_, ok := decodeOut(r, n, parent)
+	return ok
+}
+
+// decodePickyAny2 decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodePickyAny2(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"", "out"}:
+		return holdMatch(r, n, parent, matchOut)
+	case [2]string{"", "picky"}:
+		return holdMatch(r, n, parent, matchPicky)
+	case [2]string{"", "after"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeAfter(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "nums"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNums(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "stamp"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeStamp(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "lax"}:
+		return holdMatch(r, n, parent, matchLax)
+	case [2]string{"", "skip"}:
+		return holdMatch(r, n, parent, matchSkip)
+	case [2]string{"", "undeclared"}:
+		return holdMatch(r, n, parent, matchUndeclared)
+	case [2]string{"", "laxdefined"}:
+		return holdMatch(r, n, parent, matchLaxdefined)
+	case [2]string{"", "wrs"}:
+		return holdMatch(r, n, parent, matchWrs)
+	case [2]string{"", "wrl"}:
+		return holdMatch(r, n, parent, matchWrl)
+	case [2]string{"", "wq"}:
+		return holdMatch(r, n, parent, matchWq)
+	case [2]string{"urn:wildcards", "id"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeId(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:wildcards", "ids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeIds(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:wildcards", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	}
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsPickyAny2 reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsPickyAny2(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodePicky decodes, from the start tag n the reader r has just read through
@@ -2365,9 +1772,9 @@ func decodePicky(r nodeReader, n *xmltree.StartElement, parent idElement) (Picky
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsPickyAny2(n):
 				particle = 0
-				s, ok := decodePickyAny(r, n, self)
+				s, ok := decodePickyAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -2403,6 +1810,13 @@ func matchPicky(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// admitsLaxAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLaxAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "ref"}, {"", "refs"}, {"", "abs"}, {"", "fix"}, {"", "uq"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLax decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Lax nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -2424,9 +1838,9 @@ func decodeLax(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "ref"}, {"", "refs"}, {"", "abs"}, {"", "fix"}, {"", "uq"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsLaxAny(n):
 				particle = 0
-				s, ok := decodeOutAny(r, n, self)
+				s, ok := decodeOutAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -2476,6 +1890,13 @@ func decodeSkipAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsSkipAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsSkipAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()))
+}
+
 // decodeSkip decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Skip nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -2496,7 +1917,7 @@ func decodeSkip(r nodeReader, n *xmltree.StartElement) (Skip, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsSkipAny(n):
 				particle = 0
 				s, ok := decodeSkipAny(r, n)
 				if !ok {
@@ -2534,6 +1955,13 @@ func matchSkip(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// admitsUndeclaredAny reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsUndeclaredAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeUndeclared decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type Undeclared nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -2554,7 +1982,7 @@ func decodeUndeclared(r nodeReader, n *xmltree.StartElement) (Undeclared, bool) 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsUndeclaredAny(n):
 				particle = 0
 				s, ok := decodeSkipAny(r, n)
 				if !ok {
@@ -2626,7 +2054,7 @@ func decodeLaxdefined(r nodeReader, n *xmltree.StartElement) (Laxdefined, bool) 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsUndeclaredAny(n):
 				particle = 0
 				s, ok := decodeLaxdefinedAny(r, n)
 				if !ok {
@@ -2685,9 +2113,9 @@ func decodeWrs(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrs, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsPickyAny2(n):
 				particle = 0
-				s, ok := decodePickyAny(r, n, self)
+				s, ok := decodePickyAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -2744,9 +2172,9 @@ func decodeWrl(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrl, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsPickyAny2(n):
 				particle = 0
-				s, ok := decodePickyAny(r, n, self)
+				s, ok := decodePickyAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -2803,9 +2231,9 @@ func decodeWq(r nodeReader, n *xmltree.StartElement, parent idElement) (Wq, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsOutAny2(n):
 				particle = 0
-				s, ok := decodeOutAny(r, n, self)
+				s, ok := decodeOutAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -2862,9 +2290,9 @@ func decodeWrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrap, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}, {"", "free"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsOutAny2(n):
 				particle = 0
-				s, ok := decodeOutAny(r, n, self)
+				s, ok := decodeOutAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}

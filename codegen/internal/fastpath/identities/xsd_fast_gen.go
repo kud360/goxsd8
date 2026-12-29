@@ -3296,6 +3296,13 @@ func decodeTOpenContent(r nodeReader, n *xmltree.StartElement, parent idElement)
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsTOpenContent reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsTOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:identities", "uniq"}, {"urn:identities", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeT decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type T nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3322,7 +3329,7 @@ func decodeT(r nodeReader, n *xmltree.StartElement, parent idElement) (T, bool) 
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:identities" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:identities", "uniq"}, {"urn:identities", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsTOpenContent(n):
 				s, ok := decodeTOpenContent(r, n, self)
 				if !ok {
 					return zero, false
