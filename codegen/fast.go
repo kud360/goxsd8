@@ -1355,7 +1355,7 @@ func (l listLeaf) steps(subject, result string) string {
 type unionRoot struct {
 	header string
 	unionLeaf
-	// whenEmpty is what unionWhenEmpty gives the declaration.
+	// whenEmpty is what constrainedUnion gives the declaration.
 	whenEmpty string
 }
 
@@ -1364,11 +1364,12 @@ type unionRoot struct {
 // simple type of {variety} union (Datatypes §2.4.1.3), typ as typeName names
 // it: through the chain of the first of variants, in basic-member order, that
 // accepts it, the ·active basic member·'s, then matching it, normalized by
-// that chain's whiteSpace stage, against each of patterns, and then testing
-// it against that variant's enumeration stage, as the package doc's "# The
-// Emitter seam" states; iface is the sealed interface unionType claimed for
-// the type, each variant implementing it. Only unionLeafOf constructs one, so
-// variants is never empty.
+// that chain's whiteSpace stage, against each of patterns, then testing it
+// against that variant's enumeration stage, and then against fixed, as the
+// package doc's "# The Emitter seam" states; iface is the sealed interface
+// unionType claimed for the type, each variant implementing it. Only
+// unionLeafOf constructs one, so variants is never empty, and only fixedUnion
+// gives one a fixed.
 type unionLeaf struct {
 	typ, iface string
 	variants   []unionVariant
@@ -1376,12 +1377,26 @@ type unionLeaf struct {
 	// derivation step in {facets} order, each compiled by patternOf from its
 	// step's values; nil where the type has none.
 	patterns []*regexp.Regexp
+	// fixed is the fixed {value constraint} of the element or the attribute,
+	// not of the type; nil where it has none.
+	fixed *unionFixed
+}
+
+// unionFixed is a fixed {value constraint} over a union: value, its {value},
+// folded by foldUnionValue, and holds, which says of each of the unionLeaf's
+// variants, in order, whether its ·primitive· is the {value}'s. A value of such
+// a variant is compared with value, and one of any other fails, differing from
+// it (Datatypes §2.2.1). Some variant's is true, the ·active basic member·'s of
+// the {value}. Only fixedUnion constructs one.
+type unionFixed struct {
+	value fixedValue
+	holds []bool
 }
 
 // unionVariant is one variant of a unionLeaf: name, the Go name unionType
 // claimed for it, the leaf and stages atomicLeaf gives its basic member, and
 // members, the canonical forms of the members of the union's enumeration
-// facet whose ·primitive· is its basic member's, as unionEnumerationOf folds
+// facet whose ·primitive· is its basic member's, as foldUnionValue folds
 // them, in {value} order. Every member's own ·active basic member· is a
 // variant, so some variant's members are not empty exactly where the union
 // has an enumeration facet, and there a variant whose members are empty is
@@ -1438,7 +1453,8 @@ func (u unionLeaf) role() identity {
 // steps returns the steps a decode function of u returning result takes, as a
 // clause its doc comment states after "It": the mapping by the first chain
 // that accepts a lexical, then the pattern match where u has patterns, then
-// the enumeration test where u's type has an enumeration facet.
+// the enumeration test where u's type has an enumeration facet, then the test
+// against u's fixed where it has one.
 func (u unionLeaf) steps(result string) string {
 	steps := []string{"maps a lexical of " + u.typ + " to a " + result + " by the first of its basic members' chains, in basic-member order, that accepts it"}
 	if len(u.patterns) > 0 {
@@ -1446,6 +1462,9 @@ func (u unionLeaf) steps(result string) string {
 	}
 	if u.enumerated() {
 		steps = append(steps, "tests that value against its type's enumeration facet")
+	}
+	if u.fixed != nil {
+		steps = append(steps, testsAgainst([]string{u.fixed.value.facet()})...)
 	}
 	if len(steps) > 1 {
 		steps[len(steps)-1] = "then " + steps[len(steps)-1]
@@ -2251,7 +2270,7 @@ func (c anyTypeChild) assign(recv, anyType string) string {
 
 // unionChild is a particle whose element declaration has a governing type of
 // {variety} union (Datatypes §2.4.1.3): the unionLeaf that maps its character
-// content, whenEmpty, unionWhenEmpty's for that declaration, and goType, the Go
+// content, whenEmpty, constrainedUnion's for that declaration, and goType, the Go
 // type each value its field holds is of: the union's sealed interface, iface, for
 // an inline declaration, and the type the walk emitted over that interface for the
 // top-level declaration an <element ref> particle names (§3.3.2.4
@@ -3550,7 +3569,7 @@ type member struct {
 // leafStages is what atomicLeaf gives a simple type, simple: the leaf mapping a
 // lexical of it, the pattern stages ahead of that leaf, and stages, the other
 // stages chained around it, nil for a chain that is its whiteSpace stage collapse
-// and its pattern stages alone: bool's but where fixedChain gives it boolStages,
+// and its pattern stages alone: bool's but where withFixed gives it boolStages,
 // xs:duration's datatype struct's where its type has no bound and no enumeration
 // facet, a date or time datatype struct's where temporalFacets admits it no
 // stage, big.Rat's where its type has no bound, no enumeration and no digits
@@ -3561,7 +3580,7 @@ type member struct {
 type leafStages struct {
 	// simple is the simple type atomicLeaf was given, which uniqueStageOf
 	// compares by identity and whose mapping enumerationForms and fixedChain
-	// read, nil for the chain enumerationChain builds.
+	// read, nil for the chain aloneStages builds.
 	simple *xsd.SimpleType
 	leaf   leaf
 	// patterns are the type's pattern facets, one regular expression per
@@ -4150,7 +4169,7 @@ type comparands interface {
 
 // facetMembers is the members of an enumeration facet (cvc-enumeration-valid),
 // in the order of its {value}, as foldMembers folds them or, in an
-// enumerationChain's, as unionEnumerationOf does. A stage holds them however
+// enumerationChain's, as foldUnionValue does. A stage holds them however
 // many they are, none among them, under which every value fails it, as codec's
 // runtime path fails it.
 type facetMembers []string
@@ -4194,9 +4213,10 @@ func (o constraintOwner) component() string {
 }
 
 // fixedValue is the {value} of the fixed {value constraint} of owner, folded to
-// canonical as fixedChain folds it. A stage of it follows every other stage of
-// its chain and names nothing of the type's own, so a chain can hold it after an
-// enumeration of its type's and no function rendered for one is another's.
+// canonical as fixedChain folds it, or, over a union, foldUnionValue. A stage
+// of it follows every other stage of its chain and names nothing of the type's
+// own, so a chain can hold it after an enumeration of its type's and no
+// function rendered for one is another's.
 type fixedValue struct {
 	canonical string
 	owner     constraintOwner
@@ -4207,6 +4227,13 @@ func (v fixedValue) forms() []string { return []string{v.canonical} }
 // stage declares its own rule constant, as enumerationStage's stage does,
 // under another name, so one function may hold both.
 func (v fixedValue) stage(fails, subject string) string {
+	declared, returned := v.charge(subject)
+	return fmt.Sprintf("%s\tif %s {\n\t%s\t}\n", declared, fails, returned)
+}
+
+// charge renders the declaration of v's rule constant, and the statement that
+// returns the zero value and an error charging that rule, quoting subject.
+func (v fixedValue) charge(subject string) (declared, returned string) {
 	var constant, title, section, rule, cited string
 	switch v.owner {
 	case declarationOwner:
@@ -4217,7 +4244,8 @@ func (v fixedValue) stage(fails, subject string) string {
 		constant, title, section, rule, cited = "ruleElement", "Element Locally Valid (Element)", "3.3.4.3", "cvc-elt", "cvc-elt clause 5.2.2.2.2"
 	}
 	message := fmt.Sprintf("%%q is not equal to the {value} of its %s's fixed {value constraint}, but %s requires it to be equal or identical to that value", v.owner.component(), cited)
-	return fmt.Sprintf("\t// %s is %s (Structures §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif %[5]s {\n\t\treturn zero, xsderr.New(%[1]s, xsderr.Loc{}, %[6]q, %[7]s)\n\t}\n", constant, title, section, rule, fails, message, subject)
+	declared = fmt.Sprintf("\t// %s is %s (Structures §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n", constant, title, section, rule)
+	return declared, fmt.Sprintf("\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, %s)\n", constant, message, subject)
 }
 
 func (fixedValue) imports() []string { return []string{xsderrPath} }
@@ -4279,7 +4307,7 @@ func (e stringEnumeration) facet() string { return e.members.facet() }
 // boolStages is the one stage a bool chain can have after the Emitter's
 // function, the test of the bool it returned against fixed, whose canonical
 // form is true or false. No facet of a type over bool is one (patternsAlone).
-// Only fixedChain constructs one.
+// Only withFixed constructs one.
 type boolStages struct {
 	fixed fixedValue
 }
@@ -4345,8 +4373,9 @@ func (temporalStages) isChainStages() {}
 // unnamed struct, result's, as the package doc's "# The Emitter seam" states.
 // Its timezone stage is in no field: the type's explicitTimezone is required,
 // the {value} timezone-valid-restriction fixes for every type over
-// xs:dateTimeStamp. Only facetStages, for every type over xs:dateTimeStamp
-// it admits, and withEnumeration construct one, so stages may be empty.
+// xs:dateTimeStamp. Only facetStages, for every type over xs:dateTimeStamp it
+// admits, aloneStages and withEnumeration construct one, so stages may be
+// empty.
 type stampStages struct {
 	// stages are the stages temporalFacets admits, in {facets} order, then
 	// withEnumeration's one, where it gives one, each comparing the value the
@@ -4413,15 +4442,15 @@ type qnameStages struct {
 func (qnameStages) isChainStages() {}
 
 // precisionDecimalStages is the chain of every type over xs:precisionDecimal,
-// whose leaf's target is goshape.PrecisionDecimalTarget's struct, which no
-// type xsd_gen.go declares converts from: after the Emitter's function, the
-// stages precisionDecimalStagesOf admits, each testing the value it returned,
-// that struct, and then that value as the package's PrecisionDecimal, by the
+// whose leaf's target is goshape.PrecisionDecimalTarget's struct, which no type
+// xsd_gen.go declares converts from: after the Emitter's function, the stages
+// precisionDecimalStagesOf admits, each testing the value it returned, that
+// struct, and then that value as the package's PrecisionDecimal, by the
 // precisionDecimalOf precisionDecimalNames.source renders, or, where the
 // function the chain is the body of returns the struct, itself, as the package
 // doc's "# The Emitter seam" states. Only facetStages, for every type over
-// xs:precisionDecimal it admits, enumerationChain and withEnumeration construct
-// one, so stages may be empty.
+// xs:precisionDecimal it admits, aloneStages and withEnumeration construct one,
+// so stages may be empty.
 type precisionDecimalStages struct {
 	// stages are the stages precisionDecimalStagesOf admits, in {facets}
 	// order, then withEnumeration's one, where it gives one.
@@ -5435,43 +5464,43 @@ func importName(path string) string {
 // for each distinct wildcardChild and each distinct nillableChild a rendered decode function holds, its decode function, once, as its own function; for each distinct unionLeaf
 // of a unionChild or a unionUse a rendered decode function holds, its decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a
 // choiceContent's, a flattenedContent's, a nestedVariety's, a simpleContentRoot's or an emptyContent's member, a simpleContent's own among them, of a list's item or of a
-// unionLeaf's variant that is not bare, and of each enumerationChain of such a variant, that a rendered decode function calls, its stages and that function, once, as its own
-// staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct pattern of a rendered chain or unionLeaf, once, as a variable of
-// its own; and each distinct bound of a rendered chain's temporal, stamp, float, duration or precisionDecimal stages, and each distinct member list of its binary, float,
-// temporal, stamp, duration or precisionDecimal stages, once, as a variable of its own. One allocator names the last nine kinds: it first reserves each simpleRoot's,
-// listRoot's and unionRoot's decodeN, and each decodeN of calledMatches' of a content whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its
-// type, a unionChild's or a unionUse's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a
-// wildcardChild's decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's
-// decode function decodeNFNillable, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF
-// and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls
-// it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the first member whose leaf
-// it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's
-// variant's staged function decodeV and its enumerationChain's decodeVEnumeration, V the variant's name, with patternV and patternVEnumeration, and so on, of their chains, and
-// a unionRoot's own pattern variable patternN, and a unionChild's or a unionUse's patternI, unless a function or variable of other source holds that name, in which case it
-// appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
-// where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is,
-// whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a
-// nestedContent, a nestedChoice or a nestedFlattened, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed
-// for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike
-// where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function
-// of a wildcardChild with a match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an
-// anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where
-// one holds a wildcardChild's skipWildcard, leafContent where one holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is
-// a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's
-// or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is,
-// precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which
-// none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a
-// rendered list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer
-// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound,
-// compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a
-// list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a
-// dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and
-// the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an
-// xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's
-// whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a
-// unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of
-// a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly,
-// a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// unionLeaf's variant that is not bare, and of each enumerationChain and each withFixed chain of such a variant, that a rendered decode function calls, its stages and that
+// function, once, as its own staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct pattern of a rendered chain or
+// unionLeaf, once, as a variable of its own; and each distinct bound of a rendered chain's temporal, stamp, float, duration or precisionDecimal stages, and each distinct
+// member list of its binary, float, temporal, stamp, duration or precisionDecimal stages, once, as a variable of its own. One allocator names the last nine kinds: it first
+// reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of calledMatches' of a content whose DecodeN is rendered, then names a nestedVariety's
+// decode function decodeT, T its type, a unionChild's or a unionUse's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend
+// function canonicalN, a wildcardChild's decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its
+// name, a nillableChild's decode function decodeNFNillable, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain,
+// or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode
+// function, that calls it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the
+// first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a
+// listRoot's, but a unionLeaf's variant's staged function decodeV and its enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name,
+// with patternV and membersVFixed, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionUse's patternI, unless a function
+// or variable of other source holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's
+// where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a
+// simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an
+// elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened, runReader where one reads the mixed content of one of these, its
+// children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but
+// in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content
+// structs, where a wildcardContent's is, or the decode function of a wildcardChild with a match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf
+// with raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds
+// raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent where one holds a wildcardChild with a match,
+// characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or the
+// DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex
+// type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group,
+// where a rendered chain of precisionDecimal stages converts by it, which none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function
+// is, the pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function,
+// has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float,
+// temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a
+// temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue
+// and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal
+// chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage,
+// integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit,
+// collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or
+// the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's
+// whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace
+// is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -5803,21 +5832,27 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		copying = copying || copied(v)
 		return valueFunction(v, n, staged)
 	}
-	// unionBody renders, as unionLeaf.unionBody does, the parameters, results
-	// and body of a decode function of c returning result, in a decode function
-	// of the fast function whose type is n: each variant's chain mapped by its
+	// unionBody renders, as unionLeaf.unionBody does, the parameters, results and
+	// body of a decode function of c returning result, in a decode function of
+	// the fast function whose type is n: each variant's chain mapped by its
 	// leafFunction, a staged one named from the variant's name, and, where its
 	// members hold a form, the variant's enumerationChain by its own, named from
-	// that name and Enumeration, and c's patterns held by patternVariables'
-	// variables, named from n.
+	// that name and Enumeration, and, where c's fixed holds the variant, its
+	// aloneStages withFixed gives that value by its own, named from that name and
+	// Fixed, and c's patterns held by patternVariables' variables, named from n.
 	unionBody := func(c unionLeaf, n, result string) string {
 		variants := make([]string, len(c.variants))
 		enumerations := make([]string, len(c.variants))
+		fixed := make([]string, len(c.variants))
 		for i, v := range c.variants {
 			variants[i] = leafFunction(v.leafStages, n, "decode"+v.name)
 			if len(v.members) > 0 {
 				enumerated, _ := enumerationChain(v.leafStages, v.members)
 				enumerations[i] = leafFunction(enumerated, n, "decode"+v.name+"Enumeration")
+			}
+			if c.fixed != nil && c.fixed.holds[i] {
+				held, _ := withFixed(aloneStages(v.leafStages), c.fixed.value)
+				fixed[i] = leafFunction(held, n, "decode"+v.name+"Fixed")
 			}
 			if len(c.patterns) > 0 {
 				collapsed = collapsed || v.whiteSpace() == collapseWS
@@ -5825,7 +5860,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			}
 		}
 		imports = append(imports, xsderrPath)
-		return c.unionBody(result, variants, enumerations, patternVariables(c.patterns, n))
+		return c.unionBody(result, variants, enumerations, fixed, patternVariables(c.patterns, n))
 	}
 	// unionFunction returns the name of the decode function of c, a
 	// unionChild's or a unionUse's unionLeaf, its parameters, results and body
@@ -6559,28 +6594,32 @@ func (l listLeaf) decodeSource(header, n, list, item, parse string) (string, []s
 `, header, n, l.item.leaf.call(item, "item", "lookup"), checks.String(), match.String(), l.item.leaf.parameters(), list), imports
 }
 
-// unionBody renders the parameters, results and body of a decode function of
-// c returning result, the chain of c's i-th variant mapped by the function
+// unionBody renders the parameters, results and body of a decode function of c
+// returning result, the chain of c's i-th variant mapped by the function
 // variants[i] and, where its members hold a form, its enumerationChain by
-// enumerations[i], "" where they hold none, and c's patterns held by the
-// variables patterns names, in order. The function runs them in the order, and
-// on the errors, the package doc's "# The Emitter seam" states for a union's
-// fast function: a variant whose function returns a nil error is chosen, a
-// pattern matches the lexical as its whiteSpace stage normalizes it, and a
-// variant of no enumeration function, where c's type has an enumeration
-// facet, fails it, charging cvc-enumeration-valid; a value every variant's
-// function rejects is charged cvc-datatype-valid clause 2.3; and a failure
-// returns result's zero value. It names no function of its own, so the body
-// is the same from every caller.
-func (c unionLeaf) unionBody(result string, variants, enumerations, patterns []string) string {
+// enumerations[i], "" where they hold none, and, where c's fixed holds it, its
+// chain ending in that value's stage by fixed[i], "" where it does not, and c's
+// patterns held by the variables patterns names, in order. The function runs
+// them in the order, and on the errors, the package doc's "# The Emitter seam"
+// states for a union's fast function: a variant whose function returns a nil
+// error is chosen, a pattern matches the lexical as its whiteSpace stage
+// normalizes it, and a variant of no enumeration function, where c's type has
+// an enumeration facet, fails it, charging cvc-enumeration-valid; a variant of
+// no fixed function, where c has a fixed, fails that, by fixedValue's charge; a
+// value every variant's function rejects is charged cvc-datatype-valid clause
+// 2.3; and a failure returns result's zero value. It names no function of its
+// own, so the body is the same from every caller.
+func (c unionLeaf) unionBody(result string, variants, enumerations, fixed, patterns []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "(lexical []byte) (%s, error) {\n\tvar zero %[1]s\n", result)
 	for i, v := range c.variants {
 		// failed is true where the enumeration facet fails every value of v,
 		// which the function then never returns, so it holds none.
 		failed := enumerations[i] == "" && c.enumerated()
+		// mismatched is true where c's fixed does.
+		mismatched := fixed[i] == "" && c.fixed != nil
 		switch {
-		case !failed:
+		case !failed && !mismatched:
 			fmt.Fprintf(&b, "\tv%d, err := %s(lexical)\n\tif err == nil {\n", i, variants[i])
 		case i == 0:
 			fmt.Fprintf(&b, "\t_, err := %s(lexical)\n\tif err == nil {\n", variants[i])
@@ -6600,12 +6639,21 @@ func (c unionLeaf) unionBody(result string, variants, enumerations, patterns []s
 		for _, p := range patterns {
 			fmt.Fprintf(&b, "\t\tif !%s.Match(normalized) {\n\t\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n", p, "%q matches no member of one of its union type's pattern facets, but cvc-pattern-valid requires one to match")
 		}
+		// checked renders the test of v's value by function, where there is one.
+		checked := func(function string) {
+			if function != "" {
+				fmt.Fprintf(&b, "\t\tif _, err := %s(lexical); err != nil {\n\t\t\treturn zero, err\n\t\t}\n", function)
+			}
+		}
+		checked(enumerations[i])
 		switch {
 		case failed:
 			fmt.Fprintf(&b, "\t\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\t\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\t\treturn zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n", "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one")
-		case enumerations[i] != "":
-			fmt.Fprintf(&b, "\t\tif _, err := %s(lexical); err != nil {\n\t\t\treturn zero, err\n\t\t}\n\t\treturn %s(v%d), nil\n", enumerations[i], v.name, i)
+		case mismatched:
+			declared, returned := c.fixed.value.charge("lexical")
+			b.WriteString(declared + returned)
 		default:
+			checked(fixed[i])
 			fmt.Fprintf(&b, "\t\treturn %s(v%d), nil\n", v.name, i)
 		}
 		b.WriteString("\t}\n\tif _, rejected := xsderr.RuleOf(err); !rejected {\n\t\treturn zero, err\n\t}\n")
@@ -10677,16 +10725,19 @@ func (e *emitter) constrainedValue(decl xsd.ElementDeclaration, v leafValue, b v
 	return atomicValue{ls}, when, c, err
 }
 
-// unionWhenEmpty returns what whenEmptyOf does for a decl whose governing type
-// is a simple type of {variety} union, no variant of which is scoped, and
-// declines a decl of a fixed {value constraint} on ConstraintFixedUnion, since
-// no stage compares a union's value with one.
-func unionWhenEmpty(decl xsd.ElementDeclaration) (string, fastdecline.Condition) {
-	if isFixed(decl) {
-		return "", fastdecline.ConstraintFixedUnion
-	}
+// constrainedUnion returns u, what unionLeafOf gives the governing type of decl,
+// as the content of an element of decl is mapped, with fixedUnion's fixed under
+// b where decl's {value constraint} is fixed (cvc-elt clause 5.2.2.2.2), decl's
+// whenEmpty, as whenEmptyOf gives a decl of no scoped leaf, no variant of a
+// union being one, and the zero Condition; and fixedUnion's Condition where it
+// declines decl. Its error is fixedUnion's.
+func (e *emitter) constrainedUnion(decl xsd.ElementDeclaration, u unionLeaf, b value.Backend) (unionLeaf, string, fastdecline.Condition, error) {
 	vc, _ := decl.ValueConstraint()
-	return vc.LexicalForm(), 0
+	if !isFixed(decl) {
+		return u, vc.LexicalForm(), 0, nil
+	}
+	u, c, err := e.fixedUnion(u, vc, elementOwner, b)
+	return u, vc.LexicalForm(), c, err
 }
 
 // anyTypeConstraint returns the zero Condition for a decl of xs:anyType itself
@@ -10930,7 +10981,7 @@ func (e *emitter) listLeafOf(st *xsd.SimpleType, b value.Backend) (listLeaf, fas
 // unionRootOf returns the unionRoot of st, a simple type of {variety} union
 // governing the top-level element declaration decl, whose type the walk named
 // name, where unionLeafOf admits st under b, whatever the identity role of its
-// variants, which fastFunction tests, and unionWhenEmpty decl; any other is
+// variants, which fastFunction tests, and constrainedUnion decl; any other is
 // declined on the Condition of the first that declines it. Its header names
 // decl and its Loc, rendered against e.base, and states the steps
 // unionLeaf.steps gives for name.
@@ -10939,9 +10990,9 @@ func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b
 	if err != nil || c != 0 {
 		return unionRoot{}, c, err
 	}
-	when, c := unionWhenEmpty(decl)
-	if c != 0 {
-		return unionRoot{}, c, nil
+	u, when, c, err := e.constrainedUnion(decl, u, b)
+	if err != nil || c != 0 {
+		return unionRoot{}, c, err
 	}
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+u.steps(name)+"."))
 	return unionRoot{header: header, unionLeaf: u, whenEmpty: when}, 0, nil
@@ -11013,7 +11064,7 @@ func (e *emitter) unionLeafOf(st *xsd.SimpleType, b value.Backend) (unionLeaf, f
 			}
 			u.patterns = append(u.patterns, re)
 		case xsd.FacetEnumeration:
-			forms, c, err := e.unionEnumerationOf(u.variants, members, ef.Facet(), b)
+			forms, c, err := e.unionEnumerationOf(u.variants, ef.Facet(), b)
 			if err != nil || c != 0 {
 				return unionLeaf{}, c, err
 			}
@@ -11065,96 +11116,155 @@ func facetedMember(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 }
 
 // unionEnumerationOf returns the members of f, the enumeration facet in the
-// {facets} of a union type whose basic members are members, variants being
-// their variants in the same order, as each variant's enumeration stage
-// compares with them: forms[i] the canonical forms, in {value} order, of the
-// members whose ·primitive· is members[i]'s, so that a value of variant i
-// matches a member read in its own ·primitive· value space as codec's runtime
-// path reads both (Datatypes §2.2.1, §2.2.2, §4.3.5.4). Each member is read
-// as the package doc's "# The Emitter seam" states, its active basic member
-// asked by value.NewValueSpace(b)'s ValidDefault, its lexical normalized by
-// value.ApplyWhiteSpace and its {primitive type definition}'s mapping taken
-// from b; the form is then each variant's of that primitive, admitted by
-// enumerationForms' test. Its Condition, the zero one where it folds every
-// member, is the first failing test's where f has no member, which no schema
-// document yields, where a variant's chain has no enumeration stage, where a
-// member's validity is undecided or no member accepts it, where its primitive
-// has no mapping or that mapping no Canonical, where that mapping refuses it
-// or its Canonical refuses its value, or where a variant's stage does not
-// admit its form: that declines the fast function, never fails Generate,
-// since codec.Decode, not Generate, answers for the type. Its error is a
-// fault reading a member.
-func (e *emitter) unionEnumerationOf(variants []unionVariant, members []*xsd.SimpleType, f xsd.Facet, b value.Backend) ([][]string, fastdecline.Condition, error) {
+// {facets} of a union type whose variants are variants, as each variant's
+// enumeration stage compares with them: forms[i] the canonical forms, in
+// {value} order, foldUnionValue folds the members to that variant i holds, so
+// that a value of variant i matches a member read in its own ·primitive· value
+// space as codec's runtime path reads both (Datatypes §2.2.1, §2.2.2,
+// §4.3.5.4). Its Condition, the zero one where it folds every member, is the
+// first failing test's where f has no member, which no schema document yields,
+// where a variant's chain has no enumeration stage, or where foldUnionValue
+// declines a member: that declines the fast function, never fails Generate,
+// since codec.Decode, not Generate, answers for the type. Its error is
+// enumerationForms' or foldUnionValue's.
+func (e *emitter) unionEnumerationOf(variants []unionVariant, f xsd.Facet, b value.Backend) ([][]string, fastdecline.Condition, error) {
 	enumerated, _ := f.EnumerationMembers()
 	if len(enumerated) == 0 {
 		return nil, fastdecline.UnionEnumEmpty, nil
 	}
-	primitives := make([]*xsd.SimpleType, len(members))
-	admits := make([]func(form string) fastdecline.Condition, len(members))
-	for i, m := range members {
+	admits := make([]func(form string) fastdecline.Condition, len(variants))
+	for i, v := range variants {
 		var ok bool
 		var err error
-		admits[i], ok, err = e.enumerationForms(variants[i].leafStages, b)
+		admits[i], ok, err = e.enumerationForms(v.leafStages, b)
 		if err != nil {
 			return nil, 0, err
 		}
 		if !ok {
 			return nil, fastdecline.UnionEnumVariant, nil
 		}
-		primitives[i], err = m.Primitive(e.schema)
-		if err != nil {
-			return nil, 0, err
-		}
 	}
-	space := value.NewValueSpace(b)
-	forms := make([][]string, len(members))
+	forms := make([][]string, len(variants))
 	for _, em := range enumerated {
-		active := -1
-		for i, m := range members {
-			cause, decided := space.ValidDefault(e.schema, m, xsd.NewValueConstraint(xsd.ValueFixed, em.Lexical(), nil, nil))
-			if !decided {
-				return nil, fastdecline.UnionEnumUndecided, nil
+		form, holds, c, err := e.foldUnionValue(variants, admits, em.Lexical(), b)
+		if err != nil || c != 0 {
+			return nil, c, err
+		}
+		for i, held := range holds {
+			if held {
+				forms[i] = append(forms[i], form)
 			}
-			if cause == nil {
-				active = i
-				break
-			}
-		}
-		if active < 0 {
-			return nil, fastdecline.UnionEnumInvalid, nil
-		}
-		normalized, err := value.ApplyWhiteSpace(e.schema, members[active], em.Lexical())
-		if err != nil {
-			return nil, 0, err
-		}
-		pm, ok := b.Mapping(primitives[active].Name())
-		if !ok {
-			return nil, fastdecline.UnionEnumNoMapping, nil
-		}
-		if pm.Canonical == nil {
-			return nil, fastdecline.UnionEnumNoCanonical, nil
-		}
-		v, err := pm.Parse(normalized, nil)
-		if err != nil {
-			//nolint:nilerr // an enumeration member its primitive's mapping refuses declines the fast function: the runtime path still decides the type.
-			return nil, fastdecline.UnionEnumUnparsed, nil
-		}
-		form, err := pm.Canonical(v)
-		if err != nil {
-			//nolint:nilerr // a member of no canonical form a stage compares with declines the fast function: the runtime path still decides the type.
-			return nil, fastdecline.UnionEnumCanonicalRefused, nil
-		}
-		for i := range members {
-			if primitives[i] != primitives[active] {
-				continue
-			}
-			if admits[i](form) != 0 {
-				return nil, fastdecline.UnionEnumForm, nil
-			}
-			forms[i] = append(forms[i], form)
 		}
 	}
 	return forms, 0, nil
+}
+
+// foldUnionValue folds lexical, a member of the enumeration facet of a union
+// type whose variants are variants or the {lexical form} of a fixed {value
+// constraint} over one, to the canonical form a value is compared with, and
+// says of each variant, in order, whether it holds that form: whether its
+// ·primitive· is that of the ·active basic member· of lexical. lexical is read
+// as the package doc's "# The Emitter seam" states, its active basic member
+// asked by value.NewValueSpace(b)'s ValidDefault, its whiteSpace normalized by
+// value.ApplyWhiteSpace and that member's {primitive type definition}'s mapping
+// taken from b; and admits[i], enumerationForms' or fixedForms' test, admits
+// the form for each variant i that holds it. Its Condition, the zero one where
+// it folds lexical, is the first failing test's where lexical's validity is
+// undecided or no member accepts it, where its primitive has no mapping or that
+// mapping no Canonical, where that mapping refuses it or its Canonical refuses
+// its value, or where a variant that holds the form does not admit it. Its
+// error is a fault reading a member.
+func (e *emitter) foldUnionValue(variants []unionVariant, admits []func(form string) fastdecline.Condition, lexical string, b value.Backend) (form string, holds []bool, c fastdecline.Condition, err error) {
+	space := value.NewValueSpace(b)
+	active := -1
+	for i, v := range variants {
+		cause, decided := space.ValidDefault(e.schema, v.simple, xsd.NewValueConstraint(xsd.ValueFixed, lexical, nil, nil))
+		if !decided {
+			return "", nil, fastdecline.UnionValueUndecided, nil
+		}
+		if cause == nil {
+			active = i
+			break
+		}
+	}
+	if active < 0 {
+		return "", nil, fastdecline.UnionValueInvalid, nil
+	}
+	normalized, err := value.ApplyWhiteSpace(e.schema, variants[active].simple, lexical)
+	if err != nil {
+		return "", nil, 0, err
+	}
+	primitive, err := variants[active].simple.Primitive(e.schema)
+	if err != nil {
+		return "", nil, 0, err
+	}
+	m, ok := b.Mapping(primitive.Name())
+	if !ok {
+		return "", nil, fastdecline.UnionValueNoMapping, nil
+	}
+	if m.Canonical == nil {
+		return "", nil, fastdecline.UnionValueNoCanonical, nil
+	}
+	v, err := m.Parse(normalized, nil)
+	if err != nil {
+		//nolint:nilerr // a value its primitive's mapping refuses declines the fast function: the runtime path still decides the type.
+		return "", nil, fastdecline.UnionValueUnparsed, nil
+	}
+	form, err = m.Canonical(v)
+	if err != nil {
+		//nolint:nilerr // a value of no canonical form a stage compares with declines the fast function: the runtime path still decides the type.
+		return "", nil, fastdecline.UnionValueCanonicalRefused, nil
+	}
+	holds = make([]bool, len(variants))
+	for i, v := range variants {
+		p, err := v.simple.Primitive(e.schema)
+		if err != nil {
+			return "", nil, 0, err
+		}
+		holds[i] = p == primitive
+		if holds[i] && admits[i](form) != 0 {
+			return "", nil, fastdecline.UnionValueForm, nil
+		}
+	}
+	return form, holds, 0, nil
+}
+
+// fixedUnion returns u, unionLeafOf's, with the fixed that holds a value to vc,
+// the fixed {value constraint} of owner, folded by foldUnionValue, and the zero
+// Condition. It declines on UnionFixedVariant a u any variant of which, the
+// {value}'s own or not, fixedForms gives no test, over xs:dayTimeDuration's or
+// xs:yearMonthDuration's datatype struct, and otherwise on foldUnionValue's
+// Condition. Its error is fixedForms' or foldUnionValue's.
+func (e *emitter) fixedUnion(u unionLeaf, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (unionLeaf, fastdecline.Condition, error) {
+	admits := make([]func(form string) fastdecline.Condition, len(u.variants))
+	for i, v := range u.variants {
+		var ok bool
+		var err error
+		admits[i], ok, err = e.fixedForms(v.leafStages, b)
+		if err != nil {
+			return unionLeaf{}, 0, err
+		}
+		if !ok {
+			return unionLeaf{}, fastdecline.UnionFixedVariant, nil
+		}
+	}
+	form, holds, c, err := e.foldUnionValue(u.variants, admits, vc.LexicalForm(), b)
+	if err != nil || c != 0 {
+		return unionLeaf{}, c, err
+	}
+	u.fixed = &unionFixed{value: fixedValue{canonical: form, owner: owner}, holds: holds}
+	return u, 0, nil
+}
+
+// fixedForms returns the test that the stage withFixed gives ls, an
+// atomicLeaf's of no special type, can hold a canonical form, ok true:
+// memberForm's over bool, and enumerationForms' answer otherwise, ok false
+// where that is.
+func (e *emitter) fixedForms(ls leafStages, b value.Backend) (admits func(form string) fastdecline.Condition, ok bool, err error) {
+	if target := ls.leaf.target; target == reflect.TypeFor[bool]() {
+		return func(form string) fastdecline.Condition { return memberForm(target, form, nil) }, true, nil
+	}
+	return e.enumerationForms(ls, b)
 }
 
 // enumerationForms returns the test that an enumeration stage of the type
@@ -11191,19 +11301,18 @@ func (e *emitter) enumerationForms(ls leafStages, b value.Backend) (admits func(
 // value to vc, the fixed {value constraint} of owner, that declaration or a use
 // of it, and the zero Condition. A special st, known by identity ahead of the
 // rest, gets a fixedLiteral of vc's {lexical form}: ValidDefault leaves every
-// {value} of one undecided. Any other st gets a fixedValue, a boolStages' over
-// bool and withEnumeration's otherwise: vc's lexical decided valid against st
-// by value.NewValueSpace(b)'s ValidDefault, normalized by value.ApplyWhiteSpace
-// for st, mapped by st's governing mapping under b, as codec's runtime path
-// maps both sides of the comparison (value.ConstraintMatches), and folded by
-// its Canonical to a form enumerationForms admits, or, over bool, memberForm.
-// Its Condition is that of the first of those that fails, FixedNoStage, ahead
-// of them all, where ls is not over bool and enumerationForms gives it no test,
-// over xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct. A scoped
-// ls never reaches it: each caller refuses one first. Its error is a fault
+// {value} of one undecided. Any other st gets a fixedValue, withFixed's: vc's
+// lexical decided valid against st by value.NewValueSpace(b)'s ValidDefault,
+// normalized by value.ApplyWhiteSpace for st, mapped by st's governing mapping
+// under b, as codec's runtime path maps both sides of the comparison
+// (value.ConstraintMatches), and folded by its Canonical to a form fixedForms
+// admits. Its Condition is that of the first of those that fails, FixedNoStage,
+// ahead of them all, where fixedForms gives ls no test, over
+// xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct. A scoped ls
+// never reaches it: each caller refuses one first. Its error is a fault
 // resolving st, or a contradiction naming it: withEnumeration giving no stage
-// to a special st's string chain, or to a chain enumerationForms gave a test
-// for.
+// to a special st's string chain, or withFixed to a chain fixedForms gave a
+// test for.
 func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	if ls.simple.IsSpecial() {
 		chain, ok := withEnumeration(ls, fixedLiteral{lexical: vc.LexicalForm(), owner: owner})
@@ -11212,13 +11321,9 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 		}
 		return chain, 0, nil
 	}
-	isBool := ls.leaf.target == reflect.TypeFor[bool]()
-	admits, staged, err := e.enumerationForms(ls, b)
+	admits, staged, err := e.fixedForms(ls, b)
 	if err != nil {
 		return leafStages{}, 0, err
-	}
-	if isBool {
-		admits, staged = func(form string) fastdecline.Condition { return memberForm(ls.leaf.target, form, nil) }, true
 	}
 	if !staged {
 		return leafStages{}, fastdecline.FixedNoStage, nil
@@ -11251,14 +11356,9 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
-	fixed := fixedValue{canonical: form, owner: owner}
-	if isBool {
-		ls.stages = boolStages{fixed: fixed}
-		return ls, 0, nil
-	}
-	chain, ok := withEnumeration(ls, fixed)
+	chain, ok := withFixed(ls, fixedValue{canonical: form, owner: owner})
 	if !ok {
-		return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives no stage to a chain enumerationForms admits one for", typeName(ls.simple), ls.simple.Loc())
+		return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withFixed gives no stage to a chain fixedForms admits one for", typeName(ls.simple), ls.simple.Loc())
 	}
 	return chain, 0, nil
 }
@@ -11266,16 +11366,22 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 // enumerationChain returns the chain renderFast runs on the lexical a
 // unionVariant's chain ls accepted to test its value against members, the
 // canonical forms of the variant's members of its union's enumeration facet,
-// ok true: ls's leaf and whiteSpace stage, xs:integer's pattern, the timezone
-// stage of xs:dateTimeStamp or a precisionDecimalStages' conversion where ls's
-// stages are of any of these, no other stage and no identity role, and
-// withEnumeration's stage of members. renderFast asks it for no stage of no
-// member, whose mapped or instant initializer would declare a function that no
-// member calls: unionBody fails such a variant's value itself, and
-// enumerationForms asks with no member for the type of the stage alone. ok is
-// withEnumeration's. chainStages is a closed sum, so its switch is STYLE T2's
-// sealed-sum exception.
+// ok true: ls's aloneStages with withEnumeration's stage of members. renderFast
+// asks it for no stage of no member, whose mapped or instant initializer would
+// declare a function that no member calls: unionBody fails such a variant's
+// value itself, and enumerationForms asks with no member for the type of the
+// stage alone. ok is withEnumeration's.
 func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
+	return withEnumeration(aloneStages(ls), facetMembers(members))
+}
+
+// aloneStages returns what of ls, a unionVariant's chain, a stage of the
+// union's own needs ahead of it to read again a lexical ls accepted: ls's leaf
+// and whiteSpace stage, xs:integer's pattern, the timezone stage of
+// xs:dateTimeStamp or a precisionDecimalStages' conversion where ls's stages
+// are of any of these, and no other stage and no identity role. chainStages is
+// a closed sum, so its switch is STYLE T2's sealed-sum exception.
+func aloneStages(ls leafStages) leafStages {
 	alone := leafStages{leaf: ls.leaf}
 	switch s := ls.stages.(type) {
 	case integerStages:
@@ -11287,7 +11393,18 @@ func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
 	case precisionDecimalStages:
 		alone.stages = precisionDecimalStages{}
 	}
-	return withEnumeration(alone, facetMembers(members))
+	return alone
+}
+
+// withFixed returns ls with one stage of fixed after every stage it has, ok
+// true: boolStages over bool, whose chain has no other, and withEnumeration's
+// answer otherwise, ok false where that is.
+func withFixed(ls leafStages, fixed fixedValue) (leafStages, bool) {
+	if ls.leaf.target == reflect.TypeFor[bool]() {
+		ls.stages = boolStages{fixed: fixed}
+		return ls, true
+	}
+	return withEnumeration(ls, fixed)
 }
 
 // withEnumeration returns ls with one enumeration stage of members after every
@@ -12794,7 +12911,7 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 // idrefIdentity on UnionChildIDREF and of entityIdentity on UnionChildENTITY,
 // since identityTest reads the string a leaf maps and a union's decode function
 // returns its sealed interface. Any other s is declined on unionLeafOf's
-// Condition, or on unionWhenEmpty's. Its goType is the union's iface for an
+// Condition, or on constrainedUnion's. Its goType is the union's iface for an
 // inline declaration and, for an s whose ref is true, the type the walk emitted
 // for that top-level declaration, which e.elements holds.
 func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backend) (unionChild, fastdecline.Condition, error) {
@@ -12811,9 +12928,9 @@ func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backe
 		return unionChild{}, fastdecline.UnionChildENTITY, nil
 	case noIdentity:
 	}
-	when, c := unionWhenEmpty(s.decl)
-	if c != 0 {
-		return unionChild{}, c, nil
+	u, when, c, err := e.constrainedUnion(s.decl, u, b)
+	if err != nil || c != 0 {
+		return unionChild{}, c, err
 	}
 	child := unionChild{particle: s.placed(), unionLeaf: u, whenEmpty: when, goType: u.iface}
 	if s.ref {
@@ -14049,18 +14166,18 @@ func (e *emitter) assertionTest(t xsd.ComplexType, a xsd.Assertion) (xpath.Asser
 // of attr, the declaration of u, whose effective value constraint is vc, as a
 // decode function maps a value of u by it, and the zero Condition: itself of a
 // default vc, which checks nothing of a present attribute, and, of a fixed one,
-// with fixedChain's last stage, owned by u where u has a {value constraint} of
-// its own (cvc-au) and by attr otherwise (cvc-attribute clause 4). It declines
-// a leafUse whose value is scoped on UseConstraintScoped, since a {lexical
-// form} resolves under the schema document's bindings (Datatypes §3.3.18) and a
-// decode function reads an element's; a unionUse of a fixed vc on
-// UseFixedUnion; a leafUse of a list of one on UseFixedList, no stage of a list
-// testing it against a fixed value; a fixed u of a fixed attr whose {lexical
-// form}s differ on UseFixedTwice, since each rule reads its own component's and
-// one stage tests one, the two {value}s being identical only where
-// au-props-correct clause 3 decided so; and any other fixed vc on fixedChain's.
-// useMapping is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// with fixedChain's last stage, or fixedUnion's, owned by u where u has a
+// {value constraint} of its own (cvc-au) and by attr otherwise (cvc-attribute
+// clause 4). It declines a leafUse whose value is scoped on
+// UseConstraintScoped, since a {lexical form} resolves under the schema
+// document's bindings (Datatypes §3.3.18) and a decode function reads an
+// element's; a leafUse of a list of a fixed vc on UseFixedList, no stage of a
+// list testing it against a fixed value; a fixed u of a fixed attr whose
+// {lexical form}s differ on UseFixedTwice, since each rule reads its own
+// component's and one stage tests one, the two {value}s being identical only
+// where au-props-correct clause 3 decided so; and any other fixed vc on
+// fixedChain's or fixedUnion's. useMapping is a closed sum, so the assertions
+// are STYLE T2's sealed-sum exception.
 func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDeclaration, mapping useMapping, vc xsd.ValueConstraint, b value.Backend) (useMapping, fastdecline.Condition, error) {
 	m, isLeaf := mapping.(leafUse)
 	if isLeaf && m.value.scoped() {
@@ -14069,11 +14186,7 @@ func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDecla
 	if vc.Kind() != xsd.ValueFixed {
 		return mapping, 0, nil
 	}
-	if !isLeaf {
-		return nil, fastdecline.UseFixedUnion, nil
-	}
-	fixed := atomicOf(m.value)
-	if fixed == nil {
+	if isLeaf && atomicOf(m.value) == nil {
 		return nil, fastdecline.UseFixedList, nil
 	}
 	owner := declarationOwner
@@ -14083,7 +14196,14 @@ func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDecla
 	if dvc, has := attr.ValueConstraint(); has && dvc.Kind() == xsd.ValueFixed && dvc.LexicalForm() != vc.LexicalForm() {
 		return nil, fastdecline.UseFixedTwice, nil
 	}
-	ls, c, err := e.fixedChain(*fixed, vc, owner, b)
+	if union, isUnion := mapping.(unionUse); isUnion {
+		fixed, c, err := e.fixedUnion(union.unionLeaf, vc, owner, b)
+		if err != nil || c != 0 {
+			return nil, c, err
+		}
+		return unionUse{fixed}, 0, nil
+	}
+	ls, c, err := e.fixedChain(*atomicOf(m.value), vc, owner, b)
 	if err != nil || c != 0 {
 		return nil, c, err
 	}
