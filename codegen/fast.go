@@ -9940,16 +9940,16 @@ func stagedHeader(name, result string, ls leafStages) string {
 // one of soleWildcard's shape, a sequence of one wildcard particle, choiceOf as
 // one whose content is a choice, choiceGroup's shape, with flattenedReachOf,
 // where that is Flattened, its answer the flattenedContent's, and otherwise
-// choiceContentOf, over the same, its branches and heldChoice the
-// choiceContent's, and elementOnlyOf as any other, each declining, through
-// attributeUsesOf, one with a member of {assertions} it does not admit, and
-// wildcardContentOf one with an {attribute wildcard}; the nested types those
-// walked are closed (nestedTable.close), whatever they answer;
-// nillableWrapOf admits a nillable decl (nillableDeclaration), its nillable
-// the wrap it gives; and uniqueStageOf admits each unique, key and keyref of
-// decl over that content and wrap, its uniques the stages it gives them. Its
-// loc is decl's Loc, rendered against e.base. {variety} is a closed sum, so
-// each switch on it is STYLE T2's sealed-sum exception.
+// choiceContentOf, its branches and heldChoice the choiceContent's, and
+// elementOnlyOf as any other, each declining, through attributeUsesOf, one with
+// a member of {assertions} it does not admit, and wildcardContentOf one with an
+// {attribute wildcard}; the nested types those walked are closed
+// (nestedTable.close), whatever they answer; nillableWrapOf admits a nillable
+// decl (nillableDeclaration), its nillable the wrap it gives; and uniqueStageOf
+// admits each unique, key and keyref of decl over that content and wrap, its
+// uniques the stages it gives them. Its loc is decl's Loc, rendered against
+// e.base. {variety} is a closed sum, so each switch on it is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
