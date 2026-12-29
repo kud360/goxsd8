@@ -87,7 +87,7 @@ var siblingRows = []contentRow{
 	// cvc-wildcard clause 3 over h, its member and its abstract member:
 	// attributesTo answering true for the name of each contained declaration
 	// decides all three, for each but the head's the last two, and for the
-	// abstract member's alone, which sumTerm.names leaves out, the last.
+	// abstract member's alone, which no start case admits, the last.
 	{``, `<h/><h/>`, "cvc-complex-content"},
 	{``, `<h/><hm/>`, "cvc-complex-content"},
 	{``, `<h/><hb/>`, "cvc-complex-content"},

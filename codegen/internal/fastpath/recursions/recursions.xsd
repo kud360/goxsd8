@@ -17,7 +17,16 @@
      of the simple content type V, each of its own default. timed's Q holds
      itself beside leaves over xs:dayTimeDuration and xs:yearMonthDuration under
      a bound, an enumeration and a fixed {value constraint}, and spans's third
-     level is of R3, with a list, a fixed union and a fixed use over them. -->
+     level is of R3, with a list, a fixed union and a fixed use over them.
+     Each of the rest gives one expanded name to two particles: twice's J holds
+     itself on either side of v, nillable ahead of it, with an xs:ID use, an
+     xs:IDREF one and a skip {attribute wildcard}; order's O in an optional
+     sequence and behind it; within's X twice in one alternative of a choice,
+     whose w is in both; either's E by an <element ref> and by a local
+     declaration; opened's K, beside an {open content}, by a ref to ih, whose
+     abstract member is ia, and by a local ia; and tabled's KT, by one {type
+     table}, on either side of z. pair holds two elements of V, each of its own
+     default. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:r="urn:recursions"
            targetNamespace="urn:recursions" elementFormDefault="qualified">
   <xs:complexType name="C1"><xs:sequence><xs:element name="c" type="r:C2"/></xs:sequence></xs:complexType>
@@ -209,4 +218,85 @@
     <xs:attribute name="f" type="xs:dayTimeDuration" fixed="PT1H"/>
   </xs:complexType>
   <xs:element name="spans"><xs:complexType><xs:sequence><xs:element name="s" type="r:R1"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="J">
+    <xs:sequence>
+      <xs:element name="j" type="r:J" nillable="true" minOccurs="0"/>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="j" type="r:J" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID"/>
+    <xs:attribute name="r" type="xs:IDREF"/>
+    <xs:anyAttribute namespace="##other" processContents="skip"/>
+  </xs:complexType>
+  <xs:element name="twice" type="r:J"/>
+  <xs:complexType name="O">
+    <xs:sequence>
+      <xs:sequence minOccurs="0">
+        <xs:element name="w" type="xs:int"/>
+        <xs:element name="o" type="r:O"/>
+      </xs:sequence>
+      <xs:element name="o" type="r:O" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="order" type="r:O"/>
+  <xs:complexType name="X">
+    <xs:choice>
+      <xs:sequence>
+        <xs:element name="x" type="r:X"/>
+        <xs:element name="w" type="xs:int"/>
+        <xs:element name="x" type="r:X"/>
+      </xs:sequence>
+      <xs:element name="w" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="within" type="r:X"/>
+  <xs:complexType name="E">
+    <xs:sequence>
+      <xs:element ref="r:either" minOccurs="0"/>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="either" type="r:E" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="either" type="r:E"/>
+  <xs:element name="ih" type="xs:int"/>
+  <xs:element name="im" type="xs:int" substitutionGroup="r:ih"/>
+  <xs:element name="ia" type="xs:int" abstract="true" substitutionGroup="r:ih"/>
+  <xs:complexType name="K">
+    <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+    <xs:sequence>
+      <xs:element ref="r:ih"/>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="ia" type="xs:int"/>
+      <xs:element name="k" type="r:K" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="opened" type="r:K"/>
+  <xs:complexType name="KT">
+    <xs:sequence>
+      <xs:element name="k" type="r:KT" minOccurs="0"><xs:alternative test="@kind='i'" type="r:KI"/></xs:element>
+      <xs:element name="z" type="xs:decimal"/>
+      <xs:element name="k" type="r:KT" minOccurs="0"><xs:alternative test="@kind='i'" type="r:KI"/></xs:element>
+    </xs:sequence>
+    <xs:attribute name="kind"/>
+  </xs:complexType>
+  <xs:complexType name="KI">
+    <xs:complexContent>
+      <xs:restriction base="r:KT">
+        <xs:sequence>
+          <xs:element name="k" type="r:KT" minOccurs="0"><xs:alternative test="@kind='i'" type="r:KI"/></xs:element>
+          <xs:element name="z" type="xs:int"/>
+          <xs:element name="k" type="r:KT" minOccurs="0"><xs:alternative test="@kind='i'" type="r:KI"/></xs:element>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="tabled" type="r:KT"/>
+  <xs:element name="pair">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="r:V" default="1"/>
+        <xs:element name="a" type="r:V" default="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

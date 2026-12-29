@@ -44,9 +44,9 @@ func five(open, inner, shut string) string {
 	return strings.Repeat(open, 5) + inner + strings.Repeat(shut, 5)
 }
 
-// Each list below but defaultsRows holds a valid document whose deepest element
-// is at the third nested level or deeper, and one invalid for what stands
-// there.
+// Each list below but defaultsRows and pairRows holds a valid document whose
+// deepest element is at the third nested level or deeper, and one invalid for
+// what stands there.
 var (
 	// chainRows are chain's contents, c of C2, of c{1,unbounded} of C3, of c? of
 	// C4, of v.
@@ -160,6 +160,9 @@ var (
 		{`<linked><l id="x"><l><l r="z"/></l></l></linked><late><a><b id="y"/></a></late>`, "cvc-id"},
 		{`<timed><d>PT24H</d>` + five(`<q><d>P1D</d><m>P12M</m>`, ``, `</q>`) + `</timed>`, ""},
 		{`<timed><d>P1D</d>` + five(`<q><d>P1D</d>`, `<m>P13M</m>`, `</q>`) + `</timed>`, "cvc-elt"},
+		{`<twice><v>0</v><j id="x"><v>1</v></j></twice><order>` + five(`<w>1</w><o>`, ``, `</o><o/>`) + `</order>`, ""},
+		{`<order>` + five(`<w>1</w><o>`, `<w>1</w>`, `</o><o/>`) + `</order>`, "cvc-complex-content"},
+		{`<opened>` + five(`<im>1</im><v>2</v><ia>3</ia><k>`, `<ia>0</ia><im>1</im><v>2</v><ia>3</ia>`, `</k>`) + `</opened>`, "cvc-elt"},
 	}
 	// besideRows are beside's contents, w?, of the same, ahead of a skip wildcard
 	// of any other namespace, taken once or twice.
@@ -214,6 +217,73 @@ var (
 		{`<s><s><s><l>P1D PT1S</l><u>P13M</u></s></s></s>`, "cvc-elt"},
 		{`<s><s><s><l>P1D PT1S</l><u>12</u></s></s></s>`, "cvc-elt"},
 		{`<s><s><s f="PT61M"><l>P1D PT1S</l><u/></s></s></s>`, "cvc-au"},
+	}
+	// twiceRows are twice's contents, j?, nillable, v and j?, not nillable, j of
+	// the same, with an xs:ID, an xs:IDREF and any attribute of another
+	// namespace, skip.
+	twiceRows = []contentRow{
+		{five(`<j><v>1</v><j>`, `<j xsi:nil="true"/><v>2</v>`, `</j></j><v>4</v>`), ""},
+		{five(`<j>`, `<v>5</v><j id="x"><v>6</v></j>`, `</j><v>1</v><j r="x"><v>2</v></j>`), ""},
+		{five(`<j>`, `<v>5</v><j id="y"><v>6</v></j>`, `</j><v>1</v><j r="x"><v>2</v></j>`), "cvc-id"},
+		{five(`<j>`, `<j id="x"><v>5</v></j><v>5</v><j id="x"><v>6</v></j>`, `</j><v>1</v>`), "cvc-id"},
+		{five(`<j xml:lang="a">`, `<v>5</v><j xml:lang="b"><v>6</v></j>`, `</j><v>1</v>`), ""},
+		{five(`<j>`, `<v>5</v><j xsi:nil="true"/>`, `</j><v>1</v>`), "cvc-elt"},
+		// The entry decides the next where both particles' children go to one
+		// decode function, passing over xsi:nil.
+		{five(`<j>`, `<v>5</v><j xsi:nil="false"><v>6</v></j>`, `</j><v>1</v>`), "cvc-elt"},
+		{five(`<j>`, `<j><v>5</v></j>`, `</j><v>1</v>`), "cvc-complex-content"},
+		{five(`<j>`, `<j><v>5</v></j><j><v>6</v></j><v>7</v>`, `</j><v>1</v>`), "cvc-complex-content"},
+	}
+	// orderRows are order's contents, (w, o)?, o?, o of the same.
+	orderRows = []contentRow{
+		{``, ""},
+		{five(`<w>1</w><o>`, `<o/>`, `</o><o/>`), ""},
+		{five(`<w>1</w><o>`, ``, `</o>`), ""},
+		{five(`<o>`, `<w>1</w><o/>`, `</o>`), ""},
+		{five(`<w>1</w><o>`, `<w>1</w>`, `</o><o/>`), "cvc-complex-content"},
+		{five(`<w>1</w><o>`, `<o/><o/>`, `</o><o/>`), "cvc-complex-content"},
+	}
+	// withinRows are within's contents, a choice of (x, w, x) and of w, x of the
+	// same.
+	withinRows = []contentRow{
+		{five(`<x>`, `<w>1</w>`, `</x><w>2</w><x><w>3</w></x>`), ""},
+		{`<x><w>0</w></x><w>1</w>` + five(`<x><x><w>4</w></x><w>2</w>`, `<x><w>3</w></x>`, `</x>`), ""},
+		{five(`<x>`, `<w>1</w>`, `</x><w>2</w><x><w>3</w><w>4</w></x>`), "cvc-complex-content"},
+		{five(`<x>`, `<x><w>1</w></x><w>2</w>`, `</x><w>2</w><x><w>3</w></x>`), "cvc-complex-content"},
+	}
+	// eitherRows are either's contents, either?, by an <element ref>, v and
+	// either?, locally declared, each of the same.
+	eitherRows = []contentRow{
+		{five(`<either>`, `<v>1</v>`, `</either><v>2</v><either><v>3</v></either>`), ""},
+		{`<v>0</v>` + five(`<either><v>1</v>`, ``, `</either>`), ""},
+		{five(`<either>`, `<v>1</v><either><v>2</v></either><either><v>3</v></either>`, `</either><v>2</v><either><v>3</v></either>`), "cvc-complex-content"},
+		{`<v>0</v>` + five(`<either><v>1</v>`, `<either><v>2</v></either><either><v>3</v></either>`, `</either>`), "cvc-complex-content"},
+		{`<v>0</v>` + five(`<either><v>1</v>`, `<either><either><v>2</v></either><either><v>3</v></either><v>4</v></either>`, `</either>`), "cvc-complex-content"},
+		{five(`<either>`, `<v>x</v>`, `</either><v>2</v><either><v>3</v></either>`), "cvc-type"},
+	}
+	// openedRows are opened's contents, a member of ih's group, v, ia and k?, of
+	// the same, interleaved with any skip.
+	openedRows = []contentRow{
+		{five(`<im>1</im><v>2</v><ia>3</ia><k><q/>`, `<ih>4</ih><v>5</v><ia>6</ia>`, `</k>`), ""},
+		// The entry decides the next where openAttributes refuses ia only where no
+		// start case admits it.
+		{five(`<im>1</im><v>2</v><ia>3</ia><k>`, `<ia>0</ia><im>1</im><v>2</v><ia>3</ia>`, `</k>`), "cvc-elt"},
+		{five(`<im>1</im><v>2</v><ia>3</ia><k>`, `<im>1</im><v>2</v>`, `</k>`), "cvc-complex-content"},
+	}
+	// tabledRows are tabled's contents, k?, z and k?, each k by one {type table}
+	// of the same content, with z of xs:int where its kind is i.
+	tabledRows = []contentRow{
+		{five(`<k kind="i">`, `<z>1</z>`, `</k><z>2</z><k><z>1.5</z></k>`), ""},
+		{`<z>0.5</z>` + five(`<k><k kind="i"><z>1</z></k><z>1.5</z>`, ``, `</k>`), ""},
+		{`<z>0.5</z>` + five(`<k><k kind="i"><z>1</z></k><z>1.5</z>`, `<k kind="i"><z>1.5</z></k>`, `</k>`), "cvc-type"},
+		{`<z>0.5</z>` + five(`<k><k kind="i"><z>1</z></k><z>1.5</z>`, `<k><z>1.5</z></k><k><z>1.5</z></k>`, `</k>`), "cvc-complex-content"},
+	}
+	// pairRows are pair's contents, a and a of one type, each of its own default,
+	// the first two decided to another value where the two share one decoding.
+	pairRows = []contentRow{
+		{`<a/><a/>`, ""},
+		{`<a>5</a><a/>`, ""},
+		{`<a/><a>x</a>`, "cvc-complex-type"},
 	}
 )
 
@@ -300,6 +370,13 @@ var entries = []entry{
 	entryOf("defaults", "", DecodeDefaults, defaultsRows),
 	entryOf("timed", "", DecodeTimed, timedRows),
 	entryOf("spans", "", DecodeSpans, spansRows, codec.WithBranches[Months](MonthsInt(0), MonthsYearMonthDuration{})),
+	entryOf("twice", "", DecodeTwice, twiceRows, codec.WithBranches[Nillable[J, JAttributes]](Nilled[J, JAttributes]{}, Content[J, JAttributes]{})),
+	entryOf("order", "", DecodeOrder, orderRows),
+	entryOf("within", "", DecodeWithin, withinRows, codec.WithBranches[Within](WithinSequence{}, WithinW{}), codec.WithBranches[X](XSequence{}, XW{})),
+	entryOf("either", "", DecodeEither, eitherRows),
+	entryOf("opened", "", DecodeOpened, openedRows, codec.WithBranches[IhSubstitutionGroup](IhSubstitutionGroupIh{}, IhSubstitutionGroupIm{})),
+	entryOf("tabled", "", DecodeTabled, tabledRows, codec.WithBranches[KTK](KTKKI{}, KTKKT{}), codec.WithBranches[KIK](KIKKI{}, KIKKT{})),
+	entryOf("pair", "", DecodePair, pairRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
