@@ -2,353 +2,399 @@
 
 package recursions
 
-// Chain is generated from element {urn:recursions}chain declared at recursions.xsd:27:3.
+import "math/big"
+
+// Chain is generated from element {urn:recursions}chain declared at recursions.xsd:30:3.
 type Chain struct {
 	C C2
 }
 
-// C2 is generated from complex type {urn:recursions}C2 declared at recursions.xsd:21:3.
+// C2 is generated from complex type {urn:recursions}C2 declared at recursions.xsd:24:3.
 type C2 struct {
 	C []C3
 }
 
-// C3 is generated from complex type {urn:recursions}C3 declared at recursions.xsd:22:3.
+// C3 is generated from complex type {urn:recursions}C3 declared at recursions.xsd:25:3.
 type C3 struct {
 	C *C4
 }
 
-// C4 is generated from complex type {urn:recursions}C4 declared at recursions.xsd:23:3.
+// C4 is generated from complex type {urn:recursions}C4 declared at recursions.xsd:26:3.
 type C4 struct {
 	V int32
 	K *int32
 }
 
-// Permuted is generated from element {urn:recursions}permuted declared at recursions.xsd:37:3.
+// Permuted is generated from element {urn:recursions}permuted declared at recursions.xsd:40:3.
 type Permuted struct {
 	P P1
 }
 
-// P1 is generated from complex type {urn:recursions}P1 declared at recursions.xsd:28:3.
+// P1 is generated from complex type {urn:recursions}P1 declared at recursions.xsd:31:3.
 type P1 struct {
 	P P2
 }
 
-// P2 is generated from complex type {urn:recursions}P2 declared at recursions.xsd:29:3.
+// P2 is generated from complex type {urn:recursions}P2 declared at recursions.xsd:32:3.
 type P2 struct {
 	P P3
 }
 
-// P3 is generated from complex type {urn:recursions}P3 declared at recursions.xsd:30:3.
+// P3 is generated from complex type {urn:recursions}P3 declared at recursions.xsd:33:3.
 type P3 struct {
 	X string
 	Y int32
 	Z *string
 }
 
-// Inner is generated from element {urn:recursions}inner declared at recursions.xsd:44:3.
+// Inner is generated from element {urn:recursions}inner declared at recursions.xsd:47:3.
 type Inner struct {
 	I I1
 }
 
-// I1 is generated from complex type {urn:recursions}I1 declared at recursions.xsd:38:3.
+// I1 is generated from complex type {urn:recursions}I1 declared at recursions.xsd:41:3.
 type I1 struct {
 	I I2
 }
 
-// I2 is generated from complex type {urn:recursions}I2 declared at recursions.xsd:39:3.
+// I2 is generated from complex type {urn:recursions}I2 declared at recursions.xsd:42:3.
 type I2 struct {
 	I I2I
 }
 
-// I2I is generated from element {urn:recursions}i declared at recursions.xsd:41:7.
+// I2I is generated from element {urn:recursions}i declared at recursions.xsd:44:7.
 type I2I struct {
 	V int32
 }
 
-// Self is generated from element {urn:recursions}self declared at recursions.xsd:51:3.
+// Self is generated from element {urn:recursions}self declared at recursions.xsd:54:3.
 type Self struct {
 	V int32
 	T []T
 }
 
-// T is generated from complex type {urn:recursions}T declared at recursions.xsd:45:3.
+// T is generated from complex type {urn:recursions}T declared at recursions.xsd:48:3.
 type T struct {
 	V int32
 	T []T
 }
 
-// Mutual is generated from element {urn:recursions}mutual declared at recursions.xsd:64:3.
+// Mutual is generated from element {urn:recursions}mutual declared at recursions.xsd:67:3.
 type Mutual struct {
 	A A
 }
 
-// A is generated from complex type {urn:recursions}A declared at recursions.xsd:52:3.
+// A is generated from complex type {urn:recursions}A declared at recursions.xsd:55:3.
 type A struct {
 	V string
 	B B
 }
 
-// B is generated from complex type {urn:recursions}B declared at recursions.xsd:58:3.
+// B is generated from complex type {urn:recursions}B declared at recursions.xsd:61:3.
 type B interface {
 	isB()
 }
 
-// BA is generated from element {urn:recursions}a declared at recursions.xsd:60:7.
+// BA is generated from element {urn:recursions}a declared at recursions.xsd:63:7.
 type BA struct {
 	A A
 }
 
 func (BA) isB() {}
 
-// BI is generated from element {urn:recursions}i declared at recursions.xsd:61:7.
+// BI is generated from element {urn:recursions}i declared at recursions.xsd:64:7.
 type BI struct {
 	I int32
 }
 
 func (BI) isB() {}
 
-// Late is generated from element {urn:recursions}late declared at recursions.xsd:71:3.
+// Late is generated from element {urn:recursions}late declared at recursions.xsd:74:3.
 type Late struct {
 	A PA
 }
 
-// PA is generated from complex type {urn:recursions}PA declared at recursions.xsd:65:3.
+// PA is generated from complex type {urn:recursions}PA declared at recursions.xsd:68:3.
 type PA struct {
 	B []PB
 }
 
-// PB is generated from complex type {urn:recursions}PB declared at recursions.xsd:66:3.
+// PB is generated from complex type {urn:recursions}PB declared at recursions.xsd:69:3.
 type PB struct {
 	A  *PA
 	Id *string
 	R  *string
 }
 
-// Text is generated from element {urn:recursions}text declared at recursions.xsd:78:3.
+// Text is generated from element {urn:recursions}text declared at recursions.xsd:81:3.
 type Text struct {
 	Text string
 	V    MixedChild[int32]
 	M    []MixedChild[M]
 }
 
-// M is generated from complex type {urn:recursions}M declared at recursions.xsd:72:3.
+// M is generated from complex type {urn:recursions}M declared at recursions.xsd:75:3.
 type M struct {
 	Text string
 	V    MixedChild[int32]
 	M    []MixedChild[M]
 }
 
-// Slot is generated from element {urn:recursions}slot declared at recursions.xsd:88:3.
+// Slot is generated from element {urn:recursions}slot declared at recursions.xsd:91:3.
 type Slot struct {
 	V      int32
 	Choice SChoice
 }
 
-// SChoice is generated from complex type {urn:recursions}S declared at recursions.xsd:79:3.
+// SChoice is generated from complex type {urn:recursions}S declared at recursions.xsd:82:3.
 type SChoice interface {
 	isSChoice()
 }
 
-// SChoiceS is generated from element {urn:recursions}s declared at recursions.xsd:83:9.
+// SChoiceS is generated from element {urn:recursions}s declared at recursions.xsd:86:9.
 type SChoiceS struct {
 	S S
 }
 
 func (SChoiceS) isSChoice() {}
 
-// S is generated from complex type {urn:recursions}S declared at recursions.xsd:79:3.
+// S is generated from complex type {urn:recursions}S declared at recursions.xsd:82:3.
 type S struct {
 	V      int32
 	Choice SChoice
 }
 
-// SChoiceE is generated from element {urn:recursions}e declared at recursions.xsd:84:9.
+// SChoiceE is generated from element {urn:recursions}e declared at recursions.xsd:87:9.
 type SChoiceE struct {
 	E string
 }
 
 func (SChoiceE) isSChoice() {}
 
-// Held is generated from element {urn:recursions}held declared at recursions.xsd:95:3.
+// Held is generated from element {urn:recursions}held declared at recursions.xsd:98:3.
 type Held struct {
 	Sequence []HSequence
 }
 
-// HSequence is generated from complex type {urn:recursions}H declared at recursions.xsd:89:3.
+// HSequence is generated from complex type {urn:recursions}H declared at recursions.xsd:92:3.
 type HSequence struct {
 	V int32
 	H *H
 }
 
-// H is generated from complex type {urn:recursions}H declared at recursions.xsd:89:3.
+// H is generated from complex type {urn:recursions}H declared at recursions.xsd:92:3.
 type H struct {
 	Sequence []HSequence
 }
 
-// Group is generated from element {urn:recursions}group declared at recursions.xsd:105:3.
+// Group is generated from element {urn:recursions}group declared at recursions.xsd:108:3.
 type Group struct {
 	V        int32
 	Sequence *GSequence
 }
 
-// GSequence is generated from complex type {urn:recursions}G declared at recursions.xsd:96:3.
+// GSequence is generated from complex type {urn:recursions}G declared at recursions.xsd:99:3.
 type GSequence struct {
 	W int32
 	G G
 }
 
-// G is generated from complex type {urn:recursions}G declared at recursions.xsd:96:3.
+// G is generated from complex type {urn:recursions}G declared at recursions.xsd:99:3.
 type G struct {
 	V        int32
 	Sequence *GSequence
 }
 
-// Flat is generated from element {urn:recursions}flat declared at recursions.xsd:112:3.
+// Flat is generated from element {urn:recursions}flat declared at recursions.xsd:115:3.
 type Flat struct {
 	Sequence []FSequence
 }
 
-// FSequence is generated from complex type {urn:recursions}F declared at recursions.xsd:106:3.
+// FSequence is generated from complex type {urn:recursions}F declared at recursions.xsd:109:3.
 type FSequence interface {
 	isFSequence()
 }
 
-// FSequenceV is generated from element {urn:recursions}v declared at recursions.xsd:108:7.
+// FSequenceV is generated from element {urn:recursions}v declared at recursions.xsd:111:7.
 type FSequenceV struct {
 	V int32
 }
 
 func (FSequenceV) isFSequence() {}
 
-// FSequenceF is generated from element {urn:recursions}f declared at recursions.xsd:109:7.
+// FSequenceF is generated from element {urn:recursions}f declared at recursions.xsd:112:7.
 type FSequenceF struct {
 	F F
 }
 
 func (FSequenceF) isFSequence() {}
 
-// F is generated from complex type {urn:recursions}F declared at recursions.xsd:106:3.
+// F is generated from complex type {urn:recursions}F declared at recursions.xsd:109:3.
 type F struct {
 	Sequence []FSequence
 }
 
-// Grouped is generated from element {urn:recursions}grouped declared at recursions.xsd:115:3.
+// Grouped is generated from element {urn:recursions}grouped declared at recursions.xsd:118:3.
 type Grouped struct {
 	Y *Y
 	K *int32
 }
 
-// Y is generated from complex type {urn:recursions}Y declared at recursions.xsd:114:3.
+// Y is generated from complex type {urn:recursions}Y declared at recursions.xsd:117:3.
 type Y struct {
 	Y *Y
 	K *int32
 }
 
-// Ref is generated from element {urn:recursions}ref declared at recursions.xsd:116:3.
+// Ref is generated from element {urn:recursions}ref declared at recursions.xsd:119:3.
 type Ref struct {
 	Ref []Ref
 	K   int32
 }
 
-// Nil is generated from element {urn:recursions}nil declared at recursions.xsd:128:3.
+// Nil is generated from element {urn:recursions}nil declared at recursions.xsd:131:3.
 type Nil struct {
 	N Nillable[N, NAttributes]
 	K int32
 }
 
-// N is generated from complex type {urn:recursions}N declared at recursions.xsd:122:3.
+// N is generated from complex type {urn:recursions}N declared at recursions.xsd:125:3.
 type N struct {
 	N Nillable[N, NAttributes]
 	K int32
 }
 
-// Head is generated from element {urn:recursions}head declared at recursions.xsd:135:3.
+// Head is generated from element {urn:recursions}head declared at recursions.xsd:138:3.
 type Head struct {
 	V    int32
 	Head HeadSubstitutionGroup
 }
 
-// HeadSubstitutionGroup is generated from the substitution group of element {urn:recursions}head declared at recursions.xsd:135:3.
+// HeadSubstitutionGroup is generated from the substitution group of element {urn:recursions}head declared at recursions.xsd:138:3.
 type HeadSubstitutionGroup interface {
 	isHeadSubstitutionGroup()
 }
 
-// HeadSubstitutionGroupHead is generated from element {urn:recursions}head declared at recursions.xsd:135:3.
+// HeadSubstitutionGroupHead is generated from element {urn:recursions}head declared at recursions.xsd:138:3.
 type HeadSubstitutionGroupHead struct {
 	Head Head
 }
 
 func (HeadSubstitutionGroupHead) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupMember is generated from element {urn:recursions}member declared at recursions.xsd:136:3.
+// HeadSubstitutionGroupMember is generated from element {urn:recursions}member declared at recursions.xsd:139:3.
 type HeadSubstitutionGroupMember struct {
 	Member Member
 }
 
 func (HeadSubstitutionGroupMember) isHeadSubstitutionGroup() {}
 
-// Member is generated from element {urn:recursions}member declared at recursions.xsd:136:3.
+// Member is generated from element {urn:recursions}member declared at recursions.xsd:139:3.
 type Member struct {
 	V    int32
 	Head HeadSubstitutionGroup
 }
 
-// Node is generated from element {urn:recursions}node declared at recursions.xsd:137:3.
+// Node is generated from element {urn:recursions}node declared at recursions.xsd:140:3.
 type Node struct {
 	V    int32
 	Node *Node
 }
 
-// Named is generated from element {urn:recursions}named declared at recursions.xsd:145:3.
+// Named is generated from element {urn:recursions}named declared at recursions.xsd:148:3.
 type Named struct {
 	Any []AnyElement
 }
 
-// Beside is generated from element {urn:recursions}beside declared at recursions.xsd:154:3.
+// Beside is generated from element {urn:recursions}beside declared at recursions.xsd:157:3.
 type Beside struct {
 	W   *W
 	Any []AnyElement
 }
 
-// W is generated from complex type {urn:recursions}W declared at recursions.xsd:148:3.
+// W is generated from complex type {urn:recursions}W declared at recursions.xsd:151:3.
 type W struct {
 	W   *W
 	Any []AnyElement
 }
 
-// Linked is generated from element {urn:recursions}linked declared at recursions.xsd:160:3.
+// Linked is generated from element {urn:recursions}linked declared at recursions.xsd:163:3.
 type Linked struct {
 	L L
 }
 
-// L is generated from complex type {urn:recursions}L declared at recursions.xsd:155:3.
+// L is generated from complex type {urn:recursions}L declared at recursions.xsd:158:3.
 type L struct {
 	L  []L
 	Id *string
 	R  *string
 }
 
-// Supplied is generated from element {urn:recursions}supplied declared at recursions.xsd:168:3.
+// Supplied is generated from element {urn:recursions}supplied declared at recursions.xsd:171:3.
 type Supplied struct {
 	D D
 }
 
-// D is generated from complex type {urn:recursions}D declared at recursions.xsd:161:3.
+// D is generated from complex type {urn:recursions}D declared at recursions.xsd:164:3.
 type D struct {
 	I *string
 	D *D
 	R *string
 }
 
-// Defaults is generated from element {urn:recursions}defaults declared at recursions.xsd:170:3.
+// Defaults is generated from element {urn:recursions}defaults declared at recursions.xsd:173:3.
 type Defaults struct {
 	A V
 	B V
 }
 
-// V is generated from complex type {urn:recursions}V declared at recursions.xsd:169:3.
+// V is generated from complex type {urn:recursions}V declared at recursions.xsd:172:3.
 type V struct {
 	Value int32
+}
+
+// Timed is generated from element {urn:recursions}timed declared at recursions.xsd:201:3.
+type Timed struct {
+	D DayTimeDuration
+	M *YearMonthDuration
+	N *Note
+	Q *Q
+}
+
+// Note is generated from complex type {urn:recursions}Note declared at recursions.xsd:190:3.
+type Note struct {
+	Value YearMonthDuration
+	D     *DayTimeDuration
+}
+
+// Q is generated from complex type {urn:recursions}Q declared at recursions.xsd:193:3.
+type Q struct {
+	D DayTimeDuration
+	M *YearMonthDuration
+	N *Note
+	Q *Q
+}
+
+// Spans is generated from element {urn:recursions}spans declared at recursions.xsd:211:3.
+type Spans struct {
+	S R1
+}
+
+// R1 is generated from complex type {urn:recursions}R1 declared at recursions.xsd:202:3.
+type R1 struct {
+	S R2
+}
+
+// R2 is generated from complex type {urn:recursions}R2 declared at recursions.xsd:203:3.
+type R2 struct {
+	S R3
+}
+
+// R3 is generated from complex type {urn:recursions}R3 declared at recursions.xsd:204:3.
+type R3 struct {
+	L []DayTimeDuration
+	U Months
+	F DayTimeDuration
 }
 
 // MixedChild is generated for mixed content: one child element and the characters after it.
@@ -377,7 +423,7 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// NAttributes is generated from complex type {urn:recursions}N declared at recursions.xsd:122:3.
+// NAttributes is generated from complex type {urn:recursions}N declared at recursions.xsd:125:3.
 // It holds the attribute fields of N, which a nilled element keeps.
 type NAttributes struct {
 	K int32
@@ -415,3 +461,28 @@ type AnyElement struct {
 type AnyNamespace struct {
 	Prefix, Space string
 }
+
+// DayTimeDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type DayTimeDuration struct {
+	Seconds big.Rat
+}
+
+// YearMonthDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type YearMonthDuration struct {
+	Months big.Int
+}
+
+// Months is generated from simple type {urn:recursions}Months declared at recursions.xsd:189:3.
+type Months interface {
+	isMonths()
+}
+
+// MonthsInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type MonthsInt int32
+
+func (MonthsInt) isMonths() {}
+
+// MonthsYearMonthDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type MonthsYearMonthDuration YearMonthDuration
+
+func (MonthsYearMonthDuration) isMonths() {}

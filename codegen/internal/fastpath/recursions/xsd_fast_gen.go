@@ -10,12 +10,13 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"unicode/utf8"
 )
 
-// DecodeChain is generated from element {urn:recursions}chain declared at recursions.xsd:27:3.
+// DecodeChain is generated from element {urn:recursions}chain declared at recursions.xsd:30:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -66,7 +67,7 @@ func DecodeChain(data []byte) (Chain, error) {
 	return v, nil
 }
 
-// DecodePermuted is generated from element {urn:recursions}permuted declared at recursions.xsd:37:3.
+// DecodePermuted is generated from element {urn:recursions}permuted declared at recursions.xsd:40:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -117,7 +118,7 @@ func DecodePermuted(data []byte) (Permuted, error) {
 	return v, nil
 }
 
-// DecodeInner is generated from element {urn:recursions}inner declared at recursions.xsd:44:3.
+// DecodeInner is generated from element {urn:recursions}inner declared at recursions.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -168,7 +169,7 @@ func DecodeInner(data []byte) (Inner, error) {
 	return v, nil
 }
 
-// DecodeSelf is generated from element {urn:recursions}self declared at recursions.xsd:51:3.
+// DecodeSelf is generated from element {urn:recursions}self declared at recursions.xsd:54:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -237,7 +238,7 @@ func DecodeSelf(data []byte) (Self, error) {
 	return v, nil
 }
 
-// DecodeMutual is generated from element {urn:recursions}mutual declared at recursions.xsd:64:3.
+// DecodeMutual is generated from element {urn:recursions}mutual declared at recursions.xsd:67:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -288,7 +289,7 @@ func DecodeMutual(data []byte) (Mutual, error) {
 	return v, nil
 }
 
-// DecodeLate is generated from element {urn:recursions}late declared at recursions.xsd:71:3.
+// DecodeLate is generated from element {urn:recursions}late declared at recursions.xsd:74:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -344,7 +345,7 @@ func DecodeLate(data []byte) (Late, error) {
 	return v, nil
 }
 
-// DecodeText is generated from element {urn:recursions}text declared at recursions.xsd:78:3.
+// DecodeText is generated from element {urn:recursions}text declared at recursions.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -427,7 +428,7 @@ func DecodeText(data []byte) (Text, error) {
 	return v, nil
 }
 
-// DecodeSlot is generated from element {urn:recursions}slot declared at recursions.xsd:88:3.
+// DecodeSlot is generated from element {urn:recursions}slot declared at recursions.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -520,7 +521,7 @@ func DecodeSlot(data []byte) (Slot, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:recursions}held declared at recursions.xsd:95:3.
+// DecodeHeld is generated from element {urn:recursions}held declared at recursions.xsd:98:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -595,7 +596,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element {urn:recursions}group declared at recursions.xsd:105:3.
+// DecodeGroup is generated from element {urn:recursions}group declared at recursions.xsd:108:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -687,7 +688,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:recursions}flat declared at recursions.xsd:112:3.
+// DecodeFlat is generated from element {urn:recursions}flat declared at recursions.xsd:115:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -771,7 +772,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeGrouped is generated from element {urn:recursions}grouped declared at recursions.xsd:115:3.
+// DecodeGrouped is generated from element {urn:recursions}grouped declared at recursions.xsd:118:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -829,7 +830,7 @@ func DecodeGrouped(data []byte) (Grouped, error) {
 	return v, nil
 }
 
-// DecodeRef is generated from element {urn:recursions}ref declared at recursions.xsd:116:3.
+// DecodeRef is generated from element {urn:recursions}ref declared at recursions.xsd:119:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -894,7 +895,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:recursions}nil declared at recursions.xsd:128:3.
+// DecodeNil is generated from element {urn:recursions}nil declared at recursions.xsd:131:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -959,7 +960,7 @@ func DecodeNil(data []byte) (Nil, error) {
 	return v, nil
 }
 
-// DecodeHead is generated from element {urn:recursions}head declared at recursions.xsd:135:3.
+// DecodeHead is generated from element {urn:recursions}head declared at recursions.xsd:138:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1040,7 +1041,7 @@ func DecodeHead(data []byte) (Head, error) {
 	return v, nil
 }
 
-// DecodeMember is generated from element {urn:recursions}member declared at recursions.xsd:136:3.
+// DecodeMember is generated from element {urn:recursions}member declared at recursions.xsd:139:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1121,7 +1122,7 @@ func DecodeMember(data []byte) (Member, error) {
 	return v, nil
 }
 
-// DecodeNode is generated from element {urn:recursions}node declared at recursions.xsd:137:3.
+// DecodeNode is generated from element {urn:recursions}node declared at recursions.xsd:140:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1190,7 +1191,7 @@ func DecodeNode(data []byte) (Node, error) {
 	return v, nil
 }
 
-// DecodeNamed is generated from element {urn:recursions}named declared at recursions.xsd:145:3.
+// DecodeNamed is generated from element {urn:recursions}named declared at recursions.xsd:148:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1217,7 +1218,7 @@ func DecodeNamed(data []byte) (Named, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:recursions", "named"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
 				s, ok := decodeNamedAny(r, n, self)
 				if !ok {
@@ -1246,7 +1247,7 @@ func DecodeNamed(data []byte) (Named, error) {
 	return v, nil
 }
 
-// DecodeBeside is generated from element {urn:recursions}beside declared at recursions.xsd:154:3.
+// DecodeBeside is generated from element {urn:recursions}beside declared at recursions.xsd:157:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1281,7 +1282,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -1307,7 +1308,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 	return v, nil
 }
 
-// DecodeLinked is generated from element {urn:recursions}linked declared at recursions.xsd:160:3.
+// DecodeLinked is generated from element {urn:recursions}linked declared at recursions.xsd:163:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1363,7 +1364,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	return v, nil
 }
 
-// DecodeSupplied is generated from element {urn:recursions}supplied declared at recursions.xsd:168:3.
+// DecodeSupplied is generated from element {urn:recursions}supplied declared at recursions.xsd:171:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1419,7 +1420,7 @@ func DecodeSupplied(data []byte) (Supplied, error) {
 	return v, nil
 }
 
-// DecodeDefaults is generated from element {urn:recursions}defaults declared at recursions.xsd:170:3.
+// DecodeDefaults is generated from element {urn:recursions}defaults declared at recursions.xsd:173:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1473,6 +1474,145 @@ func DecodeDefaults(data []byte) (Defaults, error) {
 		}
 	}
 	if particle != 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTimed is generated from element {urn:recursions}timed declared at recursions.xsd:201:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTimed(data []byte) (Timed, error) {
+	var zero, v Timed
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "timed"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "d"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "m"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:recursions", "n", [2]string{"", "d"}):
+				particle = 2
+				s, ok := decodeNote(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = &s
+				continue
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:recursions", "q"):
+				particle = 3
+				s, ok := decodeQ(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Q = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTimedD(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.D = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("P1Y")
+				}
+				s, err := decodeTimedM(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				pointTo(&v.M, s)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSpans is generated from element {urn:recursions}spans declared at recursions.xsd:211:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSpans(data []byte) (Spans, error) {
+	var zero, v Spans
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "spans"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "s"):
+				particle = 0
+				s, ok := decodeR1(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.S = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -3266,6 +3406,10 @@ func decodeNamedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchSupplied)
 	case [2]string{"urn:recursions", "defaults"}:
 		return holdMatch(r, n, parent, matchDefaults)
+	case [2]string{"urn:recursions", "timed"}:
+		return holdMatch(r, n, parent, matchTimed)
+	case [2]string{"urn:recursions", "spans"}:
+		return holdMatch(r, n, parent, matchSpans)
 	}
 	return zero, false
 }
@@ -3314,7 +3458,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement) (W, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -3545,6 +3689,850 @@ func decodeV2(r nodeReader, n *xmltree.StartElement) (V, bool) {
 	}
 }
 
+// parseTimed is the function an Emitter writes for struct { Seconds big.Rat }.
+func parseTimed(lexical []byte) (struct{ Seconds big.Rat }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Seconds big.Rat }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	var seconds big.Rat
+	// foreign is whether a field has been read of the half
+	// xs:dayTimeDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			foreign = true
+			continue
+		}
+		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:dayTimeDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		seconds.Neg(&seconds)
+	}
+	// Seconds is read by SetString into a zero value from RatString's form,
+	// whose every form SetString reads, so its ok is not read.
+	v.Seconds.SetString(seconds.RatString())
+	return v, nil
+}
+
+// patternTimedD is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternTimedD = regexp.MustCompile("(?:\\A(?:[^MY]*(?:T[^\\n\\r]*)?)\\z)")
+
+// boundTimedD is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parseTimed at package initialization.
+var boundTimedD = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseTimed([]byte("P1D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeTimedD collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of xs:dayTimeDuration's
+// fields, then compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §3.3.6.1.
+func decodeTimedD(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternTimedD.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Seconds.Cmp(&boundTimedD.Seconds) > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// parseTimed2 is the function an Emitter writes for struct { Months big.Int }.
+func parseTimed2(lexical []byte) (struct{ Months big.Int }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Months big.Int }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:yearMonthDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	// foreign is whether a field has been read of the half
+	// xs:yearMonthDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			v.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))
+			continue
+		}
+		foreign = true
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:yearMonthDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a day or time field, so it does not match yearMonthDuration's pattern facet [^DT]*, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		v.Months.Neg(&v.Months)
+	}
+	return v, nil
+}
+
+// patternTimedM is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternTimedM = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
+
+// membersTimedM is the {value} of an element declaration's fixed {value
+// constraint}, its canonical form mapped by parseTimed2 at package
+// initialization.
+var membersTimedM = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseTimed2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// decodeTimedM collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of
+// xs:yearMonthDuration's fields, then compares that value with its element
+// declaration's fixed {value constraint} by identity.
+func decodeTimedM(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternTimedM.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersTimedM, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
+}
+
+// membersNoteValue is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseTimed2 at package initialization.
+var membersNoteValue = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseTimed2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// decodeNoteValue collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of
+// xs:yearMonthDuration's fields, then compares that value with the members of
+// its type's enumeration facet by identity.
+func decodeNoteValue(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternTimedM.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersNoteValue, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
+}
+
+// decodeNote decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Note nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Note, for an element it does not decide, its
+// caller then reading r no further.
+func decodeNote(r nodeReader, n *xmltree.StartElement) (Note, bool) {
+	var zero, v Note
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "d"}:
+			s, err := decodeTimedD([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			pointTo(&v.D, s)
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeNoteValue(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeQ decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Q nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Q, for an element it does not decide, its
+// caller then reading r no further.
+func decodeQ(r nodeReader, n *xmltree.StartElement) (Q, bool) {
+	var zero, v Q
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "d"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "m"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:recursions", "n", [2]string{"", "d"}):
+				particle = 2
+				s, ok := decodeNote(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = &s
+				continue
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:recursions", "q"):
+				particle = 3
+				s, ok := decodeQ(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Q = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTimedD(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("P1Y")
+				}
+				s, err := decodeTimedM(content)
+				if err != nil {
+					return zero, false
+				}
+				pointTo(&v.M, s)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeR3LItem collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, then maps it to the unnamed struct of
+// xs:dayTimeDuration's fields.
+func decodeR3LItem(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternTimedD.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed(normalized)
+	return struct {
+		Seconds big.Rat
+	}(v), err
+}
+
+// enumerationR3L holds the members of the enumeration facet of decodeR3L's
+// list type, each mapped to a list of the type that function returns at package initialization.
+var enumerationR3L = func() [][]struct {
+	Seconds big.Rat
+} {
+	item := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseTimed([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return [][]struct {
+		Seconds big.Rat
+	}{
+		{item("P1D"), item("PT1S")},
+	}
+}()
+
+// decodeR3L splits a lexical into its items at each run of white space, maps
+// each to an element of the list it returns, then tests the list against its
+// enumeration facet.
+func decodeR3L(lexical []byte) ([]struct {
+	Seconds big.Rat
+}, error) {
+	v := make([]struct {
+		Seconds big.Rat
+	}, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeR3LItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationR3L, func(m []struct {
+		Seconds big.Rat
+	}) bool {
+		return func() bool {
+			if len(v) != len(m) {
+				return false
+			}
+			for i := range v {
+				if v[i].Seconds.Cmp(&m[i].Seconds) != 0 {
+					return false
+				}
+			}
+			return true
+		}()
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// decodeMonthsYearMonthDuration collapses the whiteSpace of a lexical, matches
+// it against its type's pattern facets, then maps it to the unnamed struct of
+// xs:yearMonthDuration's fields.
+func decodeMonthsYearMonthDuration(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternTimedM.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed2(normalized)
+	return struct {
+		Months big.Int
+	}(v), err
+}
+
+// decodeMonthsYearMonthDurationFixed collapses the whiteSpace of a lexical,
+// maps it to the unnamed struct of xs:yearMonthDuration's fields, then compares
+// that value with its element declaration's fixed {value constraint} by
+// identity.
+func decodeMonthsYearMonthDurationFixed(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	v, err := parseTimed2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersTimedM, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
+}
+
+// decodeMonths is generated from simple type {urn:recursions}Months. It maps a
+// lexical of {urn:recursions}Months to a Months by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeMonths(lexical []byte) (Months, error) {
+	var zero Months
+	_, err := decodeC4V(lexical)
+	if err == nil {
+		// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+		const ruleElement xsderr.Rule = "cvc-elt"
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeMonthsYearMonthDuration(lexical)
+	if err == nil {
+		if _, err := decodeMonthsYearMonthDurationFixed(lexical); err != nil {
+			return zero, err
+		}
+		return MonthsYearMonthDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// membersR3F is the {value} of an attribute use's fixed {value constraint}, its
+// canonical form mapped by parseTimed at package initialization.
+var membersR3F = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseTimed([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("PT1H")}
+}()
+
+// decodeR3F collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of xs:dayTimeDuration's
+// fields, then compares that value with its attribute use's fixed {value
+// constraint} by identity.
+func decodeR3F(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternTimedD.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTimed(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if !slices.ContainsFunc(membersR3F, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// decodeR3 decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type R3 nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero R3, for an element it does not decide, its
+// caller then reading r no further.
+func decodeR3(r nodeReader, n *xmltree.StartElement) (R3, bool) {
+	var zero, v R3
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasF bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "f"}:
+			s, err := decodeR3F([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.F = s
+			hasF = true
+		}
+	}
+	if !hasF {
+		s, err := decodeR3F([]byte("PT1H"))
+		if err != nil {
+			return zero, false
+		}
+		v.F = s
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "l"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "u"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeR3L(content)
+				if err != nil {
+					return zero, false
+				}
+				v.L = listLike(&v.L, len(s))
+				for _, element := range s {
+					v.L = append(v.L, element)
+				}
+			case 1:
+				if len(content) == 0 {
+					content = []byte("P1Y")
+				}
+				s, err := decodeMonths(content)
+				if err != nil {
+					return zero, false
+				}
+				v.U = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeR2 decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type R2 nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero R2, for an element it does not decide, its
+// caller then reading r no further.
+func decodeR2(r nodeReader, n *xmltree.StartElement) (R2, bool) {
+	var zero, v R2
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "s", [2]string{"", "f"}):
+				particle = 0
+				s, ok := decodeR3(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.S = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeR1 decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type R1 nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero R1, for an element it does not decide, its
+// caller then reading r no further.
+func decodeR1(r nodeReader, n *xmltree.StartElement) (R1, bool) {
+	var zero, v R1
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "s"):
+				particle = 0
+				s, ok := decodeR2(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.S = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
 // decodeChain decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Chain nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -3592,7 +4580,7 @@ func decodeChain(r nodeReader, n *xmltree.StartElement) (Chain, bool) {
 
 // matchChain reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}chain declared at recursions.xsd:27:3, parent the element
+// {urn:recursions}chain declared at recursions.xsd:30:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3650,7 +4638,7 @@ func decodePermuted(r nodeReader, n *xmltree.StartElement) (Permuted, bool) {
 
 // matchPermuted reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}permuted declared at recursions.xsd:37:3, parent the element
+// {urn:recursions}permuted declared at recursions.xsd:40:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchPermuted(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3708,7 +4696,7 @@ func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 
 // matchInner reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}inner declared at recursions.xsd:44:3, parent the element
+// {urn:recursions}inner declared at recursions.xsd:47:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchInner(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3785,7 +4773,7 @@ func decodeSelf(r nodeReader, n *xmltree.StartElement) (Self, bool) {
 
 // matchSelf reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}self declared at recursions.xsd:51:3, parent the element
+// {urn:recursions}self declared at recursions.xsd:54:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSelf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3843,7 +4831,7 @@ func decodeMutual(r nodeReader, n *xmltree.StartElement) (Mutual, bool) {
 
 // matchMutual reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}mutual declared at recursions.xsd:64:3, parent the element
+// {urn:recursions}mutual declared at recursions.xsd:67:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMutual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3902,7 +4890,7 @@ func decodeLate(r nodeReader, n *xmltree.StartElement, parent idElement) (Late, 
 
 // matchLate reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}late declared at recursions.xsd:71:3, parent the element
+// {urn:recursions}late declared at recursions.xsd:74:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLate(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3993,7 +4981,7 @@ func decodeText(r nodeReader, n *xmltree.StartElement) (Text, bool) {
 
 // matchText reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}text declared at recursions.xsd:78:3, parent the element
+// {urn:recursions}text declared at recursions.xsd:81:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4094,7 +5082,7 @@ func decodeSlot(r nodeReader, n *xmltree.StartElement) (Slot, bool) {
 
 // matchSlot reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}slot declared at recursions.xsd:88:3, parent the element
+// {urn:recursions}slot declared at recursions.xsd:91:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSlot(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4177,7 +5165,7 @@ func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
 
 // matchHeld reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}held declared at recursions.xsd:95:3, parent the element
+// {urn:recursions}held declared at recursions.xsd:98:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4277,7 +5265,7 @@ func decodeGroup(r nodeReader, n *xmltree.StartElement) (Group, bool) {
 
 // matchGroup reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}group declared at recursions.xsd:105:3, parent the element
+// {urn:recursions}group declared at recursions.xsd:108:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4369,7 +5357,7 @@ func decodeFlat(r nodeReader, n *xmltree.StartElement) (Flat, bool) {
 
 // matchFlat reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}flat declared at recursions.xsd:112:3, parent the element
+// {urn:recursions}flat declared at recursions.xsd:115:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4434,7 +5422,7 @@ func decodeGrouped(r nodeReader, n *xmltree.StartElement) (Grouped, bool) {
 
 // matchGrouped reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}grouped declared at recursions.xsd:115:3, parent the element
+// {urn:recursions}grouped declared at recursions.xsd:118:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4447,7 +5435,7 @@ func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchRef reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}ref declared at recursions.xsd:116:3, parent the element
+// {urn:recursions}ref declared at recursions.xsd:119:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchRef(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4519,7 +5507,7 @@ func decodeNil(r nodeReader, n *xmltree.StartElement) (Nil, bool) {
 
 // matchNil reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}nil declared at recursions.xsd:128:3, parent the element
+// {urn:recursions}nil declared at recursions.xsd:131:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4532,7 +5520,7 @@ func matchNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHead reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}head declared at recursions.xsd:135:3, parent the element
+// {urn:recursions}head declared at recursions.xsd:138:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4545,7 +5533,7 @@ func matchHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchMember reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}member declared at recursions.xsd:136:3, parent the element
+// {urn:recursions}member declared at recursions.xsd:139:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMember(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4558,7 +5546,7 @@ func matchMember(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNode reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}node declared at recursions.xsd:137:3, parent the element
+// {urn:recursions}node declared at recursions.xsd:140:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNode(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4599,7 +5587,7 @@ func decodeBeside(r nodeReader, n *xmltree.StartElement) (Beside, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -4626,7 +5614,7 @@ func decodeBeside(r nodeReader, n *xmltree.StartElement) (Beside, bool) {
 
 // matchBeside reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}beside declared at recursions.xsd:154:3, parent the element
+// {urn:recursions}beside declared at recursions.xsd:157:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBeside(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4685,7 +5673,7 @@ func decodeLinked(r nodeReader, n *xmltree.StartElement, parent idElement) (Link
 
 // matchLinked reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}linked declared at recursions.xsd:160:3, parent the element
+// {urn:recursions}linked declared at recursions.xsd:163:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLinked(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4744,7 +5732,7 @@ func decodeSupplied(r nodeReader, n *xmltree.StartElement, parent idElement) (Su
 
 // matchSupplied reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}supplied declared at recursions.xsd:168:3, parent the element
+// {urn:recursions}supplied declared at recursions.xsd:171:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSupplied(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4810,7 +5798,7 @@ func decodeDefaults(r nodeReader, n *xmltree.StartElement) (Defaults, bool) {
 
 // matchDefaults reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}defaults declared at recursions.xsd:170:3, parent the element
+// {urn:recursions}defaults declared at recursions.xsd:173:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchDefaults(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4818,6 +5806,160 @@ func matchDefaults(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 		return false
 	}
 	_, ok := decodeDefaults(r, n)
+	return ok
+}
+
+// decodeTimed decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Timed nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Timed, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTimed(r nodeReader, n *xmltree.StartElement) (Timed, bool) {
+	var zero, v Timed
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "d"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "m"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:recursions", "n", [2]string{"", "d"}):
+				particle = 2
+				s, ok := decodeNote(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = &s
+				continue
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:recursions", "q"):
+				particle = 3
+				s, ok := decodeQ(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Q = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTimedD(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("P1Y")
+				}
+				s, err := decodeTimedM(content)
+				if err != nil {
+					return zero, false
+				}
+				pointTo(&v.M, s)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchTimed reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}timed declared at recursions.xsd:201:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchTimed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "timed") {
+		return false
+	}
+	_, ok := decodeTimed(r, n)
+	return ok
+}
+
+// decodeSpans decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Spans nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Spans, for an element it does not
+// decide, its caller then reading r no further.
+func decodeSpans(r nodeReader, n *xmltree.StartElement) (Spans, bool) {
+	var zero, v Spans
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "s"):
+				particle = 0
+				s, ok := decodeR1(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.S = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchSpans reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}spans declared at recursions.xsd:211:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchSpans(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "spans") {
+		return false
+	}
+	_, ok := decodeSpans(r, n)
 	return ok
 }
 
@@ -4907,6 +6049,23 @@ func (t *runReader) run() (text string, ok bool) {
 			return string(data), true
 		}
 	}
+}
+
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
+func pointTo[T any](p **T, s T) {
+	*p = &s
+}
+
+// listLike returns an empty list, not nil, of the type of the list a pointer to
+// which is given, with room for n items, taking S from that pointer, which may
+// be nil, whichever package declares S. What the items it is for are, the
+// values a list's function returns, is as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
+func listLike[S ~[]E, E any](_ *S, n int) S {
+	return make(S, 0, n)
 }
 
 // rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
@@ -5115,6 +6274,33 @@ func (t *idTable) resolved() bool {
 		}
 	}
 	return true
+}
+
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

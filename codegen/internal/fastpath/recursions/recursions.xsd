@@ -14,7 +14,10 @@
      anonymous type holds itself, and beside's W holds itself ahead of a lax
      wildcard. linked's L has a use of xs:ID and one of xs:IDREF, and
      supplied's D a child of xs:ID with a default. defaults holds two elements
-     of the simple content type V, each of its own default. -->
+     of the simple content type V, each of its own default. timed's Q holds
+     itself beside leaves over xs:dayTimeDuration and xs:yearMonthDuration under
+     a bound, an enumeration and a fixed {value constraint}, and spans's third
+     level is of R3, with a list, a fixed union and a fixed use over them. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:r="urn:recursions"
            targetNamespace="urn:recursions" elementFormDefault="qualified">
   <xs:complexType name="C1"><xs:sequence><xs:element name="c" type="r:C2"/></xs:sequence></xs:complexType>
@@ -175,4 +178,35 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:simpleType name="Days"><xs:restriction base="xs:dayTimeDuration"><xs:maxInclusive value="P1D"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="Years"><xs:restriction base="xs:yearMonthDuration"><xs:enumeration value="P1Y"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="DayPair">
+    <xs:restriction>
+      <xs:simpleType><xs:list itemType="xs:dayTimeDuration"/></xs:simpleType>
+      <xs:enumeration value="P1D PT1S"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Months"><xs:union memberTypes="xs:int xs:yearMonthDuration"/></xs:simpleType>
+  <xs:complexType name="Note">
+    <xs:simpleContent><xs:extension base="r:Years"><xs:attribute name="d" type="r:Days"/></xs:extension></xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="Q">
+    <xs:sequence>
+      <xs:element name="d" type="r:Days"/>
+      <xs:element name="m" type="xs:yearMonthDuration" fixed="P1Y" minOccurs="0"/>
+      <xs:element name="n" type="r:Note" minOccurs="0"/>
+      <xs:element name="q" type="r:Q" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="timed" type="r:Q"/>
+  <xs:complexType name="R1"><xs:sequence><xs:element name="s" type="r:R2"/></xs:sequence></xs:complexType>
+  <xs:complexType name="R2"><xs:sequence><xs:element name="s" type="r:R3"/></xs:sequence></xs:complexType>
+  <xs:complexType name="R3">
+    <xs:sequence>
+      <xs:element name="l" type="r:DayPair"/>
+      <xs:element name="u" type="r:Months" fixed="P1Y"/>
+    </xs:sequence>
+    <xs:attribute name="f" type="xs:dayTimeDuration" fixed="PT1H"/>
+  </xs:complexType>
+  <xs:element name="spans"><xs:complexType><xs:sequence><xs:element name="s" type="r:R1"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>
