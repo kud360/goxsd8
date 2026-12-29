@@ -1947,7 +1947,7 @@ func decodeSplicedB(lexical []byte) (int32, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero NT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeNT(r *xmltree.Reader, n *xmltree.StartElement) (NT, bool) {
+func decodeNT(r nodeReader, n *xmltree.StartElement) (NT, bool) {
 	var zero, v NT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2200,7 +2200,7 @@ func decodeCUnion(lexical []byte) (CUnion, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero ST, for an element it does not decide, its
 // caller then reading r no further.
-func decodeST(r *xmltree.Reader, n *xmltree.StartElement) (ST, bool) {
+func decodeST(r nodeReader, n *xmltree.StartElement) (ST, bool) {
 	var zero, v ST
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2264,7 +2264,7 @@ func decodeST(r *xmltree.Reader, n *xmltree.StartElement) (ST, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero CT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeCT(r *xmltree.Reader, n *xmltree.StartElement) (CT, bool) {
+func decodeCT(r nodeReader, n *xmltree.StartElement) (CT, bool) {
 	var zero, v CT
 	// bI holds the branch struct of the alternative at index I.
 	var b0 CTB
@@ -2337,7 +2337,7 @@ func decodeCT(r *xmltree.Reader, n *xmltree.StartElement) (CT, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero E, for an element it does not decide, its
 // caller then reading r no further.
-func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {
+func decodeE(r nodeReader, n *xmltree.StartElement) (E, bool) {
 	var zero, v E
 	// hasF is true once an attribute matched the required use of the
 	// field F (cvc-complex-type clause 3).
@@ -2367,7 +2367,7 @@ func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AGC, for an element it does not decide, its
 // caller then reading r no further.
-func decodeAGC(r *xmltree.Reader, n *xmltree.StartElement) (AGC, bool) {
+func decodeAGC(r nodeReader, n *xmltree.StartElement) (AGC, bool) {
 	var zero, v AGC
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2502,6 +2502,15 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
+// nodeReader is what a decode function reads an element's content from.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
 // rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
 // holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
 // states under "xs:anyType": its expanded name, attributes and in-scope
@@ -2539,7 +2548,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
 // doc, under "# The Emitter seam", does not hold raw, and where r faults, its
 // caller then reading r no further.
-func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
@@ -2584,7 +2593,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {

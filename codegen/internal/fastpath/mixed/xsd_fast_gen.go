@@ -4410,7 +4410,7 @@ func parseGm(lexical []byte) (string, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeWildAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeWildAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	content, ok := rawSkipped(r, n)
 	if !ok {
@@ -4442,7 +4442,7 @@ func decodeDaysItem(lexical []byte) (struct {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeStrictAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeStrictAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:mixed", "n"}:
@@ -4535,7 +4535,7 @@ func decodeStrictAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bo
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero M2, for an element it does not decide, its
 // caller then reading r no further.
-func decodeM2(r *xmltree.Reader, n *xmltree.StartElement) (M2, bool) {
+func decodeM2(r nodeReader, n *xmltree.StartElement) (M2, bool) {
 	var zero, v M2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -4613,7 +4613,7 @@ func decodeM2(r *xmltree.Reader, n *xmltree.StartElement) (M2, bool) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Pick2, for an element it does not
 // decide, its caller then reading r no further.
-func decodePick2(r *xmltree.Reader, n *xmltree.StartElement) (Pick2, bool) {
+func decodePick2(r nodeReader, n *xmltree.StartElement) (Pick2, bool) {
 	var zero, v Pick2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -4700,7 +4700,7 @@ func decodePick2(r *xmltree.Reader, n *xmltree.StartElement) (Pick2, bool) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Held2, for an element it does not
 // decide, its caller then reading r no further.
-func decodeHeld2(r *xmltree.Reader, n *xmltree.StartElement) (Held2, bool) {
+func decodeHeld2(r nodeReader, n *xmltree.StartElement) (Held2, bool) {
 	var zero, v Held2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -4785,7 +4785,7 @@ func decodeHeld2(r *xmltree.Reader, n *xmltree.StartElement) (Held2, bool) {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero HeldChoice2, for an element
 // it does not decide, its caller then reading r no further.
-func decodeHeldChoice2(r *xmltree.Reader, n *xmltree.StartElement) (HeldChoice2, bool) {
+func decodeHeldChoice2(r nodeReader, n *xmltree.StartElement) (HeldChoice2, bool) {
 	var zero, v HeldChoice2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -4897,7 +4897,7 @@ func decodeHeldChoice2(r *xmltree.Reader, n *xmltree.StartElement) (HeldChoice2,
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Flat2, for an element it does not
 // decide, its caller then reading r no further.
-func decodeFlat2(r *xmltree.Reader, n *xmltree.StartElement) (Flat2, bool) {
+func decodeFlat2(r nodeReader, n *xmltree.StartElement) (Flat2, bool) {
 	var zero, v Flat2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -4961,7 +4961,7 @@ func decodeFlat2(r *xmltree.Reader, n *xmltree.StartElement) (Flat2, bool) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero DeepV, for an element it does not
 // decide, its caller then reading r no further.
-func decodeDeepV(r *xmltree.Reader, n *xmltree.StartElement) (DeepV, bool) {
+func decodeDeepV(r nodeReader, n *xmltree.StartElement) (DeepV, bool) {
 	var zero, v DeepV
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -5027,7 +5027,7 @@ func decodeXsiNil(lexical []byte) (bool, error) {
 // or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable[int32, struct{}],
 // for a child it does not decide, its caller then reading r no further.
-func decodeNilHoldsINillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[int32, struct{}], bool) {
+func decodeNilHoldsINillable(r nodeReader, n *xmltree.StartElement) (Nillable[int32, struct{}], bool) {
 	var zero Nillable[int32, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5058,7 +5058,7 @@ func decodeNilHoldsINillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillab
 // or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable[M2, struct{}], for a
 // child it does not decide, its caller then reading r no further.
-func decodeNilHoldsNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[M2, struct{}], bool) {
+func decodeNilHoldsNNillable(r nodeReader, n *xmltree.StartElement) (Nillable[M2, struct{}], bool) {
 	var zero Nillable[M2, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5108,7 +5108,7 @@ func decodeIdsI(lexical []byte) (string, error) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Free2, for an element it does not
 // decide, its caller then reading r no further.
-func decodeFree2(r *xmltree.Reader, n *xmltree.StartElement) (Free2, bool) {
+func decodeFree2(r nodeReader, n *xmltree.StartElement) (Free2, bool) {
 	var zero, v Free2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5187,7 +5187,7 @@ func decodeFree2(r *xmltree.Reader, n *xmltree.StartElement) (Free2, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero End2, for an element it does not decide, its
 // caller then reading r no further.
-func decodeEnd2(r *xmltree.Reader, n *xmltree.StartElement) (End2, bool) {
+func decodeEnd2(r nodeReader, n *xmltree.StartElement) (End2, bool) {
 	var zero, v End2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5278,7 +5278,7 @@ func decodeEnd2(r *xmltree.Reader, n *xmltree.StartElement) (End2, bool) {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero UniqNilN, for an element it
 // does not decide, its caller then reading r no further.
-func decodeUniqNilN(r *xmltree.Reader, n *xmltree.StartElement) (UniqNilN, bool) {
+func decodeUniqNilN(r nodeReader, n *xmltree.StartElement) (UniqNilN, bool) {
 	var zero, v UniqNilN
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5343,7 +5343,7 @@ func decodeUniqNilN(r *xmltree.Reader, n *xmltree.StartElement) (UniqNilN, bool)
 // or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable[UniqNilN, struct{}],
 // for a child it does not decide, its caller then reading r no further.
-func decodeUniqNilNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[UniqNilN, struct{}], bool) {
+func decodeUniqNilNNillable(r nodeReader, n *xmltree.StartElement) (Nillable[UniqNilN, struct{}], bool) {
 	var zero Nillable[UniqNilN, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5370,7 +5370,7 @@ func decodeUniqNilNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillabl
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Gm, for an element it does not decide, its
 // caller then reading r no further.
-func decodeGm(r *xmltree.Reader, n *xmltree.StartElement) (Gm, bool) {
+func decodeGm(r nodeReader, n *xmltree.StartElement) (Gm, bool) {
 	var zero, v Gm
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5448,7 +5448,7 @@ func decodeGm(r *xmltree.Reader, n *xmltree.StartElement) (Gm, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero H, for an element it does not decide, its
 // caller then reading r no further.
-func decodeH(r *xmltree.Reader, n *xmltree.StartElement) (H, bool) {
+func decodeH(r nodeReader, n *xmltree.StartElement) (H, bool) {
 	var zero, v H
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5550,7 +5550,7 @@ func decodeUUnion(lexical []byte) (UUnion, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero S, for an element it does not decide, its
 // caller then reading r no further.
-func decodeS(r *xmltree.Reader, n *xmltree.StartElement) (S, bool) {
+func decodeS(r nodeReader, n *xmltree.StartElement) (S, bool) {
 	var zero, v S
 	// bI holds the branch struct of the alternative at index I.
 	var b0 SA
@@ -5728,7 +5728,7 @@ func decodeKindsQ(lexical []byte, lookup func(prefix string) (space string, ok b
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero KindsV, for an element it does not
 // decide, its caller then reading r no further.
-func decodeKindsV(r *xmltree.Reader, n *xmltree.StartElement) (KindsV, bool) {
+func decodeKindsV(r nodeReader, n *xmltree.StartElement) (KindsV, bool) {
 	var zero, v KindsV
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -5767,7 +5767,7 @@ func decodeKindsV(r *xmltree.Reader, n *xmltree.StartElement) (KindsV, bool) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Void2, for an element it does not
 // decide, its caller then reading r no further.
-func decodeVoid2(r *xmltree.Reader, n *xmltree.StartElement) (Void2, bool) {
+func decodeVoid2(r nodeReader, n *xmltree.StartElement) (Void2, bool) {
 	var zero, v Void2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5801,7 +5801,7 @@ func decodeVoid2(r *xmltree.Reader, n *xmltree.StartElement) (Void2, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero K2, for an element it does not decide, its
 // caller then reading r no further.
-func decodeK2(r *xmltree.Reader, n *xmltree.StartElement) (K2, bool) {
+func decodeK2(r nodeReader, n *xmltree.StartElement) (K2, bool) {
 	var zero, v K2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -5863,7 +5863,7 @@ func decodeK2(r *xmltree.Reader, n *xmltree.StartElement) (K2, bool) {
 // not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable[K2, struct{}], for a
 // child it does not decide, its caller then reading r no further.
-func decodeKNestLNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[K2, struct{}], bool) {
+func decodeKNestLNillable(r nodeReader, n *xmltree.StartElement) (Nillable[K2, struct{}], bool) {
 	var zero Nillable[K2, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5928,7 +5928,7 @@ func decodeListsA(lexical []byte) ([]int32, error) {
 // not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable[[]Date, struct{}],
 // for a child it does not decide, its caller then reading r no further.
-func decodeListsLNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[[]Date, struct{}], bool) {
+func decodeListsLNillable(r nodeReader, n *xmltree.StartElement) (Nillable[[]Date, struct{}], bool) {
 	var zero Nillable[[]Date, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5962,7 +5962,7 @@ func decodeListsLNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero ListHeld2, for an element it
 // does not decide, its caller then reading r no further.
-func decodeListHeld2(r *xmltree.Reader, n *xmltree.StartElement) (ListHeld2, bool) {
+func decodeListHeld2(r nodeReader, n *xmltree.StartElement) (ListHeld2, bool) {
 	var zero, v ListHeld2
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -6189,11 +6189,20 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
+// nodeReader is what a decode function reads an element's content from.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
 // runReader reads the content of one element of mixed content from r, each run
 // of character data whole: next is the start or end tag behind the run last
 // read, nil once token has returned it.
 type runReader struct {
-	r    *xmltree.Reader
+	r    nodeReader
 	next xmltree.Node
 }
 
@@ -6274,7 +6283,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
 // doc, under "# The Emitter seam", does not hold raw, and where r faults, its
 // caller then reading r no further.
-func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
@@ -6326,7 +6335,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).
-func rawSkipped(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+func rawSkipped(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	v := rawElement(n).Content
 	// text gathers the character data due at tail: v's Text, then the last
@@ -6363,7 +6372,7 @@ func rawSkipped(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 // xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
 // (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
 // caller then reading r no further.
-func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
+func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {
 	if !admitted(n, n.Name().Space(), n.Name().Local()) {
 		return nil, false
 	}
@@ -6374,7 +6383,7 @@ func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok
 // the Reader r has just read, reading r through its end tag, ok true, where that
 // element holds no element (cvc-type clause 3.1.2); ok is false for any other
 // and where r faults, its caller then reading r no further.
-func characterContent(r *xmltree.Reader) (content []byte, ok bool) {
+func characterContent(r nodeReader) (content []byte, ok bool) {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -6410,7 +6419,7 @@ func isNilled(e *xmltree.StartElement) (nilled, ok bool) {
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {

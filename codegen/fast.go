@@ -608,6 +608,19 @@ func whiteSpaceOnly(data string) bool {
 }
 `
 
+// nodeReaderSource is the reader each rendered function but an entry DecodeN
+// and rootContent reads an element from, held once for them all.
+const nodeReaderSource = `
+// nodeReader is what a decode function reads an element's content from.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+`
+
 // runReaderSource is the read each decode function of mixed content makes of its
 // element's content, held once for them all.
 const runReaderSource = `
@@ -615,7 +628,7 @@ const runReaderSource = `
 // of character data whole: next is the start or end tag behind the run last
 // read, nil once token has returned it.
 type runReader struct {
-	r    *xmltree.Reader
+	r    nodeReader
 	next xmltree.Node
 }
 
@@ -701,7 +714,7 @@ const rawContentSource = `
 // the character data after it, before the next child or n's end tag, each
 // adjacent run of character data joined. It answers ok false, and the zero
 // %[1]s, %[7]s
-func %[6]s(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
+func %[6]s(r nodeReader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero %[1]s
 %[4]s	v := rawElement(n).Content
 	// text gathers the character data due at tail: v's Text, then the last
@@ -771,7 +784,7 @@ const characterContentSource = `
 // the Reader r has just read, reading r through its end tag, ok true, where that
 // element holds no element (cvc-type clause 3.1.2); ok is false for any other
 // and where r faults, its caller then reading r no further.
-func characterContent(r *xmltree.Reader) (content []byte, ok bool) {
+func characterContent(r nodeReader) (content []byte, ok bool) {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -818,7 +831,7 @@ const noContentSource = `
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -907,7 +920,7 @@ const leafContentSource = `
 // xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
 // (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
 // caller then reading r no further.
-func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
+func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {
 	if !admitted(n, n.Name().Space(), n.Name().Local()) {
 		return nil, false
 	}
@@ -2386,7 +2399,7 @@ func (c wildcardChild) source(raw rawNames) string {
 			rest = held("rawContent")
 		}
 	}
-	return fmt.Sprintf("(r *xmltree.Reader, n *xmltree.StartElement%[4]s) (%[1]s, bool) {\n\tvar zero %[1]s\n%[2]s%[3]s}\n", raw.element, matched, rest, parentParameter(takesParent(c)))
+	return fmt.Sprintf("(r nodeReader, n *xmltree.StartElement%[4]s) (%[1]s, bool) {\n\tvar zero %[1]s\n%[2]s%[3]s}\n", raw.element, matched, rest, parentParameter(takesParent(c)))
 }
 
 // openContent is the {open content} (§3.4.1) of an elementOnly's or a
@@ -2635,7 +2648,7 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 	case nestedChild:
 		read = "\ts, ok := " + fn + "(" + childArguments(takesParent(content), parentName) + ")\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
 	}
-	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement%[9]s) (%[1]s, bool) {
+	return fmt.Sprintf(`(r nodeReader, n *xmltree.StartElement%[9]s) (%[1]s, bool) {
 	var zero %[1]s
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5451,27 +5464,28 @@ func importName(path string) string {
 // appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
 // where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is,
 // whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a
-// nestedContent, a nestedChoice or a nestedFlattened, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed
-// for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike
-// where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function
-// of a wildcardChild with a match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an
-// anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where
-// one holds a wildcardChild's skipWildcard, leafContent where one holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is
-// a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's
-// or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is,
-// precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which
-// none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a
-// rendered list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer
-// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound,
-// compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a
-// list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a
-// dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and
-// the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an
-// xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's
-// whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a
-// unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of
-// a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly,
-// a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other than an entry DecodeN or rootContent reads an element's content, runReader
+// where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered
+// decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with
+// raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a match, rawContent or rawSkipped
+// is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard
+// or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent where one
+// holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, isNilled, calling nilTest, where
+// one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a
+// nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed
+// for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which none does where declared holds no PrecisionDecimal, nextItem and
+// countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered
+// unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a
+// bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal
+// where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration,
+// or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is,
+// comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the
+// assertions rule where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a
+// precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has
+// patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
+// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a
+// variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source
+// fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -5942,6 +5956,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		children = true
 		return childTypes{anyType: raw.anyType}
 	}
+	// nested is true once a nestedChild's decode function is rendered.
+	var nested bool
 	// readsNil renders w's xsiNil's leafFunction, in a decode function calling
 	// isNilled.
 	readsNil := func(w nillableWrap) {
@@ -5994,6 +6010,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// it. nestedVariety is a sealed sum, so the switch is STYLE T2's
 	// exception.
 	nestedFunction := func(c nestedVariety, nillable bool) string {
+		nested = true
 		var body string
 		switch c := c.(type) {
 		case nestedContent:
@@ -6266,7 +6283,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {nested || mixed || held || skipped || matched || characters || emptied, nodeReaderSource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -8327,7 +8344,7 @@ func (m childMatching) nestedSource(c nestedVariety, uses, matches []string, att
 	// case falls through to depth++, and each renders an end case.
 	buffer, loop := childSwitch("particle", m.starts, m.ends, nestedUndecided, m.children, m.mixed, m.ends != "")
 	parameter, self := nestedHead(c)
-	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement%[8]s) (%[1]s, bool) {
+	return fmt.Sprintf(`(r nodeReader, n *xmltree.StartElement%[8]s) (%[1]s, bool) {
 	var zero, v %[1]s
 %[9]s%[2]s%[10]s	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -8365,7 +8382,7 @@ func (c nestedChoice) source(uses, matches []string, particles [][]string, attri
 	// case falls through to depth++, and each renders an end case.
 	buffer, loop := childSwitch("particle", starts, ends, nestedUndecided, branchChildren(c.branches), mixed, ends != "")
 	parameter, self := nestedHead(c)
-	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement%[7]s) (%[1]s, bool) {
+	return fmt.Sprintf(`(r nodeReader, n *xmltree.StartElement%[7]s) (%[1]s, bool) {
 	var zero, v %[1]s
 %[8]s%[2]s%[9]s	// bI holds the branch struct of the alternative at index I.
 %[3]s	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
@@ -8401,7 +8418,7 @@ func (c nestedChoice) source(uses, matches []string, particles [][]string, attri
 // from every caller.
 func (c nestedEmpty) source(uses, matches []string, attribute string, nillable bool) string {
 	parameter, self := nestedHead(c)
-	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement%[3]s) (%[1]s, bool) {
+	return fmt.Sprintf(`(r nodeReader, n *xmltree.StartElement%[3]s) (%[1]s, bool) {
 	var zero, v %[1]s
 %[4]s%[2]s	if !noContent(r) {
 		return zero, false
@@ -8431,7 +8448,7 @@ func (c nestedEmpty) source(uses, matches []string, attribute string, nillable b
 // element's declaration has the same {value constraint}, and no other.
 func (c nestedSimple) source(uses, matches []string, content, attribute string, nillable bool) string {
 	parameter, self := nestedHead(c)
-	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement%[4]s) (%[1]s, bool) {
+	return fmt.Sprintf(`(r nodeReader, n *xmltree.StartElement%[4]s) (%[1]s, bool) {
 	var zero, v %[1]s
 %[5]s%[2]s	var content []byte
 	for {

@@ -2123,7 +2123,7 @@ func decodeEitherUnionBoolean(lexical []byte) (bool, error) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Inner, for an element it does not
 // decide, its caller then reading r no further.
-func decodeInner(r *xmltree.Reader, n *xmltree.StartElement) (Inner, bool) {
+func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 	var zero, v Inner
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -2808,6 +2808,15 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// nodeReader is what a decode function reads an element's content from.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
 }
 
 // pointTo sets *p to the address of s, taking T from p, the field the

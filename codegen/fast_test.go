@@ -3287,8 +3287,8 @@ func TestEmitFastElementRefs(t *testing.T) {
 		{"ref to head of abstract members", `<xs:element name="h" type="xs:int"/><xs:element name="m" type="xs:int" substitutionGroup="t:h" abstract="true"/>` + elementOnlyDecl("", `<xs:element ref="t:h"/>`, ""), []string{"\t\t\t\tv.H = H(s)"}},
 		{"complex ref, optional", `<xs:element name="c"><xs:complexType><xs:sequence>` + child + `</xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:c" minOccurs="0"/>`, attribute), []string{"\t\t\t\ts, ok := decodeC(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = &s\n\t\t\t\tcontinue"}},
 		{"nested name taken", `<xs:element name="comp"><xs:complexType><xs:sequence><xs:element name="foo" type="xs:byte"/></xs:sequence></xs:complexType></xs:element><xs:complexType name="CompFoo"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="x" type="t:CompFoo"/>`, ""), []string{"func decodeCompFoo(lexical []byte) (int8, error) {", "\t\t\t\ts, ok := decodeCompFoo2(r, n)"}},
-		{"local of named empty type", `<xs:complexType name="T">` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T"/>`, ""), []string{"\t\t\t\ts, ok := decodeT(r, n)", "func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {"}},
-		{"empty ref", `<xs:element name="e"><xs:complexType>` + attribute + `</xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:e"/>`, ""), []string{"\t\t\t\ts, ok := decodeE(r, n)", "func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {"}},
+		{"local of named empty type", `<xs:complexType name="T">` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T"/>`, ""), []string{"\t\t\t\ts, ok := decodeT(r, n)", "func decodeT(r nodeReader, n *xmltree.StartElement) (T, bool) {"}},
+		{"empty ref", `<xs:element name="e"><xs:complexType>` + attribute + `</xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:e"/>`, ""), []string{"\t\t\t\ts, ok := decodeE(r, n)", "func decodeE(r nodeReader, n *xmltree.StartElement) (E, bool) {"}},
 		{"local of named type, repeated", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T" maxOccurs="unbounded"/>`, ""), []string{"\t\t\tcase depth == 1 && (particle == -1 || particle == 0) && admitted(n, \"urn:t\", \"c\", [2]string{\"\", \"k\"}):\n\t\t\t\tparticle = 0\n\t\t\t\ts, ok := decodeT(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = append(v.C, s)\n\t\t\t\tcontinue"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5096,9 +5096,9 @@ func TestEmitFastWildcard(t *testing.T) {
 	const (
 		decode  = "func DecodeO(data []byte) (O, error) {"
 		raw     = "func rawElement(n *xmltree.StartElement) AnyElement {"
-		leaf    = "func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {"
-		rawed   = "func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {"
-		skipped = "func rawSkipped(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {"
+		leaf    = "func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {"
+		rawed   = "func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
+		skipped = "func rawSkipped(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
 		matchI  = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
 		endI    = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
 		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"

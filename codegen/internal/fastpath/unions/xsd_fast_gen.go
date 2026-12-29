@@ -2959,7 +2959,7 @@ func decodeAnonUnion(lexical []byte) (AnonUnion, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Pair, for an element it does not decide, its
 // caller then reading r no further.
-func decodePair(r *xmltree.Reader, n *xmltree.StartElement) (Pair, bool) {
+func decodePair(r nodeReader, n *xmltree.StartElement) (Pair, bool) {
 	var zero, v Pair
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -3111,7 +3111,7 @@ func decodeTopUnion(lexical []byte) (TopUnion, error) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Tagged, for an element it does not
 // decide, its caller then reading r no further.
-func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
+func decodeTagged(r nodeReader, n *xmltree.StartElement) (Tagged, bool) {
 	var zero, v Tagged
 	// hasF is true once an attribute matched the required use of the
 	// field F (cvc-complex-type clause 3).
@@ -3214,12 +3214,21 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
+// nodeReader is what a decode function reads an element's content from.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
 // noContent reports whether the element whose start tag the Reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {
