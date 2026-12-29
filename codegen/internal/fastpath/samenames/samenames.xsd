@@ -24,4 +24,474 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="openHead">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element ref="s:v"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="v" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two particles of one spliced sequence, also in mixed content and below another type. -->
+  <xs:complexType name="Spread">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+      <xs:element name="z" type="xs:int"/>
+      <xs:element name="a" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="spread" type="s:Spread"/>
+  <xs:element name="spreadMixed">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="spreadNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:Spread"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="spreadAll">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="n" type="s:Spread"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="spliced">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="bounded">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- One in a group held by its occurrence, the content particle or a nested
+       one, and one inside or outside it. -->
+  <xs:element name="heldAfter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="a" type="xs:int" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="heldBefore">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="heldBounded">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence minOccurs="0" maxOccurs="2">
+          <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="z" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="3">
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="heldRun">
+    <xs:complexType>
+      <xs:sequence maxOccurs="2">
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="heldRunNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int"/>
+        <xs:sequence maxOccurs="2">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="z" type="xs:int"/>
+          <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="HeldAfter">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:int" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="heldNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:HeldAfter"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- One in a choice, and one outside it or in another. -->
+  <xs:element name="choiceAfter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="choiceBefore">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="z" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="b" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="choices">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:choice>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- One brought by a <group ref>. -->
+  <xs:group name="Sequence"><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence></xs:group>
+  <xs:group name="Choice"><xs:choice><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:int"/></xs:choice></xs:group>
+  <xs:element name="groupSequence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:group ref="s:Sequence"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="groupChoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:group ref="s:Choice"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two in one alternative of a choice, or one in each of two. -->
+  <xs:complexType name="Within">
+    <xs:choice>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="within" type="s:Within"/>
+  <xs:element name="between">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="inside">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="a" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="repeated">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="a" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="repeatedRun">
+    <xs:complexType>
+      <xs:choice maxOccurs="2">
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+        </xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="withinNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:Within"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Heads whose groups share a member: hs of h1 and h2, km of k, and kn of km
+       and so of k. -->
+  <xs:element name="h1" type="xs:int"/>
+  <xs:element name="h2" type="xs:int"/>
+  <xs:element name="hs" type="xs:int" substitutionGroup="s:h1 s:h2"/>
+  <xs:element name="k" type="xs:int"/>
+  <xs:element name="km" type="xs:int" substitutionGroup="s:k"/>
+  <xs:element name="kn" type="xs:int" substitutionGroup="s:km"/>
+  <xs:element name="shared">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h1"/>
+        <xs:element ref="s:h2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sharedRuns">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h1" maxOccurs="unbounded"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element ref="s:h2" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="chain">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:k" maxOccurs="unbounded"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element ref="s:kn" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="headFirst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:k"/>
+        <xs:element ref="s:km"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="memberFirst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:km"/>
+        <xs:element ref="s:k"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="abstractHead">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:v"/>
+        <xs:element name="v" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="memberLocal">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element ref="s:k"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="km" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="localRef">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="hm" type="xs:int"/>
+        <xs:element ref="s:hm" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two particles of one type that differ in {value constraint} and in
+       {nillable}. -->
+  <xs:element name="supplied">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" default="1"/>
+        <xs:element name="a" type="xs:int" default="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int" minOccurs="0" nillable="true"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two particles of one name beside a wildcard, A requiring q, beside an
+       {open content}, and in a type a wildcard's child is of. -->
+  <xs:complexType name="A"><xs:attribute name="q" type="xs:int" use="required"/></xs:complexType>
+  <xs:element name="refused">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="s:A"/>
+        <xs:element name="a" type="s:A" minOccurs="0"/>
+        <xs:any processContents="skip"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="optional">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="optionalHead">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:v"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+        <xs:element name="v" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="matched">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+        <xs:any namespace="##targetNamespace" processContents="strict"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two particles of one name with equivalent {type table}s, of types of a
+       repeated name themselves. -->
+  <xs:complexType name="T">
+    <xs:sequence><xs:element name="a" type="xs:decimal"/><xs:element name="z" type="xs:int"/><xs:element name="a" type="xs:decimal"/></xs:sequence>
+    <xs:attribute name="kind"/>
+  </xs:complexType>
+  <xs:complexType name="I">
+    <xs:complexContent><xs:restriction base="s:T"><xs:sequence><xs:element name="a" type="xs:int"/><xs:element name="z" type="xs:int"/><xs:element name="a" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:element name="tabled">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="s:T"><xs:alternative test="@kind='i'" type="s:I"/></xs:element>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="t" type="s:T" minOccurs="0"><xs:alternative test="@kind='i'" type="s:I"/></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Two particles of one name of xs:ID, and two a unique's selector or its field
+       selects. -->
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:ID"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:ID" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="selected">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="u1"><xs:selector xpath="s:a"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="field">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="u2"><xs:selector xpath="."/><xs:field xpath="s:a"/></xs:unique>
+  </xs:element>
 </xs:schema>

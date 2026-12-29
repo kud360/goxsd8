@@ -1232,15 +1232,13 @@
 //     admits, which for an <element ref>, and for each declaration in a head's place, neither is
 //     nor derives from xs:ID or xs:IDREF, nor has an {item type definition} that does, a union the
 //     third bullet admits, xs:anyType itself (§3.4.7 any-type-itself), its element held raw
-//     (below), or a nested type (below), no two particles, a nested model group's among them,
-//     sharing an expanded name, such a head's name, {abstract} true or not, being its particle's
-//     beside each member's, no two branch structs of a choice holding such a model group particle
-//     having as many fields, of one name at each position, two that codec.Decode may decline as of
-//     one shape, but where two fields at one position hold choices' interfaces of unequal numbers
-//     of branch structs, or one of which holds a branch struct that so matches none of the other's,
-//     or a sequence's wildcard (below), or, of a choice that is the type's whole content, a
-//     wildcard alternative (below), or, for a type with no attribute use, the one wildcard of a
-//     wildcard wrapper (below); or
+//     (below), or a nested type (below), no two branch structs of a choice holding such a model
+//     group particle having as many fields, of one name at each position, two that codec.Decode may
+//     decline as of one shape, but where two fields at one position hold choices' interfaces of
+//     unequal numbers of branch structs, or one of which holds a branch struct that so matches none
+//     of the other's, or a sequence's wildcard (below), or, of a choice that is the type's whole
+//     content, a wildcard alternative (below), or, for a type with no attribute use, the one
+//     wildcard of a wildcard wrapper (below); or
 //   - xs:anyType itself (§3.4.7 any-type-itself), the document element held
 //     raw (below),
 //
@@ -1480,13 +1478,14 @@
 // (clauses 2.4 and 3.4); one naming an {abstract} declaration of a particle's substitution group,
 // whether or not that particle takes it, but where another particle takes it there; and,
 // conservatively, one naming a particle's declaration where xsd.Matcher.Next, given 16 children of
-// that name, alone or behind one child of each name a particle admits, in order, attributes none to
-// the {open content}, and any document holding, of a sequence, a child that names a particle while
-// a particle before it, or the alternative or the occurrence a nested model group before it last
-// holds, has one or more children but fewer than its {min occurs}, where that is above 1, or, being
-// a model group, none of a particle it requires, or that nested model group fewer occurrences than
-// its {min occurs}, and every particle between the two is emptiable, or a child that may open the
-// next occurrence of a nested model group while its last one holds as few.
+// that name, alone or behind one child of each name each particle admits, in order, attributes none
+// to the {open content}, and any document holding, of a sequence, a child that names a particle,
+// and that none before it takes, while a particle before it, or the alternative or the occurrence a
+// nested model group before it last holds, has one or more children but fewer than its {min
+// occurs}, where that is above 1, or, being a model group, none of a particle it requires, or that
+// nested model group fewer occurrences than its {min occurs}, and every particle between the two is
+// emptiable, or a child that may open the next occurrence of a nested model group while its last
+// one holds as few.
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
@@ -1967,10 +1966,10 @@
 // occurrence, one particle of the sequence too, which may be absent exactly where its {min occurs}
 // is 0, its run its occurrences, each as of a sequence not spliced above, N's field holding a
 // struct per occurrence, nil where the run is empty, and, of a choice with {max occurs} 1, the
-// children of one particle alone, the one the first child's expanded name names, or the wildcard
-// alternative or the sequence's wildcard that takes it, at least one of them, at least its {min
-// occurs} and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clause 3,
-// Structures §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6 cos-choice-range,
+// children of one particle alone, the one a child of the first child's expanded name may open, or
+// the wildcard alternative or the sequence's wildcard that takes it, at least one of them, at least
+// its {min occurs} and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clause
+// 3, Structures §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6 cos-choice-range,
 // §3.9.6.3 cos-group-emptiable), N's sealed interface then nil and otherwise a value of that
 // particle's branch struct, and, of a choice not flattened with {max occurs} above 1 or unbounded,
 // occurrences each of any one of its particles, each a run of its {max occurs} children or, of a
