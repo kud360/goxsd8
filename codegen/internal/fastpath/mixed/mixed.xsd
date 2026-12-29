@@ -4,7 +4,7 @@
      all of a and b, and bothOnce an optional one, held; pick a choice of a and
      a repeated c, group one of a and a sequence, slotted one of d and a
      sequence holding a choice, wild one of a and a skip ##other wildcard, and
-     strict a repeated one of a and a strict one matching n, day and g; slot a sequence holding a choice;
+     strict a repeated one of a and a strict one of any name; slot a sequence holding a choice;
      held a sequence of two occurrences, heldOnce one of at most one, and
      heldChoice a repeated choice; flat a flattened sequence and flatChoice a
      flattened choice. ns, element-only, holds n of M, nsm, mixed, a repeated

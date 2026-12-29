@@ -964,12 +964,12 @@ func decodeLaxWildAnyAttribute3(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeLaxCell decodes, from the start tag n the Reader r has just read
+// decodeLaxCell decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type LaxCell nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero LaxCell, for an element it does not
 // decide, its caller then reading r no further.
-func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxCell, bool) {
+func decodeLaxCell(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxCell, bool) {
 	var zero, v LaxCell
 	self := parent.child()
 	for _, a := range n.Attributes() {
@@ -1022,12 +1022,12 @@ func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement)
 	return v, true
 }
 
-// decodeStrictCell decodes, from the start tag n the Reader r has just read
+// decodeStrictCell decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type StrictCell nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero StrictCell, for an element
 // it does not decide, its caller then reading r no further.
-func decodeStrictCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictCell, bool) {
+func decodeStrictCell(r nodeReader, n *xmltree.StartElement, parent idElement) (StrictCell, bool) {
 	var zero, v StrictCell
 	self := parent.child()
 	for _, a := range n.Attributes() {
@@ -1119,12 +1119,22 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// noContent reports whether the element whose start tag the Reader r has just
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
+// noContent reports whether the element whose start tag the reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {

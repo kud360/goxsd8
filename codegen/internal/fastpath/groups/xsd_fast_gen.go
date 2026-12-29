@@ -1597,6 +1597,8 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 	// declaration the child matched, -1 before the child and the number of
 	// matches for a child held raw.
 	match := -1
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	var content []byte
 	for {
 		n, err := r.Token()
@@ -1610,6 +1612,190 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:groups", "wrapper"):
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "spliced":
+				match = 0
+				s, ok := holdMatch(r, n, self, matchSpliced)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "deep":
+				match = 1
+				s, ok := holdMatch(r, n, self, matchDeep)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "optSplice":
+				match = 2
+				s, ok := holdMatch(r, n, self, matchOptSplice)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "held":
+				match = 3
+				s, ok := holdMatch(r, n, self, matchHeld)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "outer":
+				match = 4
+				s, ok := holdMatch(r, n, self, matchOuter)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "appended":
+				match = 5
+				s, ok := holdMatch(r, n, self, matchAppended)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "pick":
+				match = 6
+				s, ok := holdMatch(r, n, self, matchPick)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "emptiable":
+				match = 7
+				s, ok := holdMatch(r, n, self, matchEmptiable)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "ext":
+				match = 8
+				s, ok := holdMatch(r, n, self, matchExt)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "around":
+				match = 9
+				s, ok := holdMatch(r, n, self, matchAround)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "kinds":
+				match = 10
+				s, ok := holdMatch(r, n, self, matchKinds)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refSequence":
+				match = 11
+				s, ok := holdMatch(r, n, self, matchRefSequence)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refChoice":
+				match = 12
+				s, ok := holdMatch(r, n, self, matchRefChoice)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentSequence":
+				match = 13
+				s, ok := holdMatch(r, n, self, matchContentSequence)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentChoice":
+				match = 14
+				s, ok := holdMatch(r, n, self, matchContentChoice)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "manySequence":
+				match = 15
+				s, ok := holdMatch(r, n, self, matchManySequence)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "manyChoice":
+				match = 16
+				s, ok := holdMatch(r, n, self, matchManyChoice)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "nestedSequence":
+				match = 17
+				s, ok := holdMatch(r, n, self, matchNestedSequence)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "nestedChoice":
+				match = 18
+				s, ok := holdMatch(r, n, self, matchNestedChoice)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "wrapper":
+				match = 19
+				s, ok := holdMatch(r, n, self, matchWrapper)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "appendedRef":
+				match = 20
+				s, ok := holdMatch(r, n, self, matchAppendedRef)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refAnonymous":
+				match = 21
+				s, ok := holdMatch(r, n, self, matchRefAnonymous)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentAnonymous":
+				match = 22
+				s, ok := holdMatch(r, n, self, matchContentAnonymous)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
 			case depth == 1 && match == -1:
 				if slices.Contains([][2]string{{"urn:groups", "spliced"}, {"urn:groups", "deep"}, {"urn:groups", "optSplice"}, {"urn:groups", "held"}, {"urn:groups", "outer"}, {"urn:groups", "appended"}, {"urn:groups", "pick"}, {"urn:groups", "emptiable"}, {"urn:groups", "ext"}, {"urn:groups", "around"}, {"urn:groups", "kinds"}, {"urn:groups", "refSequence"}, {"urn:groups", "refChoice"}, {"urn:groups", "contentSequence"}, {"urn:groups", "contentChoice"}, {"urn:groups", "manySequence"}, {"urn:groups", "manyChoice"}, {"urn:groups", "nestedSequence"}, {"urn:groups", "nestedChoice"}, {"urn:groups", "wrapper"}, {"urn:groups", "appendedRef"}, {"urn:groups", "refAnonymous"}, {"urn:groups", "contentAnonymous"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
@@ -1620,7 +1806,7 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 0
+				match = 23
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1640,12 +1826,15 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 				continue
 			}
 			switch match {
-			case 0:
+			case 23:
 				v.Any.Content.Text = string(content)
 			}
 		}
 	}
 	if match == -1 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1942,12 +2131,12 @@ func decodeSplicedB(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeNT decodes, from the start tag n the Reader r has just read through its
+// decodeNT decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type NT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero NT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeNT(r *xmltree.Reader, n *xmltree.StartElement) (NT, bool) {
+func decodeNT(r nodeReader, n *xmltree.StartElement) (NT, bool) {
 	var zero, v NT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2195,12 +2384,12 @@ func decodeCUnion(lexical []byte) (CUnion, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// decodeST decodes, from the start tag n the Reader r has just read through its
+// decodeST decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type ST nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero ST, for an element it does not decide, its
 // caller then reading r no further.
-func decodeST(r *xmltree.Reader, n *xmltree.StartElement) (ST, bool) {
+func decodeST(r nodeReader, n *xmltree.StartElement) (ST, bool) {
 	var zero, v ST
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2259,12 +2448,12 @@ func decodeST(r *xmltree.Reader, n *xmltree.StartElement) (ST, bool) {
 	return v, true
 }
 
-// decodeCT decodes, from the start tag n the Reader r has just read through its
+// decodeCT decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type CT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero CT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeCT(r *xmltree.Reader, n *xmltree.StartElement) (CT, bool) {
+func decodeCT(r nodeReader, n *xmltree.StartElement) (CT, bool) {
 	var zero, v CT
 	// bI holds the branch struct of the alternative at index I.
 	var b0 CTB
@@ -2332,12 +2521,12 @@ func decodeCT(r *xmltree.Reader, n *xmltree.StartElement) (CT, bool) {
 	return v, true
 }
 
-// decodeE decodes, from the start tag n the Reader r has just read through its
+// decodeE decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type E nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero E, for an element it does not decide, its
 // caller then reading r no further.
-func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {
+func decodeE(r nodeReader, n *xmltree.StartElement) (E, bool) {
 	var zero, v E
 	// hasF is true once an attribute matched the required use of the
 	// field F (cvc-complex-type clause 3).
@@ -2362,12 +2551,12 @@ func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {
 	return v, true
 }
 
-// decodeAGC decodes, from the start tag n the Reader r has just read through
+// decodeAGC decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type AGC nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AGC, for an element it does not decide, its
 // caller then reading r no further.
-func decodeAGC(r *xmltree.Reader, n *xmltree.StartElement) (AGC, bool) {
+func decodeAGC(r nodeReader, n *xmltree.StartElement) (AGC, bool) {
 	var zero, v AGC
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -2424,6 +2613,2009 @@ func decodeAGC(r *xmltree.Reader, n *xmltree.StartElement) (AGC, bool) {
 		return zero, false
 	}
 	return v, true
+}
+
+// decodeSpliced decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Spliced nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Spliced, for an element it does not
+// decide, its caller then reading r no further.
+func decodeSpliced(r nodeReader, n *xmltree.StartElement) (Spliced, bool) {
+	var zero, v Spliced
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:groups", "c"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				s, err := decodeSplicedB(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = s
+			case 2:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = s
+			}
+		}
+	}
+	if particle != 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchSpliced reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}spliced declared at groups.xsd:38:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchSpliced(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "spliced") {
+		return false
+	}
+	_, ok := decodeSpliced(r, n)
+	return ok
+}
+
+// decodeDeep decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Deep nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Deep, for an element it does not decide, its
+// caller then reading r no further.
+func decodeDeep(r nodeReader, n *xmltree.StartElement) (Deep, bool) {
+	var zero, v Deep
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle <= 1 && admitted(n, "urn:groups", "b"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:groups", "c"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = &s
+			case 1:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = append(v.B, s)
+			case 2:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchDeep reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}deep declared at groups.xsd:50:3, parent the element holding it,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "deep") {
+		return false
+	}
+	_, ok := decodeDeep(r, n)
+	return ok
+}
+
+// decodeOptSplice decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type OptSplice nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero OptSplice, for an element it
+// does not decide, its caller then reading r no further.
+func decodeOptSplice(r nodeReader, n *xmltree.StartElement) (OptSplice, bool) {
+	var zero, v OptSplice
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:groups", "c"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			case 2:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchOptSplice reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}optSplice declared at groups.xsd:64:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchOptSplice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "optSplice") {
+		return false
+	}
+	_, ok := decodeOptSplice(r, n)
+	return ok
+}
+
+// decodeHeld decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Held nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Held, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
+	var zero, v Held
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HeldSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.A = s
+			case 1:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, false
+	}
+	if particle >= 1 {
+		v.Sequence = &occurrence
+	}
+	return v, true
+}
+
+// matchHeld reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}held declared at groups.xsd:76:3, parent the element holding it,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "held") {
+		return false
+	}
+	_, ok := decodeHeld(r, n)
+	return ok
+}
+
+// decodeOuter decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Outer nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Outer, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOuter(r nodeReader, n *xmltree.StartElement) (Outer, bool) {
+	var zero, v Outer
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "n"):
+				particle = 0
+				s, ok := decodeNT(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchOuter reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}outer declared at groups.xsd:96:3, parent the element holding it,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchOuter(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "outer") {
+		return false
+	}
+	_, ok := decodeOuter(r, n)
+	return ok
+}
+
+// decodeAppended decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Appended nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Appended, for an element it
+// does not decide, its caller then reading r no further.
+func decodeAppended(r nodeReader, n *xmltree.StartElement) (Appended, bool) {
+	var zero, v Appended
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "level"}:
+			s, err := decodeAppendedLevel([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Level = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:groups", "on"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeAppendedOn(content)
+				if err != nil {
+					return zero, false
+				}
+				v.On = append(v.On, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchAppended reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}appended declared at groups.xsd:104:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchAppended(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "appended", [2]string{"", "level"}) {
+		return false
+	}
+	_, ok := decodeAppended(r, n)
+	return ok
+}
+
+// decodePick decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Pick nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Pick, for an element it does not decide, its
+// caller then reading r no further.
+func decodePick(r nodeReader, n *xmltree.StartElement) (Pick, bool) {
+	var zero, v Pick
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 PickChoiceB
+	var c1b1 PickChoiceC
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "c"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = s
+				case 1:
+					s, err := decodeSplicedB(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b1.C = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// matchPick reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}pick declared at groups.xsd:115:3, parent the element holding it,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "pick") {
+		return false
+	}
+	_, ok := decodePick(r, n)
+	return ok
+}
+
+// decodeEmptiable decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Emptiable nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Emptiable, for an element it
+// does not decide, its caller then reading r no further.
+func decodeEmptiable(r nodeReader, n *xmltree.StartElement) (Emptiable, bool) {
+	var zero, v Emptiable
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 EmptiableChoiceB
+	var c1b1 EmptiableChoiceC
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "c"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = s
+				case 1:
+					s, err := decodeSplicedB(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b1.C = s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// matchEmptiable reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}emptiable declared at groups.xsd:127:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchEmptiable(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "emptiable") {
+		return false
+	}
+	_, ok := decodeEmptiable(r, n)
+	return ok
+}
+
+// decodeExt decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Ext nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Ext, for an element it does not decide, its
+// caller then reading r no further.
+func decodeExt(r nodeReader, n *xmltree.StartElement) (Ext, bool) {
+	var zero, v Ext
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
+	choice0 := -1
+	var c0b0 ExtChoiceX
+	var c0b1 ExtChoiceY
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 ExtChoice2Z
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "x"):
+				choice0 = 0
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "y"):
+				choice0 = 1
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "z"):
+				choice1 = 0
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch choice0 {
+				case 0:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.X = s
+				case 1:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b1.Y = s
+				}
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeSplicedB(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.Z = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch choice0 {
+	case 0:
+		v.Choice = c0b0
+	case 1:
+		v.Choice = c0b1
+	}
+	switch choice1 {
+	case 0:
+		v.Choice2 = c1b0
+	}
+	return v, true
+}
+
+// matchExt reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}ext declared at groups.xsd:146:3, parent the element holding it,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchExt(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "ext") {
+		return false
+	}
+	_, ok := decodeExt(r, n)
+	return ok
+}
+
+// decodeAround decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Around nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Around, for an element it does not
+// decide, its caller then reading r no further.
+func decodeAround(r nodeReader, n *xmltree.StartElement) (Around, bool) {
+	var zero, v Around
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 AroundChoiceB
+	var c1b1 AroundChoiceC
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && choice1 == 0) && admitted(n, "urn:groups", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:groups", "c"):
+				choice1 = 1
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:groups", "d"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = &s
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = append(c1b0.B, s)
+				case 1:
+					s, err := decodeSplicedB(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b1.C = s
+				}
+			case 2:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// matchAround reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}around declared at groups.xsd:158:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchAround(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "around") {
+		return false
+	}
+	_, ok := decodeAround(r, n)
+	return ok
+}
+
+// decodeKinds decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Kinds nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Kinds, for an element it does not
+// decide, its caller then reading r no further.
+func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
+	var zero, v Kinds
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
+	choice0 := -1
+	var c0b0 KindsChoiceN
+	var c0b1 KindsChoiceR
+	var c0b2 KindsChoiceQ
+	var content []byte
+	// child is the start tag of the child whose content is gathered.
+	var child *xmltree.StartElement
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "n"):
+				choice0 = 0
+				particle = 0
+				s, ok := decodeNT(r, n)
+				if !ok {
+					return zero, false
+				}
+				c0b0.N = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "r":
+				choice0 = 1
+				particle = 0
+				s, ok := rawContent(r, n)
+				if !ok {
+					return zero, false
+				}
+				c0b1.R = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "q"):
+				choice0 = 2
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "e"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			child = n
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch choice0 {
+				case 2:
+					s, err := decodeKindsQ(content, child.LookupPrefix)
+					if err != nil {
+						return zero, false
+					}
+					c0b2.Q = s
+				}
+			case 1:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.E = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch choice0 {
+	case 0:
+		v.Choice = c0b0
+	case 1:
+		v.Choice = c0b1
+	case 2:
+		v.Choice = c0b2
+	}
+	return v, true
+}
+
+// matchKinds reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:groups}kinds declared at groups.xsd:171:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "kinds") {
+		return false
+	}
+	_, ok := decodeKinds(r, n)
+	return ok
+}
+
+// decodeRefSequence decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type RefSequence nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero RefSequence, for an element
+// it does not decide, its caller then reading r no further.
+func decodeRefSequence(r nodeReader, n *xmltree.StartElement) (RefSequence, bool) {
+	var zero, v RefSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:groups", "c"):
+				particle = 2
+			case depth == 1 && particle == 2 && admitted(n, "urn:groups", "d"):
+				particle = 3
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			case 2:
+				s, err := decodeCUnion(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = s
+			case 3:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = &s
+			}
+		}
+	}
+	if particle < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchRefSequence reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}refSequence declared at groups.xsd:214:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchRefSequence(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "refSequence") {
+		return false
+	}
+	_, ok := decodeRefSequence(r, n)
+	return ok
+}
+
+// decodeRefChoice decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type RefChoice nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero RefChoice, for an element it
+// does not decide, its caller then reading r no further.
+func decodeRefChoice(r nodeReader, n *xmltree.StartElement) (RefChoice, bool) {
+	var zero, v RefChoice
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 RefChoiceChoiceB
+	var c1b1 RefChoiceChoiceC
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "b"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && particle == 0 && admitted(n, "urn:groups", "c"):
+				choice1 = 1
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:groups", "d"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := parseSpliced(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = s
+				case 1:
+					s, err := decodeSplicedB(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b1.C = s
+				}
+			case 2:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// matchRefChoice reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}refChoice declared at groups.xsd:224:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchRefChoice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "refChoice") {
+		return false
+	}
+	_, ok := decodeRefChoice(r, n)
+	return ok
+}
+
+// decodeContentSequence decodes, from the start tag n the reader r has just
+// read through its end tag, an element of type ContentSequence nested in a
+// document element, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam". It answers ok false, and the zero ContentSequence,
+// for an element it does not decide, its caller then reading r no further.
+func decodeContentSequence(r nodeReader, n *xmltree.StartElement) (ContentSequence, bool) {
+	var zero, v ContentSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "b"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:groups", "c"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			case 1:
+				s, err := decodeCUnion(content)
+				if err != nil {
+					return zero, false
+				}
+				v.C = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchContentSequence reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}contentSequence declared at groups.xsd:234:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchContentSequence(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "contentSequence") {
+		return false
+	}
+	_, ok := decodeContentSequence(r, n)
+	return ok
+}
+
+// decodeContentChoice decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ContentChoice nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ContentChoice, for an
+// element it does not decide, its caller then reading r no further.
+func decodeContentChoice(r nodeReader, n *xmltree.StartElement) (ContentChoice, bool) {
+	var zero, v ContentChoice
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ContentChoiceB
+	var b1 ContentChoiceC
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "b"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "c"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.B = s
+			case 1:
+				s, err := decodeSplicedB(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.C = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	return v, true
+}
+
+// matchContentChoice reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}contentChoice declared at groups.xsd:240:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchContentChoice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "contentChoice") {
+		return false
+	}
+	_, ok := decodeContentChoice(r, n)
+	return ok
+}
+
+// decodeManySequence decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ManySequence nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ManySequence, for an element
+// it does not decide, its caller then reading r no further.
+func decodeManySequence(r nodeReader, n *xmltree.StartElement) (ManySequence, bool) {
+	var zero, v ManySequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence ManySequenceSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "b"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:groups", "c"):
+				particle = 1
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 4 && admitted(n, "urn:groups", "b"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = ManySequenceSequence{}
+				particle = 0
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 4 && admitted(n, "urn:groups", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = ManySequenceSequence{}
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = &s
+			case 1:
+				s, err := decodeCUnion(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if len(v.Sequence) < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchManySequence reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}manySequence declared at groups.xsd:246:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchManySequence(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "manySequence") {
+		return false
+	}
+	_, ok := decodeManySequence(r, n)
+	return ok
+}
+
+// decodeManyChoice decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ManyChoice nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ManyChoice, for an element
+// it does not decide, its caller then reading r no further.
+func decodeManyChoice(r nodeReader, n *xmltree.StartElement) (ManyChoice, bool) {
+	var zero, v ManyChoice
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ManyChoiceChoiceB
+	var b1 ManyChoiceChoiceC
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && len(v.Choice)+1 < 4 && admitted(n, "urn:groups", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 0
+			case depth == 1 && len(v.Choice)+1 < 4 && admitted(n, "urn:groups", "c"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseSpliced(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.B = s
+			case 1:
+				s, err := decodeSplicedB(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.C = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	}
+	if len(v.Choice) < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchManyChoice reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}manyChoice declared at groups.xsd:252:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchManyChoice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "manyChoice") {
+		return false
+	}
+	_, ok := decodeManyChoice(r, n)
+	return ok
+}
+
+// decodeNestedSequence decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NestedSequence nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NestedSequence, for an
+// element it does not decide, its caller then reading r no further.
+func decodeNestedSequence(r nodeReader, n *xmltree.StartElement) (NestedSequence, bool) {
+	var zero, v NestedSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "n"):
+				particle = 0
+				s, ok := decodeST(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchNestedSequence reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}nestedSequence declared at groups.xsd:262:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchNestedSequence(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "nestedSequence") {
+		return false
+	}
+	_, ok := decodeNestedSequence(r, n)
+	return ok
+}
+
+// decodeNestedChoice decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NestedChoice nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NestedChoice, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNestedChoice(r nodeReader, n *xmltree.StartElement) (NestedChoice, bool) {
+	var zero, v NestedChoice
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "n"):
+				particle = 0
+				s, ok := decodeCT(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchNestedChoice reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}nestedChoice declared at groups.xsd:274:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchNestedChoice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "nestedChoice") {
+		return false
+	}
+	_, ok := decodeNestedChoice(r, n)
+	return ok
+}
+
+// decodeWrapperAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWrapperAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:groups", "spliced"}:
+		return holdMatch(r, n, parent, matchSpliced)
+	case [2]string{"urn:groups", "deep"}:
+		return holdMatch(r, n, parent, matchDeep)
+	case [2]string{"urn:groups", "optSplice"}:
+		return holdMatch(r, n, parent, matchOptSplice)
+	case [2]string{"urn:groups", "held"}:
+		return holdMatch(r, n, parent, matchHeld)
+	case [2]string{"urn:groups", "outer"}:
+		return holdMatch(r, n, parent, matchOuter)
+	case [2]string{"urn:groups", "appended"}:
+		return holdMatch(r, n, parent, matchAppended)
+	case [2]string{"urn:groups", "pick"}:
+		return holdMatch(r, n, parent, matchPick)
+	case [2]string{"urn:groups", "emptiable"}:
+		return holdMatch(r, n, parent, matchEmptiable)
+	case [2]string{"urn:groups", "ext"}:
+		return holdMatch(r, n, parent, matchExt)
+	case [2]string{"urn:groups", "around"}:
+		return holdMatch(r, n, parent, matchAround)
+	case [2]string{"urn:groups", "kinds"}:
+		return holdMatch(r, n, parent, matchKinds)
+	case [2]string{"urn:groups", "refSequence"}:
+		return holdMatch(r, n, parent, matchRefSequence)
+	case [2]string{"urn:groups", "refChoice"}:
+		return holdMatch(r, n, parent, matchRefChoice)
+	case [2]string{"urn:groups", "contentSequence"}:
+		return holdMatch(r, n, parent, matchContentSequence)
+	case [2]string{"urn:groups", "contentChoice"}:
+		return holdMatch(r, n, parent, matchContentChoice)
+	case [2]string{"urn:groups", "manySequence"}:
+		return holdMatch(r, n, parent, matchManySequence)
+	case [2]string{"urn:groups", "manyChoice"}:
+		return holdMatch(r, n, parent, matchManyChoice)
+	case [2]string{"urn:groups", "nestedSequence"}:
+		return holdMatch(r, n, parent, matchNestedSequence)
+	case [2]string{"urn:groups", "nestedChoice"}:
+		return holdMatch(r, n, parent, matchNestedChoice)
+	case [2]string{"urn:groups", "wrapper"}:
+		return holdMatch(r, n, parent, matchWrapper)
+	case [2]string{"urn:groups", "appendedRef"}:
+		return holdMatch(r, n, parent, matchAppendedRef)
+	case [2]string{"urn:groups", "refAnonymous"}:
+		return holdMatch(r, n, parent, matchRefAnonymous)
+	case [2]string{"urn:groups", "contentAnonymous"}:
+		return holdMatch(r, n, parent, matchContentAnonymous)
+	}
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// decodeWrapper decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Wrapper nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Wrapper, for an element it does not
+// decide, its caller then reading r no further.
+func decodeWrapper(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrapper, bool) {
+	var zero, v Wrapper
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1:
+				particle = 0
+				s, ok := decodeWrapperAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.Any = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchWrapper reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:groups}wrapper declared at groups.xsd:282:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchWrapper(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "wrapper") {
+		return false
+	}
+	_, ok := decodeWrapper(r, n, parent)
+	return ok
+}
+
+// decodeAppendedRef decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AppendedRef nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero AppendedRef, for an element
+// it does not decide, its caller then reading r no further.
+func decodeAppendedRef(r nodeReader, n *xmltree.StartElement) (AppendedRef, bool) {
+	var zero, v AppendedRef
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "level"}:
+			s, err := decodeAppendedLevel([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Level = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:groups", "on"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeAppendedOn(content)
+				if err != nil {
+					return zero, false
+				}
+				v.On = append(v.On, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchAppendedRef reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}appendedRef declared at groups.xsd:288:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchAppendedRef(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "appendedRef", [2]string{"", "level"}) {
+		return false
+	}
+	_, ok := decodeAppendedRef(r, n)
+	return ok
+}
+
+// decodeRefAnonymous decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type RefAnonymous nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero RefAnonymous, for an element
+// it does not decide, its caller then reading r no further.
+func decodeRefAnonymous(r nodeReader, n *xmltree.StartElement) (RefAnonymous, bool) {
+	var zero, v RefAnonymous
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "c"):
+				particle = 0
+				s, ok := decodeAGC(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.C = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchRefAnonymous reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}refAnonymous declared at groups.xsd:312:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchRefAnonymous(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "refAnonymous") {
+		return false
+	}
+	_, ok := decodeRefAnonymous(r, n)
+	return ok
+}
+
+// decodeContentAnonymous decodes, from the start tag n the reader r has just
+// read through its end tag, an element of type ContentAnonymous nested in a
+// document element, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam". It answers ok false, and the zero ContentAnonymous,
+// for an element it does not decide, its caller then reading r no further.
+func decodeContentAnonymous(r nodeReader, n *xmltree.StartElement) (ContentAnonymous, bool) {
+	var zero, v ContentAnonymous
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:groups", "c"):
+				particle = 0
+				s, ok := decodeAGC(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.C = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchContentAnonymous reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:groups}contentAnonymous declared at groups.xsd:320:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchContentAnonymous(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:groups", "contentAnonymous") {
+		return false
+	}
+	_, ok := decodeContentAnonymous(r, n)
+	return ok
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -2502,6 +4694,16 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
 // rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
 // holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
 // states under "xs:anyType": its expanded name, attributes and in-scope
@@ -2523,7 +4725,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 	return e
 }
 
-// rawContent returns, from the start tag n the Reader r has just read through
+// rawContent returns, from the start tag n the reader r has just read through
 // its end tag, the AnyType holding n's content raw, as codec.Decode holds the
 // content of an element of type xs:anyType and package
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
@@ -2539,7 +4741,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
 // doc, under "# The Emitter seam", does not hold raw, and where r faults, its
 // caller then reading r no further.
-func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
@@ -2579,12 +4781,107 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 	}
 }
 
-// noContent reports whether the element whose start tag the Reader r has just
+// rawSkipped returns, from the start tag n the reader r has just read through
+// its end tag, the AnyType holding n's content raw, as codec.Decode holds the
+// content of an element of type xs:anyType and package
+// github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
+// Attributes and Namespaces rawElement holds, Text, the character data
+// before the first child, and one AnyChild per child, its Element holding the
+// child's expanded name and its content as rawSkipped holds n's, and its Tail
+// the character data after it, before the next child or n's end tag, each
+// adjacent run of character data joined. It answers ok false, and the zero
+// AnyType, where r faults, its caller then reading r no further. It tests no
+// attribute and no expanded name: a skip wildcard's child and each element in
+// it are not assessed (cvc-assess-elt clause 2).
+func rawSkipped(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+	var zero AnyType
+	v := rawElement(n).Content
+	// text gathers the character data due at tail: v's Text, then the last
+	// child's Tail.
+	var text []byte
+	tail := &v.Text
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.CharData:
+			text = append(text, t.Data()...)
+		case *xmltree.StartElement:
+			*tail = string(text)
+			text = text[:0]
+			c, ok := rawSkipped(r, t)
+			if !ok {
+				return zero, false
+			}
+			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			tail = &v.Children[len(v.Children)-1].Tail
+		case *xmltree.EndElement:
+			*tail = string(text)
+			return v, true
+		}
+	}
+}
+
+// replay is a nodeReader of the nodes of one element's content, its end tag the
+// last, read before from read.
+type replay struct {
+	read  nodeReader
+	nodes []xmltree.Node
+	// next is the index in nodes of the node Token returns next.
+	next int
+}
+
+func (p *replay) Token() (xmltree.Node, error) {
+	if p.next == len(p.nodes) {
+		return nil, io.EOF
+	}
+	p.next++
+	return p.nodes[p.next-1], nil
+}
+
+func (p *replay) HasUnparsedEntity(name string) bool { return p.read.HasUnparsedEntity(name) }
+
+// holdMatch returns, from the start tag n the reader r has just read through
+// its end tag, n's element held raw, ok true, where match, called on n and
+// parent, the element holding it, decides it; ok is false for any other and
+// where r faults, its caller then reading r no further. Where r is a replay,
+// whose caller holds the element n stands in and discards what this returns, it
+// returns the zero AnyElement beside match's answer.
+func holdMatch(r nodeReader, n *xmltree.StartElement, parent idElement, match func(nodeReader, *xmltree.StartElement, idElement) bool) (AnyElement, bool) {
+	var zero AnyElement
+	if _, replayed := r.(*replay); replayed {
+		return zero, match(r, n, parent)
+	}
+	p := &replay{read: r}
+	for depth := 1; depth > 0; {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t.(type) {
+		case *xmltree.StartElement:
+			depth++
+		case *xmltree.EndElement:
+			depth--
+		}
+		p.nodes = append(p.nodes, t)
+	}
+	if !match(p, n, parent) {
+		return zero, false
+	}
+	p.next = 0
+	content, ok := rawSkipped(p, n)
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, ok
+}
+
+// noContent reports whether the element whose start tag the reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -2601,6 +4898,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

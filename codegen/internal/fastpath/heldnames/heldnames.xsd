@@ -2,13 +2,15 @@
 <!-- f, t, nf, nillable, fx, of a fixed value, uq, of a unique over its x
      children's k, and fa, {abstract}, are top-level declarations of no type,
      so of xs:anyType (Structures 3.3.2.1), and a wildcard may hold raw a child
-     naming one of the first three alone; cpx is of a complex type that
-     requires a child, and i, of xs:int, is a match. n is a top-level attribute
-     declaration. Each element from two on holds a wildcard: two's a strict
-     alternative admitting no match, taking two to four children, and run's the
-     same with a match; alt's a strict one beside the element a, nst's that
-     choice, repeated, as a nested type's content, and mix's in mixed content;
-     lone's a strict wrapper admitting no match, and wrap's one with one;
+     naming one of the first three alone; i, of xs:int, and cpx, of a complex
+     type that requires a child, are matches, as is each element from two on,
+     and cas, of such a type with an assertion no DecodeN evaluates, is none. n
+     is a top-level attribute declaration. Each element from two on holds a
+     wildcard: two's a strict alternative admitting no match of a simple type,
+     taking two to four children, and run's the same with one; alt's a strict
+     one beside the element a, nst's that choice, repeated, as a nested type's
+     content, and mix's in mixed content; lone's a strict wrapper admitting no
+     match of a simple type, and wrap's one with one;
      laxwrap's, laxalt's and laxwt's a lax one on a type restricting another.
      wt, laxwt and wr restrict to its wildcard a base whose particle t gives a
      child its locally declared type (3.4.4.1): xs:int under wt and laxwt, and
@@ -31,6 +33,9 @@
     <xs:sequence><xs:element name="q" type="xs:int"/></xs:sequence>
   </xs:complexType>
   <xs:element name="cpx" type="C"/>
+  <xs:element name="cas">
+    <xs:complexType><xs:sequence><xs:element name="q" type="xs:int"/></xs:sequence><xs:assert test="q gt 0"/></xs:complexType>
+  </xs:element>
   <xs:attribute name="n" type="xs:int"/>
   <xs:element name="two">
     <xs:complexType><xs:choice><xs:any notQName="i" minOccurs="2" maxOccurs="4"/></xs:choice></xs:complexType>

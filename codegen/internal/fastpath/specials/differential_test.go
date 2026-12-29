@@ -106,7 +106,7 @@ var pickRows = []documentRow{
 }
 
 // wrapRows are wrap's documents, one child a strict wildcard admits: any and
-// atom are its matches, each held raw.
+// atom are its matches of a simple type, each held raw.
 var wrapRows = []documentRow{
 	{``, `<any>x</any>`, ""},
 	{``, `<any/>`, ""},
@@ -117,7 +117,8 @@ var wrapRows = []documentRow{
 }
 
 // otherRows are other's documents, choice(any, z)+ of a strict wildcard whose
-// matches are any and atom, each held raw, and a child z of xs:anySimpleType.
+// matches of a simple type are any and atom, each held raw, and a child z of
+// xs:anySimpleType.
 var otherRows = []documentRow{
 	{``, `<any>` + spaced + `</any><z>` + spaced + `</z><atom>` + spaced + `</atom>`, ""},
 	{``, `<any/>`, ""},
