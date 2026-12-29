@@ -1140,9 +1140,11 @@
 // abstract, has a {value constraint} only as the paragraph on {value
 // constraint}s below admits, a unique, a key or a keyref among its
 // {identity-constraint definitions} only as the paragraph on uniques, keys and
-// keyrefs below admits, and no {type table} (§3.3.4.1 key-selected-type), and
-// whose {type definition}, then its one governing type, is not a complex type
-// with {abstract} true (cvc-type clause 2) and is either
+// keyrefs below admits, and a {type table} only as the paragraph on {type
+// table}s below admits, which then states what each type the table can select
+// must be, and whose {type definition}, with no {type table} its one governing
+// type, is not a complex type with {abstract} true (cvc-type clause 2) and is
+// either
 //
 //   - a special type ("# Simple types"), or a simple type of {variety}
 //     atomic whose Go type is over bool, big.Int, big.Rat, []byte, float32,
@@ -1225,19 +1227,20 @@
 //     "Substitution groups" makes a sealed interface, each declaration that interface has a branch
 //     for in its place, a member below, not nillable ("# Element declarations") but of xs:anyType
 //     itself, as codec.Decode declines one that is, each meeting the conditions above on a
-//     declaration and having no {identity-constraint definitions}, its one governing type a leaf
-//     type, or a list the second bullet admits, which for an <element ref>, and for each
-//     declaration in a head's place, neither is nor derives from xs:ID or xs:IDREF, nor has an
-//     {item type definition} that does, a union the third bullet admits, xs:anyType itself (§3.4.7
-//     any-type-itself), its element held raw (below), or a nested type (below), no two particles, a
-//     nested model group's among them, sharing an expanded name, such a head's name, {abstract}
-//     true or not, being its particle's beside each member's, no two branch structs of a choice
-//     holding such a model group particle having as many fields, of one name at each position, two
-//     that codec.Decode may decline as of one shape, but where two fields at one position hold
-//     choices' interfaces of unequal numbers of branch structs, or one of which holds a branch
-//     struct that so matches none of the other's, or a sequence's wildcard (below), or, of a choice
-//     that is the type's whole content, a wildcard alternative (below), or, for a type with no
-//     attribute use, the one wildcard of a wildcard wrapper (below); or
+//     declaration and having no {identity-constraint definitions}, its one governing type, or each
+//     of those the paragraph on {type table}s below reads, a leaf type, or a list the second bullet
+//     admits, which for an <element ref>, and for each declaration in a head's place, neither is
+//     nor derives from xs:ID or xs:IDREF, nor has an {item type definition} that does, a union the
+//     third bullet admits, xs:anyType itself (§3.4.7 any-type-itself), its element held raw
+//     (below), or a nested type (below), no two particles, a nested model group's among them,
+//     sharing an expanded name, such a head's name, {abstract} true or not, being its particle's
+//     beside each member's, no two branch structs of a choice holding such a model group particle
+//     having as many fields, of one name at each position, two that codec.Decode may decline as of
+//     one shape, but where two fields at one position hold choices' interfaces of unequal numbers
+//     of branch structs, or one of which holds a branch struct that so matches none of the other's,
+//     or a sequence's wildcard (below), or, of a choice that is the type's whole content, a
+//     wildcard alternative (below), or, for a type with no attribute use, the one wildcard of a
+//     wildcard wrapper (below); or
 //   - xs:anyType itself (§3.4.7 any-type-itself), the document element held
 //     raw (below),
 //
@@ -1300,26 +1303,28 @@
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
 // particles, counted as that bullet counts them, is a wildcard alternative of that choice or that
-// sequence's wildcard (both below) or has a governing type, or each of its members has one, that is
-// a leaf type, a list the second bullet admits, a union the third does or xs:anyType itself, or,
-// where a particle of the declaration's own type has the nested type, another nested type, so
-// nesting goes two levels deep and a complex type that reaches itself is never one, and which is
-// the type of the top-level declaration an <element ref> names, or of a member of the group of the
-// head it names, or an inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type
-// clause 3.2). A DecodeN decodes each child of a nested type by that type's own function, which the
-// fast file holds once however many DecodeN entries call it.
+// sequence's wildcard (both below) or has a governing type, or each of its members has one, that
+// is a leaf type, a list the second bullet admits, a union the third does or xs:anyType itself,
+// or, where a particle of the declaration's own type has the nested type, another nested type, one
+// with a {type table} having each of its governing types be one of these, so nesting goes two
+// levels deep and a complex type that reaches itself is never one, and which is the type of the
+// top-level declaration an <element ref> names, or of a member of the group of the head it names,
+// or an inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type clause 3.2). A
+// DecodeN decodes each child of a nested type by that type's own function, which the fast file
+// holds once however many DecodeN entries call it.
 //
 // An element of xs:anyType itself, the document element, a particle of the declaration's own type
-// or of a nested type, inline or by <element ref>, or a member of one, is held raw as
-// "# xs:anyType" states, as codec.Decode holds it, by one function the fast file holds once: its
-// own declaration governs it, and each element in its content is laxly assessed against xs:anyType
+// or of a nested type, inline or by <element ref>, or a member of one, is held raw as "#
+// xs:anyType" states, as codec.Decode holds it, by one function the fast file holds once: its own
+// declaration governs it, and each element in its content is laxly assessed against xs:anyType
 // (cvc-assess-elt clause 3.3, key-lva) where no top-level element declaration has its expanded
 // name, and, where one does, which governs it (key-governing-ed clause 3) and against which it is
 // strictly assessed (cvc-assess-elt clause 1), is held so too where that declaration meets the
-// conditions above on a declaration, has no {value constraint} and no {identity-constraint
-// definitions} and has xs:anyType itself as its one governing type, and is undecided otherwise, at
-// any depth. It and each element in it, at any depth, are undecided where they carry an attribute
-// the wildcard wrapper paragraph below leaves a lax wildcard's raw child undecided for.
+// conditions above on a declaration, has no {type table}, no {value constraint} and no
+// {identity-constraint definitions} and has xs:anyType itself as its one governing type, and is
+// undecided otherwise, at any depth. It and each element in it, at any depth, are undecided where
+// they carry an attribute the wildcard wrapper paragraph below leaves a lax wildcard's raw child
+// undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
@@ -1328,43 +1333,44 @@
 // makes no wildcard wrapper. Of a strict or a lax wildcard, its matches are the top-level element
 // declarations whose expanded name the wildcard admits, as xsd.Schema.ContentMatcher attributes the
 // name, cvc-wildcard in full (§3.10.4.1), which meet the conditions above on a declaration and have
-// no {value constraint} and no {identity-constraint definitions} and whose one governing type is
-// either a leaf type, or a list the second bullet admits, that neither is nor derives from xs:IDREF
-// or xs:ENTITY, nor has an {item type definition} that does, and neither is nor has one over
-// xs:QName's datatype struct, or a complex type other than xs:anyType itself, of the content and the
-// uses the nested-type paragraph above admits, each particle of which has a type a particle of the
-// declaration's own type may have, a nested type among them, so that nesting goes two levels deep
-// below it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable
-// answers with no blocking keyword, for the locally declared type
-// xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
-// (cvc-complex-type clause 5). Where a wildcard in the content of such a complex type needs a match,
-// another such declaration, or the one whose type it is, may be it: the declarations of complex
-// types that are matches of the wildcards admitting them are the largest set of them each of whose
-// types is so admitted when that set's are, whichever comes first in the schema. A match is the
-// governing declaration of a child naming it (key-governing-ed clause 3, cvc-resolve-instance),
-// against which the child is strictly assessed (cvc-assess-elt clause 1), and an xs:ID value of one
-// of a simple type, or each xs:ID item of a list, binds the document element, the validation root
-// (§3.17.5.2 sic-id, key-eas clause 3), and no other, so none breaks a cvc-id clause and the decline
-// of xs:ID at a document element below does not apply to a match, while the xs:ID and xs:IDREF
-// values in a child of a complex type join the document's as those of a nested type's element do
-// (below). A DecodeN maps the character content of the child of a match of a simple type as the fast
-// function of its governing type maps a document element's, in a function the fast file holds once
-// however many DecodeN entries call it, that declaration's own among them, and decides one of a
-// complex type, its attributes and its content at any depth, by the function that decodes a nested
-// type's element of that type, no {nillable} admitting an xsi:nil on it, which a function of the
-// match's own calls, held once so too; it holds each raw, as codec.Decode does, and never as a value
-// of the match's type. Of a strict wildcard, and of a lax one on a type whose {base type definition}
-// is not xs:anyType, where a base's element declaration can give a child no top-level declaration
-// names a locally declared type (key-governing-type-elem clauses 6 and 7, #2081), at least one
-// declaration must be a match or one whose child the wildcard holds raw: one whose expanded name the
-// wildcard admits, which governs an element the xs:anyType paragraph above holds raw, and whose type
-// is validly substitutable for the locally declared type as a match's is (cvc-complex-type clause
-// 5). A child naming a declaration of the second kind is held raw where it meets the conditions on
-// attributes the next sentence states, and is undecided otherwise, and one naming a declaration of
-// neither kind, or naming none, is undecided, whether codec.Decode decodes it or charges it. Of a
-// lax wildcard on a type whose {base type definition} is xs:anyType, a child naming no top-level
-// declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held raw
-// where the wildcard admits its expanded name and, xsi:schemaLocation and
+// no {type table}, no {value constraint} and no {identity-constraint definitions} and whose one
+// governing type is either a leaf type, or a list the second bullet admits, that neither is nor
+// derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is
+// nor has one over xs:QName's datatype struct, or a complex type other than xs:anyType itself, of
+// the content and the uses the nested-type paragraph above admits, each particle of which has a type
+// a particle of the declaration's own type may have, a nested type among them, so that nesting goes
+// two levels deep below it, and no element of it at any depth being of a declaration with a {type
+// table}, whose {test}s would read attributes handed down to it, and, of either kind, is validly
+// substitutable, as xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the
+// locally declared type xsd.Schema.LocallyDeclaredElementType gives the expanded name within the
+// type, where it gives one (cvc-complex-type clause 5). Where a wildcard in the content of such a
+// complex type needs a match, another such declaration, or the one whose type it is, may be it: the
+// declarations of complex types that are matches of the wildcards admitting them are the largest set
+// of them each of whose types is so admitted when that set's are, whichever comes first in the
+// schema. A match is the governing declaration of a child naming it (key-governing-ed clause 3,
+// cvc-resolve-instance), against which the child is strictly assessed (cvc-assess-elt clause 1), and
+// an xs:ID value of one of a simple type, or each xs:ID item of a list, binds the document element,
+// the validation root (§3.17.5.2 sic-id, key-eas clause 3), and no other, so none breaks a cvc-id
+// clause and the decline of xs:ID at a document element below does not apply to a match, while the
+// xs:ID and xs:IDREF values in a child of a complex type join the document's as those of a nested
+// type's element do (below). A DecodeN maps the character content of the child of a match of a
+// simple type as the fast function of its governing type maps a document element's, in a function
+// the fast file holds once however many DecodeN entries call it, that declaration's own among them,
+// and decides one of a complex type, its attributes and its content at any depth, by the function
+// that decodes a nested type's element of that type, no {nillable} admitting an xsi:nil on it, which
+// a function of the match's own calls, held once so too; it holds each raw, as codec.Decode does,
+// and never as a value of the match's type. Of a strict wildcard, and of a lax one on a type whose
+// {base type definition} is not xs:anyType, where a base's element declaration can give a child no
+// top-level declaration names a locally declared type (key-governing-type-elem clauses 6 and 7,
+// #2081), at least one declaration must be a match or one whose child the wildcard holds raw: one
+// whose expanded name the wildcard admits, which governs an element the xs:anyType paragraph above
+// holds raw, and whose type is validly substitutable for the locally declared type as a match's is
+// (cvc-complex-type clause 5). A child naming a declaration of the second kind is held raw where it
+// meets the conditions on attributes the next sentence states, and is undecided otherwise, and one
+// naming a declaration of neither kind, or naming none, is undecided, whether codec.Decode decodes
+// it or charges it. Of a lax wildcard on a type whose {base type definition} is xs:anyType, a child
+// naming no top-level declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3,
+// key-lva) and held raw where the wildcard admits its expanded name and, xsi:schemaLocation and
 // xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
 // names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
 // conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
@@ -1543,50 +1549,52 @@
 // attribute is decided by its namespace name alone, so a match of a lax or strict wildcard no
 // top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
 //
-// A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
-// is no choice, no wildcard wrapper and not xs:anyType itself, its content sequence or all, spliced
-// ("# Particles") or not, but not flattened, holds no nested choice and no nested sequence held by
-// its occurrence, nor does that of a nested type among its particles, at either level, which is
-// empty, simple, an all or a sequence not flattened, never a choice, neither it nor any of theirs
-// holds an <element ref> to a head whose field "Substitution groups" makes a sealed interface,
-// whether or not a path reaches it, and it holds no element of xs:anyType itself and no sequence's
-// wildcard (above), as a particle of its own or of a nested type, nor has it or a nested type an
-// {open content}, package icpath compiles its {selector} and each of its {fields}, and, evaluated
-// over the expanded names the document element, its attribute uses and the elements below it, with
-// theirs, may have, no field can select, at an element the selector selects, a node whose type is
-// neither a simple type nor of simple content, a node of simple content being of its {simple type
-// definition} here and below and its value the value field's, an attribute in the XML Schema
-// Instance namespace the element may carry, or any attribute of an element whose type has an
-// {attribute wildcard}; of a key, no field can select, at an element the selector selects, an
-// element of a nillable declaration, nilled or not, which leaves no document holding one valid
-// (clause 4.2.3), and every field can select a node at each element the selector selects that every
-// document holds, of no optional and no repeated particle, in no sequence or all that is not
-// spliced and below no element of a nillable declaration; and, where a document can hold two
-// elements the selector selects, the nodes each {fields} member selects are of one leaf type whose
-// Go type is bool, a sized integer, or string. A keyref is admitted where its {referenced key} is a
-// unique or a key among the same declaration's {identity-constraint definitions}, its {selector}
-// and {fields} meet the conditions above a unique's do but the last, and, where the keyref's
-// selector can select an element at which each of its {fields} members can select a node, the nodes
-// its i-th {fields} member and its {referenced key}'s select are all of one leaf type whose Go type
-// is bool, a sized integer, or string. Where its DecodeN compares key-sequences of a unique, a key
-// or a keyref (clauses 4.1, 4.2.2 and 4.3, below), no {fields} member of that one selects a node
-// whose leaf type is a special type, whose lexical mapping is no function (Datatypes §3.2.1.2,
-// §3.2.2.2). Its DecodeN decides cvc-identity-constraint (cvc-elt clause 6) once the document is
-// read: at an element the selector selects, of a unique, a key or a keyref, a field selecting a
-// second node leaves the document undecided (clause 3), whether or not another field selects one
-// there, a nilled element counting as a node and its attributes as any other's, while nothing is
-// below it; past that test, an element with a field selecting no node, or a nilled one, which has
-// no value (clause 3's Note), is no member of the qualified node set, which a unique and a keyref
-// skip and which leaves a key's document undecided (clause 4.2.1), two members whose key-sequences
-// are equal member for member by Go's == leave the document undecided (clause 4.1, and 4.2.2 of a
+// A unique or a key (§3.11.1) of the declaration given a fast function is admitted where neither
+// it nor a declaration its content or a nested type's among its particles, at either level, names
+// has a {type table}, whether or not a path reaches it, its type is no choice, no wildcard wrapper
+// and not xs:anyType itself, its content sequence or all, spliced ("# Particles") or not, but not
+// flattened, holds no nested choice and no nested sequence held by its occurrence, nor does that
+// of a nested type among its particles, at either level, which is empty, simple, an all or a
+// sequence not flattened, never a choice, neither it nor any of theirs holds an <element ref> to a
+// head whose field "Substitution groups" makes a sealed interface, whether or not a path reaches
+// it, and it holds no element of xs:anyType itself and no sequence's wildcard (above), as a
+// particle of its own or of a nested type, nor has it or a nested type an {open content}, package
+// icpath compiles its {selector} and each of its {fields}, and, evaluated over the expanded names
+// the document element, its attribute uses and the elements below it, with theirs, may have, no
+// field can select, at an element the selector selects, a node whose type is neither a simple type
+// nor of simple content, a node of simple content being of its {simple type definition} here and
+// below and its value the value field's, an attribute in the XML Schema Instance namespace the
+// element may carry, or any attribute of an element whose type has an {attribute wildcard}; of a
+// key, no field can select, at an element the selector selects, an element of a nillable
+// declaration, nilled or not, which leaves no document holding one valid (clause 4.2.3), and every
+// field can select a node at each element the selector selects that every document holds, of no
+// optional and no repeated particle, in no sequence or all that is not spliced and below no
+// element of a nillable declaration; and, where a document can hold two elements the selector
+// selects, the nodes each {fields} member selects are of one leaf type whose Go type is bool, a
+// sized integer, or string. A keyref is admitted where its {referenced key} is a unique or a key
+// among the same declaration's {identity-constraint definitions}, its {selector} and {fields} meet
+// the conditions above a unique's do but the last, and, where the keyref's selector can select an
+// element at which each of its {fields} members can select a node, the nodes its i-th {fields}
+// member and its {referenced key}'s select are all of one leaf type whose Go type is bool, a sized
+// integer, or string. Where its DecodeN compares key-sequences of a unique, a key or a keyref
+// (clauses 4.1, 4.2.2 and 4.3, below), no {fields} member of that one selects a node whose leaf
+// type is a special type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2). Its
+// DecodeN decides cvc-identity-constraint (cvc-elt clause 6) once the document is read: at an
+// element the selector selects, of a unique, a key or a keyref, a field selecting a second node
+// leaves the document undecided (clause 3), whether or not another field selects one there, a
+// nilled element counting as a node and its attributes as any other's, while nothing is below it;
+// past that test, an element with a field selecting no node, or a nilled one, which has no value
+// (clause 3's Note), is no member of the qualified node set, which a unique and a keyref skip and
+// which leaves a key's document undecided (clause 4.2.1), two members whose key-sequences are
+// equal member for member by Go's == leave the document undecided (clause 4.1, and 4.2.2 of a
 // key), and, once the {referenced key}'s members are read, a keyref's member whose key-sequence
 // equals none of theirs by Go's == leaves the document undecided (clause 4.3), which decides as
 // codec's runtime path does where the backend's values of one leaf type are equal or identical
 // exactly when their Go values are equal, as strict's are, and where the {referenced key}'s node
 // table holds only the members of its own qualified node set, as it does at a document element no
-// element below which is admitted with {identity-constraint definitions}. It tests any of the three
-// wherever a document can hold one element its selector selects at which a {fields} member can
-// select two nodes, a key wherever one can hold one element the selector selects at which a
+// element below which is admitted with {identity-constraint definitions}. It tests any of the
+// three wherever a document can hold one element its selector selects at which a {fields} member
+// can select two nodes, a key wherever one can hold one element the selector selects at which a
 // {fields} member selects no node, or selects a node within an optional particle, or a sequence or
 // an all that is not spliced, below that element, below an element of a nillable declaration,
 // itself among them, or an attribute whose use's {required} is false and which has no effective
@@ -1594,68 +1602,101 @@
 // {fields} member can select a node, or a keyref referring to it can select an element at which
 // each of its own can, and that keyref wherever it can.
 //
-// No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a declaration with
-// no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing types", cvc-elt
-// clause 4). A simple type whose {primitive type definition} is xs:string or xs:anyURI, compared by identity with the
-// schema's builtins, so not a special type, must have one whiteSpace facet, of {value} preserve, replace or collapse, and no
-// other facet but a length, minLength and maxLength whose {value} a Go int holds, a pattern each of whose values
-// regex.Translate translates and whose translations, joined, the standard-library regexp compiles, the builtin ones of
-// xs:Name, xs:NCName, xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or whose list
-// type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them, gets no fast function, since
-// each such value of a document element breaks cvc-id clause 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document
-// element's parent, outside the validation root, and an IDREF finds no ID. A leaf type of a complex type's attribute use or
-// particle, or the {item type definition} of a list of one, may be or derive from either where the complex-type bullet and
-// the nested-type paragraph above admit it, and its DecodeN decides cvc-id (cvc-elt clause 7) as codec's runtime path does,
-// over the whole document, each item of a list a value of its own: an ID value of an attribute binds the attribute's
-// element, and one of the content of a child of simple type or of simple content binds the element holding that child
-// (§3.17.5.2 iib-binding clause 2), a nilled child having no value; a document one of whose ID values binds two elements
-// (clause 2), or one of whose IDREF values equals no ID value that binds one (clause 1), wherever in the document it stands,
-// is undecided. A leaf type, a simple type or a list's {item type definition} may be or derive from xs:ENTITY, xs:ENTITIES
-// among them, and each of its values must be a name the HasUnparsedEntity of the Reader of package
-// github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's runtime path reads
-// [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
-// type over bool, or over xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, must have no facet but a
-// whiteSpace collapse and a pattern each of whose values regex.Translate translates and whose translations, joined, the
-// standard-library regexp compiles; one over xs:duration's datatype struct none but a whiteSpace collapse, such a pattern,
-// an enumeration, and a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of
-// the governing mapping package value's doc names for the facet, the type's own governing mapping parses and renders back by
-// its own Canonical with no error, a value beyond either mapping's capacity (Datatypes §5.4, value.Mapping) declining the
-// type as a form its own mapping's Parse rejects does; and one over a date or time datatype struct none but those and an
-// explicitTimezone, which fails no value where its {value} is optional, as a whiteSpace collapse fails none (Datatypes
-// §4.3.6, §4.3.14.3 clause 3), and which a stage tests where it is required or prohibited (below); and one over
-// xs:dateTimeStamp's datatype struct none but those and an explicitTimezone required, which, with a whiteSpace collapse, are
-// the two facets Datatypes §3.4.28.2 fixes and timezone-valid-restriction (§4.3.14.4) keeps on every type derived from it,
-// and which its {facets}, in the order xsd.SimpleType.EffectiveFacets gives them, must hold ahead of every bound and
-// enumeration. One over xs:precisionDecimal's datatype struct must have no facet but those the sentence above admits over
-// xs:duration's, on the same conditions, a totalDigits whose {value} is at most 2147483647, and a minScale and a maxScale,
-// whose {value} may be any integer (xsd-precisionDecimal §3.3). One over xs:QName's datatype struct, which xs:NOTATION
-// shares, must have no facet but a whiteSpace collapse, a pattern each of whose values regex.Translate translates and whose
-// translations, joined, the standard-library regexp compiles, which a stage matches against the lexical, never the expanded
-// name it resolves to, and a length, minLength and maxLength, which no stage tests, since every value of xs:QName and
-// xs:NOTATION is facet-valid for each (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 1.3 each), and
-// an enumeration, each of whose members, normalized under the whiteSpace in force on the {base type definition} of the type
-// declaring the facet, is Datatype Valid against that base and resolves at generation time to an expanded name under the
-// bindings in scope at its <enumeration> element (Datatypes §3.3.18), never the document's, which a stage after the
-// Emitter's function tests; and, unless it has an enumeration, its {primitive type definition} must not be xs:NOTATION,
-// whose lexical mapping accepts the name of a notation no declaration names, which its value space excludes (Datatypes
-// §3.3.19), while each member of an enumeration, Datatype Valid against its base, names a declared one. Its enumeration
-// stage compares the expanded name that function returns with each member's by Go's ==, which decides as codec's runtime
-// path does where the backend's xs:QName and xs:NOTATION values are equal exactly when the expanded names they resolve to
-// are, as strict's are. One over a sized integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits 0,
-// totalDigits, minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an
-// exclusive bound counting toward neither; one over big.Int the same facets but for the inclusive bounds, of which it needs
-// none, since big.Int holds every integer and no Go range needs guarding. One over big.Rat must have no facet but a
-// whiteSpace collapse, a pattern, totalDigits, fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an
-// enumeration. A totalDigits or fractionDigits of one of these three must have a {value} to 2147483647, which
-// xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One over []byte, the Go type
-// "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but a whiteSpace collapse, a length, minLength
-// and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose
-// translations, joined, the standard-library regexp compiles, and an enumeration. One over float32 or float64, the Go types
-// "Simple types" gives xs:float and xs:double, must have no facet but a whiteSpace collapse, a pattern each of whose values
-// regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a minInclusive,
-// minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of the governing mapping package
-// value's doc names for the facet, the type's own governing mapping parses and renders back by its own Canonical with no
-// error, and an enumeration. An enumeration of one of these nine, or of a type whose {primitive type definition} is
+// An element declaration with a {type table} (§3.3.4.1 key-selected-type), the one given a fast
+// function or one a particle or a member names, is admitted where each {test} of the table's
+// {alternatives} is, parenthesized or not, `@a = 'lit'`, an attribute step of an exact name
+// compared with a StringLiteral on its right, or an `and` or an `or` of these, nested to any
+// depth; where some {alternatives} member or the {default type definition} holds a type that is
+// neither xs:error nor a complex type with {abstract} true; where each of its governing types ("An
+// element declaration's governing types"), one an xsi:type alone can name among them, meets the
+// conditions a particle of it in the declaration's place must, those on an inline declaration's
+// where there are two or more, a document element's being those on a particle of its own type,
+// and, of a document element, neither it nor its {simple type definition} or {item type
+// definition} is or derives from xs:ID or xs:IDREF where a table slot holds it; where no two
+// branch structs of the interface over them have a field of one name, two that codec.Decode may
+// decline as of one shape; and where it is not nillable, but for one of a single governing type
+// and no slot of xs:error, since codec.Decode decodes no document of any other. A {test} of any
+// other form, an attribute's presence, a numeral, a cast, fn:not and `!=` among them, leaves its
+// declaration with no fast function whatever its other {test}s are. A DecodeN decides an element
+// of the declaration by the type its table selects: the first {alternatives} member whose {test}
+// is true, else the {default type definition} (key-cta-select). It evaluates each {test} on the
+// element's start tag, before any attribute is mapped, over the [normalized value] of each of its
+// [attributes], an xsi attribute and one the selected type has no use for among them, and of each
+// of its [inherited attributes] (§3.3.5.6) none of those has the name of (key-cta-ta-select clause
+// 1.1), so that no whiteSpace is collapsed and no default of the element's own is supplied; an
+// absent attribute makes a comparison false. The [inherited attributes] of an element are, of a
+// document element, none, and, of any other, each attribute of the element holding it whose use is
+// inheritable, or, no use claiming it, whose top-level declaration is where a lax or strict
+// {attribute wildcard} admits it, then each inheritable use's {value constraint}'s {lexical form}
+// where the attribute is absent, then the holding element's own [inherited attributes] of any
+// other name (key-p-inherited, e-inherited_attributes), as codec's runtime path composes them. The
+// element is then decoded as one that type governs, its {value constraint} and its xsi:nil read
+// under that type, and is undecided where the table selects xs:error or a complex type with
+// {abstract} true, against which none is valid, or where it carries an xsi:type, which may
+// override the selection (cvc-elt clause 4). Its value is the branch struct of that type, or, of a
+// declaration of one governing type, that type's own.
+//
+// No DecodeN admits the xsi:type that every valid instance of a declaration with no {type table} whose {type definition} has
+// {abstract} true carries ("An element declaration's governing types", cvc-elt clause 4). A simple type whose {primitive
+// type definition} is xs:string or xs:anyURI, compared by identity with the schema's builtins, so not a special type, must
+// have one whiteSpace facet, of {value} preserve, replace or collapse, and no other facet but a length, minLength and
+// maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose translations,
+// joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among
+// them, and an enumeration. A declaration whose type, or whose list type's {item type definition}, is or derives from xs:ID
+// or xs:IDREF, xs:IDREFS among them, gets no fast function, since each such value of a document element breaks cvc-id clause
+// 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside the validation root, and an IDREF
+// finds no ID. A leaf type of a complex type's attribute use or particle, or the {item type definition} of a list of one,
+// may be or derive from either where the complex-type bullet and the nested-type paragraph above admit it, and its DecodeN
+// decides cvc-id (cvc-elt clause 7) as codec's runtime path does, over the whole document, each item of a list a value of
+// its own: an ID value of an attribute binds the attribute's element, and one of the content of a child of simple type or of
+// simple content binds the element holding that child (§3.17.5.2 iib-binding clause 2), a nilled child having no value; a
+// document one of whose ID values binds two elements (clause 2), or one of whose IDREF values equals no ID value that binds
+// one (clause 1), wherever in the document it stands, is undecided. A leaf type, a simple type or a list's {item type
+// definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be a name the
+// HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that read the document reports true
+// for, the Reader codec's runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
+// reports false for being undecided. A simple type over bool, or over xs:dayTimeDuration's or xs:yearMonthDuration's
+// datatype struct, must have no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate
+// translates and whose translations, joined, the standard-library regexp compiles; one over xs:duration's datatype struct
+// none but a whiteSpace collapse, such a pattern, an enumeration, and a minInclusive, minExclusive, maxInclusive and
+// maxExclusive whose {value}, folded by the Canonical of the governing mapping package value's doc names for the facet, the
+// type's own governing mapping parses and renders back by its own Canonical with no error, a value beyond either mapping's
+// capacity (Datatypes §5.4, value.Mapping) declining the type as a form its own mapping's Parse rejects does; and one over a
+// date or time datatype struct none but those and an explicitTimezone, which fails no value where its {value} is optional,
+// as a whiteSpace collapse fails none (Datatypes §4.3.6, §4.3.14.3 clause 3), and which a stage tests where it is required
+// or prohibited (below); and one over xs:dateTimeStamp's datatype struct none but those and an explicitTimezone required,
+// which, with a whiteSpace collapse, are the two facets Datatypes §3.4.28.2 fixes and timezone-valid-restriction (§4.3.14.4)
+// keeps on every type derived from it, and which its {facets}, in the order xsd.SimpleType.EffectiveFacets gives them, must
+// hold ahead of every bound and enumeration. One over xs:precisionDecimal's datatype struct must have no facet but those the
+// sentence above admits over xs:duration's, on the same conditions, a totalDigits whose {value} is at most 2147483647, and a
+// minScale and a maxScale, whose {value} may be any integer (xsd-precisionDecimal §3.3). One over xs:QName's datatype
+// struct, which xs:NOTATION shares, must have no facet but a whiteSpace collapse, a pattern each of whose values
+// regex.Translate translates and whose translations, joined, the standard-library regexp compiles, which a stage matches
+// against the lexical, never the expanded name it resolves to, and a length, minLength and maxLength, which no stage tests,
+// since every value of xs:QName and xs:NOTATION is facet-valid for each (cvc-length-valid, cvc-minLength-valid and
+// cvc-maxLength-valid, clause 1.3 each), and an enumeration, each of whose members, normalized under the whiteSpace in force
+// on the {base type definition} of the type declaring the facet, is Datatype Valid against that base and resolves at
+// generation time to an expanded name under the bindings in scope at its <enumeration> element (Datatypes §3.3.18), never
+// the document's, which a stage after the Emitter's function tests; and, unless it has an enumeration, its {primitive type
+// definition} must not be xs:NOTATION, whose lexical mapping accepts the name of a notation no declaration names, which its
+// value space excludes (Datatypes §3.3.19), while each member of an enumeration, Datatype Valid against its base, names a
+// declared one. Its enumeration stage compares the expanded name that function returns with each member's by Go's ==, which
+// decides as codec's runtime path does where the backend's xs:QName and xs:NOTATION values are equal exactly when the
+// expanded names they resolve to are, as strict's are. One over a sized integer must have no facet but a whiteSpace
+// collapse, a pattern, fractionDigits 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least one
+// minInclusive and one maxInclusive, an exclusive bound counting toward neither; one over big.Int the same facets but for
+// the inclusive bounds, of which it needs none, since big.Int holds every integer and no Go range needs guarding. One over
+// big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits, fractionDigits, minInclusive, minExclusive,
+// maxInclusive, maxExclusive and an enumeration. A totalDigits or fractionDigits of one of these three must have a {value}
+// to 2147483647, which xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One over
+// []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but a whiteSpace collapse, a
+// length, minLength and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates
+// and whose translations, joined, the standard-library regexp compiles, and an enumeration. One over float32 or float64, the
+// Go types "Simple types" gives xs:float and xs:double, must have no facet but a whiteSpace collapse, a pattern each of
+// whose values regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a
+// minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of the governing mapping
+// package value's doc names for the facet, the type's own governing mapping parses and renders back by its own Canonical
+// with no error, and an enumeration. An enumeration of one of these nine, or of a type whose {primitive type definition} is
 // xs:string or xs:anyURI, must have each member, normalized under the whiteSpace in force on the {base type definition} of
 // the type declaring the facet, map, under the governing mapping package value's doc names for the facet, to a value that
 // mapping's Canonical folds to a canonical integer, over big.Rat to a canonical decimal, over []byte, float32, float64,

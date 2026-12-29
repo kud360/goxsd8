@@ -173,6 +173,26 @@ func GoverningTypes(schema *xsd.Schema, decl xsd.ElementDeclaration) (types []Go
 	return types, errorSlot, nil
 }
 
+// MatchedType returns the index in types, a declaration's as GoverningTypes
+// returns them, of td, the type selected for an element at slot, by
+// GoverningTypes' identity: for a named td, the first type named as td is,
+// which holds a type a later slot holds too, and for an anonymous td, the type
+// whose Slot is slot, since the slot is what tells two anonymous types apart
+// (validate.Validator.ConditionallySelectedIndex's doc). ok is false where td
+// is none of types: xs:error, which GoverningTypes drops, or a complex type
+// with {abstract} true, whose members stand in its place. No type is compared
+// to td by value.
+func MatchedType(types []GoverningType, slot Slot, td xsd.TypeDefinition) (index int, ok bool) {
+	name := td.Name()
+	anonymous := name == (xsd.QName{})
+	for i, g := range types {
+		if anonymous && g.slot == slot || !anonymous && g.typ.Name() == name {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
 // abstractMembers returns the members codegen/doc.go "An element
 // declaration's governing types" gives the complex type t, which has
 // {abstract} true, in a slot of the element declaration decl, in its order.
@@ -202,7 +222,8 @@ func abstractMembers(schema *xsd.Schema, decl xsd.ElementDeclaration, t xsd.Comp
 // AlternativeSlot index+1 where index is below len(table.Alternatives()), and
 // the DefaultSlot where it equals it. Any other index answers ok false. It is
 // the one map from that position to a Slot: GoverningTypes builds a table's
-// slots through it, and codec maps that method's answer through it.
+// slots through it, codec maps that method's answer through it, and codegen
+// reads each slot of a table by it.
 func TableSlot(table xsd.TypeTable, index int) (slot Slot, ref xsd.TypeDefinitionOrRef, ok bool) {
 	alts := table.Alternatives()
 	if index < 0 || index > len(alts) {
