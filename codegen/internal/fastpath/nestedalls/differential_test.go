@@ -219,6 +219,33 @@ var headedRows = []contentRow{
 	{`<n><f><x/></f><r/><hd/></n>`, "cvc-complex-content"},
 }
 
+// namedRows are named's contents, children a strict wildcard takes, each naming a
+// top-level declaration of a type whose content is an all, m of N, h of H, l of I
+// and rooted, or repeated, whose n is of one.
+var namedRows = []contentRow{
+	// Each valid row is undecided where such a declaration is no match.
+	{`<m u="k"><x>a</x><y>1</y><z>b</z></m>`, ""},
+	{`<m><z>b</z><y>1</y><x>a</x></m><m><y>2</y><x/></m>`, ""},
+	{`<h/><h> </h><h><y/><x/></h>`, ""},
+	// ID values meeting across two matches, and across a match's use and its child.
+	{`<l><k>c</k><i>b</i></l><l r="b"><i>c</i></l>`, ""},
+	{`<l id="b"><i>b</i></l>`, ""},
+	// An n of N in a match's own all, and in a match's sequence.
+	{`<rooted><b/><n><y>1</y><x/></n></rooted><repeated><n><y>1</y><x/></n></repeated>`, ""},
+	// Each of the next eight is decided where the child is held whatever its match
+	// answers, and each of the last two, of ID values meeting across two matches,
+	// where each match has an ID table of its own.
+	{`<m><x/></m>`, "cvc-complex-content"},
+	{`<m><x/><y>1</y><x/></m>`, "cvc-complex-content"},
+	{`<m><y>x</y><x/></m>`, "cvc-type"},
+	{`<h><x/></h>`, "cvc-complex-content"},
+	{`<h><y/></h>`, "cvc-complex-content"},
+	{`<h>t</h>`, "cvc-complex-type"},
+	{`<rooted><b/><n><x/></n></rooted>`, "cvc-complex-content"},
+	{`<l><i>b</i></l><l><i>b</i></l>`, "cvc-id"},
+	{`<l><i>b</i></l><l r="zz"><i>c</i></l>`, "cvc-id"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -263,9 +290,9 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 // entry is one declaration's entry under test: the local name of its
 // document element; its rows; letters, strings words strings together, and
 // open and close, what TestDecodeWords puts ahead of a word and behind it, so
-// that a word is the content of the document element, or, where open opens n,
-// of n; and check, which runs checkEntry on doc and names codec.Decode's
-// outcome on it.
+// that a word is the content of the document element, or, where open leaves an n
+// or an m open, of that; and check, which runs checkEntry on doc and names
+// codec.Decode's outcome on it.
 type entry struct {
 	local       string
 	rows        []contentRow
@@ -310,6 +337,7 @@ var entries = []entry{
 	entryOf("wild", DecodeWild, wildRows, `<n xmlns:a="urn:a" a:k="v">`, `</n>`, xy),
 	entryOf("headed", DecodeHeaded, headedRows, `<n>`, `</n>`, []string{`<hd>c</hd>`, `<hm>d</hm>`, `<r>t<q/></r>`, `<f><x>a</x><x>b</x></f>`},
 		codec.WithBranches[HdSubstitutionGroup](HdSubstitutionGroupHd{}, HdSubstitutionGroupHm{}), codec.WithBranches[FSequence](FSequenceX{})),
+	entryOf("named", DecodeNamed, namedRows, `<m>`, `</m>`, append(slices.Clone(xyz), " ")),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

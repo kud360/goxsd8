@@ -1,22 +1,22 @@
 <?xml version="1.0"?>
-<!-- Each element declaration holds a child n of a nested type whose content
-     particle's term is an all (Structures 3.8.4.1.3 All-groups), so n's
-     children arrive in any order. N's all is spliced, its x and y required and
-     its z optional, beside the use u; H's, of x and y, occurs at most once and
-     is not emptiable, so it is held as *S; C's x occurs 2..3 beside a y. repeated and
-     held hold such an n without bound; chosen's n, of C, is an alternative of
-     a choice; rooted is an all holding an n beside b, and inner's child p, of
-     the nested type P, holds one, at the second nested level. byZ is a
-     unique over n's z, and byX a key over the x of an n whose all is held.
-     linked's I holds an xs:ID i and an xs:IDREF k, and has a use of each. free
-     and end hold an n whose type has a lax ##other {open content} beside its
-     all, of {mode} interleave and suffix. emptied's n is nillable, text's n
-     is of the mixed type M, and grouped's and none's n of G and E, whose content
-     particles are the <group ref>s to the all of x and to the all of no
-     particle. wild's W has an {attribute wildcard}. headed's S holds an
-     <element ref> to the head hd of a substitution group, an r of xs:anyType
-     itself and an f of the type F, whose content sequence "# Particles"
-     flattens. -->
+<!-- Each element declaration from repeated to wild, and headed, holds an n,
+     inner's in its p, of a nested type whose content particle's term is an all
+     (Structures 3.8.4.1.3 All-groups), so n's children arrive in any order. N's
+     all is spliced, its x and y required and its z optional, beside the use u;
+     H's, of x and y, occurs at most once and is not emptiable, so it is held as
+     *S; C's x occurs 2..3 beside a y. repeated and held hold such an n without
+     bound; chosen's n, of C, is an alternative of a choice; rooted is an all
+     holding an n beside b, and inner's child p, of the nested type P, holds
+     one, at the second nested level. byZ is a unique over n's z, and byX a key
+     over the x of an n whose all is held. linked's I holds an xs:ID i and an
+     xs:IDREF k, and has a use of each. free and end hold an n whose type has a
+     lax ##other {open content} beside its all, of {mode} interleave and suffix.
+     emptied's n is nillable, text's n is of the mixed type M, and grouped's and
+     none's n of G and E, whose content particles are the <group ref>s to the
+     all of x and to the all of no particle. wild's W has an {attribute
+     wildcard}. headed's S holds an <element ref> to the head hd of a
+     substitution group, an r of xs:anyType itself and an f of the type F, whose
+     content sequence "# Particles" flattens. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:l="urn:nestedalls"
            targetNamespace="urn:nestedalls" elementFormDefault="qualified">
   <xs:complexType name="N">
@@ -227,6 +227,18 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element name="n" type="l:S"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- m, h and l are declarations of N, H and I themselves, which a child of
+       named, under a strict wildcard, may name. -->
+  <xs:element name="m" type="l:N"/>
+  <xs:element name="h" type="l:H"/>
+  <xs:element name="l" type="l:I"/>
+  <xs:element name="named">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

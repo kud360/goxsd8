@@ -221,6 +221,32 @@ type FSequenceX struct {
 
 func (FSequenceX) isFSequence() {}
 
+// M2 is generated from element {urn:nestedalls}m declared at nestedalls.xsd:235:3.
+type M2 struct {
+	X string
+	Y int32
+	Z *string
+	U *string
+}
+
+// H2 is generated from element {urn:nestedalls}h declared at nestedalls.xsd:236:3.
+type H2 struct {
+	All *HAll
+}
+
+// L is generated from element {urn:nestedalls}l declared at nestedalls.xsd:237:3.
+type L struct {
+	I  string
+	K  *string
+	Id *string
+	R  *string
+}
+
+// Named is generated from element {urn:nestedalls}named declared at nestedalls.xsd:238:3.
+type Named struct {
+	Any []AnyElement
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {
