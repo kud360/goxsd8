@@ -116,10 +116,9 @@ const (
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
-	ElementOnlyHeldChoice
+	HeldSequenceChoice
 	AlternativeNoMatch
 	OpenContentNoMatch
-	NestedHeldChoice
 	LeafChildID
 	LeafChildIDREF
 	UnionChildID
@@ -334,10 +333,9 @@ var labels = [...]string{
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
-	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
+	HeldSequenceChoice:           "heldSequenceOf: a held sequence's nested choice",
 	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
-	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
 	UnionChildID:                 "unionChildOf: a union child of a basic member of role xs:ID",

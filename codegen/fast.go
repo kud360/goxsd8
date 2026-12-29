@@ -1929,8 +1929,8 @@ func (s splicedSequence) source(fns [][]string, refuses bool, self, undecided st
 
 // heldSequence is an elementOnly's or a nestedContent's content sequence
 // "# Particles" neither splices nor flattens: children, its particles, each an
-// elementChild, so a groupSlot, which elementOnlyOf and nestedVarietyOf
-// decline in a held sequence, is none of them; and the heldOccurrence of the
+// elementChild, so a groupSlot, which heldSequenceOf declines in a
+// held sequence, is none of them; and the heldOccurrence of the
 // field of the type's struct holding its occurrences.
 type heldSequence struct {
 	children []elementChild
@@ -12764,17 +12764,9 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // parent (structScope), where sequenceOf admits t's content: where it answers
 // Flattened, the flattenedContent flattenedReachOf gives; of an all, an
 // elementOnly of what allOf gives; of a sequence for which it answers Spliced,
-// one of what splicedOf gives; and of any other, where heldOf admits its
-// {attribute uses} under b, one of a heldSequence of the heldOccurrence heldOf
-// gives, its uses and wildcard heldOf's, N's own, and no open, since sequenceOf
-// declines an {open content} beside it: each childTerm the elementChild
-// termChildOf gives it, its field the one of S heldOf gives, whose Go type is
-// the one goshape.ParticleShape gives the particle's occurrence over the Go type
-// termChildOf gives, a choiceTerm declined on ElementOnlyHeldChoice, since a
-// heldSequence's children are elementChild values, its source argued over no
-// groupSlot. One particle or attribute use declined means no elementOnly. Its
-// error is that of a function it calls. contentTerm is a closed sum, so the
-// assertion is STYLE T2's sealed-sum exception.
+// one of what splicedOf gives; and of any other, one of what heldSequenceOf
+// gives, with no open. Its Condition and its error are those of the function it
+// calls.
 func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend, name string) (entryContent, fastdecline.Condition, error) {
 	terms, compositor, hold, c, err := e.sequenceOf(t)
 	if err != nil || c != 0 {
@@ -12801,28 +12793,11 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 		}
 		return elementOnly{mixed: goshape.Mixed(t), content: content, open: open, uses: uses, wildcard: wildcard}, 0, nil
 	}
-	children := make([]elementChild, 0, len(terms))
-	want := make([]string, 0, len(terms))
-	for _, term := range terms {
-		s, isElement := term.(childTerm)
-		if !isElement {
-			return elementOnly{}, fastdecline.ElementOnlyHeldChoice, nil
-		}
-		child, goType, c, err := e.termChildOf(parent, s, b)
-		if err != nil || c != 0 {
-			return elementOnly{}, c, err
-		}
-		children = append(children, child)
-		want = append(want, s.shaped(e.heldType(goshape.Mixed(t), child, goType)))
-	}
-	h, uses, wildcard, fields, c, err := e.heldOf(t, b, name, want)
+	content, uses, wildcard, c, err := e.heldSequenceOf(parent, t, terms, b, name)
 	if err != nil || c != 0 {
 		return elementOnly{}, c, err
 	}
-	for j, child := range children {
-		children[j] = fielded(child, fields[j].name)
-	}
-	return elementOnly{mixed: goshape.Mixed(t), content: heldSequence{children: children, heldOccurrence: h}, uses: uses, wildcard: wildcard}, 0, nil
+	return elementOnly{mixed: goshape.Mixed(t), content: content, uses: uses, wildcard: wildcard}, 0, nil
 }
 
 // allOf returns the allContent of terms, the contentTerms sequenceOf gives for
@@ -12830,27 +12805,19 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 // answer for that particle, the walk having named t's struct name, of scope
 // parent; t's openContent, openContentOf's; the attributeSet and
 // attributeWildcard claimedFields gives t under b; and the zero Condition: its
-// children what termChildOf gives each term, each one's field, and
+// children what elementChildrenOf gives terms, each one's field, and
 // the openContent's child's, the one claimedFields gives, and its held
 // claimedFields' heldOccurrence, nil where hold is Spliced. It tests nothing
 // itself, so its Condition is that of the first of those three to decline t.
 // Its error is the first one's to fail, or a choiceTerm or heldTerm among
-// terms, which cos-all-limited clause 2 rules out. contentTerm is a closed sum,
-// so the assertion is STYLE T2's sealed-sum exception.
+// terms, which cos-all-limited clause 2 rules out.
 func (e *emitter) allOf(parent scope, t xsd.ComplexType, terms []contentTerm, hold goshape.Hold, b value.Backend, name string) (allContent, *openContent, attributeSet, *attributeWildcard, fastdecline.Condition, error) {
-	children := make([]elementChild, 0, len(terms))
-	want := make([]string, 0, len(terms))
-	for _, term := range terms {
-		s, isElement := term.(childTerm)
-		if !isElement {
-			return allContent{}, nil, attributeSet{}, nil, 0, fmt.Errorf("element-only or mixed type %s: its content is an all holding a choice, which cos-all-limited clause 2 rules out", name)
-		}
-		child, goType, c, err := e.termChildOf(parent, s, b)
-		if err != nil || c != 0 {
-			return allContent{}, nil, attributeSet{}, nil, c, err
-		}
-		children = append(children, child)
-		want = append(want, s.shaped(e.heldType(goshape.Mixed(t), child, goType)))
+	children, want, grouped, c, err := e.elementChildrenOf(parent, t, terms, b)
+	if err != nil || c != 0 {
+		return allContent{}, nil, attributeSet{}, nil, c, err
+	}
+	if grouped {
+		return allContent{}, nil, attributeSet{}, nil, 0, fmt.Errorf("element-only or mixed type %s: its content is an all holding a choice, which cos-all-limited clause 2 rules out", name)
 	}
 	open, c, err := e.openContentOf(t, asParticles(children), b)
 	if err != nil || c != 0 {
@@ -12891,6 +12858,61 @@ func (e *emitter) splicedOf(parent scope, t xsd.ComplexType, terms []contentTerm
 		children[j] = fielded(child, fields[j].name)
 	}
 	return splicedSequence{children: children}, open.fielded(fields), uses, wildcard, 0, nil
+}
+
+// heldSequenceOf returns the heldSequence of terms, the contentTerms
+// sequenceOf gives for t, a complex type whose content sequence it answers
+// Occurrence for, the walk having named t's struct name, of scope parent;
+// the attributeSet and attributeWildcard heldOf gives t under b; and the
+// zero Condition: its children what elementChildrenOf gives terms, each
+// one's field the one of S heldOf gives, whose heldOccurrence it holds. A
+// choiceTerm among terms declines t on HeldSequenceChoice, since a
+// heldSequence's children are elementChild values, its source argued over no
+// groupSlot. It gives no openContent, since sequenceOf declines an {open
+// content} beside such a sequence. Its other Conditions, and its error, are
+// those two's.
+func (e *emitter) heldSequenceOf(parent scope, t xsd.ComplexType, terms []contentTerm, b value.Backend, name string) (heldSequence, attributeSet, *attributeWildcard, fastdecline.Condition, error) {
+	children, want, grouped, c, err := e.elementChildrenOf(parent, t, terms, b)
+	if err != nil || c != 0 {
+		return heldSequence{}, attributeSet{}, nil, c, err
+	}
+	if grouped {
+		return heldSequence{}, attributeSet{}, nil, fastdecline.HeldSequenceChoice, nil
+	}
+	h, uses, wildcard, fields, c, err := e.heldOf(t, b, name, want)
+	if err != nil || c != 0 {
+		return heldSequence{}, attributeSet{}, nil, c, err
+	}
+	for j, child := range children {
+		children[j] = fielded(child, fields[j].name)
+	}
+	return heldSequence{children: children, heldOccurrence: h}, uses, wildcard, 0, nil
+}
+
+// elementChildrenOf returns, for terms, the contentTerms sequenceOf gives for
+// t, a complex type whose struct is of scope parent, the elementChild
+// termChildOf gives each under b, its field unset; the Go type of each one's
+// field, as childTerm.shaped spells it over what heldType answers; and the
+// zero Condition: or no child and grouped true at the first of terms that is a
+// choiceTerm or a heldTerm, no elementChild, which its caller answers for,
+// where termChildOf admits each one before it. A term termChildOf declines
+// declines them all on its Condition, and its error is termChildOf's.
+// contentTerm is a closed sum, so the assertion is STYLE T2's sealed-sum
+// exception.
+func (e *emitter) elementChildrenOf(parent scope, t xsd.ComplexType, terms []contentTerm, b value.Backend) (children []elementChild, want []string, grouped bool, c fastdecline.Condition, err error) {
+	for _, term := range terms {
+		s, isElement := term.(childTerm)
+		if !isElement {
+			return nil, nil, true, 0, nil
+		}
+		child, goType, c, err := e.termChildOf(parent, s, b)
+		if err != nil || c != 0 {
+			return nil, nil, false, c, err
+		}
+		children = append(children, child)
+		want = append(want, s.shaped(e.heldType(goshape.Mixed(t), child, goType)))
+	}
+	return children, want, false, 0, nil
 }
 
 // heldOf returns the heldOccurrence of the content sequence or all of t, the complex type the walk
@@ -13289,11 +13311,8 @@ func (e *emitter) nestedTypeOf(own scope, t xsd.ComplexType, b value.Backend, ty
 // choiceContentOf's; a nestedFlattened, its reach, uses and wildcard flattenedReachOf's,
 // where choiceOf, or sequenceOf for any other term, answers Flattened; and otherwise a nestedContent
 // where sequenceOf admits t's content: of an all, of what allOf gives; of a sequence, where it answers
-// Spliced, of what splicedOf gives, and where it answers Occurrence, of a heldSequence, a choiceTerm
-// declined on NestedHeldChoice, since an elementChild is never a groupSlot, each of its particles the
-// elementChild termChildOf gives it, and its heldOccurrence, uses and wildcard those heldOf gives, the
-// particles' fields S's, and no open, since sequenceOf declines an {open content} beside it.
-// The content type, elementChild and contentTerm are closed sums, so the assertions are STYLE T2's
+// Spliced, of what splicedOf gives, and where it answers Occurrence, of what heldSequenceOf
+// gives, with no open. The content type is a closed sum, so the assertion is STYLE T2's
 // sealed-sum exception. Any other t is declined on the Condition of the first test it fails. Its error
 // is that of a function it calls.
 func (e *emitter) nestedVarietyOf(parent scope, t xsd.ComplexType, b value.Backend, typ emittedType) (nestedVariety, fastdecline.Condition, error) {
@@ -13355,28 +13374,11 @@ func (e *emitter) nestedVarietyOf(parent scope, t xsd.ComplexType, b value.Backe
 			nested = nestedContent{mixed: goshape.Mixed(t), name: typ.name, content: sequence, open: open, uses: uses, wildcard: wildcard}
 			break
 		}
-		children := make([]elementChild, 0, len(terms))
-		want := make([]string, 0, len(terms))
-		for _, term := range terms {
-			ns, isElement := term.(childTerm)
-			if !isElement {
-				return nil, fastdecline.NestedHeldChoice, nil
-			}
-			child, goType, c, err := e.termChildOf(parent, ns, b)
-			if err != nil || c != 0 {
-				return nil, c, err
-			}
-			children = append(children, child)
-			want = append(want, ns.shaped(e.heldType(goshape.Mixed(t), child, goType)))
-		}
-		h, uses, wildcard, fields, c, err := e.heldOf(t, b, typ.name, want)
+		sequence, uses, wildcard, c, err := e.heldSequenceOf(parent, t, terms, b, typ.name)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
-		for j, child := range children {
-			children[j] = fielded(child, fields[j].name)
-		}
-		nested = nestedContent{mixed: goshape.Mixed(t), name: typ.name, content: heldSequence{children: children, heldOccurrence: h}, uses: uses, wildcard: wildcard}
+		nested = nestedContent{mixed: goshape.Mixed(t), name: typ.name, content: sequence, uses: uses, wildcard: wildcard}
 	}
 	return nested, 0, nil
 }
