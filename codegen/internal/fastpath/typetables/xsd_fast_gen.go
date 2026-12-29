@@ -2626,12 +2626,11 @@ func DecodeStrict(data []byte) (Strict, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
-	var content []byte
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
@@ -2644,36 +2643,9 @@ func DecodeStrict(data []byte) (Strict, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:typetables", "strict"):
-			case depth == 1 && match == -1 && admitted(n, "urn:typetables", "plain"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "untabled":
+			case depth == 1 && match == -1 && admitsWAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchUntabled)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "strict":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchStrict)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "laxly":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchLaxly)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "held":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchHeld)
+				s, ok := decodeWAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2682,27 +2654,13 @@ func DecodeStrict(data []byte) (Strict, error) {
 			default:
 				return zero, errUndecided
 			}
-			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
 				return zero, errUndecided
 			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
 		case *xmltree.EndElement:
 			depth--
-			if depth != 1 {
-				continue
-			}
-			switch match {
-			case 0:
-				if _, err := decodePlain(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			}
 		}
 	}
 	if match == -1 {
@@ -2724,9 +2682,8 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -2743,43 +2700,16 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:typetables", "laxly"):
-			case depth == 1 && match == -1 && admitted(n, "urn:typetables", "plain"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "untabled":
+			case depth == 1 && match == -1 && admitsWAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchUntabled)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "strict":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchStrict)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "laxly":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchLaxly)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "held":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchHeld)
+				s, ok := decodeWAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -2788,7 +2718,7 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 5
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -2809,11 +2739,6 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodePlain(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 5:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -7399,6 +7324,13 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyEle
 	return zero, false
 }
 
+// admitsWAny reports whether a wildcard takes a child of the start tag n by its
+// expanded name, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam".
+func admitsWAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeW decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type W nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -7430,7 +7362,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement, parent idElement) (W, bool) 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWAny(n):
 				particle = 0
 				s, ok := decodeWAny(r, n, self)
 				if !ok {
@@ -7925,7 +7857,7 @@ func decodeStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (Stri
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWAny(n):
 				particle = 0
 				s, ok := decodeWAny(r, n, self)
 				if !ok {
@@ -7998,6 +7930,13 @@ func decodeLaxlyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsLaxlyAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLaxlyAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLaxly decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Laxly nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -8019,7 +7958,7 @@ func decodeLaxly(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxly
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsLaxlyAny(n):
 				particle = 0
 				s, ok := decodeLaxlyAny(r, n, self)
 				if !ok {

@@ -154,6 +154,9 @@ type emitter struct {
 	// while it withholds an Emitter function and admissionOf's while that runs;
 	// its zero value in any other walk, which admits none.
 	admission admission
+	// complexSets holds, by its matches' positions, each slice of complexMatches
+	// shared has returned: a lookup table only, never iterated (STYLE D2).
+	complexSets map[string][]wildcardMatch
 	// base is the directory headerLoc renders each Loc of the fast file's
 	// headers against, which fastFunctions sets; "" in any other walk.
 	base string

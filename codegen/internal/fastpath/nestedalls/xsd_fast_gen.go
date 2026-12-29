@@ -1261,7 +1261,7 @@ func DecodeNamed(data []byte) (Named, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:nestedalls", "named"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsNamedAny(n):
 				particle = 0
 				s, ok := decodeNamedAny(r, n, self)
 				if !ok {
@@ -1808,6 +1808,13 @@ func decodeOFOpenContent(r nodeReader, n *xmltree.StartElement) (AnyElement, boo
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsOFOpenContent reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsOFOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "byZ"}, {"urn:nestedalls", "byX"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}, {"urn:nestedalls", "x"}, {"urn:nestedalls", "y"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:nestedalls"}, n.Name().Space()))
+}
+
 // decodeOF decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type OF nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -1841,7 +1848,7 @@ func decodeOF(r nodeReader, n *xmltree.StartElement) (OF, bool) {
 				seen[particle] = true
 			case depth == 1 && !seen[1] && n.Name().Space() == "urn:nestedalls" && n.Name().Local() == "y":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "byZ"}, {"urn:nestedalls", "byX"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}, {"urn:nestedalls", "x"}, {"urn:nestedalls", "y"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:nestedalls"}, n.Name().Space())):
+			case depth == 1 && admitsOFOpenContent(n):
 				s, ok := decodeOFOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -1910,7 +1917,7 @@ func decodeOE(r nodeReader, n *xmltree.StartElement) (OE, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "byZ"}, {"urn:nestedalls", "byX"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}, {"urn:nestedalls", "x"}, {"urn:nestedalls", "y"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:nestedalls"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsOFOpenContent(n):
 				s, ok := decodeOFOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -1929,7 +1936,7 @@ func decodeOE(r nodeReader, n *xmltree.StartElement) (OE, bool) {
 				seen[particle] = true
 			case depth == 1 && !seen[1] && n.Name().Space() == "urn:nestedalls" && n.Name().Local() == "y":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "byZ"}, {"urn:nestedalls", "byX"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}, {"urn:nestedalls", "x"}, {"urn:nestedalls", "y"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:nestedalls"}, n.Name().Space())):
+			case depth == 1 && admitsOFOpenContent(n):
 				s, ok := decodeOFOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2523,6 +2530,13 @@ func decodeNamedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchNamed)
 	}
 	return zero, false
+}
+
+// admitsNamedAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsNamedAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeRepeated decodes, from the start tag n the reader r has just read
@@ -3702,7 +3716,7 @@ func decodeNamed(r nodeReader, n *xmltree.StartElement, parent idElement) (Named
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:nestedalls", "repeated"}, {"urn:nestedalls", "held"}, {"urn:nestedalls", "chosen"}, {"urn:nestedalls", "rooted"}, {"urn:nestedalls", "inner"}, {"urn:nestedalls", "linked"}, {"urn:nestedalls", "free"}, {"urn:nestedalls", "end"}, {"urn:nestedalls", "emptied"}, {"urn:nestedalls", "text"}, {"urn:nestedalls", "grouped"}, {"urn:nestedalls", "none"}, {"urn:nestedalls", "wild"}, {"urn:nestedalls", "hd"}, {"urn:nestedalls", "hm"}, {"urn:nestedalls", "headed"}, {"urn:nestedalls", "m"}, {"urn:nestedalls", "h"}, {"urn:nestedalls", "l"}, {"urn:nestedalls", "named"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsNamedAny(n):
 				particle = 0
 				s, ok := decodeNamedAny(r, n, self)
 				if !ok {
