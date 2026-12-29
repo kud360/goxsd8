@@ -129,6 +129,26 @@ var (
 		{``, `1`, "cvc-elt"},
 		{``, `NaN`, "cvc-elt"},
 	}
+	// dtiRows are dti's, xs:int | xs:dayTimeDuration fixed 1, dtdRows dtd's, the
+	// same union fixed P1D, and ymdRows ymd's, xs:int | xs:yearMonthDuration fixed
+	// P1Y.
+	dtiRows = []row{
+		{``, ``, ""},
+		{``, `01`, ""},
+		{``, `P1D`, "cvc-elt"},
+	}
+	dtdRows = []row{
+		{``, ``, ""},
+		{``, `PT24H`, ""},
+		{``, `P2D`, "cvc-elt"},
+		{``, `1`, "cvc-elt"},
+	}
+	ymdRows = []row{
+		{``, ``, ""},
+		{``, `P12M`, ""},
+		{``, `P13M`, "cvc-elt"},
+		{``, `1`, "cvc-elt"},
+	}
 	// asRows are as's, xs:boolean | xs:string | an xs:int with an assertion, fixed
 	// x.
 	asRows = []row{
@@ -344,6 +364,9 @@ var options = []codec.Option{
 	codec.WithBranches[Day](DSDate{}, DSByte(0), DSString("")),
 	codec.WithBranches[Text](DSDate{}, DSByte(0), DSString("")),
 	codec.WithBranches[Pd](PDInt(0), PDPrecisionDecimal{}),
+	codec.WithBranches[Dti](DTInt(0), DTDayTimeDuration{}),
+	codec.WithBranches[Dtd](DTInt(0), DTDayTimeDuration{}),
+	codec.WithBranches[Ymd](YMInt(0), YMYearMonthDuration{}),
 	codec.WithBranches[As](ASBoolean(false), ASString(""), ASInt(0)),
 	codec.WithBranches[KSubstitutionGroup](KSubstitutionGroupKl{}, KSubstitutionGroupKu{}),
 	codec.WithBranches[Alt](AltQ{}, AltSequence{}),
@@ -396,6 +419,9 @@ var entries = []entry{
 	entryOf("day", DecodeDay, dayRows),
 	entryOf("text", DecodeText, textRows),
 	entryOf("pd", DecodePd, pdRows),
+	entryOf("dti", DecodeDti, dtiRows),
+	entryOf("dtd", DecodeDtd, dtdRows),
+	entryOf("ymd", DecodeYmd, ymdRows),
 	entryOf("as", DecodeAs, asRows),
 	entryOf("nr", DecodeNr, nrRows, nrHeld...),
 	entryOf("uib", DecodeUib, uibRows),

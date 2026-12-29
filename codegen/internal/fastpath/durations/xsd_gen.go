@@ -83,6 +83,54 @@ type Lease struct {
 	Term   YearMonthDuration
 }
 
+// Daily is generated from element {urn:durations}daily declared at durations.xsd:155:3.
+type Daily DayTimeDuration
+
+// Annual is generated from element {urn:durations}annual declared at durations.xsd:156:3.
+type Annual YearMonthDuration
+
+// Shift is generated from element {urn:durations}shift declared at durations.xsd:157:3.
+type Shift DayTimeDuration
+
+// OpenShift is generated from element {urn:durations}openShift declared at durations.xsd:165:3.
+type OpenShift DayTimeDuration
+
+// Service is generated from element {urn:durations}service declared at durations.xsd:173:3.
+type Service YearMonthDuration
+
+// YearAtMost is generated from element {urn:durations}yearAtMost declared at durations.xsd:181:3.
+type YearAtMost YearMonthDuration
+
+// Clocked is generated from element {urn:durations}clocked declared at durations.xsd:188:3.
+type Clocked DayTimeDuration
+
+// MonthsOver is generated from element {urn:durations}monthsOver declared at durations.xsd:196:3.
+type MonthsOver YearMonthDuration
+
+// DayPair is generated from element {urn:durations}dayPair declared at durations.xsd:204:3.
+type DayPair []DayTimeDuration
+
+// YearPair is generated from element {urn:durations}yearPair declared at durations.xsd:214:3.
+type YearPair []YearMonthDuration
+
+// Rental is generated from element {urn:durations}rental declared at durations.xsd:224:3.
+type Rental struct {
+	Day   DayTimeDuration
+	Year  YearMonthDuration
+	Days  *DayTimeDuration
+	Years *YearMonthDuration
+}
+
+// DayNote is generated from element {urn:durations}dayNote declared at durations.xsd:234:3.
+type DayNote struct {
+	Value DayTimeDuration
+}
+
+// YearNote is generated from element {urn:durations}yearNote declared at durations.xsd:241:3.
+type YearNote struct {
+	Value YearMonthDuration
+}
+
 // Duration is generated from datatype {http://www.w3.org/2001/XMLSchema}duration.
 // Months and Seconds share one sign.
 type Duration struct {

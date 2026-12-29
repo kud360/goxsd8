@@ -73,9 +73,10 @@ func codecOutcome(err error) string {
 }
 
 // shown names v, a variant DecodeN returned, by its Go type and its value:
-// a big.Int's or a big.Rat's as its String method prints it, a datatype
-// struct's not at all, since its pointer fields print as addresses, and any
-// other's quoted as fmt prints it.
+// a big.Int's or a big.Rat's as its String method prints it, that of a datatype
+// struct of one such field as the field's, any other datatype struct's not at
+// all, since its pointer fields print as addresses, and any other's quoted as
+// fmt prints it.
 func shown(v any) string {
 	name := strings.TrimPrefix(fmt.Sprintf("%T", v), "unions.")
 	switch v := v.(type) {
@@ -91,6 +92,14 @@ func shown(v any) string {
 	case DecimalYearUnionDecimal:
 		r := big.Rat(v)
 		return name + " " + r.RatString()
+	case SpanFacetsUnionDayTimeDuration:
+		return name + " " + v.Seconds.RatString()
+	case SpanFacetsUnionYearMonthDuration:
+		return name + " " + v.Months.String()
+	case IntOrDayUnionDayTimeDuration:
+		return name + " " + v.Seconds.RatString()
+	case IntOrYearUnionYearMonthDuration:
+		return name + " " + v.Months.String()
 	case MixedUnionDate, MixedUnionDateTimeStamp, MixedUnionDuration, YearOrDecimalUnionGYear:
 		return name
 	}
@@ -267,6 +276,27 @@ var entries = []entry{
 	entryOf("decimalYear", DecodeDecimalYear, codec.WithBranches[DecimalYearUnion](DecimalYearUnionGYear{}, DecimalYearUnionDecimal{}), []row{
 		{"2000", enumerationValid, ""},
 		{"2000.0", "", "DecimalYearUnionDecimal 2000"},
+	}),
+	// The facets are the duration members' own: each charge of one moves on to
+	// the next member, and every member rejects P2D and P13M.
+	entryOf("spanFacets", DecodeSpanFacets, codec.WithBranches[SpanFacetsUnion](SpanFacetsUnionInt(0), SpanFacetsUnionDayTimeDuration{}, SpanFacetsUnionYearMonthDuration{}), []row{
+		{"1", "", `SpanFacetsUnionInt "1"`},
+		{"PT24H", "", "SpanFacetsUnionDayTimeDuration 86400"},
+		{"P12M", "", "SpanFacetsUnionYearMonthDuration 12"},
+		{"P2D", datatypeValid, ""},
+		{"P13M", datatypeValid, ""},
+	}),
+	entryOf("intOrDay", DecodeIntOrDay, codec.WithBranches[IntOrDayUnion](IntOrDayUnionInt(0), IntOrDayUnionDayTimeDuration{}), []row{
+		{"01", "", `IntOrDayUnionInt "1"`},
+		{"PT24H", "", "IntOrDayUnionDayTimeDuration 86400"},
+		{"2", enumerationValid, ""},
+		{"P2D", enumerationValid, ""},
+	}),
+	entryOf("intOrYear", DecodeIntOrYear, codec.WithBranches[IntOrYearUnion](IntOrYearUnionInt(0), IntOrYearUnionYearMonthDuration{}), []row{
+		{"01", "", `IntOrYearUnionInt "1"`},
+		{"P12M", "", "IntOrYearUnionYearMonthDuration 12"},
+		{"2", enumerationValid, ""},
+		{"P13M", enumerationValid, ""},
 	}),
 }
 

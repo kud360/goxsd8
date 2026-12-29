@@ -357,7 +357,8 @@ func matchRows(tag string) []documentRow {
 		// lexical, and where the kind's arm of withEnumeration is deleted, beside
 		// an invalid one, failing under unfixed: xs:token, 1.50 over xs:decimal, 0
 		// and NaN over xs:double, xs:hexBinary, xs:gYear, xs:date, xs:dateTime,
-		// xs:dateTimeStamp, xs:duration and xs:precisionDecimal.
+		// xs:dateTimeStamp, xs:duration, xs:dayTimeDuration, xs:yearMonthDuration
+		// and xs:precisionDecimal.
 		{tag + ` e:ftok=" a  b "/>`, ""},
 		{tag + ` e:ftok="ab"/>`, "cvc-attribute"},
 		{tag + ` e:fdec="01.5"/>`, ""},
@@ -382,6 +383,10 @@ func matchRows(tag string) []documentRow {
 		{tag + ` e:fst="2020-01-02T13:00:00Z"/>`, "cvc-attribute"},
 		{tag + ` e:fdur="PT60M"/>`, ""},
 		{tag + ` e:fdur="PT61M"/>`, "cvc-attribute"},
+		{tag + ` e:fdtd="PT60M"/>`, ""},
+		{tag + ` e:fdtd="PT61M"/>`, "cvc-attribute"},
+		{tag + ` e:fymd="P12M"/>`, ""},
+		{tag + ` e:fymd="P13M"/>`, "cvc-attribute"},
 		// xsd_gen.go declares no PrecisionDecimal, so the functions of e:fpd
 		// and e:pmin convert nothing: dropping their stages there with the
 		// conversion decides each invalid row of the two.
@@ -423,7 +428,7 @@ func matchRows(tag string) []documentRow {
 }
 
 // matchValid and matchInvalid are matchRows' valid and invalid documents.
-const matchValid, matchInvalid = 29, 24
+const matchValid, matchInvalid = 31, 26
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
@@ -433,19 +438,14 @@ const matchValid, matchInvalid = 29, 24
 // admitting fails to compile, wildcardCases passing its function no lookup;
 // and of a fixed {value constraint} over xs:anySimpleType (e:fany, which names
 // no type and is fixed 1), one of 01, which xs:decimal maps to the same value,
-// failing under unfixed; and over each kind of leaf with no stage for one,
-// xs:dayTimeDuration (e:fdtd) and xs:yearMonthDuration (e:fymd), each a value
-// equal to the fixed one of another lexical, which fail under unfixed. Every
-// name among them stays undecided without declining the type, which would leave
-// this package without the entry.
+// failing under unfixed. Every name among them stays undecided without
+// declining the type, which would leave this package without the entry.
 func matchHeld(tag string) []string {
 	return []string{
 		tag + ` e:fints="1 2"/>`,
 		tag + ` e:either="true"/>`,
 		tag + ` e:qn="e:a"/>`,
 		tag + ` e:fany="01"/>`,
-		tag + ` e:fdtd="PT60M"/>`,
-		tag + ` e:fymd="P12M"/>`,
 	}
 }
 
