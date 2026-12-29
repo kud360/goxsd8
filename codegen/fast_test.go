@@ -1494,6 +1494,9 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// two, and the matches of calledMatches' tableRoot arm, the last.
 		{"type a {type table} selects, then a root", none, xb + `<xs:element name="o" type="xs:anyType"><xs:alternative test="@k='a'" type="XB"/></xs:element>` + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"child of a type a {type table} selects, then a root", none, xb + elementOnlyDecl("", `<xs:element name="i"><xs:alternative test="@k='a'" type="XB"/></xs:element>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// This row, of a nested type's all, fails under the one of childFunctions
+		// that skips a nestedContent of an allContent too.
+		{"child of an all of a type a {type table} selects, then a root", none, xb + nestedDecl(`<xs:all><xs:element name="i"><xs:alternative test="@k='a'" type="XB"/></xs:element></xs:all>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"type a {type table} selects, with a match of a complex type, then a root", none, `<xs:complexType name="W"><xs:sequence><xs:any notQName="o s"/></xs:sequence></xs:complexType><xs:element name="o" type="xs:anyType"><xs:alternative test="@k='a'" type="W"/></xs:element>` + s + x, both("math/rand"), []string{decode("O"), "func matchX(r nodeReader, n *xmltree.StartElement, parent idElement) bool {"}, []string{decode("S"), "func parseS("}},
 		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
 		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
@@ -4849,14 +4852,16 @@ func TestEmitFastAliasedTypeTable(t *testing.T) {
 // type-checks, which the two functions of one name fail. The second row's
 // wildcard is of a child of a nested group, which the mutation of childMatches
 // that drops its groupSlot arm reserves nothing for, and the third's matches
-// only o and x, whose own wildcard matches oQ, which reserving the matches of o's
-// own content alone does not reserve, x having no DecodeX beside the type of that
-// name; and the fourth's is of a type a {type table} selects, which the mutation
-// of childMatches that drops its tabledChild arm reserves nothing for.
+// only o and x, whose own wildcard matches oQ, which reserving the matches of
+// o's own content alone does not reserve, x having no DecodeX beside the type of
+// that name; the fourth's is of a type a {type table} selects, which the
+// mutation of childMatches that drops its tabledChild arm reserves nothing for;
+// and the fifth's is of one in a nested type's all, which that mutation and one
+// that skips a nestedContent of an allContent reserve nothing for.
 func TestEmitFastMatchReserved(t *testing.T) {
 	const w = `<xs:element name="w" type="T"/>`
 	const tabled = `<xs:element name="w" type="xs:anyType"><xs:alternative test="@k='a'" type="T"/></xs:element>`
-	for _, particle := range []string{w, `<xs:sequence minOccurs="0">` + w + `</xs:sequence>`, `<xs:any notQName="oQ"/>`, tabled} {
+	for _, particle := range []string{w, `<xs:sequence minOccurs="0">` + w + `</xs:sequence>`, `<xs:any notQName="oQ"/>`, tabled, `<xs:element name="n"><xs:complexType><xs:all>` + tabled + `</xs:all></xs:complexType></xs:element>`} {
 		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="oQ" type="xs:string" nillable="true"/>`+
 			elementOnlyDecl("", `<xs:element name="q" type="xs:token"/>`+particle, "")+`<xs:complexType name="T"><xs:choice>`+strictAny+`</xs:choice></xs:complexType><xs:element name="x" type="T"/><xs:element name="decodeX" type="xs:IDREF"/></xs:schema>`)
 		dir := filepath.Join(moduleTempDir(t), "p")

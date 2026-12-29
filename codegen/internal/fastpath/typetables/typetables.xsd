@@ -190,7 +190,7 @@
        choice, a flattened choice, a choice in a sequence, a substitution group's
        member and a held sequence, and through GT, which hands down a tag of its
        own; and flat, itself flattened, to its own. Three more hold an all: GA's
-       is spliced beside a lax {open content}, GB's held, and GX's mixed, of e and
+       is spliced beside a skip {open content}, GB's held, and GX's mixed, of e and
        a head. -->
   <xs:complexType name="GC"><xs:choice><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:choice></xs:complexType>
   <xs:complexType name="GF"><xs:choice maxOccurs="2"><xs:element ref="s:e" maxOccurs="2"/><xs:element name="w" type="xs:int"/></xs:choice></xs:complexType>
@@ -199,7 +199,7 @@
   <xs:complexType name="GS"><xs:sequence><xs:choice minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:choice></xs:sequence></xs:complexType>
   <xs:complexType name="GH"><xs:sequence minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:sequence></xs:complexType>
   <xs:complexType name="GA">
-    <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+    <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
     <xs:all><xs:element ref="s:e" maxOccurs="2"/><xs:element name="w" type="xs:int" minOccurs="0"/></xs:all>
   </xs:complexType>
   <xs:complexType name="GB"><xs:all minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:all></xs:complexType>

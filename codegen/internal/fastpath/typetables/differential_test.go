@@ -341,7 +341,8 @@ var defaultedRows = []docRow{
 // nestsRows are nests', which hands kind to an e below each other shape of
 // content a nested type has: each charged one fails, decided, where the function
 // of that shape passes nothing on, gt's where it passes its own tag alone. Those
-// of ga, gb and gx, each of an all, hold e behind its sibling too.
+// of ga, gb and gx, each of an all, hold e behind its sibling too, and the
+// second of ga's an e its {open content} holds raw, whatever its v.
 var nestsRows = []docRow{
 	{`kind="i"`, `<gc><e>` + one + `</e></gc><gf><e>` + one + `</e><w>1</w></gf><gs><e>` + one + `</e></gs><gm><head>` + one + `</head></gm><gh><e>` + one + `</e><w>1</w></gh><gh/>`, "", false},
 	{`kind="i"`, `<gc><e>` + half + `</e></gc>`, value, false},
@@ -353,6 +354,7 @@ var nestsRows = []docRow{
 	{`kind="i"`, `<gt tag="t"><e>` + one + `</e></gt><gt><e kind="z">` + half + `</e></gt>`, "", false},
 	{`kind="i"`, `<gh><e>` + half + `</e><w>1</w></gh>`, value, false},
 	{`kind="i"`, `<ga><w>1</w><e>` + one + `</e><e kind="z">` + half + `</e><q xmlns="urn:q"/></ga><gb><w>1</w><e>` + one + `</e></gb><gb/><gx>t<head>` + one + `</head>u<e>` + one + `</e>v</gx>`, "", false},
+	{`kind="i"`, `<ga><e>` + one + `</e><q xmlns="urn:q"/><e>` + half + `</e></ga>`, "", false},
 	{`kind="i"`, `<ga><w>1</w><e>` + half + `</e></ga>`, value, false},
 	{`kind="i"`, `<ga><e>` + one + `</e><e>` + half + `</e></ga>`, value, false},
 	{`kind="i"`, `<ga><e z="1">` + one + `</e></ga>`, attr, false},

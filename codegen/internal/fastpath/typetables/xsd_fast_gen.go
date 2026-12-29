@@ -2172,7 +2172,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 				continue
 			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2):
 				particle = 1
-				s, ok := decodeBesideAny(r, n)
+				s, ok := decodeGAOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -6421,7 +6421,7 @@ func decodeGH(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute)
 // its caller then reading r no further.
 func decodeGAOpenContent(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
-	content, ok := rawContent(r, n)
+	content, ok := rawSkipped(r, n)
 	if !ok {
 		return zero, false
 	}
@@ -6452,15 +6452,13 @@ func decodeGA(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute)
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:typetables"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0:
 				s, ok := decodeGAOpenContent(r, n)
 				if !ok {
 					return zero, false
 				}
 				v.OpenContent = append(v.OpenContent, s)
 				continue
-			case depth == 1 && len(v.OpenContent) > 0:
-				return zero, false
 			case depth == 1 && len(v.E) < 2 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "e":
 				particle = 0
 				seen[particle] = true
@@ -6475,7 +6473,7 @@ func decodeGA(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute)
 				seen[particle] = true
 			case depth == 1 && !seen[1] && n.Name().Space() == "urn:typetables" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:typetables"}, n.Name().Space())):
+			case depth == 1:
 				s, ok := decodeGAOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -6824,20 +6822,6 @@ func decodeQeSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAt
 		v.T = s
 		return v, true
 	}
-}
-
-// decodeBesideAny decodes, from the start tag n the reader r has just read
-// through its end tag, a child a wildcard admits, held raw as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero AnyElement, for a child it does not decide,
-// its caller then reading r no further.
-func decodeBesideAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
-	var zero AnyElement
-	content, ok := rawSkipped(r, n)
-	if !ok {
-		return zero, false
-	}
-	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
 // patternIRR is the pattern facet of one derivation step of a simple type, its
