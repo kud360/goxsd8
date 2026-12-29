@@ -376,6 +376,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   parser/xmltree only, whose test also imports
                                   codec, parser, loader, xsd and
                                   builtin/strict; nothing imports it)
+                 codegen/internal/fastpath/typetables (codegen's golden
+                                  fast-path package: generated code importing
+                                  the standard library, xsderr and
+                                  parser/xmltree only, whose test also imports
+                                  codec, parser, loader, xsd and
+                                  builtin/strict; nothing imports it)
                  codegen/internal/fastpath/alls (codegen's golden fast-path
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,
@@ -543,7 +549,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `internal/fastdecline`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/precisions`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codegen/internal/fastpath/sealedrefs`, `codegen/internal/fastpath/fixedunions`, `codegen/internal/fastpath/alls`, `codegen/internal/fastpath/nestedalls`, `codegen/internal/fastpath/recursions`, `codegen/internal/fastpath/nillables`, `codegen/internal/fastpath/simplecontents`, `codegen/internal/fastpath/opencontents`, `codegen/internal/fastpath/alternatives`, `codegen/internal/fastpath/seqwildcards`, `codegen/internal/fastpath/slots`, `codegen/internal/fastpath/supplied`, `codegen/internal/fastpath/constraints`, `codegen/internal/fastpath/heldlists`, `codegen/internal/fastpath/assertions`, `codegen/internal/fastpath/heldnames`, `codegen/internal/fastpath/matches`, `codegen/internal/fastpath/identities`, `codegen/internal/fastpath/mixed`, `codegen/internal/fastpath/noparticles`, `codegen/internal/fastpath/heldgroups`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/precisions`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codegen/internal/fastpath/sealedrefs`, `codegen/internal/fastpath/fixedunions`, `codegen/internal/fastpath/typetables`, `codegen/internal/fastpath/alls`, `codegen/internal/fastpath/nestedalls`, `codegen/internal/fastpath/recursions`, `codegen/internal/fastpath/nillables`, `codegen/internal/fastpath/simplecontents`, `codegen/internal/fastpath/opencontents`, `codegen/internal/fastpath/alternatives`, `codegen/internal/fastpath/seqwildcards`, `codegen/internal/fastpath/slots`, `codegen/internal/fastpath/supplied`, `codegen/internal/fastpath/constraints`, `codegen/internal/fastpath/heldlists`, `codegen/internal/fastpath/assertions`, `codegen/internal/fastpath/heldnames`, `codegen/internal/fastpath/matches`, `codegen/internal/fastpath/identities`, `codegen/internal/fastpath/mixed`, `codegen/internal/fastpath/noparticles`, `codegen/internal/fastpath/heldgroups`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -1007,14 +1013,16 @@ which depths an element whose ·governing type definition· was not determined
 leaves the count or the value lacking; and it injects `FacetAssertions`, the
 `value.AssertionEvaluator` for an assertions facet's `{test}`
 (`cvc-assertions-valid`), into `value.ValidateLexical`/`ValidatingType`.
-`codegen` takes four reads at generation time: `StringFacetConditions`,
+`codegen` takes five reads at generation time: `StringFacetConditions`,
 `IntegerFacetConditions` and `DateFacetConditions` compile an assertions
 facet's `{test}` as `FacetAssertions` does and answer a conjunction of
-comparisons of `$value` with constants, and `AssertionTest.Conditions`
+comparisons of `$value` with constants; `AssertionTest.Conditions`
 answers a complex type's assertion `{test}`, which `CompileAssertionTest`
-compiled, as a conjunction of conditions on the element's attributes; none
-answers the compiled tree, and `codegen` renders each as Go, so a generated
-file imports no `xpath`.
+compiled, as a conjunction of conditions on the element's attributes; and
+`CTATest.Condition` answers a type alternative's `{test}`, which
+`CompileCTATest` compiled, as string equalities of the element's untyped
+attributes under `and` and `or`. None answers the compiled tree, and
+`codegen` renders each as Go, so a generated file imports no `xpath`.
 Read the tiers below as "does" for tier 1 and for tier 2's first slices,
 and "will" for the rest.
 

@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Element declarations with a {type table} each of whose {test}s is a string
+     equality, alone or under `and` and `or`, for typetables' differential
+     tests: as the document element's, as a particle's, below elements that hand
+     attributes down, and as declarations a wildcard admits. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:typetables" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="urn:typetables" elementFormDefault="qualified">
+
+  <!-- T and its restrictions: v of xs:decimal, of xs:int in I and of
+       xs:positiveInteger in P, and an untyped kind. A is abstract, and M the one
+       type an xsi:type may name in its place. -->
+  <xs:complexType name="T">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+    <xs:attribute name="kind"/>
+  </xs:complexType>
+  <xs:complexType name="I">
+    <xs:complexContent><xs:restriction base="s:T"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="P">
+    <xs:complexContent><xs:restriction base="s:T"><xs:sequence><xs:element name="v" type="xs:positiveInteger"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="A" abstract="true">
+    <xs:complexContent><xs:restriction base="s:T"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="M">
+    <xs:complexContent><xs:restriction base="s:A"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+
+  <xs:element name="e" type="s:T"><xs:alternative test="@kind='i'" type="s:I"/></xs:element>
+  <xs:element name="two" type="s:T">
+    <xs:alternative test="@kind='i'" type="s:I"/>
+    <xs:alternative test="@kind='i' or @kind='p'" type="s:P"/>
+  </xs:element>
+  <xs:element name="err" type="s:T"><xs:alternative test="@kind='x'" type="xs:error"/></xs:element>
+  <xs:element name="abs" type="s:T"><xs:alternative test="@kind='a'" type="s:A"/></xs:element>
+  <xs:element name="only" type="s:T"><xs:alternative type="s:I"/></xs:element>
+
+  <!-- kind of xs:NMTOKEN, whose whiteSpace is collapse. -->
+  <xs:element name="token">
+    <xs:complexType>
+      <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+      <xs:attribute name="kind" type="xs:NMTOKEN"/>
+    </xs:complexType>
+    <xs:alternative test="@kind='i'" type="xs:error"/>
+  </xs:element>
+
+  <!-- m defaulted to i in every governing type. -->
+  <xs:complexType name="D">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+    <xs:attribute name="m" default="i"/>
+  </xs:complexType>
+  <xs:complexType name="DI">
+    <xs:complexContent><xs:restriction base="s:D"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:element name="own" type="s:D"><xs:alternative test="@m='i'" type="s:DI"/></xs:element>
+
+  <!-- Three attributes under both operators; the types, anonymous, tell which. -->
+  <xs:complexType name="J">
+    <xs:sequence><xs:element name="v" type="xs:string"/></xs:sequence>
+    <xs:attribute name="a"/><xs:attribute name="b"/><xs:attribute name="c"/>
+  </xs:complexType>
+  <xs:element name="both" type="s:J">
+    <xs:alternative test="@a='1' and (@b='2' or @c='3')">
+      <xs:complexType>
+        <xs:complexContent><xs:restriction base="s:J"><xs:sequence><xs:element name="v"><xs:simpleType><xs:restriction base="xs:string"><xs:length value="1"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:restriction></xs:complexContent>
+      </xs:complexType>
+    </xs:alternative>
+    <xs:alternative test="@a='1' and @b='4' or @c=''">
+      <xs:complexType>
+        <xs:complexContent><xs:restriction base="s:J"><xs:sequence><xs:element name="v"><xs:simpleType><xs:restriction base="xs:string"><xs:length value="2"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:restriction></xs:complexContent>
+      </xs:complexType>
+    </xs:alternative>
+  </xs:element>
+
+  <!-- A {test} naming an xsi attribute, which no type has a use for, over types
+       that are not complex, or whose attributes no use claims. -->
+  <xs:element name="xi" type="s:T"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="s:I"/></xs:element>
+  <xs:simpleType name="dates"><xs:list itemType="xs:date"/></xs:simpleType>
+  <xs:simpleType name="U"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:complexType name="C"><xs:choice><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:string"/></xs:choice></xs:complexType>
+  <xs:element name="list" type="s:dates"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+  <xs:element name="day" type="xs:date"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+  <xs:element name="union" type="s:U"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+  <xs:element name="choice" type="s:C"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+  <xs:element name="raw" type="xs:anyType"><xs:alternative test="@kind='x'" type="xs:error"/></xs:element>
+  <!-- cta0009's shape: xs:anyType beside a type of its own. -->
+  <xs:element name="any" type="xs:anyType">
+    <xs:alternative test="@kind='i'" type="s:I"/>
+    <xs:alternative test="@kind='d'" type="xs:date"/>
+    <xs:alternative test="@kind='l'" type="s:dates"/>
+    <xs:alternative test="@kind='u'" type="s:U"/>
+    <xs:alternative test="@kind='c'" type="s:C"/>
+  </xs:element>
+
+  <!-- What anys hands down reaches a simple type, on which no kind may stand. -->
+  <xs:element name="anys">
+    <xs:complexType><xs:sequence><xs:element ref="s:any" maxOccurs="unbounded"/></xs:sequence><xs:attribute name="kind" inheritable="true"/></xs:complexType>
+  </xs:element>
+
+  <!-- Types whose attributes a wildcard takes, and one of simple content under a
+       default and under a fixed {value constraint}, which every governing type
+       reads. -->
+  <xs:complexType name="O">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+    <xs:anyAttribute processContents="skip"/>
+  </xs:complexType>
+  <xs:complexType name="OI">
+    <xs:complexContent><xs:restriction base="s:O"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:element name="open" type="s:O"><xs:alternative test="@kind='i'" type="s:OI"/></xs:element>
+  <xs:complexType name="S"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute name="kind"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="SI"><xs:simpleContent><xs:restriction base="s:S"><xs:simpleType><xs:restriction base="xs:integer"/></xs:simpleType></xs:restriction></xs:simpleContent></xs:complexType>
+  <xs:element name="def" type="s:S" default="7"><xs:alternative test="@kind='i'" type="s:SI"/></xs:element>
+  <xs:element name="fix" type="s:S" fixed="7"><xs:alternative test="@kind='i'" type="s:SI"/></xs:element>
+
+  <!-- Nillable, of one governing type, which each slot holds. -->
+  <xs:element name="nils" type="s:T" nillable="true"><xs:alternative test="@kind='x'" type="s:T"/></xs:element>
+
+  <!-- A head and a member of its group, each tabled. -->
+  <xs:element name="head" type="s:T"><xs:alternative test="@kind='i'" type="s:I"/></xs:element>
+  <xs:element name="member" type="s:T" substitutionGroup="s:head"><xs:alternative test="@kind='p'" type="s:P"/></xs:element>
+
+  <!-- Each of the above as a particle, at each occurrence and in each content. -->
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:e"/>
+        <xs:element ref="s:two" minOccurs="0"/>
+        <xs:element ref="s:err" minOccurs="0"/>
+        <xs:element ref="s:head" minOccurs="0" maxOccurs="2"/>
+        <xs:element ref="s:abs" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="soles">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:list" minOccurs="0"/>
+        <xs:element ref="s:day" minOccurs="0"/>
+        <xs:element ref="s:union" minOccurs="0"/>
+        <xs:element ref="s:choice" minOccurs="0"/>
+        <xs:element ref="s:raw" minOccurs="0"/>
+        <xs:element ref="s:nils" minOccurs="0"/>
+        <xs:element name="dl" type="s:dates" minOccurs="0" maxOccurs="2"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+        <xs:element name="dd" type="xs:date" minOccurs="0"><xs:alternative test="@xsi:noNamespaceSchemaLocation='x'" type="xs:error"/></xs:element>
+        <xs:element name="dr" type="xs:anyType" minOccurs="0"><xs:alternative test="@kind='x'" type="xs:error"/></xs:element>
+        <xs:element name="dc" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence><xs:attribute name="kind"/></xs:complexType>
+          <xs:alternative test="@kind='x'" type="xs:error"/>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="locals">
+    <xs:complexType mixed="true">
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="x" type="s:T"><xs:alternative test="@kind='i'" type="s:I"/></xs:element>
+        <xs:element name="y" type="xs:anyType">
+          <xs:alternative test="@kind='i'"><xs:complexType><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence><xs:attribute name="kind"/></xs:complexType></xs:alternative>
+          <xs:alternative><xs:complexType><xs:sequence><xs:element name="w" type="xs:int"/></xs:sequence><xs:attribute name="kind"/></xs:complexType></xs:alternative>
+        </xs:element>
+        <xs:sequence><xs:element ref="s:err"/><xs:element ref="s:e" maxOccurs="2"/></xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="every">
+    <xs:complexType><xs:all><xs:element ref="s:e"/><xs:element ref="s:two" minOccurs="0"/></xs:all></xs:complexType>
+  </xs:element>
+
+  <!-- G holds e and hands kind down, i where it is absent; H holds a G and an e and
+       hands nothing down; parent hands kind down, childless reaches G and H too
+       but has nothing to hand down, and kept has a kind that is not inheritable. -->
+  <xs:attribute name="kind" type="xs:NMTOKEN" inheritable="true"/>
+  <xs:complexType name="G">
+    <xs:sequence><xs:element ref="s:e"/></xs:sequence>
+    <xs:attribute name="kind" default="i" inheritable="true"/>
+  </xs:complexType>
+  <xs:complexType name="H"><xs:sequence><xs:element ref="s:e"/><xs:element ref="s:err" minOccurs="0"/></xs:sequence></xs:complexType>
+  <xs:group name="holders">
+    <xs:sequence>
+      <xs:element ref="s:e" minOccurs="0"/>
+      <xs:element name="g" type="s:G" minOccurs="0"/>
+      <xs:element name="h" type="s:H" minOccurs="0" nillable="true"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:element name="parent"><xs:complexType><xs:group ref="s:holders"/><xs:attribute name="kind" type="xs:NMTOKEN" inheritable="true"/></xs:complexType></xs:element>
+  <xs:element name="childless"><xs:complexType><xs:group ref="s:holders"/></xs:complexType></xs:element>
+  <xs:element name="kept"><xs:complexType><xs:group ref="s:holders"/><xs:attribute name="kind" type="xs:NMTOKEN"/></xs:complexType></xs:element>
+  <xs:element name="defaulted"><xs:complexType><xs:choice><xs:element ref="s:e"/><xs:element name="h" type="s:H"/></xs:choice><xs:attribute name="kind" type="xs:NMTOKEN" default="i" inheritable="true"/></xs:complexType></xs:element>
+  <!-- nests hands kind to an e in each other shape of a nested type's content, a
+       choice, a flattened choice, a choice in a sequence, a substitution group's
+       member and a held sequence, and through GT, which hands down a tag of its
+       own; and flat, itself flattened, to its own. Three more hold an all: GA's
+       is spliced beside a skip {open content}, GB's held, and GX's mixed, of e and
+       a head. -->
+  <xs:complexType name="GC"><xs:choice><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:choice></xs:complexType>
+  <xs:complexType name="GF"><xs:choice maxOccurs="2"><xs:element ref="s:e" maxOccurs="2"/><xs:element name="w" type="xs:int"/></xs:choice></xs:complexType>
+  <xs:complexType name="GT"><xs:sequence><xs:element ref="s:e"/></xs:sequence><xs:attribute name="tag" inheritable="true"/></xs:complexType>
+  <xs:complexType name="GM"><xs:sequence><xs:element ref="s:head"/></xs:sequence></xs:complexType>
+  <xs:complexType name="GS"><xs:sequence><xs:choice minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:choice></xs:sequence></xs:complexType>
+  <xs:complexType name="GH"><xs:sequence minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:sequence></xs:complexType>
+  <xs:complexType name="GA">
+    <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+    <xs:all><xs:element ref="s:e" maxOccurs="2"/><xs:element name="w" type="xs:int" minOccurs="0"/></xs:all>
+  </xs:complexType>
+  <xs:complexType name="GB"><xs:all minOccurs="0"><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:all></xs:complexType>
+  <xs:complexType name="GX" mixed="true"><xs:all><xs:element ref="s:e"/><xs:element ref="s:head" minOccurs="0"/></xs:all></xs:complexType>
+  <xs:element name="nests">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="gc" type="s:GC"/><xs:element name="gf" type="s:GF"/><xs:element name="gs" type="s:GS"/><xs:element name="gm" type="s:GM"/><xs:element name="gt" type="s:GT"/><xs:element name="gh" type="s:GH"/>
+        <xs:element name="ga" type="s:GA"/><xs:element name="gb" type="s:GB"/><xs:element name="gx" type="s:GX"/>
+      </xs:choice>
+      <xs:attribute name="kind" inheritable="true"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:choice maxOccurs="2"><xs:element ref="s:e" maxOccurs="2"/><xs:element name="w" type="xs:int"/></xs:choice>
+      <xs:attribute name="kind" inheritable="true"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- tall may be of K, of an all, which hands kind to its e. -->
+  <xs:complexType name="K"><xs:all><xs:element ref="s:e"/><xs:element name="w" type="xs:int"/></xs:all><xs:attribute name="kind" inheritable="true"/></xs:complexType>
+  <xs:element name="tall" type="xs:anyType"><xs:alternative test="@kind='i' or @kind='z'" type="s:K"/></xs:element>
+  <!-- qe reads the top-level s:kind, which lax's wildcard takes and skip's hands
+       nothing down of. -->
+  <xs:element name="qe" type="s:T"><xs:alternative test="@s:kind='i'" type="s:I"/></xs:element>
+  <xs:element name="lax"><xs:complexType><xs:sequence><xs:element ref="s:qe"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
+  <xs:element name="skip"><xs:complexType><xs:sequence><xs:element ref="s:qe"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:complexType></xs:element>
+
+  <!-- A child naming e is e's particle's while that may take one, whatever its
+       attributes, and never the wildcard's behind it. -->
+  <xs:element name="beside">
+    <xs:complexType><xs:sequence><xs:element ref="s:e" minOccurs="0"/><xs:any processContents="skip" minOccurs="0" maxOccurs="2"/></xs:sequence></xs:complexType>
+  </xs:element>
+
+  <!-- xs:ID and xs:IDREF values in an element a table types: x's own content, an
+       xs:ID where the parent hands down kind i and a string otherwise, and the
+       attributes of it, nested in the document element, in an all below it and as
+       it. -->
+  <xs:complexType name="IT">
+    <xs:sequence><xs:element name="r" type="xs:IDREF" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="kind"/><xs:attribute name="id" type="xs:ID"/>
+  </xs:complexType>
+  <xs:complexType name="IR"><xs:complexContent><xs:restriction base="s:IT"><xs:sequence><xs:element name="r" type="xs:IDREF"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>
+  <xs:element name="it" type="s:IT"><xs:alternative test="@kind='i'" type="s:IR"/></xs:element>
+  <xs:complexType name="IA">
+    <xs:all>
+      <xs:element name="x" type="xs:string" minOccurs="0" maxOccurs="2"><xs:alternative test="@kind='i'" type="xs:ID"/></xs:element>
+      <xs:element ref="s:it" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x" type="xs:string" minOccurs="0" maxOccurs="2"><xs:alternative test="@kind='i'" type="xs:ID"/></xs:element>
+        <xs:element ref="s:it" minOccurs="0" maxOccurs="2"/>
+        <xs:element name="ia" type="s:IA" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+      <xs:attribute name="kind" inheritable="true"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Wildcards admitting e; box, whose content holds an e, and crate, whose
+       content is an all holding one; and raw, of
+       xs:anyType itself, an element of which its table may give xs:error. -->
+  <xs:element name="box"><xs:complexType><xs:sequence><xs:element ref="s:e"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="crate" type="s:GB"/>
+  <xs:element name="plain" type="xs:int"/>
+  <xs:element name="untabled" type="s:T"/>
+  <xs:complexType name="W"><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence><xs:attribute name="kind"/></xs:complexType>
+  <xs:element name="wild" type="xs:anyType"><xs:alternative test="@kind='i'" type="s:W"/></xs:element>
+  <xs:element name="strict"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="laxly"><xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="held"><xs:complexType><xs:sequence><xs:element name="c" type="xs:anyType"/></xs:sequence></xs:complexType></xs:element>
+
+  <!-- Types that reach a {type table} through themselves. R holds an e and an it,
+       each below its own kind or the nearest R's that has one, and an R; den holds
+       an RD, which holds an R and no e of its own, and deep, behind it, is of R.
+       link is of N, or of NI where kind is i, each of which holds a link, so that
+       its table, the document element's too, selects anew at each level. -->
+  <xs:complexType name="R">
+    <xs:sequence><xs:element ref="s:e" minOccurs="0"/><xs:element ref="s:it" minOccurs="0"/><xs:element name="r" type="s:R" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="kind" inheritable="true"/>
+  </xs:complexType>
+  <xs:complexType name="RD"><xs:sequence><xs:element name="r" type="s:R"/></xs:sequence></xs:complexType>
+  <xs:element name="den"><xs:complexType><xs:sequence><xs:element name="d" type="s:RD"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="deep" type="s:R"/>
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/><xs:element ref="s:link" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="kind" inheritable="true"/><xs:attribute name="id" type="xs:ID"/><xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:complexType name="NI"><xs:complexContent><xs:restriction base="s:N"><xs:sequence><xs:element name="v" type="xs:int"/><xs:element ref="s:link" minOccurs="0"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>
+  <xs:element name="link" type="s:N"><xs:alternative test="@kind='i'" type="s:NI"/></xs:element>
+</xs:schema>

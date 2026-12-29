@@ -469,12 +469,13 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
 // fields holds, for a struct body declares, a branch struct sealedType,
-// flattened or substitutionType declares or an occurrence's struct occurrence
-// declares, its fields in order as claimFields names them, which declFields
-// reads; it is nil for every other declaration. branches holds, for a sealed
-// interface sealedType, flattened or substitutionType declares, the names of
-// its branch structs, in particle order, reach order or group order, which
-// declBranches reads; it is nil for every other declaration.
+// flattened, tableType or substitutionType declares or an occurrence's struct
+// occurrence declares, its fields in order as claimFields names them, which
+// declFields reads; it is nil for every other declaration. branches holds, for a
+// sealed interface sealedType, flattened, tableType or substitutionType
+// declares, the names of its branch structs, in particle order, reach order,
+// slot order or group order, which declBranches reads; it is nil for every other
+// declaration.
 type declaration struct {
 	name          string
 	before, after string
@@ -1649,12 +1650,6 @@ func (e *emitter) modelGroupTerm(subject string, loc xsderr.Loc, term xsd.TermOr
 	return group, isGroup, nil
 }
 
-// structDecl renders the declaration of the struct name holding fields in
-// order, their names claimed by claimFields.
-func structDecl(name string, fields []fieldSpec) string {
-	return renderStruct(name, claimFields(fields))
-}
-
 // claimFields returns fields in order, each named by the identifier one
 // goname.Namer of their own claims for its local name: the names one struct's
 // fields take.
@@ -2118,22 +2113,25 @@ func (e *emitter) localTable(parent scope, decl xsd.ElementDeclaration, branches
 // branch's local name (goshape.GoverningType.Local), generated from its slot
 // (goshape.GoverningType.Slot) and holding one field, named from that local name, of
 // the type branchType returns, each followed by the types that field first
-// needs. The branch's name is claimed before its field's type is computed.
-// The branch types carry no method: a named one may be selected by several
-// tables, or held by fields of its own. For a nillable decl (goshape.Nillable), each
-// branch's field holds Nillable over that type (nillableType), its names
-// claimed after the type's, but a branch of xs:anyType, whose AnyType holds
-// xsi:nil among its Attributes; the interface itself is not wrapped. With no
-// branch, the interface is emitted alone.
+// needs. The branch's name is claimed before its field's type is computed. The
+// interface's declaration records each branch's name, and each branch's
+// declaration its claimed field, as sealedType's do. The branch types carry no
+// method: a named one may be selected by several tables, or held by fields of its
+// own. For a nillable decl (goshape.Nillable), each branch's field holds Nillable
+// over that type (nillableType), its names claimed after the type's, but a branch of
+// xs:anyType, whose AnyType holds xsi:nil among its Attributes; the interface itself
+// is not wrapped. With no branch, the interface is emitted alone.
 func (e *emitter) tableType(typ emittedType, ifc scope, decl xsd.ElementDeclaration, branches []goshape.GoverningType) error {
 	marker := "is" + typ.name
 	slots := "the {type table} of "
 	if _, hasTable := decl.TypeTable(); !hasTable {
 		slots = "the " + goshape.DeclaredSlot{}.Name() + " of "
 	}
+	iface := len(e.decls)
 	e.decls = append(e.decls, declare(typ.name, e.elementFrom(decl).prefixed(slots), "", fmt.Sprintf("type %s interface {\n\t%s()\n}\n", typ.name, marker)))
 	for _, b := range branches {
 		branch := e.types.extend(typ.name, b.Local())
+		e.decls[iface].branches = append(e.decls[iface].branches, branch)
 		slot := len(e.decls)
 		e.decls = append(e.decls, declaration{})
 		field, err := e.branchType(ifc, decl, b)
@@ -2143,8 +2141,9 @@ func (e *emitter) tableType(typ emittedType, ifc scope, decl xsd.ElementDeclarat
 		if goshape.Nillable(decl) && !goshape.AnyTypeItself(b.Type()) {
 			field = e.nillableType(field, b.Type())
 		}
-		fields := []fieldSpec{{local: b.Local(), goType: field.name}}
-		e.decls[slot] = declare(branch, e.elementFrom(decl).prefixed(b.Slot().Name()+" of "), "", structDecl(branch, fields)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		claimed := claimFields([]fieldSpec{{local: b.Local(), goType: field.name}})
+		e.decls[slot] = declare(branch, e.elementFrom(decl).prefixed(b.Slot().Name()+" of "), "", renderStruct(branch, claimed)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		e.decls[slot].fields = claimed
 	}
 	return nil
 }
