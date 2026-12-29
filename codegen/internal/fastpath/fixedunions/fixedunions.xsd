@@ -23,6 +23,9 @@
   </xs:simpleType>
   <!-- An xs:date, a sized integer of a whiteSpace collapse, and an xs:string of a preserve. -->
   <xs:simpleType name="DS"><xs:union memberTypes="xs:date xs:byte xs:string"/></xs:simpleType>
+  <!-- The two duration types of one field. -->
+  <xs:simpleType name="DT"><xs:union memberTypes="xs:int xs:dayTimeDuration"/></xs:simpleType>
+  <xs:simpleType name="YM"><xs:union memberTypes="xs:int xs:yearMonthDuration"/></xs:simpleType>
   <xs:simpleType name="PD"><xs:union memberTypes="xs:int xs:precisionDecimal"/></xs:simpleType>
   <!-- A member with an assertion, behind the one that accepts x. -->
   <xs:simpleType name="AS">
@@ -42,6 +45,9 @@
   <xs:element name="day" type="f:DS" fixed="2001-01-01Z"/>
   <xs:element name="text" type="f:DS" fixed=" a  b"/>
   <xs:element name="pd" type="f:PD" fixed="1.5"/>
+  <xs:element name="dti" type="f:DT" fixed="1"/>
+  <xs:element name="dtd" type="f:DT" fixed="P1D"/>
+  <xs:element name="ymd" type="f:YM" fixed="P1Y"/>
   <xs:element name="as" type="f:AS" fixed="x"/>
   <xs:element name="nr" type="f:IB" nillable="true" fixed="1"/>
 

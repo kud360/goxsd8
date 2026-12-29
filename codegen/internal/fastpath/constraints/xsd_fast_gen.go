@@ -682,11 +682,11 @@ func DecodeKinds(data []byte) (Kinds, error) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 0 && admitted(n, "urn:constraints", "kinds", [2]string{"", "date"}, [2]string{"", "dtd"}, [2]string{"", "ymd"}, [2]string{"", "pd"}, [2]string{"", "dec"}, [2]string{"", "hex"}, [2]string{"", "dur"}, [2]string{"", "atom"}):
+			case depth == 0 && admitted(n, "urn:constraints", "kinds", [2]string{"", "date"}, [2]string{"", "dtd"}, [2]string{"", "ymd"}, [2]string{"", "pd"}, [2]string{"", "dec"}, [2]string{"", "hex"}, [2]string{"", "dur"}, [2]string{"", "dtdf"}, [2]string{"", "ymdf"}, [2]string{"", "atom"}):
 				// hasF is true once an attribute matched the use of the field F,
 				// whose {value constraint} supplies the value of an absent one
 				// (sic-attrDefault).
-				var hasDate, hasDtd, hasYmd, hasPd, hasDec, hasHex, hasDur, hasAtom bool
+				var hasDate, hasDtd, hasYmd, hasPd, hasDec, hasHex, hasDur, hasDtdf, hasYmdf, hasAtom bool
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{"", "date"}:
@@ -738,6 +738,20 @@ func DecodeKinds(data []byte) (Kinds, error) {
 						}
 						v.Dur = s
 						hasDur = true
+					case [2]string{"", "dtdf"}:
+						s, err := decodeKindsDtdf([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Dtdf = s
+						hasDtdf = true
+					case [2]string{"", "ymdf"}:
+						s, err := decodeKindsYmdf([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Ymdf = s
+						hasYmdf = true
 					case [2]string{"", "atom"}:
 						s, err := decodeAnysF([]byte(a.Value()))
 						if err != nil {
@@ -796,6 +810,20 @@ func DecodeKinds(data []byte) (Kinds, error) {
 					}
 					v.Dur = s
 				}
+				if !hasDtdf {
+					s, err := decodeKindsDtdf([]byte("PT1H"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.Dtdf = s
+				}
+				if !hasYmdf {
+					s, err := decodeKindsYmdf([]byte("P1Y"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.Ymdf = s
+				}
 				if !hasAtom {
 					s, err := decodeAnysF([]byte("1"))
 					if err != nil {
@@ -818,7 +846,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 	return v, nil
 }
 
-// DecodeFlts is generated from element {urn:constraints}flts declared at constraints.xsd:109:3.
+// DecodeFlts is generated from element {urn:constraints}flts declared at constraints.xsd:111:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -891,7 +919,7 @@ func DecodeFlts(data []byte) (Flts, error) {
 	return v, nil
 }
 
-// DecodeFaceted is generated from element {urn:constraints}faceted declared at constraints.xsd:115:3.
+// DecodeFaceted is generated from element {urn:constraints}faceted declared at constraints.xsd:117:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -950,7 +978,7 @@ func DecodeFaceted(data []byte) (Faceted, error) {
 	return v, nil
 }
 
-// DecodeUnis is generated from element {urn:constraints}unis declared at constraints.xsd:126:3.
+// DecodeUnis is generated from element {urn:constraints}unis declared at constraints.xsd:128:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1009,7 +1037,7 @@ func DecodeUnis(data []byte) (Unis, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:constraints}ids declared at constraints.xsd:135:3.
+// DecodeIds is generated from element {urn:constraints}ids declared at constraints.xsd:137:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1086,7 +1114,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeFids is generated from element {urn:constraints}fids declared at constraints.xsd:141:3.
+// DecodeFids is generated from element {urn:constraints}fids declared at constraints.xsd:143:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1163,7 +1191,7 @@ func DecodeFids(data []byte) (Fids, error) {
 	return v, nil
 }
 
-// DecodeIdrefs is generated from element {urn:constraints}idrefs declared at constraints.xsd:147:3.
+// DecodeIdrefs is generated from element {urn:constraints}idrefs declared at constraints.xsd:149:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1238,7 +1266,7 @@ func DecodeIdrefs(data []byte) (Idrefs, error) {
 	return v, nil
 }
 
-// DecodeEnts is generated from element {urn:constraints}ents declared at constraints.xsd:153:3.
+// DecodeEnts is generated from element {urn:constraints}ents declared at constraints.xsd:155:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1303,7 +1331,7 @@ func DecodeEnts(data []byte) (Ents, error) {
 	return v, nil
 }
 
-// DecodeRows is generated from element {urn:constraints}rows declared at constraints.xsd:161:3.
+// DecodeRows is generated from element {urn:constraints}rows declared at constraints.xsd:163:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1365,7 +1393,7 @@ func DecodeRows(data []byte) (Rows, error) {
 	return v, nil
 }
 
-// DecodeKeys is generated from element {urn:constraints}keys declared at constraints.xsd:172:3.
+// DecodeKeys is generated from element {urn:constraints}keys declared at constraints.xsd:174:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1446,7 +1474,7 @@ func DecodeKeys(data []byte) (Keys, error) {
 	return v, nil
 }
 
-// DecodeBoth is generated from element {urn:constraints}both declared at constraints.xsd:188:3.
+// DecodeBoth is generated from element {urn:constraints}both declared at constraints.xsd:190:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1527,7 +1555,7 @@ func DecodeBoth(data []byte) (Both, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:constraints}pick declared at constraints.xsd:198:3.
+// DecodePick is generated from element {urn:constraints}pick declared at constraints.xsd:200:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1627,7 +1655,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodePrice is generated from element {urn:constraints}price declared at constraints.xsd:207:3.
+// DecodePrice is generated from element {urn:constraints}price declared at constraints.xsd:209:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1692,7 +1720,7 @@ func DecodePrice(data []byte) (Price, error) {
 	return v, nil
 }
 
-// DecodeWild is generated from element {urn:constraints}wild declared at constraints.xsd:216:3.
+// DecodeWild is generated from element {urn:constraints}wild declared at constraints.xsd:218:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1756,7 +1784,7 @@ func DecodeWild(data []byte) (Wild, error) {
 	return v, nil
 }
 
-// DecodeLine is generated from element {urn:constraints}line declared at constraints.xsd:222:3.
+// DecodeLine is generated from element {urn:constraints}line declared at constraints.xsd:224:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1839,7 +1867,7 @@ func DecodeLine(data []byte) (Line, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:constraints}nil declared at constraints.xsd:230:3.
+// DecodeNil is generated from element {urn:constraints}nil declared at constraints.xsd:232:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2049,7 +2077,7 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 	return w, nil
 }
 
-// DecodeNils is generated from element {urn:constraints}nils declared at constraints.xsd:241:3.
+// DecodeNils is generated from element {urn:constraints}nils declared at constraints.xsd:243:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2162,7 +2190,7 @@ func DecodeNils(data []byte) (Nils, error) {
 	return v, nil
 }
 
-// DecodeTwos is generated from element {urn:constraints}twos declared at constraints.xsd:262:3.
+// DecodeTwos is generated from element {urn:constraints}twos declared at constraints.xsd:264:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2224,7 +2252,7 @@ func DecodeTwos(data []byte) (Twos, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:constraints}open declared at constraints.xsd:278:3.
+// DecodeOpen is generated from element {urn:constraints}open declared at constraints.xsd:280:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2368,7 +2396,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeOpenEnd is generated from element {urn:constraints}openEnd declared at constraints.xsd:290:3.
+// DecodeOpenEnd is generated from element {urn:constraints}openEnd declared at constraints.xsd:292:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2419,7 +2447,7 @@ func DecodeOpenEnd(data []byte) (OpenEnd, error) {
 	return v, nil
 }
 
-// DecodePrecise is generated from element {urn:constraints}precise declared at constraints.xsd:307:3.
+// DecodePrecise is generated from element {urn:constraints}precise declared at constraints.xsd:309:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3693,6 +3721,110 @@ func decodeKindsDur(lexical []byte) (struct {
 	return struct {
 		Months  big.Int
 		Seconds big.Rat
+	}(v), nil
+}
+
+// membersKindsDtdf is the {value} of an attribute use's fixed {value
+// constraint}, its canonical form mapped by parseKinds2 at package
+// initialization.
+var membersKindsDtdf = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseKinds2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("PT1H")}
+}()
+
+// decodeKindsDtdf collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of xs:dayTimeDuration's
+// fields, then compares that value with its attribute use's fixed {value
+// constraint} by identity.
+func decodeKindsDtdf(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternKindsDtd.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseKinds2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if !slices.ContainsFunc(membersKindsDtdf, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// membersKindsYmdf is the {value} of an attribute use's fixed {value
+// constraint}, its canonical form mapped by parseKinds3 at package
+// initialization.
+var membersKindsYmdf = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseKinds3([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// decodeKindsYmdf collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of
+// xs:yearMonthDuration's fields, then compares that value with its attribute
+// use's fixed {value constraint} by identity.
+func decodeKindsYmdf(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternKindsYmd.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseKinds3(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if !slices.ContainsFunc(membersKindsYmdf, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Months big.Int
 	}(v), nil
 }
 
