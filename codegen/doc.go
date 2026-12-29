@@ -1307,8 +1307,9 @@
 // head it names, or an inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type
 // clause 3.2). Nested types may reach one another and themselves: they are the largest set of the
 // complex types so reached each of which is so admitted when that set's are. A DecodeN decodes each
-// child of a nested type by that type's own function, which every entry admitting the type alike
-// calls, and which calls itself, through its children's, where the type reaches itself.
+// child of a nested type by a function of that type's own, which the entries admitting the type
+// alike share where it reaches no type that reaches itself, and which calls itself, through its
+// children's, where it does reach itself.
 //
 // An element of xs:anyType itself, the document element, a particle of the declaration's own type
 // or of a nested type, inline or by <element ref>, or a member of one, is held raw as
