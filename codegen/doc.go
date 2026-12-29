@@ -1388,7 +1388,7 @@
 // package's own alone is, as the DecodeN of an imported nillable declaration, or of a type with a
 // nillable particle, neither of xs:anyType itself, does, or with a MixedChild ("# Complex types"),
 // which each package declares for itself, as the DecodeN of an imported type of mixed content, or of
-// a type with a child of one, does; a wildcard's match, held raw, fills none. Nor does it hold a
+// a type with a child of one, does; a simple type's match, held raw, fills none. Nor does it hold a
 // DecodeN, or the unexported function a simple type's calls, that fills such an imported type with a
 // PrecisionDecimal, whose sealed interface the arms of its own implement no more than they do
 // another package's: one whose declaration's type, or the type of a match, of a simple type, of

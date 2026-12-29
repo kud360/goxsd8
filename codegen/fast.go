@@ -3667,14 +3667,15 @@ type complexMatch struct{}
 func (complexMatch) isMatchContent() {}
 
 // matchedDecl is a top-level element declaration that is a complexMatch of a
-// wildcard: decl; typ, the type the walk named for it; loc, its Loc, rendered
-// against the target's directory; nested, the content of its governing type,
-// which decides a child naming it as a nested child of a document element is
+// wildcard: decl; t, its governing type; typ, the type the walk named for it;
+// loc, its Loc, rendered against the target's directory; nested, the content of
+// t, which decides a child naming it as a nested child of a document element is
 // decided; and withheld, whether the package cannot fill that content's types
 // (unit.unwithheld), its function then deciding no child. Only complexMatchesOf
 // constructs one.
 type matchedDecl struct {
 	decl     xsd.ElementDeclaration
+	t        xsd.ComplexType
 	typ, loc string
 	nested   nestedVariety
 	withheld bool
@@ -12248,22 +12249,22 @@ func (e *emitter) complexMatchesOf(b value.Backend) ([]matchedDecl, error) {
 			return nil, err
 		}
 		_, constrained := d.ValueConstraint()
-		_, isComplex := td.(xsd.ComplexType)
-		if c != 0 || !isComplex || goshape.AnyTypeItself(td) || constrained || len(d.IdentityConstraints()) > 0 {
+		t, isComplex := td.(xsd.ComplexType)
+		if c != 0 || !isComplex || goshape.AnyTypeItself(t) || constrained || len(d.IdentityConstraints()) > 0 {
 			continue
 		}
-		left = append(left, matchedDecl{decl: d, typ: e.elements[d.Name()].name, loc: headerLoc(e.base, d.Loc())})
+		left = append(left, matchedDecl{decl: d, t: t, typ: e.elements[d.Name()].name, loc: headerLoc(e.base, d.Loc())})
 	}
 	for {
 		e.complexMatches = left
 		var kept []matchedDecl
 		for _, d := range left {
-			nested, c, err := e.complexMatchOf(d.decl, b)
+			child, _, c, err := e.nestedChildOf(scope{}, sequenceTerm{decl: d.decl, ref: true, td: d.t, occurs: goshape.ExactlyOnce()}, d.t, b, e.elementChildOf)
 			if err != nil {
 				return nil, err
 			}
 			if c == 0 {
-				d.nested = nested
+				d.nested = child.nested
 				kept = append(kept, d)
 			}
 		}
@@ -12272,19 +12273,6 @@ func (e *emitter) complexMatchesOf(b value.Backend) ([]matchedDecl, error) {
 		}
 		left = kept
 	}
-}
-
-// complexMatchOf returns the nestedVariety of the governing type of d, a
-// declaration complexMatchesOf asks of, and the zero Condition, or the Condition
-// nestedChildOf declines it on.
-func (e *emitter) complexMatchOf(d xsd.ElementDeclaration, b value.Backend) (nestedVariety, fastdecline.Condition, error) {
-	td, c, err := e.admissible(d)
-	t, isComplex := td.(xsd.ComplexType)
-	if err != nil || c != 0 || !isComplex {
-		return nil, c, err
-	}
-	child, _, c, err := e.nestedChildOf(scope{}, sequenceTerm{decl: d, ref: true, td: td, occurs: goshape.ExactlyOnce()}, t, b, e.elementChildOf)
-	return child.nested, c, err
 }
 
 // locallyDeclaredNames returns the expanded name of each element declaration
@@ -12510,7 +12498,7 @@ func anyTypeBased(t xsd.ComplexType) bool {
 	return isRef && ref.Name == anyTypeName
 }
 
-// matchContentOf returns the matchContent of st, the governing type of d, a
+// matchContentOf returns the leafMatch of st, the governing type of d, a
 // top-level element declaration a wildcard admits, and the zero Condition,
 // where d is a match, and otherwise the Condition of the first test it fails:
 // listRootOf admits st as a simple type of {variety} list, or simpleRootOf as
@@ -12520,14 +12508,14 @@ func anyTypeBased(t xsd.ComplexType) bool {
 // or xs:NOTATION, since no decode function passes a match's decodeN a lookup.
 // {variety} is a closed sum, so the switch on it is STYLE T2's sealed-sum
 // exception.
-func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (matchContent, fastdecline.Condition, error) {
+func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (leafMatch, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
 		return nil, 0, err
 	}
 	typ := e.elements[d.Name()].name
 	var ls leafStages
-	var mc matchContent
+	var mc leafMatch
 	var c fastdecline.Condition
 	switch variety.(type) {
 	case xsd.List:
