@@ -225,6 +225,9 @@ func TestCTAUnread(t *testing.T) {
 		{"'x' = 'x'", CTAOther},
 		{"'x'", CTAOther},
 		{"1 = 'x'", CTAOther},
+		{"1 != 'x'", CTAOther},
+		{"xs:boolean(@a) = 'x'", CTAOther},
+		{"xs:duration(@a) < xs:duration(@b)", CTAOther},
 		{"@a = 'x' and 'x'", CTAOther},
 		{"@a = 'x' or 'x' = @a", CTAOther},
 	} {

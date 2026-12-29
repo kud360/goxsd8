@@ -73,9 +73,10 @@ func (CTADisjunction) ctaCondition() {}
 
 // CTAUnread is why a [CTATest] was not read as a condition: the first of its
 // constants, in their order, that describes the {test}, whatever else it
-// holds. A comparison of a number and a string raises an error whatever its
-// operands hold, and the {test} is described as though it held neither
-// operand. The zero CTAUnread is a {test} that was read.
+// holds. A comparison by an operator that does not compare its operands'
+// types, `1 != 'x'` or `xs:boolean(@a) = 1`, raises an error whatever its
+// operands hold, and the {test} is described as though it held neither that
+// operator nor those operands. The zero CTAUnread is a {test} that was read.
 type CTAUnread uint8
 
 const (
@@ -92,7 +93,7 @@ const (
 	// StringLiteral on a comparison's left or on both its sides, or in a
 	// comparison by an operator but `=` and `!=`, a comparison of two
 	// attributes, a wildcard NameTest in a comparison, a StringLiteral alone and
-	// a comparison of a number and a string.
+	// a comparison by an operator that does not compare its operands' types.
 	CTAOther
 )
 

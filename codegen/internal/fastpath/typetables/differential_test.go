@@ -129,7 +129,8 @@ var ownRows = []docRow{
 }
 
 // bothRows are both's: a v of one character under `@a='1' and (@b='2' or
-// @c='3')`, of two under `@a='1' and @b='4' or @c=”`, and of any number else.
+// @c='3')`, of two under an `@a='1' and @b='4'` or an empty c, and of any
+// number else.
 var bothRows = []docRow{
 	{`a="1" b="2"`, `<v>x</v>`, "", false},
 	{`a="1" b="2"`, `<v>xy</v>`, value, false},

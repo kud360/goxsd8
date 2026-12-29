@@ -2056,18 +2056,24 @@ func asParticles(children []elementChild) []contentParticle {
 	return particles
 }
 
-// elementChild is one of an elementOnly's particles, or of a choiceBranch's children, other than a groupSlot: a
-// sumChild, of a substitution group's interface, a wildcardChild, of a wildcard, an openContent's child being one too,
-// though no particle, or, by the governing type of its one element declaration, a leafChild, of a leaf type or a simple
-// type of {variety} list, a unionChild, of a simple type of {variety} union, an anyTypeChild, of xs:anyType itself, or
-// a nestedChild, of any other complex type, or, where that declaration is nillable, a nillableChild over any of these
-// but an anyTypeChild, or, where it has a {type table}, a tabledChild, sealed by isElementChild, the sealed sum STYLE
-// T2 allows a schema-closed set. A nestedContent's particles but its groupSlots, a flattenedReach's branches' children,
-// a nillableChild's content and a tabledValue's children are elementChild values too, held by value and built before
-// the child holding them, so no child holds itself. In mixed content a child's field holds what its arm's doc states as
-// the Element of a MixedChild or an AnyChild (childTypes.store), so an optional one is a pointer whatever its type. How
-// deep they nest is not these types' to state: the functions that build one bound it to the depth the package doc's "#
-// The Emitter seam" states.
+// elementChild is one of an elementOnly's particles, or of a choiceBranch's
+// children, other than a groupSlot: a sumChild, of a substitution group's
+// interface, a wildcardChild, of a wildcard, an openContent's child being one
+// too, though no particle, or, by the governing type of its one element
+// declaration, a leafChild, of a leaf type or a simple type of {variety} list,
+// a unionChild, of a simple type of {variety} union, an anyTypeChild, of
+// xs:anyType itself, or a nestedChild, of any other complex type, or, where
+// that declaration is nillable, a nillableChild over any of these but an
+// anyTypeChild, or, where it has a {type table}, a tabledChild, sealed by
+// isElementChild, the sealed sum STYLE T2 allows a schema-closed set. A
+// nestedContent's particles but its groupSlots, a flattenedReach's branches'
+// children, a nillableChild's content and a tabledValue's children are
+// elementChild values too, held by value and built before the child holding
+// them, so no child holds itself. In mixed content a child's field holds what
+// its arm's doc states as the Element of a MixedChild or an AnyChild
+// (childTypes.store), so an optional one is a pointer whatever its type. How
+// deep they nest is not these types' to state: the functions that build one
+// bound it to the depth the package doc's "# The Emitter seam" states.
 type elementChild interface {
 	contentParticle
 	// site returns the elementSite of the child, a level below its parent,
