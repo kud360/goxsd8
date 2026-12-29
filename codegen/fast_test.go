@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -502,6 +503,9 @@ func TestEmitFastNone(t *testing.T) {
 		// complexMatchesOf after one round leaves x a match of z's.
 		{"wildcard matches of matches that decline", chainDecls[0] + chainDecls[1] + chainDecls[2] + chainDecls[3], strict.New()},
 		{"wildcard matches of matches that decline, reversed", chainDecls[3] + chainDecls[2] + chainDecls[1] + chainDecls[0], strict.New()},
+		// b, which no wildcard here admits, is dropped in the round as is: asking
+		// again only what matches the first a round drops leaves y a match of x's.
+		{"wildcard matches of matches that decline, behind another", strings.Replace(chainDecls[3], `name="as"`, `name="b"`, 1) + strings.ReplaceAll(chainDecls[0]+chainDecls[1]+chainDecls[2]+chainDecls[3], `notQName="`, `notQName="b `), strict.New()},
 		{"wildcard match IDREF alone", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match nillable IDREF alone", `<xs:element name="i" type="xs:IDREF" nillable="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
@@ -5372,13 +5376,14 @@ func TestEmitFastImports(t *testing.T) {
 // say lax, skip, alternative, a choice of one wildcard, or open content,
 // under strict's backend gets its DecodeO, holding the row's lines and none
 // of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
-// child no match names raw, refusing every top-level declaration's name but
-// one it attributes that rawFollowed reports, with a match or none; on a
+// child no match names raw, refusing every other top-level declaration's name
+// but one it attributes that rawFollowed reports, with a match or none; on a
 // named base it is decided as a strict one, by its matches and the
 // declarations whose child it holds raw alone; and a skip wildcard holds
 // every child raw, with no match and no refused name where its Matcher
 // attributes every one. A match is a top-level declaration the Matcher
-// attributes to the wildcard, so the notQName row holds no case for s; a list
+// attributes to the wildcard, so the notQName row holds no case for s; two
+// wrappers of the same matches decide a child by one function; a list
 // of xs:ID is a match, its decodeN a listRoot's; a match's decodeN is
 // reserved ahead of every staged function, so o's staged function for q,
 // whose candidate is decodeOQ, is decodeOQ2; and a match's decodeN is
@@ -5393,10 +5398,15 @@ func TestEmitFastWildcard(t *testing.T) {
 		leaf    = "func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {"
 		rawed   = "func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
 		skipped = "func rawSkipped(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
-		matchI  = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
-		endI    = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
-		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
+		match   = "\t\t\tcase depth == 1 && match == -1 && admitsOAny(n):\n\t\t\t\tmatch = 1\n\t\t\t\ts, ok := decodeOAny(r, n, self)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any = s"
+		matchI  = "\tcase [2]string{\"\", \"i\"}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n\t\ts, err := decodeI(content)"
+		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
 	)
+	// admits is o's wildcard's name test, a wrapper's of its matches alone.
+	admits := func(test string) string {
+		return "func admitsOAny(n *xmltree.StartElement) bool {\n\treturn " + test + "\n}"
+	}
+	const matchesIO = `slices.Contains([][2]string{{"", "i"}, {"", "o"}}, [2]string{n.Name().Space(), n.Name().Local()})`
 	// heldDecl declares f, of xs:anyType itself, and a type DecodeF.
 	const heldDecl = `<xs:element name="f"/><xs:element name="decodeF" type="xs:IDREF"/>`
 	eachOther := [2]string{
@@ -5412,13 +5422,13 @@ func TestEmitFastWildcard(t *testing.T) {
 		lines, absent []string
 		once          []string
 	}{
-		{"ID match", idDecl + wrapper("o"), []string{decode, raw, matchI, endI, "func decodeI(lexical []byte) (I, error) {"}, []string{"func DecodeI(", `admitted(n, "", "o"):` + "\n\t\t\t\tmatch"}, nil},
-		{"notQName", `<xs:element name="s" type="xs:string"/>` + idDecl + `<xs:element name="o"><xs:complexType><xs:sequence><xs:any processContents="strict" notQName="s"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, matchI, endI, "func DecodeS(data []byte) (S, error) {"}, []string{`match == -1 && admitted(n, "", "s")`}, nil},
+		{"ID match", idDecl + wrapper("o"), []string{decode, raw, match, matchI, admits(matchesIO), "func decodeI(lexical []byte) (I, error) {"}, []string{"func DecodeI(", "decodeO(content)"}, nil},
+		{"notQName", `<xs:element name="s" type="xs:string"/>` + idDecl + `<xs:element name="o"><xs:complexType><xs:sequence><xs:any processContents="strict" notQName="s"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, match, matchI, admits(matchesIO), "func DecodeS(data []byte) (S, error) {"}, []string{`case [2]string{"", "s"}`}, nil},
 		{"root before and after", `<xs:element name="a" type="xs:string"/>` + wrapper("o") + `<xs:element name="z" type="xs:string"/>`, []string{decode, "func DecodeA(data []byte) (A, error) {", "func DecodeZ(data []byte) (Z, error) {"}, nil, []string{"func decodeA(", "func decodeZ("}},
-		{"list of ID match", restrictList("xs:ID", "") + wrapper("o"), []string{decode, "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"l\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "func decodeL(lexical []byte) (L, error) {", "func nextItem(lexical []byte) (item, rest []byte) {"}, []string{"func DecodeL("}, nil},
+		{"list of ID match", restrictList("xs:ID", "") + wrapper("o"), []string{decode, match, "\tcase [2]string{\"\", \"l\"}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n\t\ts, err := decodeL(content)", "func decodeL(lexical []byte) (L, error) {", "func nextItem(lexical []byte) (item, rest []byte) {"}, []string{"func DecodeL("}, nil},
 		{"list root after", wrapper("o") + restrictList("xs:int", ""), []string{decode, "func DecodeL(data []byte) (L, error) {"}, nil, []string{"func decodeL("}},
 		{"match name reserved", elementOnlyDecl("", `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`, "") + `<xs:element name="oQ" type="xs:ID"/>` + wrapper("w"), []string{"func DecodeW(data []byte) (W, error) {", "func decodeOQ(lexical []byte) (OQ, error) {", "func decodeOQ2(lexical []byte) (int32, error) {"}, nil, []string{"func decodeOQ("}},
-		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement("}},
+		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement(", "\tcase [2]string{\"\", \"i\"}:"}},
 		// x and y are matches of each other's wildcard, whichever comes first:
 		// complexMatchesOf starting from no declaration in place of every one leaves
 		// neither one.
@@ -5431,22 +5441,23 @@ func TestEmitFastWildcard(t *testing.T) {
 			`<xs:element name="x"><xs:complexType><xs:sequence><xs:any notQName="o x decodeX"/></xs:sequence></xs:complexType></xs:element><xs:element name="decodeX" type="xs:IDREF"/>` +
 			`<xs:element name="y"><xs:complexType><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`,
 			[]string{decode, "\t\treturn holdMatch(r, n, parent, matchY)"}, []string{"func DecodeX("}, []string{"func matchX(", "func matchY("}},
-		{"lax", idDecl + elementOnlyDecl("", laxOther, ""), []string{decode, matchI, endI, laxRaw, "\t\t\tcase 1:\n\t\t\t\tv.Any.Content.Text = string(content)"}, nil, nil},
+		{"lax", idDecl + elementOnlyDecl("", laxOther, ""), []string{decode, match, matchI, admits(`slices.Contains([][2]string{{"", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})`), laxRaw, "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, nil, nil},
 		{"lax no match", elementOnlyDecl("", laxOther, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {"}, []string{"func decodeI("}, nil},
-		{"lax named base", idDecl + laxBase + `<xs:element name="o">` + laxRestriction + `</xs:element>`, []string{decode, matchI, endI}, []string{"case depth == 1 && match == -1:\n"}, nil},
-		{"skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func decodeI(", `admitted(n, "", "i")`}, nil},
+		{"lax named base", idDecl + laxBase + `<xs:element name="o">` + laxRestriction + `</xs:element>`, []string{decode, match, matchI, admits(matchesIO)}, []string{"case depth == 1 && match == -1:\n"}, nil},
+		{"skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func decodeI(", "admitsOAny("}, nil},
 		// Each wildcard alternative alone in its schema, so that every helper its
 		// decode function calls is one that function renders: dropping
-		// wildcardFunction's setting of wildcards and matched fails the first's
-		// type check, of held the second's and of skipped the third's.
-		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictOther, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{rawed, skipped}, []string{"func decodeS("}},
-		{"lax alternative", choiceDecl("", laxOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && !(slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()})):"}, []string{leaf, skipped}, nil},
+		// decodeMatches' setting of wildcards and matched fails the first's type
+		// check, and wildcardFunction's of held the second's and of skipped the
+		// third's.
+		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictOther, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`slices.Contains([][2]string{{"", "s"}}, [2]string{n.Name().Space(), n.Name().Local()})`)}, []string{rawed, skipped}, []string{"func decodeS("}},
+		{"lax alternative", choiceDecl("", laxOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`!(slices.Contains([][2]string{{"", "o"}}, [2]string{n.Name().Space(), n.Name().Local()}))`)}, []string{leaf, skipped}, nil},
 		{"skip alternative", choiceDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, raw, skipped, "\t\t\tcase depth == 1 && particle == -1:"}, []string{leaf, rawed}, nil},
 		// The last three hold f's child raw, its own DecodeF, which calls
 		// rawContent too, withheld by a type of that name: dropping
 		// wildcardFunction's setting of held for a namedWildcard fails the first
 		// two's type check. The wrapper calls no rawContent.
-		{"strict alternative holding a name", heldDecl + choiceDecl("", strictOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{"func DecodeF(", leaf, skipped}, nil},
+		{"strict alternative holding a name", heldDecl + choiceDecl("", strictOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`slices.Contains([][2]string{{"", "f"}}, [2]string{n.Name().Space(), n.Name().Local()})`)}, []string{"func DecodeF(", leaf, skipped}, nil},
 		{"strict open content holding a name", heldDecl + `<xs:element name="o"><xs:complexType><xs:openContent>` + strictOther + `</xs:openContent><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, raw, rawed}, []string{"func DecodeF(", skipped}, nil},
 		{"strict wrapper holding a name", heldDecl + elementOnlyDecl("", strictOther, ""), []string{decode, raw, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif !slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func DecodeF(", leaf, rawed, skipped}, nil},
 	} {
@@ -5463,5 +5474,127 @@ func TestEmitFastWildcard(t *testing.T) {
 			}
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// TestGenerateWildcardGrowth pins that xsd_fast_gen.go grows with a schema of n
+// top-level elements whose wildcards each match every one, and not with its
+// square: at twice as many elements it is at most 2.5 times its size. A wrapper's
+// DecodeN rendering a case for each match fails the two wrapper rows, and a start
+// case rendering its name test in place, not calling the function every wildcard
+// of one test shares, the two strict ones.
+func TestGenerateWildcardGrowth(t *testing.T) {
+	const leaf = `<xs:element name="a" type="xs:string"/>`
+	for _, tc := range []struct{ name, particles string }{
+		{"strict wrapper", `<xs:any/>`},
+		{"strict sequence", leaf + `<xs:any minOccurs="0" maxOccurs="unbounded"/>`},
+		{"lax sequence", leaf + `<xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/>`},
+		{"lax wrapper", `<xs:any processContents="lax"/>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			size := func(n int) int {
+				var body strings.Builder
+				for i := range n {
+					fmt.Fprintf(&body, `<xs:element name="e%d"><xs:complexType><xs:sequence>%s</xs:sequence></xs:complexType></xs:element>`, i, tc.particles)
+				}
+				schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="s" type="xs:string"/>`+body.String()+`</xs:schema>`)
+				dir := filepath.Join(moduleTempDir(t), "p")
+				generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()})
+				return len(read(t, filepath.Join(dir, fastFileName)))
+			}
+			if once, twice := size(100), size(200); 2*twice > 5*once {
+				t.Errorf("%s holds %d bytes for 100 elements and %d for 200, want at most 2.5 times as many", fastFileName, once, twice)
+			}
+		})
+	}
+}
+
+// TestReachedMatches holds reachedMatches to a walk that reads every name of
+// every set, over seeded schemas of 1 to 30 declarations, each a match or not
+// and withheld or not, and each holding up to two wildcards that match from none
+// to all of them, one set of matches standing at several.
+func TestReachedMatches(t *testing.T) {
+	r := rand.New(rand.NewPCG(5028, 1))
+	for range 3000 {
+		n := 1 + r.IntN(30)
+		var e emitter
+		var sets []matchSet
+		for range 1 + r.IntN(6) {
+			var s matchSet
+			density := r.Float64()
+			for i := range n {
+				if r.Float64() < density {
+					s.complex = append(s.complex, wildcardMatch{position: i, content: complexMatch{}})
+				}
+			}
+			s.complex = e.shared(s.complex)
+			sets = append(sets, s)
+		}
+		branches := func() []choiceBranch {
+			var children []contentParticle
+			for range r.IntN(3) {
+				children = append(children, wildcardChild{decision: namedWildcard{matches: sets[r.IntN(len(sets))]}})
+			}
+			return []choiceBranch{{children: children}}
+		}
+		var all []matchedDecl
+		for i := range n {
+			if r.IntN(8) > 0 {
+				all = append(all, matchedDecl{position: i, nested: nestedChoice{branches: branches()}, withheld: r.IntN(8) == 0})
+			}
+		}
+		content := choiceContent{branches: branches()}
+		reached := make(map[int]bool)
+		var walk func(sets []matchSet)
+		walk = func(sets []matchSet) {
+			for _, s := range sets {
+				for _, m := range s.complex {
+					for _, d := range all {
+						if d.position != m.position || reached[d.position] {
+							continue
+						}
+						reached[d.position] = true
+						if !d.withheld {
+							walk(childMatches(d.nested.takers()))
+						}
+					}
+				}
+			}
+		}
+		walk(calledMatches(content))
+		var want, got []int
+		for _, d := range all {
+			if reached[d.position] {
+				want = append(want, d.position)
+			}
+		}
+		for _, d := range reachedMatches(content, all) {
+			got = append(got, d.position)
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("reachedMatches gives the declarations at %v, want %v", got, want)
+		}
+	}
+}
+
+// TestSharedMatches pins that emitter.shared gives two sets of the same
+// complexMatches one slice, by which reachedMatches reads them once, and two of
+// others each its own: at no text between two positions of its key, 1 and 23 get
+// the slice of 1, 2 and 3.
+func TestSharedMatches(t *testing.T) {
+	set := func(positions ...int) []wildcardMatch {
+		var matches []wildcardMatch
+		for _, p := range positions {
+			matches = append(matches, wildcardMatch{position: p, content: complexMatch{}})
+		}
+		return matches
+	}
+	var e emitter
+	first := e.shared(set(1, 2, 3))
+	if again := e.shared(set(1, 2, 3)); &again[0] != &first[0] {
+		t.Error("shared gives 1, 2 and 3 a second slice, want the first")
+	}
+	if other := e.shared(set(1, 23)); !slices.Equal(other, set(1, 23)) {
+		t.Errorf("shared gives 1 and 23 the slice %v, want their own", other)
 	}
 }

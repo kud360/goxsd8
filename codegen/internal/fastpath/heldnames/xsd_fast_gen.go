@@ -237,7 +237,7 @@ func DecodeTwo(data []byte) (Two, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "two"):
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && slices.Contains([][2]string{{"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && admitsTwoAny(n):
 				particle = 0
 				s, ok := decodeTwoAny(r, n, self)
 				if !ok {
@@ -302,7 +302,7 @@ func DecodeRun(data []byte) (Run, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "run"):
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -371,7 +371,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 			case depth == 0 && admitted(n, "", "alt"):
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 1
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -523,7 +523,7 @@ func DecodeMix(data []byte) (Mix, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -596,9 +596,8 @@ func DecodeLone(data []byte) (Lone, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -615,161 +614,9 @@ func DecodeLone(data []byte) (Lone, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "lone"):
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
-				match = 0
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
+			case depth == 1 && match == -1 && admitsLoneAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeLoneAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -785,7 +632,7 @@ func DecodeLone(data []byte) (Lone, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 20
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -805,7 +652,7 @@ func DecodeLone(data []byte) (Lone, error) {
 				continue
 			}
 			switch match {
-			case 20:
+			case 0:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -829,9 +676,8 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -848,164 +694,9 @@ func DecodeWrap(data []byte) (Wrap, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wrap"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1021,7 +712,7 @@ func DecodeWrap(data []byte) (Wrap, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1042,11 +733,6 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1070,9 +756,8 @@ func DecodeLaxwrap(data []byte) (Laxwrap, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1089,164 +774,9 @@ func DecodeLaxwrap(data []byte) (Laxwrap, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "laxwrap"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1262,7 +792,7 @@ func DecodeLaxwrap(data []byte) (Laxwrap, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1283,11 +813,6 @@ func DecodeLaxwrap(data []byte) (Laxwrap, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1334,7 +859,7 @@ func DecodeLaxalt(data []byte) (Laxalt, error) {
 			case depth == 0 && admitted(n, "", "laxalt"):
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 1
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -1394,9 +919,8 @@ func DecodeWt(data []byte) (Wt, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1413,164 +937,9 @@ func DecodeWt(data []byte) (Wt, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wt"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1586,7 +955,7 @@ func DecodeWt(data []byte) (Wt, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1607,11 +976,6 @@ func DecodeWt(data []byte) (Wt, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1635,9 +999,8 @@ func DecodeLaxwt(data []byte) (Laxwt, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1654,164 +1017,9 @@ func DecodeLaxwt(data []byte) (Laxwt, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "laxwt"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1827,7 +1035,7 @@ func DecodeLaxwt(data []byte) (Laxwt, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1848,11 +1056,6 @@ func DecodeLaxwt(data []byte) (Laxwt, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -1876,9 +1079,8 @@ func DecodeWtc(data []byte) (Wtc, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1895,164 +1097,9 @@ func DecodeWtc(data []byte) (Wtc, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wtc"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2068,7 +1115,7 @@ func DecodeWtc(data []byte) (Wtc, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -2089,11 +1136,6 @@ func DecodeWtc(data []byte) (Wtc, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -2117,9 +1159,8 @@ func DecodeWr(data []byte) (Wr, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -2136,164 +1177,9 @@ func DecodeWr(data []byte) (Wr, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "wr"):
-			case depth == 1 && match == -1 && admitted(n, "", "i"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "cpx":
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchCpx)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "two":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchTwo)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "run":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchRun)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "alt":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchAlt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "nst":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchNst)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "mix":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "lone":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchLone)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wrap":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwrap":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLaxwrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxalt":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchLaxalt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wt":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchWt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "laxwt":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchLaxwt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wtc":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchWtc)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "wr":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchWr)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "grp":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchGrp)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "open":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openEnd":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchOpenEnd)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openMix":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchOpenMix)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openT":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchOpenT)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "" && n.Name().Local() == "openR":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchOpenR)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2309,7 +1195,7 @@ func DecodeWr(data []byte) (Wr, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 21
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -2330,11 +1216,6 @@ func DecodeWr(data []byte) (Wr, error) {
 			}
 			switch match {
 			case 0:
-				if _, err := decodeI(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -2393,7 +1274,7 @@ func DecodeGrp(data []byte) (Grp, error) {
 					return zero, errUndecided
 				}
 				particle = 1
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -2491,7 +1372,7 @@ func DecodeOpen(data []byte) (Open, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2559,7 +1440,7 @@ func DecodeOpenEnd(data []byte) (OpenEnd, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "openEnd"):
-			case depth == 1 && len(v.OpenContent) > 0 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2572,7 +1453,7 @@ func DecodeOpenEnd(data []byte) (OpenEnd, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2651,7 +1532,7 @@ func DecodeOpenMix(data []byte) (OpenMix, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2730,7 +1611,7 @@ func DecodeOpenT(data []byte) (OpenT, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2802,7 +1683,7 @@ func DecodeOpenR(data []byte) (OpenR, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -2972,6 +1853,13 @@ func decodeTwoAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyE
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsTwoAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsTwoAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeRunAny decodes, from the start tag n the reader r has just read through
 // its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3039,6 +1927,13 @@ func decodeRunAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyE
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsRunAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsRunAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeV decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type V nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3072,7 +1967,7 @@ func decodeV(r nodeReader, n *xmltree.StartElement, parent idElement) (V, bool) 
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 1
-			case depth == 1 && len(v.Choice)+1 < 2 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && len(v.Choice)+1 < 2 && admitsRunAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -3123,6 +2018,142 @@ func decodeV(r nodeReader, n *xmltree.StartElement, parent idElement) (V, bool) 
 		v.Choice = append(v.Choice, b1)
 	}
 	return v, true
+}
+
+// decodeLoneAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeLoneAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"", "cpx"}:
+		return holdMatch(r, n, parent, matchCpx)
+	case [2]string{"", "two"}:
+		return holdMatch(r, n, parent, matchTwo)
+	case [2]string{"", "run"}:
+		return holdMatch(r, n, parent, matchRun)
+	case [2]string{"", "alt"}:
+		return holdMatch(r, n, parent, matchAlt)
+	case [2]string{"", "nst"}:
+		return holdMatch(r, n, parent, matchNst)
+	case [2]string{"", "mix"}:
+		return holdMatch(r, n, parent, matchMix)
+	case [2]string{"", "lone"}:
+		return holdMatch(r, n, parent, matchLone)
+	case [2]string{"", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	case [2]string{"", "laxwrap"}:
+		return holdMatch(r, n, parent, matchLaxwrap)
+	case [2]string{"", "laxalt"}:
+		return holdMatch(r, n, parent, matchLaxalt)
+	case [2]string{"", "wt"}:
+		return holdMatch(r, n, parent, matchWt)
+	case [2]string{"", "laxwt"}:
+		return holdMatch(r, n, parent, matchLaxwt)
+	case [2]string{"", "wtc"}:
+		return holdMatch(r, n, parent, matchWtc)
+	case [2]string{"", "wr"}:
+		return holdMatch(r, n, parent, matchWr)
+	case [2]string{"", "grp"}:
+		return holdMatch(r, n, parent, matchGrp)
+	case [2]string{"", "open"}:
+		return holdMatch(r, n, parent, matchOpen)
+	case [2]string{"", "openEnd"}:
+		return holdMatch(r, n, parent, matchOpenEnd)
+	case [2]string{"", "openMix"}:
+		return holdMatch(r, n, parent, matchOpenMix)
+	case [2]string{"", "openT"}:
+		return holdMatch(r, n, parent, matchOpenT)
+	case [2]string{"", "openR"}:
+		return holdMatch(r, n, parent, matchOpenR)
+	}
+	return zero, false
+}
+
+// admitsLoneAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLoneAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
+// decodeWrapAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWrapAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"", "i"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeI(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"", "cpx"}:
+		return holdMatch(r, n, parent, matchCpx)
+	case [2]string{"", "two"}:
+		return holdMatch(r, n, parent, matchTwo)
+	case [2]string{"", "run"}:
+		return holdMatch(r, n, parent, matchRun)
+	case [2]string{"", "alt"}:
+		return holdMatch(r, n, parent, matchAlt)
+	case [2]string{"", "nst"}:
+		return holdMatch(r, n, parent, matchNst)
+	case [2]string{"", "mix"}:
+		return holdMatch(r, n, parent, matchMix)
+	case [2]string{"", "lone"}:
+		return holdMatch(r, n, parent, matchLone)
+	case [2]string{"", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	case [2]string{"", "laxwrap"}:
+		return holdMatch(r, n, parent, matchLaxwrap)
+	case [2]string{"", "laxalt"}:
+		return holdMatch(r, n, parent, matchLaxalt)
+	case [2]string{"", "wt"}:
+		return holdMatch(r, n, parent, matchWt)
+	case [2]string{"", "laxwt"}:
+		return holdMatch(r, n, parent, matchLaxwt)
+	case [2]string{"", "wtc"}:
+		return holdMatch(r, n, parent, matchWtc)
+	case [2]string{"", "wr"}:
+		return holdMatch(r, n, parent, matchWr)
+	case [2]string{"", "grp"}:
+		return holdMatch(r, n, parent, matchGrp)
+	case [2]string{"", "open"}:
+		return holdMatch(r, n, parent, matchOpen)
+	case [2]string{"", "openEnd"}:
+		return holdMatch(r, n, parent, matchOpenEnd)
+	case [2]string{"", "openMix"}:
+		return holdMatch(r, n, parent, matchOpenMix)
+	case [2]string{"", "openT"}:
+		return holdMatch(r, n, parent, matchOpenT)
+	case [2]string{"", "openR"}:
+		return holdMatch(r, n, parent, matchOpenR)
+	}
+	return zero, false
+}
+
+// admitsWrapAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWrapAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
+// admitsGrpAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsGrpAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeCpx decodes, from the start tag n the reader r has just read through
@@ -3217,7 +2248,7 @@ func decodeTwo(r nodeReader, n *xmltree.StartElement, parent idElement) (Two, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && slices.Contains([][2]string{{"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && admitsTwoAny(n):
 				particle = 0
 				s, ok := decodeTwoAny(r, n, self)
 				if !ok {
@@ -3285,7 +2316,7 @@ func decodeRun(r nodeReader, n *xmltree.StartElement, parent idElement) (Run, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 4) && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3357,7 +2388,7 @@ func decodeAlt(r nodeReader, n *xmltree.StartElement, parent idElement) (Alt, bo
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 1
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3516,7 +2547,7 @@ func decodeMix(r nodeReader, n *xmltree.StartElement, parent idElement) (Mix, bo
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -3610,7 +2641,7 @@ func decodeLone(r nodeReader, n *xmltree.StartElement, parent idElement) (Lone, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsTwoAny(n):
 				particle = 0
 				s, ok := decodeTwoAny(r, n, self)
 				if !ok {
@@ -3669,7 +2700,7 @@ func decodeWrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrap, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3728,7 +2759,7 @@ func decodeLaxwrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3793,7 +2824,7 @@ func decodeLaxalt(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxa
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 1
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3874,7 +2905,7 @@ func decodeWt(r nodeReader, n *xmltree.StartElement, parent idElement) (Wt, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsGrpAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3933,7 +2964,7 @@ func decodeLaxwt(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxwt
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsGrpAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -3992,7 +3023,7 @@ func decodeWtc(r nodeReader, n *xmltree.StartElement, parent idElement) (Wtc, bo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsGrpAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -4051,7 +3082,7 @@ func decodeWr(r nodeReader, n *xmltree.StartElement, parent idElement) (Wr, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsRunAny(n):
 				particle = 0
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
@@ -4128,7 +3159,7 @@ func decodeGrp(r nodeReader, n *xmltree.StartElement, parent idElement) (Grp, bo
 					return zero, false
 				}
 				particle = 1
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -4230,7 +3261,7 @@ func decodeOpen(r nodeReader, n *xmltree.StartElement, parent idElement) (Open, 
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -4302,7 +3333,7 @@ func decodeOpenEnd(r nodeReader, n *xmltree.StartElement, parent idElement) (Ope
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -4315,7 +3346,7 @@ func decodeOpenEnd(r nodeReader, n *xmltree.StartElement, parent idElement) (Ope
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -4398,7 +3429,7 @@ func decodeOpenMix(r nodeReader, n *xmltree.StartElement, parent idElement) (Ope
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "t"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsRunAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -4481,7 +3512,7 @@ func decodeOpenT(r nodeReader, n *xmltree.StartElement, parent idElement) (OpenT
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, false
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -4557,7 +3588,7 @@ func decodeOpenR(r nodeReader, n *xmltree.StartElement, parent idElement) (OpenR
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && slices.Contains([][2]string{{"", "i"}, {"", "cpx"}, {"", "two"}, {"", "run"}, {"", "alt"}, {"", "nst"}, {"", "mix"}, {"", "lone"}, {"", "wrap"}, {"", "laxwrap"}, {"", "laxalt"}, {"", "wt"}, {"", "laxwt"}, {"", "wtc"}, {"", "wr"}, {"", "grp"}, {"", "open"}, {"", "openEnd"}, {"", "openMix"}, {"", "openT"}, {"", "openR"}, {"", "f"}, {"", "nf"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsGrpAny(n):
 				s, ok := decodeRunAny(r, n, self)
 				if !ok {
 					return zero, false

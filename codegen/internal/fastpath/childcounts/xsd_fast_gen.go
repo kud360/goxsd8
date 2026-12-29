@@ -1103,7 +1103,7 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
 				return zero, errUndecided
-			case depth == 1 && particle <= 1 && !(slices.Contains([][2]string{{"urn:childcounts", "tabled"}, {"urn:childcounts", "nest"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle <= 1 && admitsLaxesAny(n):
 				particle = 1
 				s, ok := decodeLaxesAny(r, n, self)
 				if !ok {
@@ -1184,7 +1184,7 @@ func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle <= 1 && !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle <= 1 && admitsLaxLocalAny(n):
 				particle = 1
 				s, ok := decodeLaxLocalAny(r, n)
 				if !ok {
@@ -1556,9 +1556,8 @@ func DecodeSole(data []byte) (Sole, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	var content []byte
 	// counted0 is how many children of the expanded name "a" the element has.
@@ -3350,9 +3349,8 @@ func DecodeNilSole(data []byte) (Nillable[NilSole, struct{}], error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	var content []byte
 	// counted0 is how many children of the expanded name "a" the element has.
@@ -3692,7 +3690,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsMatchedAny(n):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {
@@ -4566,6 +4564,13 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsLaxesAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLaxesAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:childcounts", "tabled"}, {"urn:childcounts", "nest"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLaxLocalAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -4578,6 +4583,13 @@ func decodeLaxLocalAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool)
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsLaxLocalAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsLaxLocalAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
 }
 
 // decodeDeepA decodes, from the start tag n the reader r has just read through
@@ -4944,6 +4956,13 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchMatched)
 	}
 	return zero, false
+}
+
+// admitsMatchedAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsMatchedAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeEqual decodes, from the start tag n the reader r has just read through
@@ -5851,7 +5870,7 @@ func decodeLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxes
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
 				return zero, false
-			case depth == 1 && particle <= 1 && !(slices.Contains([][2]string{{"urn:childcounts", "tabled"}, {"urn:childcounts", "nest"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle <= 1 && admitsLaxesAny(n):
 				particle = 1
 				s, ok := decodeLaxesAny(r, n, self)
 				if !ok {
@@ -5924,7 +5943,7 @@ func decodeLaxLocal(r nodeReader, n *xmltree.StartElement) (LaxLocal, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle <= 1 && !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle <= 1 && admitsLaxLocalAny(n):
 				particle = 1
 				s, ok := decodeLaxLocalAny(r, n)
 				if !ok {
@@ -8714,7 +8733,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, false
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsMatchedAny(n):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {

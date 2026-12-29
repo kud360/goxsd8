@@ -1593,9 +1593,8 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child and the number of
-	// matches for a child held raw.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
@@ -1612,201 +1611,22 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:groups", "wrapper"):
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "spliced":
-				match = 0
-				s, ok := holdMatch(r, n, self, matchSpliced)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "deep":
+			case depth == 1 && match == -1 && admitsWrapperAny(n):
 				match = 1
-				s, ok := holdMatch(r, n, self, matchDeep)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "optSplice":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchOptSplice)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "held":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchHeld)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "outer":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchOuter)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "appended":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchAppended)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "pick":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchPick)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "emptiable":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchEmptiable)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "ext":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchExt)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "around":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchAround)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "kinds":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchKinds)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refSequence":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchRefSequence)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refChoice":
-				match = 12
-				s, ok := holdMatch(r, n, self, matchRefChoice)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentSequence":
-				match = 13
-				s, ok := holdMatch(r, n, self, matchContentSequence)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentChoice":
-				match = 14
-				s, ok := holdMatch(r, n, self, matchContentChoice)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "manySequence":
-				match = 15
-				s, ok := holdMatch(r, n, self, matchManySequence)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "manyChoice":
-				match = 16
-				s, ok := holdMatch(r, n, self, matchManyChoice)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "nestedSequence":
-				match = 17
-				s, ok := holdMatch(r, n, self, matchNestedSequence)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "nestedChoice":
-				match = 18
-				s, ok := holdMatch(r, n, self, matchNestedChoice)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "wrapper":
-				match = 19
-				s, ok := holdMatch(r, n, self, matchWrapper)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "appendedRef":
-				match = 20
-				s, ok := holdMatch(r, n, self, matchAppendedRef)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "refAnonymous":
-				match = 21
-				s, ok := holdMatch(r, n, self, matchRefAnonymous)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "contentAnonymous":
-				match = 22
-				s, ok := holdMatch(r, n, self, matchContentAnonymous)
+				s, ok := decodeWrapperAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:groups", "spliced"}, {"urn:groups", "deep"}, {"urn:groups", "optSplice"}, {"urn:groups", "held"}, {"urn:groups", "outer"}, {"urn:groups", "appended"}, {"urn:groups", "pick"}, {"urn:groups", "emptiable"}, {"urn:groups", "ext"}, {"urn:groups", "around"}, {"urn:groups", "kinds"}, {"urn:groups", "refSequence"}, {"urn:groups", "refChoice"}, {"urn:groups", "contentSequence"}, {"urn:groups", "contentChoice"}, {"urn:groups", "manySequence"}, {"urn:groups", "manyChoice"}, {"urn:groups", "nestedSequence"}, {"urn:groups", "nestedChoice"}, {"urn:groups", "wrapper"}, {"urn:groups", "appendedRef"}, {"urn:groups", "refAnonymous"}, {"urn:groups", "contentAnonymous"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
-					return zero, errUndecided
-				}
 				for _, a := range n.Attributes() {
 					name := [2]string{a.Name().Space(), a.Name().Local()}
 					if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
 						return zero, errUndecided
 					}
 				}
-				match = 23
+				match = 0
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -1826,7 +1646,7 @@ func DecodeWrapper(data []byte) (Wrapper, error) {
 				continue
 			}
 			switch match {
-			case 23:
+			case 0:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -2519,6 +2339,71 @@ func decodeCT(r nodeReader, n *xmltree.StartElement) (CT, bool) {
 		v = b1
 	}
 	return v, true
+}
+
+// decodeWrapperAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWrapperAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:groups", "spliced"}:
+		return holdMatch(r, n, parent, matchSpliced)
+	case [2]string{"urn:groups", "deep"}:
+		return holdMatch(r, n, parent, matchDeep)
+	case [2]string{"urn:groups", "optSplice"}:
+		return holdMatch(r, n, parent, matchOptSplice)
+	case [2]string{"urn:groups", "held"}:
+		return holdMatch(r, n, parent, matchHeld)
+	case [2]string{"urn:groups", "outer"}:
+		return holdMatch(r, n, parent, matchOuter)
+	case [2]string{"urn:groups", "appended"}:
+		return holdMatch(r, n, parent, matchAppended)
+	case [2]string{"urn:groups", "pick"}:
+		return holdMatch(r, n, parent, matchPick)
+	case [2]string{"urn:groups", "emptiable"}:
+		return holdMatch(r, n, parent, matchEmptiable)
+	case [2]string{"urn:groups", "ext"}:
+		return holdMatch(r, n, parent, matchExt)
+	case [2]string{"urn:groups", "around"}:
+		return holdMatch(r, n, parent, matchAround)
+	case [2]string{"urn:groups", "kinds"}:
+		return holdMatch(r, n, parent, matchKinds)
+	case [2]string{"urn:groups", "refSequence"}:
+		return holdMatch(r, n, parent, matchRefSequence)
+	case [2]string{"urn:groups", "refChoice"}:
+		return holdMatch(r, n, parent, matchRefChoice)
+	case [2]string{"urn:groups", "contentSequence"}:
+		return holdMatch(r, n, parent, matchContentSequence)
+	case [2]string{"urn:groups", "contentChoice"}:
+		return holdMatch(r, n, parent, matchContentChoice)
+	case [2]string{"urn:groups", "manySequence"}:
+		return holdMatch(r, n, parent, matchManySequence)
+	case [2]string{"urn:groups", "manyChoice"}:
+		return holdMatch(r, n, parent, matchManyChoice)
+	case [2]string{"urn:groups", "nestedSequence"}:
+		return holdMatch(r, n, parent, matchNestedSequence)
+	case [2]string{"urn:groups", "nestedChoice"}:
+		return holdMatch(r, n, parent, matchNestedChoice)
+	case [2]string{"urn:groups", "wrapper"}:
+		return holdMatch(r, n, parent, matchWrapper)
+	case [2]string{"urn:groups", "appendedRef"}:
+		return holdMatch(r, n, parent, matchAppendedRef)
+	case [2]string{"urn:groups", "refAnonymous"}:
+		return holdMatch(r, n, parent, matchRefAnonymous)
+	case [2]string{"urn:groups", "contentAnonymous"}:
+		return holdMatch(r, n, parent, matchContentAnonymous)
+	}
+	return zero, false
+}
+
+// admitsWrapperAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsWrapperAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:groups", "spliced"}, {"urn:groups", "deep"}, {"urn:groups", "optSplice"}, {"urn:groups", "held"}, {"urn:groups", "outer"}, {"urn:groups", "appended"}, {"urn:groups", "pick"}, {"urn:groups", "emptiable"}, {"urn:groups", "ext"}, {"urn:groups", "around"}, {"urn:groups", "kinds"}, {"urn:groups", "refSequence"}, {"urn:groups", "refChoice"}, {"urn:groups", "contentSequence"}, {"urn:groups", "contentChoice"}, {"urn:groups", "manySequence"}, {"urn:groups", "manyChoice"}, {"urn:groups", "nestedSequence"}, {"urn:groups", "nestedChoice"}, {"urn:groups", "wrapper"}, {"urn:groups", "appendedRef"}, {"urn:groups", "refAnonymous"}, {"urn:groups", "contentAnonymous"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeE decodes, from the start tag n the reader r has just read through its
@@ -4302,12 +4187,12 @@ func matchNestedChoice(r nodeReader, n *xmltree.StartElement, parent idElement) 
 	return ok
 }
 
-// decodeWrapperAny decodes, from the start tag n the reader r has just read
+// decodeWrapperAny2 decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeWrapperAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+func decodeWrapperAny2(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:groups", "spliced"}:
@@ -4387,7 +4272,7 @@ func decodeWrapper(r nodeReader, n *xmltree.StartElement, parent idElement) (Wra
 			switch {
 			case depth == 1 && particle == -1:
 				particle = 0
-				s, ok := decodeWrapperAny(r, n, self)
+				s, ok := decodeWrapperAny2(r, n, self)
 				if !ok {
 					return zero, false
 				}
