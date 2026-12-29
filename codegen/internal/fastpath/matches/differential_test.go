@@ -64,6 +64,9 @@ var childRows = []contentRow{
 	{`<i i="a"><p>1</p></i>`, ""},
 	{`<twoid><z i="a"/><z i="b"/><z/></twoid>`, ""},
 	{`<r/>`, ""},
+	// An all's leaves in either order.
+	{`<al><p>1</p><q>1</q></al>`, ""},
+	{`<al><q>1</q><p>1</p></al>`, ""},
 	// A match holding a match, through every shape of wildcard.
 	{`<rep><s>1</s><rep><e><p>1</p><q>1</q></e></rep></rep>`, ""},
 	{`<mrep>a<e><p>1</p><q>1</q></e>b<a>1</a>c</mrep>`, ""},
@@ -72,11 +75,12 @@ var childRows = []contentRow{
 	{`<wrap><laxwrap><e><p>1</p><q>1</q></e></laxwrap></wrap>`, ""},
 	{`<whole><v><beside><a>1</a><e><p>1</p><q>1</q></e></beside></v></whole>`, ""},
 	{`<open><e><p>1</p><q>1</q></e><a>1</a><laxopen><a>1</a><s>1</s><at k="1"/></laxopen></open>`, ""},
-	// Leaves out of order, one missing, one a leaf's type rejects, an attribute
+	// A sequence's leaves out of order, one missing, one a leaf's type rejects, an attribute
 	// and text no such type admits, and the same below a second match: holdMatch
 	// holding a child whatever its match answers decides each.
 	{`<e><q>true</q><p>1</p></e>`, "cvc-complex-content"},
 	{`<e><p>1</p></e>`, "cvc-complex-content"},
+	{`<al><q>1</q></al>`, "cvc-complex-content"},
 	{`<e><p>x</p><q>true</q></e>`, "cvc-type"},
 	{`<e k="1"><p>1</p><q>1</q></e>`, "cvc-complex-type"},
 	{`<e>x<p>1</p><q>1</q></e>`, "cvc-complex-type"},
@@ -107,14 +111,13 @@ var childRows = []contentRow{
 }
 
 // childHeld are contents of one child codec.Decode decodes and every entry but
-// wt's leaves undecided: one naming each declaration that is no match, an all's
-// among them, one nilled or carrying xsi:nil or xsi:type, and one holding, in
-// content laxly assessed, an element a declaration that is a match governs.
+// wt's leaves undecided: one naming a declaration that is no match, one nilled or
+// carrying xsi:nil or xsi:type, and one holding, in content laxly assessed, an
+// element a declaration that is a match governs.
 var childHeld = []string{
 	`<as><p>4</p></as>`,
 	`<uq><x k="1"/><x k="2"/></uq>`,
 	`<fs>7</fs>`,
-	`<al><q>1</q><p>1</p></al>`,
 	`<tt><p>1</p><q>1</q></tt>`,
 	`<nl xsi:nil="true"/>`,
 	`<nl xsi:nil="false"><p>1</p><q>1</q></nl>`,

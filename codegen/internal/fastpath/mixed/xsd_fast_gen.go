@@ -1225,7 +1225,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -4491,6 +4491,10 @@ func decodeStrictAny(r nodeReader, n *xmltree.StartElement, parent idElement) (A
 		return holdMatch(r, n, parent, matchM)
 	case [2]string{"urn:mixed", "reps"}:
 		return holdMatch(r, n, parent, matchReps)
+	case [2]string{"urn:mixed", "both"}:
+		return holdMatch(r, n, parent, matchBoth)
+	case [2]string{"urn:mixed", "bothOnce"}:
+		return holdMatch(r, n, parent, matchBothOnce)
 	case [2]string{"urn:mixed", "pick"}:
 		return holdMatch(r, n, parent, matchPick)
 	case [2]string{"urn:mixed", "group"}:
@@ -6361,6 +6365,201 @@ func matchReps(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// decodeBoth decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Both nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Both, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBoth(r nodeReader, n *xmltree.StartElement) (Both, bool) {
+	var zero, v Both
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:mixed", "a"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "urn:mixed", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeGmA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				v.A = m
+			case 1:
+				s, err := parseGm(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[string]{Element: s, Tail: tail}
+				v.B = m
+			}
+		}
+	}
+	if !seen[0] || !seen[1] {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchBoth reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:mixed}both declared at mixed.xsd:47:3, parent the element holding it, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam", its caller reading r no further where it does not.
+func matchBoth(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:mixed", "both") {
+		return false
+	}
+	_, ok := decodeBoth(r, n)
+	return ok
+}
+
+// decodeBothOnce decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type BothOnce nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero BothOnce, for an element it
+// does not decide, its caller then reading r no further.
+func decodeBothOnce(r nodeReader, n *xmltree.StartElement) (BothOnce, bool) {
+	var zero, v BothOnce
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	// occurrence is the occurrence of the content all the children fill.
+	var occurrence BothOnceAll
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:mixed", "a"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && len(occurrence.B) < 2 && admitted(n, "urn:mixed", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeGmA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				occurrence.A = m
+			case 1:
+				s, err := parseGm(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[string]{Element: s, Tail: tail}
+				occurrence.B = append(occurrence.B, m)
+			}
+		}
+	}
+	if seen != [2]bool{} {
+		if !seen[0] || !seen[1] {
+			return zero, false
+		}
+		v.All = &occurrence
+	}
+	return v, true
+}
+
+// matchBothOnce reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:mixed}bothOnce declared at mixed.xsd:55:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchBothOnce(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:mixed", "bothOnce") {
+		return false
+	}
+	_, ok := decodeBothOnce(r, n)
+	return ok
+}
+
 // decodePick decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Pick nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -6850,7 +7049,7 @@ func decodeStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (Stri
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
