@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The golden of the fast path over a fixed {value constraint} of union type:
+     an element's supplies its value to an empty element and tests every other
+     (cvc-elt clauses 5.1, 5.2.2.2.2), a use's an absent attribute and every
+     present one (cvc-au), and a top-level attribute declaration's alike
+     (cvc-attribute clause 4). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:f="urn:fixedunions" targetNamespace="urn:fixedunions" elementFormDefault="qualified">
+
+  <!-- The union types, in basic-member order. -->
+  <xs:simpleType name="IB"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:simpleType name="ID"><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType>
+  <xs:simpleType name="SI"><xs:union memberTypes="xs:string xs:int"/></xs:simpleType>
+  <xs:simpleType name="IF"><xs:union memberTypes="xs:int xs:double"/></xs:simpleType>
+  <!-- A pattern of its own. -->
+  <xs:simpleType name="PT"><xs:restriction base="f:IB"><xs:pattern value="[0-9]+"/></xs:restriction></xs:simpleType>
+  <!-- An enumeration of its own, no member of which is an xs:date. -->
+  <xs:simpleType name="EN">
+    <xs:restriction>
+      <xs:simpleType><xs:union memberTypes="xs:int xs:date xs:string"/></xs:simpleType>
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="a"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <!-- An xs:date, a sized integer of a whiteSpace collapse, and an xs:string of a preserve. -->
+  <xs:simpleType name="DS"><xs:union memberTypes="xs:date xs:byte xs:string"/></xs:simpleType>
+  <xs:simpleType name="PD"><xs:union memberTypes="xs:int xs:precisionDecimal"/></xs:simpleType>
+  <!-- A member with an assertion, behind the one that accepts x. -->
+  <xs:simpleType name="AS">
+    <xs:union memberTypes="xs:boolean xs:string">
+      <xs:simpleType><xs:restriction base="xs:int"><xs:assertion test="$value mod 2 = 0"/></xs:restriction></xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+  <!-- The roots. -->
+  <xs:element name="ib" type="f:IB" fixed="1"/>
+  <xs:element name="bt" type="f:IB" fixed="true"/>
+  <xs:element name="bf" type="f:IB" fixed="false"/>
+  <xs:element name="id" type="f:ID" fixed="1.0"/>
+  <xs:element name="si" type="f:SI" fixed="1"/>
+  <xs:element name="pt" type="f:PT" fixed="1"/>
+  <xs:element name="en" type="f:EN" fixed="1"/>
+  <xs:element name="day" type="f:DS" fixed="2001-01-01Z"/>
+  <xs:element name="text" type="f:DS" fixed=" a  b"/>
+  <xs:element name="pd" type="f:PD" fixed="1.5"/>
+  <xs:element name="as" type="f:AS" fixed="x"/>
+  <xs:element name="nr" type="f:IB" nillable="true" fixed="1"/>
+
+  <!-- The uses, of a use's own {value constraint}, of its declaration's alone, and of one of each. -->
+  <xs:attribute name="g" type="f:IB" fixed="1"/>
+  <xs:attribute name="h" type="f:IB"/>
+  <xs:element name="uib"><xs:complexType><xs:attribute name="a" type="f:IB" fixed="1"/></xs:complexType></xs:element>
+  <xs:element name="uid"><xs:complexType><xs:attribute name="a" type="f:ID" fixed="1.0"/></xs:complexType></xs:element>
+  <xs:element name="usi"><xs:complexType><xs:attribute name="a" type="f:SI" fixed="1"/></xs:complexType></xs:element>
+  <xs:element name="uen"><xs:complexType><xs:attribute name="a" type="f:EN" fixed="a"/></xs:complexType></xs:element>
+  <xs:element name="ug"><xs:complexType><xs:attribute ref="f:g"/></xs:complexType></xs:element>
+  <xs:element name="ugg"><xs:complexType><xs:attribute ref="f:g" fixed="1"/></xs:complexType></xs:element>
+  <xs:element name="unan"><xs:complexType><xs:attribute name="a" type="f:IF" use="required" fixed="NaN"/></xs:complexType></xs:element>
+
+  <!-- The particles: p's of one type under two constraints and none. -->
+  <xs:element name="r"><xs:complexType><xs:sequence><xs:element name="e" type="f:IB" fixed="1" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ref"><xs:complexType><xs:sequence><xs:element ref="f:ib"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="p">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="f:IB" fixed="1"/>
+        <xs:element name="d" type="f:IB" fixed="true" minOccurs="0"/>
+        <xs:element name="e" type="f:IB" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="a" type="f:IB" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nc"><xs:complexType><xs:sequence><xs:element name="n" type="f:IB" nillable="true" fixed="1" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="q" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="s" type="xs:string"/>
+          <xs:element name="e" type="f:IB" fixed="1"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <!-- A choice "# Particles" flattens. -->
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:choice maxOccurs="2">
+        <xs:element name="e" type="f:IB" fixed="1" maxOccurs="2"/>
+        <xs:element name="s" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <!-- The leaf member's content is any the union member's is. -->
+  <xs:element name="k" abstract="true"/>
+  <xs:element name="kl" type="xs:string" substitutionGroup="f:k"/>
+  <xs:element name="ku" type="f:IB" fixed="1" substitutionGroup="f:k"/>
+  <xs:element name="members"><xs:complexType><xs:sequence><xs:element ref="f:k" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="mixed"><xs:complexType mixed="true"><xs:sequence><xs:element name="e" type="f:IB" fixed="1" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="e" type="f:IB" fixed="1" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="a" type="f:IB" fixed="1"/>
+  </xs:complexType>
+  <xs:element name="nest"><xs:complexType><xs:sequence><xs:element name="n" type="f:N" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+
+  <!-- A key over a fixed root itself, and over a fixed use. -->
+  <xs:element name="kr" type="f:IB" fixed="1"><xs:key name="k1"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>
+  <xs:element name="ka"><xs:complexType><xs:attribute name="a" type="f:IB" fixed="1"/></xs:complexType><xs:key name="k2"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:key></xs:element>
+
+  <!-- An {attribute wildcard} admitting g and h, whose types are unions. -->
+  <xs:element name="wild"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
+</xs:schema>

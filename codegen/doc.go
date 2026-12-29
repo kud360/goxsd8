@@ -1294,9 +1294,9 @@
 // declaration, and none of a particle or a member, is admitted with a {value constraint}, default
 // or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION shares, or a list of
 // one, whose {lexical form} resolves under the schema document's bindings (Datatypes §3.3.18), or a
-// fixed one over a union, a list or, since clause 5.2.2.1 then admits no element child and clause
-// 5.2.2.2.1 compares the ·initial value·, xs:anyType itself or a type of mixed content, or a type
-// of which the paragraph on constrained uses admits no fixed use.
+// fixed one over a list or, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
+// compares the ·initial value·, xs:anyType itself or a type of mixed content, or a fixed one the
+// paragraph on constrained uses admits of no use of the type it is read under.
 //
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence or a choice each of whose particles,
@@ -1487,25 +1487,31 @@
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
 // definition}, is over xs:QName's datatype struct, a {lexical form} resolving under the schema
 // document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or it is
-// fixed and the use's type is a list or a union, or is over xs:dayTimeDuration's or
-// xs:yearMonthDuration's datatype struct, whose chains have no stage to hold a value to it, or its
-// {value} is not decided valid against that type or folds to no form that stage admits, or the
-// use's own {lexical form} is not its declaration's, both being fixed. Where the attribute is
-// absent, its element nilled or not, and its use's field then holds the constraint's value, a
-// DecodeN maps the {lexical form} by the function it maps a present one's normalized value by, and
-// that value meets each test a present one's does, of an xs:ENTITY (cvc-simple-type clause 3), of
-// cvc-id and, as a node a {fields} member selects, of a unique, a key and a keyref (§3.17.5.2
-// sic-id, cvc-identity-constraint clause 3's Note), each below. A default constraint adds no check
-// on a present attribute. Of a fixed one, a last stage of the mapping, after the Emitter's
-// function and every stage of the type's own, whatever the type, rejects a value not equal or
-// identical to its {value}, the use's own (cvc-au) or its declaration's (cvc-attribute clause 4),
-// folded to its canonical form at generation time, and compares the two as an enumeration of the
-// type compares a value with a member (below), or, over bool, by Go's ==, so 01 is decided of a
-// fixed 1 over xs:integer, and -0, which the field then holds, of a fixed 0 over xs:double. Over a
-// special type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), so that no
-// one form of the {value} stands for it, that stage admits the constraint's {lexical form} byte
-// for byte and leaves any other value undecided, 01 of a fixed 1 among them, which codec.Decode
-// decodes.
+// fixed and the use's type is a list; or it is fixed and the use's type is over, or is a union
+// with a basic member over, xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, whose
+// chains have no stage to hold a value to it; or it is fixed and its {value} is not one the next
+// sentence admits; or the use's own {lexical form} is not its declaration's, both being fixed. The
+// {value} of a fixed one is admitted, of a special type, whatever it is; of any other atomic type,
+// where it is decided valid against that type and folds to a form the stage that holds a value to
+// it (below) admits; and, of a union, where the first basic member, in basic-member order, that it
+// is not decided invalid against is one it is decided valid against, and it folds to a form that
+// such a stage of every basic member of that member's {primitive type definition} admits. Where
+// the attribute is absent, its element nilled or not, and its use's field then holds the
+// constraint's value, a DecodeN maps the {lexical form} by the function it maps a present one's
+// normalized value by, and that value meets each test a present one's does, of an xs:ENTITY
+// (cvc-simple-type clause 3), of cvc-id and, as a node a {fields} member selects, of a unique, a
+// key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each below. A
+// default constraint adds no check on a present attribute. Of a fixed one, a last stage of the
+// mapping, after the Emitter's function and every stage of the type's own, whatever the type,
+// rejects a value not equal or identical to its {value}, the use's own (cvc-au) or its
+// declaration's (cvc-attribute clause 4), folded to its canonical form at generation time, and
+// compares the two as an enumeration of the type compares a value with a member (below), or, over
+// bool, by Go's ==, and of a union as the paragraph below on its fast function states, so 01 is
+// decided of a fixed 1 over xs:integer, and -0, which the field then holds, of a fixed 0 over
+// xs:double. Over a special type, whose lexical mapping is no function (Datatypes §3.2.1.2,
+// §3.2.2.2), so that no one form of the {value} stands for it, that stage admits the constraint's
+// {lexical form} byte for byte and leaves any other value undecided, 01 of a fixed 1 among them,
+// which codec.Decode decodes.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
 // empty or simple content, or of element-only or mixed content whose term is a sequence or a choice,
@@ -1813,13 +1819,18 @@
 // cvc-enumeration-valid), neither stage moving on to a later member, so a value either fails is rejected. Each member of
 // the enumeration is read at generation time under its own ·active basic member·, the first basic member the ValidDefault
 // of value.NewValueSpace decides it valid against (src-enumeration-value), normalized by that member's whiteSpace and
-// mapped and folded by the Parse and Canonical of the mapping of that member's {primitive type definition}, and a value
-// is equal to a member only of its own basic member's {primitive type definition} (Datatypes §2.2.1, §2.2.2), compared as
-// that basic member's enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member
-// 1.0 read under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it. A
-// DecodeN maps the character content of a child, or the normalized value of an attribute, whose governing type is such
-// a union as the union's fast function maps a document element's, in a function the fast file holds once however many
-// DecodeN entries call it.
+// mapped and folded by the Parse and Canonical of the mapping of that member's {primitive type definition}, and a value is
+// equal to a member only of its own basic member's {primitive type definition} (Datatypes §2.2.1, §2.2.2), compared as that
+// basic member's enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member 1.0 read
+// under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it. Of an
+// element or an attribute of a fixed {value constraint} the paragraphs above admit, it last tests that member's value
+// against the constraint's {value}, moving on to no later member either: the {value} is read at generation time as a member
+// of the enumeration is, a value of a basic member of another {primitive type definition} than the {value}'s fails it, and
+// any other is compared with it as with a member, or, over bool, by Go's ==, so true fails a fixed 1 over a union of xs:int
+// and xs:boolean, and 1 meets a fixed 1.0 over one of xs:int and xs:decimal. A DecodeN maps the character content of a
+// child, or the normalized value of an attribute, whose governing type is such a union as the union's fast function maps a
+// document element's, in a function the fast file holds once for each {value} and rule of a fixed {value constraint} over
+// it, and once for none, however many DecodeN entries call it.
 //
 // The fast file holds each Emitter's function, an Emit, EmitScoped or EmitAppend one, once as its own function however many fast
 // functions call it, under the file's one import block. So an Emitter's function counts as one its Emitter does not emit where
