@@ -39,10 +39,10 @@ type documentRow struct {
 }
 
 // outRows are out's documents, whose type's sequence holds one strict ##any
-// wildcard, matching before, after, nums, stamp, id and ids: the valid ones
-// (codec ""), then the invalid ones, each holding codec's first violation
-// rule. Each guard row's comment names the mutation of the committed
-// xsd_fast_gen.go it fails under.
+// wildcard, matching before, after, nums, stamp, id, ids and each declaration of a
+// wildcard wrapper: the valid ones (codec ""), then the invalid ones, each holding
+// codec's first violation rule. Each guard row's comment names the mutation of the
+// committed xsd_fast_gen.go it fails under.
 var outRows = []documentRow{
 	// No namespace binding and no attribute: rawElement starting Attributes
 	// or Namespaces as an empty slice, not nil, fails it, and so does
@@ -147,11 +147,11 @@ var wrapRows = []documentRow{
 const wrapValid, wrapInvalid = 5, 5
 
 // laxRows are lax's documents, whose type's sequence holds one lax ##any
-// wildcard, matching before, after, nums, stamp, id and ids, a child naming no
-// top-level declaration, or naming free, held raw: the valid ones (codec ""),
-// then the invalid ones, each holding codec's first violation rule. Each guard
-// row's comment names the mutation of the committed xsd_fast_gen.go it fails
-// under.
+// wildcard, matching before, after, nums, stamp, id, ids and each declaration of
+// a wildcard wrapper, a child naming no top-level declaration, or naming free,
+// held raw: the valid ones (codec ""), then the invalid ones, each holding
+// codec's first violation rule. Each guard row's comment names the mutation of
+// the committed xsd_fast_gen.go it fails under.
 var laxRows = []documentRow{
 	// A match, decided by decodeBefore as out's is.
 	{`<lax><before>x</before></lax>`, ""},
@@ -163,6 +163,8 @@ var laxRows = []documentRow{
 	// free to DecodeLax's raw case's refused list, the follow removed,
 	// leaves it undecided.
 	{`<lax><free>t</free></lax>`, ""},
+	// A child naming a declaration of a complex type, decided by matchOut.
+	{`<lax><out><before>x</before></out></lax>`, ""},
 	// Its attributes and bindings held raw: k and p:k, which no top-level
 	// attribute declaration names, and xsi:schemaLocation, which the raw
 	// case passes over.
@@ -196,9 +198,8 @@ var laxRows = []documentRow{
 	// regression row, since DecodeLax holds a child's content as text only
 	// and leaves any element in it undecided whatever it names.
 	{`<lax><free><before><a/></before></free></lax>`, "cvc-type"},
-	// A complex-typed declaration, out, the child's governing one
-	// (key-governing-ed clause 3): dropping the declared names other than
-	// the matches' from the raw case's refused list decides it.
+	// A complex-typed match, out, the child's governing declaration
+	// (key-governing-ed clause 3): matchOut decides no text.
 	{`<lax><out>bad</out></lax>`, "cvc-complex-type"},
 	// A match's name failing admitted, so its case does not take it:
 	// dropping the matches' names from the raw case's refused list decides
@@ -215,14 +216,13 @@ var laxRows = []documentRow{
 }
 
 // laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
-// undecided: a child naming a complex-typed declaration, one holding an
-// element, one carrying a top-level attribute declaration's name, one
-// carrying xsi:nil, one carrying an attribute in the XML Schema Instance
-// namespace no declaration names, which narrowing DecodeLax's namespace test
-// to the declared xsi: names decides, and free carrying a top-level
-// attribute declaration's name.
+// undecided: a child naming no declaration and holding an element, one
+// carrying a top-level attribute declaration's name, one carrying xsi:nil,
+// one carrying an attribute in the XML Schema Instance namespace no
+// declaration names, which narrowing DecodeLax's namespace test to the
+// declared xsi: names decides, and free carrying a top-level attribute
+// declaration's name.
 var laxHeld = []string{
-	`<lax><out><before>x</before></out></lax>`,
 	`<lax><zzz><a/></zzz></lax>`,
 	`<lax><zzz n="1"/></lax>`,
 	`<lax` + xsiBinding + `><zzz xsi:nil="true"/></lax>`,
@@ -384,7 +384,7 @@ var entries = []entry{
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
 	entryOf("stamp", DecodeStamp, stampRows, 1, 1),
-	entryOf("lax", DecodeLax, laxRows, 4, 16, laxHeld...),
+	entryOf("lax", DecodeLax, laxRows, 5, 16, laxHeld...),
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),

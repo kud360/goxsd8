@@ -1450,7 +1450,7 @@ func parseOptFirst(lexical []byte) (string, error) {
 	return string(lexical), nil
 }
 
-// decodePt decodes, from the start tag n the Reader r has just read through its
+// decodePt decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type Pt nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Pt, for an element it does not decide, its
@@ -1506,7 +1506,7 @@ func decodePt(r nodeReader, n *xmltree.StartElement) (Pt, bool) {
 	return v, true
 }
 
-// decodeHrep decodes, from the start tag n the Reader r has just read through
+// decodeHrep decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Hrep nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Hrep, for an element it does not decide, its
@@ -1569,7 +1569,7 @@ func decodeHrep(r nodeReader, n *xmltree.StartElement) (Hrep, bool) {
 	return v, true
 }
 
-// decodeHopt decodes, from the start tag n the Reader r has just read through
+// decodeHopt decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Hopt nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Hopt, for an element it does not decide, its
@@ -1638,7 +1638,7 @@ func decodeHopt(r nodeReader, n *xmltree.StartElement) (Hopt, bool) {
 	return v, true
 }
 
-// decodeHany decodes, from the start tag n the Reader r has just read through
+// decodeHany decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Hany nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Hany, for an element it does not decide, its
@@ -1700,7 +1700,7 @@ func decodeHany(r nodeReader, n *xmltree.StartElement) (Hany, bool) {
 	return v, true
 }
 
-// decodeHrep2 decodes, from the start tag n the Reader r has just read through
+// decodeHrep2 decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Hrep2 nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Hrep2, for an element it does not
@@ -1781,7 +1781,7 @@ func decodeHrep2(r nodeReader, n *xmltree.StartElement) (Hrep2, bool) {
 	return v, true
 }
 
-// decodeHraw decodes, from the start tag n the Reader r has just read through
+// decodeHraw decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Hraw nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Hraw, for an element it does not decide, its
@@ -1878,7 +1878,8 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// nodeReader is what a decode function reads an element's content from.
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
 type nodeReader interface {
 	// Token returns the next node, and an error where there is none.
 	Token() (xmltree.Node, error)
@@ -1908,7 +1909,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 	return e
 }
 
-// rawContent returns, from the start tag n the Reader r has just read through
+// rawContent returns, from the start tag n the reader r has just read through
 // its end tag, the AnyType holding n's content raw, as codec.Decode holds the
 // content of an element of type xs:anyType and package
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the

@@ -4,74 +4,74 @@ package wildcards
 
 import "math/big"
 
-// Before is generated from element before declared at wildcards.xsd:28:3.
+// Before is generated from element before declared at wildcards.xsd:29:3.
 type Before string
 
-// Out is generated from element out declared at wildcards.xsd:30:3.
+// Out is generated from element out declared at wildcards.xsd:31:3.
 type Out struct {
 	Any AnyElement
 }
 
-// Picky is generated from element picky declared at wildcards.xsd:38:3.
+// Picky is generated from element picky declared at wildcards.xsd:39:3.
 type Picky struct {
 	Any AnyElement
 }
 
-// Ref is generated from element ref declared at wildcards.xsd:46:3.
+// Ref is generated from element ref declared at wildcards.xsd:47:3.
 type Ref string
 
-// Refs is generated from element refs declared at wildcards.xsd:48:3.
+// Refs is generated from element refs declared at wildcards.xsd:49:3.
 type Refs []string
 
-// After is generated from element after declared at wildcards.xsd:50:3.
+// After is generated from element after declared at wildcards.xsd:51:3.
 type After string
 
-// Nums is generated from element nums declared at wildcards.xsd:52:3.
+// Nums is generated from element nums declared at wildcards.xsd:53:3.
 type Nums []int32
 
-// Stamp is generated from element stamp declared at wildcards.xsd:58:3.
+// Stamp is generated from element stamp declared at wildcards.xsd:59:3.
 type Stamp DateTimeStamp
 
-// Lax is generated from element lax declared at wildcards.xsd:60:3.
+// Lax is generated from element lax declared at wildcards.xsd:61:3.
 type Lax struct {
 	Any AnyElement
 }
 
-// Skip is generated from element skip declared at wildcards.xsd:68:3.
+// Skip is generated from element skip declared at wildcards.xsd:69:3.
 type Skip struct {
 	Any AnyElement
 }
 
-// Undeclared is generated from element undeclared declared at wildcards.xsd:76:3.
+// Undeclared is generated from element undeclared declared at wildcards.xsd:77:3.
 type Undeclared struct {
 	Any AnyElement
 }
 
-// Laxdefined is generated from element laxdefined declared at wildcards.xsd:84:3.
+// Laxdefined is generated from element laxdefined declared at wildcards.xsd:85:3.
 type Laxdefined struct {
 	Any AnyElement
 }
 
-// Free is generated from element free declared at wildcards.xsd:92:3.
+// Free is generated from element free declared at wildcards.xsd:93:3.
 type Free AnyType
 
-// Fix is generated from element fix declared at wildcards.xsd:96:3.
+// Fix is generated from element fix declared at wildcards.xsd:97:3.
 type Fix AnyType
 
-// Uq is generated from element uq declared at wildcards.xsd:98:3.
+// Uq is generated from element uq declared at wildcards.xsd:99:3.
 type Uq AnyType
 
-// Wrs is generated from element wrs declared at wildcards.xsd:112:3.
+// Wrs is generated from element wrs declared at wildcards.xsd:113:3.
 type Wrs struct {
 	Any AnyElement
 }
 
-// Wrl is generated from element wrl declared at wildcards.xsd:131:3.
+// Wrl is generated from element wrl declared at wildcards.xsd:132:3.
 type Wrl struct {
 	Any AnyElement
 }
 
-// Wq is generated from element wq declared at wildcards.xsd:150:3.
+// Wq is generated from element wq declared at wildcards.xsd:151:3.
 type Wq struct {
 	Any AnyElement
 }

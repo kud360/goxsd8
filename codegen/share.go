@@ -444,29 +444,52 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 // aliases, aliased holding whether each of u.decls is, with a PrecisionDecimal,
 // which the package doc's "# The Emitter seam" withholds: this package's arms
 // implement no other package's sealed interface. One does where the
-// declaration of its type, or of one of calledMatches', whose decodeN it
+// declaration of its type, or of one of its leafMatches', whose decodeN it
 // calls, reaches an aliased declaration that reaches PrecisionDecimal, its own
 // closure included. Unlike renderFast's rendered, which withholds DecodeN
-// alone, it withholds decodeN with it, which would not compile either.
+// alone, it withholds decodeN with it, which would not compile either. A
+// matchedDecl whose content does so, or fills an aliased type childHolders
+// names, is withheld alone, and its fast function, whose matched are then those
+// reachedMatches still reaches, kept: no value of the match's type leaves the
+// function, so only a child naming it is undecided.
 func (u *unit) unwithheld(aliased []bool) []fastFunc {
+	if !slices.Contains(aliased, true) {
+		return u.fast
+	}
 	index := func(name string) int {
 		return slices.IndexFunc(u.decls, func(d declaration) bool { return d.name == name })
 	}
 	arms := index(u.precision.wrapper)
-	if arms < 0 || !slices.Contains(aliased, true) {
-		return u.fast
-	}
 	foreign := make([]bool, len(u.decls))
 	for i := range u.decls {
 		foreign[i] = aliased[i] && slices.Contains(u.closure([]int{i}), arms)
 	}
-	return slices.DeleteFunc(slices.Clone(u.fast), func(f fastFunc) bool {
-		roots := []int{index(f.name)}
-		for _, m := range calledMatches(f.content) {
+	fills := func(typ string, matches []wildcardMatch) bool {
+		roots := []int{index(typ)}
+		for _, m := range matches {
 			roots = append(roots, index(m.typ))
 		}
 		return slices.ContainsFunc(u.closure(roots), func(i int) bool { return foreign[i] })
-	})
+	}
+	holdsAliased := func(d matchedDecl) bool {
+		return slices.ContainsFunc(childHolders([]contentParticle{d.child()}, d.typ, false), func(h string) bool {
+			i := index(h)
+			return i >= 0 && aliased[i]
+		})
+	}
+	var kept []fastFunc
+	for _, f := range u.fast {
+		matched := make([]matchedDecl, len(f.matched))
+		for i, d := range f.matched {
+			d.withheld = holdsAliased(d) || fills(d.typ, leaves(childMatches(d.nested.takers())))
+			matched[i] = d
+		}
+		f.matched = reachedMatches(f.content, matched)
+		if !fills(f.name, leaves(calledMatches(f.content))) {
+			kept = append(kept, f)
+		}
+	}
+	return kept
 }
 
 // packageNames returns the names src, a Go source file or nil, declares in

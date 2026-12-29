@@ -235,11 +235,12 @@ var (
 )
 
 // anyRows are any's documents, a strict wildcard of the target namespace,
-// whose one match is flag, of xs:boolean; q, list and patterned are no match,
-// their leaves being scoped. anyUnmatched are those codec.Decode decodes and
-// DecodeAny leaves undecided. Making matchContentOf admit a scoped leaf
-// renders, in DecodeAny, calls of decodeQ, decodeList and decodePatterned with
-// no lookup, which TestFastGolden in package codegen fails on.
+// whose one match of a simple type is flag, of xs:boolean; q, list and
+// patterned are no match, their leaves being scoped. anyUnmatched are those
+// codec.Decode decodes and DecodeAny leaves undecided. Making matchContentOf
+// admit a scoped leaf renders, in DecodeAny, calls of decodeQ, decodeList and
+// decodePatterned with no lookup, which TestFastGolden in package codegen
+// fails on.
 var (
 	anyRows = []row{
 		{`<t:any` + tns + `><t:flag>true</t:flag></t:any>`, ""},

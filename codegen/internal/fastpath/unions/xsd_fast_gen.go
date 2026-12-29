@@ -2954,7 +2954,7 @@ func decodeAnonUnion(lexical []byte) (AnonUnion, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// decodePair decodes, from the start tag n the Reader r has just read through
+// decodePair decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Pair nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Pair, for an element it does not decide, its
@@ -3106,7 +3106,7 @@ func decodeTopUnion(lexical []byte) (TopUnion, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// decodeTagged decodes, from the start tag n the Reader r has just read through
+// decodeTagged decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Tagged nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Tagged, for an element it does not
@@ -3214,7 +3214,8 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// nodeReader is what a decode function reads an element's content from.
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
 type nodeReader interface {
 	// Token returns the next node, and an error where there is none.
 	Token() (xmltree.Node, error)
@@ -3223,7 +3224,7 @@ type nodeReader interface {
 	HasUnparsedEntity(name string) bool
 }
 
-// noContent reports whether the element whose start tag the Reader r has just
+// noContent reports whether the element whose start tag the reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller

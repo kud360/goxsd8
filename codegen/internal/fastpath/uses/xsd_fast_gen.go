@@ -964,7 +964,7 @@ func decodeLaxWildAnyAttribute3(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeLaxCell decodes, from the start tag n the Reader r has just read
+// decodeLaxCell decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type LaxCell nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero LaxCell, for an element it does not
@@ -1022,7 +1022,7 @@ func decodeLaxCell(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 	return v, true
 }
 
-// decodeStrictCell decodes, from the start tag n the Reader r has just read
+// decodeStrictCell decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type StrictCell nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero StrictCell, for an element
@@ -1119,7 +1119,8 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// nodeReader is what a decode function reads an element's content from.
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
 type nodeReader interface {
 	// Token returns the next node, and an error where there is none.
 	Token() (xmltree.Node, error)
@@ -1128,7 +1129,7 @@ type nodeReader interface {
 	HasUnparsedEntity(name string) bool
 }
 
-// noContent reports whether the element whose start tag the Reader r has just
+// noContent reports whether the element whose start tag the reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller

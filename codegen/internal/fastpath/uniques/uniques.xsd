@@ -191,7 +191,7 @@
   <xs:element name="wrap">
     <xs:complexType>
       <xs:sequence>
-        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num"/>
+        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num u:wrap"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

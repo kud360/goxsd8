@@ -411,8 +411,8 @@ var anyfirstRows = []contentRow{
 	{`<num>x</num>`, "cvc-type"},
 	{`<num k="1">1</num>`, "cvc-type"},
 	{`<num>1<z/></num>`, "cvc-type"},
-	// A complex declaration that is no match: dropping from the refused names
-	// those rawFollowed does not report decides it.
+	// A match of a complex type, which its own function decides.
+	{`<cpx><x>1</x><y>s</y></cpx>`, ""},
 	{`<cpx/>`, "cvc-complex-content"},
 	{`<b><num>x</num></b>`, "cvc-type"},
 	{`<b xsi:type="nope"/>`, "cvc-attribute"},
@@ -421,10 +421,6 @@ var anyfirstRows = []contentRow{
 	{`<b/><a>1</a>`, "cvc-complex-content"},
 	{``, "cvc-complex-content"},
 }
-
-// anyfirstHeld are anyfirst's contents codec.Decode decodes and DecodeAnyfirst
-// leaves undecided: one naming the complex cpx.
-var anyfirstHeld = []string{`<cpx><x>1</x><y>s</y></cpx>`}
 
 // nestanyRows are nestany's contents, one or more m, each of anyfirst's type.
 var nestanyRows = []contentRow{
@@ -802,7 +798,7 @@ var entries = []entry{
 	carriedOf("manyw", `<a>s</a><b>1</b>`, DecodeManyw, codec.WithBranches[ManywChoice](ManywChoiceA{}, ManywChoiceB{}), matchedRows, matchedValid, matchedInvalid),
 	checkedOf("bagw", DecodeBagw, openBranches, bagwRows, bagwValid, bagwInvalid, func(row string) []byte { return document("bagw", "", row) }),
 	checkedOf("eitherw", DecodeEitherw, append(openBranches, codec.WithBranches[Eitherw](EitherwOpen{}, EitherwOpens{})), eitherwRows, eitherwValid, eitherwInvalid, func(row string) []byte { return document("eitherw", "", row) }),
-	wildOf("anyfirst", DecodeAnyfirst, []codec.Option{codec.WithBranches[Anyfirst](AnyfirstAny{}, AnyfirstA{})}, anyfirstRows, 6, 10, anyfirstHeld...),
+	wildOf("anyfirst", DecodeAnyfirst, []codec.Option{codec.WithBranches[Anyfirst](AnyfirstAny{}, AnyfirstA{})}, anyfirstRows, 7, 10),
 	wildOf("nestany", DecodeNestany, []codec.Option{wildFirst}, nestanyRows, 2, 5),
 	wildOf("deepany", DecodeDeepany, []codec.Option{wildFirst}, deepanyRows, 3, 1),
 	wildOf("anylast", DecodeAnylast, []codec.Option{codec.WithBranches[Anylast](AnylastA{}, AnylastAny{})}, anylastRows, 4, 2),

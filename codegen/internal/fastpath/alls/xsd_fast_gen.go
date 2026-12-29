@@ -1663,7 +1663,7 @@ func decodeThreeB(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeNT decodes, from the start tag n the Reader r has just read through its
+// decodeNT decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type NT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero NT, for an element it does not decide, its
@@ -1742,7 +1742,7 @@ func decodeLinkedI(lexical []byte) (string, error) {
 	return string(v), err
 }
 
-// decodeFL decodes, from the start tag n the Reader r has just read through its
+// decodeFL decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type FL nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero FL, for an element it does not decide, its
@@ -1896,7 +1896,8 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// nodeReader is what a decode function reads an element's content from.
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
 type nodeReader interface {
 	// Token returns the next node, and an error where there is none.
 	Token() (xmltree.Node, error)
@@ -1926,7 +1927,7 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 	return e
 }
 
-// rawContent returns, from the start tag n the Reader r has just read through
+// rawContent returns, from the start tag n the reader r has just read through
 // its end tag, the AnyType holding n's content raw, as codec.Decode holds the
 // content of an element of type xs:anyType and package
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the

@@ -154,6 +154,10 @@ type emitter struct {
 	// from the declaration it is admitting, which emittedLeaf treats as
 	// functions their Emitter does not emit; nil outside admitted.
 	withheld []string
+	// complexMatches holds every top-level element declaration that is a
+	// complexMatch of each wildcard admitting its name, complexMatchesOf's under
+	// withheld, which wildcardDecisionOf reads; nil in any other walk.
+	complexMatches []matchedDecl
 	// base is the directory headerLoc renders each Loc of the fast file's
 	// headers against, which fastFunctions sets; "" in any other walk.
 	base string
