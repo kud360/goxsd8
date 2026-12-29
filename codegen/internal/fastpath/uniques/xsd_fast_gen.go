@@ -3898,12 +3898,12 @@ func parseItemT(lexical []byte) (string, error) {
 	return string(lexical), nil
 }
 
-// decodeItemT decodes, from the start tag n the Reader r has just read through
+// decodeItemT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type ItemT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero ItemT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeItemT(r *xmltree.Reader, n *xmltree.StartElement) (ItemT, bool) {
+func decodeItemT(r nodeReader, n *xmltree.StartElement) (ItemT, bool) {
 	var zero, v ItemT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -3995,12 +3995,12 @@ func decodeIntTN(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeIntT decodes, from the start tag n the Reader r has just read through
+// decodeIntT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type IntT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero IntT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeIntT(r *xmltree.Reader, n *xmltree.StartElement) (IntT, bool) {
+func decodeIntT(r nodeReader, n *xmltree.StartElement) (IntT, bool) {
 	var zero, v IntT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -4026,12 +4026,12 @@ func decodeTokenTT(lexical []byte) (string, error) {
 	return string(v), err
 }
 
-// decodeTokenT decodes, from the start tag n the Reader r has just read through
+// decodeTokenT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type TokenT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero TokenT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeTokenT(r *xmltree.Reader, n *xmltree.StartElement) (TokenT, bool) {
+func decodeTokenT(r nodeReader, n *xmltree.StartElement) (TokenT, bool) {
 	var zero, v TokenT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -4049,12 +4049,12 @@ func decodeTokenT(r *xmltree.Reader, n *xmltree.StartElement) (TokenT, bool) {
 	return v, true
 }
 
-// decodePairT decodes, from the start tag n the Reader r has just read through
+// decodePairT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type PairT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero PairT, for an element it does not
 // decide, its caller then reading r no further.
-func decodePairT(r *xmltree.Reader, n *xmltree.StartElement) (PairT, bool) {
+func decodePairT(r nodeReader, n *xmltree.StartElement) (PairT, bool) {
 	var zero, v PairT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4113,12 +4113,12 @@ func decodePairT(r *xmltree.Reader, n *xmltree.StartElement) (PairT, bool) {
 	return v, true
 }
 
-// decodeGroupT decodes, from the start tag n the Reader r has just read through
+// decodeGroupT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type GroupT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero GroupT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeGroupT(r *xmltree.Reader, n *xmltree.StartElement) (GroupT, bool) {
+func decodeGroupT(r nodeReader, n *xmltree.StartElement) (GroupT, bool) {
 	var zero, v GroupT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4171,12 +4171,12 @@ func canonicalNum(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
 }
 
-// decodeHeldT decodes, from the start tag n the Reader r has just read through
+// decodeHeldT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type HeldT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero HeldT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeHeldT(r *xmltree.Reader, n *xmltree.StartElement) (HeldT, bool) {
+func decodeHeldT(r nodeReader, n *xmltree.StartElement) (HeldT, bool) {
 	var zero, v HeldT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4227,12 +4227,12 @@ func decodeHeldT(r *xmltree.Reader, n *xmltree.StartElement) (HeldT, bool) {
 	return v, true
 }
 
-// decodeHostT decodes, from the start tag n the Reader r has just read through
+// decodeHostT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type HostT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero HostT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeHostT(r *xmltree.Reader, n *xmltree.StartElement) (HostT, bool) {
+func decodeHostT(r nodeReader, n *xmltree.StartElement) (HostT, bool) {
 	var zero, v HostT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4269,12 +4269,12 @@ func decodeHostT(r *xmltree.Reader, n *xmltree.StartElement) (HostT, bool) {
 	return v, true
 }
 
-// decodeFarT decodes, from the start tag n the Reader r has just read through
+// decodeFarT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type FarT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero FarT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeFarT(r *xmltree.Reader, n *xmltree.StartElement) (FarT, bool) {
+func decodeFarT(r nodeReader, n *xmltree.StartElement) (FarT, bool) {
 	var zero, v FarT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4311,12 +4311,12 @@ func decodeFarT(r *xmltree.Reader, n *xmltree.StartElement) (FarT, bool) {
 	return v, true
 }
 
-// decodeNearT decodes, from the start tag n the Reader r has just read through
+// decodeNearT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type NearT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero NearT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeNearT(r *xmltree.Reader, n *xmltree.StartElement) (NearT, bool) {
+func decodeNearT(r nodeReader, n *xmltree.StartElement) (NearT, bool) {
 	var zero, v NearT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4353,12 +4353,12 @@ func decodeNearT(r *xmltree.Reader, n *xmltree.StartElement) (NearT, bool) {
 	return v, true
 }
 
-// decodeRefT decodes, from the start tag n the Reader r has just read through
+// decodeRefT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type RefT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero RefT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeRefT(r *xmltree.Reader, n *xmltree.StartElement) (RefT, bool) {
+func decodeRefT(r nodeReader, n *xmltree.StartElement) (RefT, bool) {
 	var zero, v RefT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -4376,12 +4376,12 @@ func decodeRefT(r *xmltree.Reader, n *xmltree.StartElement) (RefT, bool) {
 	return v, true
 }
 
-// decodeTwoT decodes, from the start tag n the Reader r has just read through
+// decodeTwoT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type TwoT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero TwoT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeTwoT(r *xmltree.Reader, n *xmltree.StartElement) (TwoT, bool) {
+func decodeTwoT(r nodeReader, n *xmltree.StartElement) (TwoT, bool) {
 	var zero, v TwoT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -4405,12 +4405,12 @@ func decodeTwoT(r *xmltree.Reader, n *xmltree.StartElement) (TwoT, bool) {
 	return v, true
 }
 
-// decodeAltT decodes, from the start tag n the Reader r has just read through
+// decodeAltT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type AltT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AltT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeAltT(r *xmltree.Reader, n *xmltree.StartElement) (AltT, bool) {
+func decodeAltT(r nodeReader, n *xmltree.StartElement) (AltT, bool) {
 	var zero, v AltT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4466,12 +4466,12 @@ func decodeAltT(r *xmltree.Reader, n *xmltree.StartElement) (AltT, bool) {
 	return v, true
 }
 
-// decodeMixT decodes, from the start tag n the Reader r has just read through
+// decodeMixT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type MixT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero MixT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeMixT(r *xmltree.Reader, n *xmltree.StartElement) (MixT, bool) {
+func decodeMixT(r nodeReader, n *xmltree.StartElement) (MixT, bool) {
 	var zero, v MixT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4527,12 +4527,12 @@ func decodeMixT(r *xmltree.Reader, n *xmltree.StartElement) (MixT, bool) {
 	return v, true
 }
 
-// decodeNumberedT decodes, from the start tag n the Reader r has just read
+// decodeNumberedT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type NumberedT nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero NumberedT, for an element it
 // does not decide, its caller then reading r no further.
-func decodeNumberedT(r *xmltree.Reader, n *xmltree.StartElement) (NumberedT, bool) {
+func decodeNumberedT(r nodeReader, n *xmltree.StartElement) (NumberedT, bool) {
 	var zero, v NumberedT
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
@@ -4590,12 +4590,12 @@ func decodeNumberedT(r *xmltree.Reader, n *xmltree.StartElement) (NumberedT, boo
 	return v, true
 }
 
-// decodeFullT decodes, from the start tag n the Reader r has just read through
+// decodeFullT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type FullT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero FullT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeFullT(r *xmltree.Reader, n *xmltree.StartElement) (FullT, bool) {
+func decodeFullT(r nodeReader, n *xmltree.StartElement) (FullT, bool) {
 	var zero, v FullT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4654,12 +4654,12 @@ func decodeFullT(r *xmltree.Reader, n *xmltree.StartElement) (FullT, bool) {
 	return v, true
 }
 
-// decodeAltsT decodes, from the start tag n the Reader r has just read through
+// decodeAltsT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type AltsT nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero AltsT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeAltsT(r *xmltree.Reader, n *xmltree.StartElement) (AltsT, bool) {
+func decodeAltsT(r nodeReader, n *xmltree.StartElement) (AltsT, bool) {
 	var zero, v AltsT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4696,12 +4696,12 @@ func decodeAltsT(r *xmltree.Reader, n *xmltree.StartElement) (AltsT, bool) {
 	return v, true
 }
 
-// decodeGroupsT decodes, from the start tag n the Reader r has just read
+// decodeGroupsT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type GroupsT nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero GroupsT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeGroupsT(r *xmltree.Reader, n *xmltree.StartElement) (GroupsT, bool) {
+func decodeGroupsT(r nodeReader, n *xmltree.StartElement) (GroupsT, bool) {
 	var zero, v GroupsT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4738,12 +4738,12 @@ func decodeGroupsT(r *xmltree.Reader, n *xmltree.StartElement) (GroupsT, bool) {
 	return v, true
 }
 
-// decodeReqT decodes, from the start tag n the Reader r has just read through
+// decodeReqT decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type ReqT nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero ReqT, for an element it does not decide, its
 // caller then reading r no further.
-func decodeReqT(r *xmltree.Reader, n *xmltree.StartElement) (ReqT, bool) {
+func decodeReqT(r nodeReader, n *xmltree.StartElement) (ReqT, bool) {
 	var zero, v ReqT
 	// hasF is true once an attribute matched the required use of the
 	// field F (cvc-complex-type clause 3).
@@ -4820,12 +4820,12 @@ func decodeAUnion(lexical []byte) (AUnion, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// decodeSlicedT decodes, from the start tag n the Reader r has just read
+// decodeSlicedT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type SlicedT nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero SlicedT, for an element it does not
 // decide, its caller then reading r no further.
-func decodeSlicedT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedT, bool) {
+func decodeSlicedT(r nodeReader, n *xmltree.StartElement) (SlicedT, bool) {
 	var zero, v SlicedT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4883,12 +4883,12 @@ func decodeSlicedT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedT, bool) {
 	return v, true
 }
 
-// decodePointedT decodes, from the start tag n the Reader r has just read
+// decodePointedT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type PointedT nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero PointedT, for an element it
 // does not decide, its caller then reading r no further.
-func decodePointedT(r *xmltree.Reader, n *xmltree.StartElement) (PointedT, bool) {
+func decodePointedT(r nodeReader, n *xmltree.StartElement) (PointedT, bool) {
 	var zero, v PointedT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -4941,12 +4941,12 @@ func decodePointedT(r *xmltree.Reader, n *xmltree.StartElement) (PointedT, bool)
 	return v, true
 }
 
-// decodePointedOneT decodes, from the start tag n the Reader r has just read
+// decodePointedOneT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type PointedOneT nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero PointedOneT, for an element
 // it does not decide, its caller then reading r no further.
-func decodePointedOneT(r *xmltree.Reader, n *xmltree.StartElement) (PointedOneT, bool) {
+func decodePointedOneT(r nodeReader, n *xmltree.StartElement) (PointedOneT, bool) {
 	var zero, v PointedOneT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -5010,12 +5010,12 @@ func decodePointedOneT(r *xmltree.Reader, n *xmltree.StartElement) (PointedOneT,
 	return v, true
 }
 
-// decodeSlicedInT decodes, from the start tag n the Reader r has just read
+// decodeSlicedInT decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type SlicedInT nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero SlicedInT, for an element it
 // does not decide, its caller then reading r no further.
-func decodeSlicedInT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedInT, bool) {
+func decodeSlicedInT(r nodeReader, n *xmltree.StartElement) (SlicedInT, bool) {
 	var zero, v SlicedInT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -5055,12 +5055,12 @@ func decodeSlicedInT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedInT, boo
 	return v, true
 }
 
-// decodeN decodes, from the start tag n the Reader r has just read through its
+// decodeN decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type N nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero N, for an element it does not decide, its
 // caller then reading r no further.
-func decodeN(r *xmltree.Reader, n *xmltree.StartElement) (N, bool) {
+func decodeN(r nodeReader, n *xmltree.StartElement) (N, bool) {
 	var zero, v N
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
@@ -5227,12 +5227,22 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// noContent reports whether the element whose start tag the Reader r has just
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
+// noContent reports whether the element whose start tag the reader r has just
 // read holds no element and no character, white space included, reading r
 // through its end tag: a comment, a processing instruction and an empty CDATA
 // section are none. It is false for any other and where r faults, its caller
 // then reading r no further.
-func noContent(r *xmltree.Reader) bool {
+func noContent(r nodeReader) bool {
 	for {
 		t, err := r.Token()
 		if err != nil {

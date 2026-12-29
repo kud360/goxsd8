@@ -81,8 +81,11 @@ var altRows = []contentRow{
 	// No top-level declaration, so invalid under strict by the [validity]
 	// property's clause 1.1.3 (sic-e-outcome): "refusing" decides it.
 	{`<zz/>`, "cvc-assess-elt"},
-	// A declaration of another type: "any" decides it.
+	// A match of a complex type, which its own function decides, and a
+	// declaration of one that is no match: "any" decides the last.
+	{`<cpx><q>1</q></cpx>`, ""},
 	{`<cpx/>`, "cvc-complex-content"},
+	{`<cas/>`, "cvc-complex-content"},
 	// A fixed {value constraint} (cvc-elt clause 5.2.2), a unique and an
 	// {abstract} declaration (clause 2): "typed" decides each.
 	{`<fx>w</fx>`, "cvc-elt"},
@@ -99,9 +102,9 @@ var altRows = []contentRow{
 }
 
 // altHeld are alt's contents codec.Decode decodes and DecodeAlt leaves
-// undecided: a child of another complex type, one holding a declared element or
-// carrying a declared attribute, and one nilled.
-var altHeld = []string{`<cpx><q>1</q></cpx>`, `<f><i>1</i></f>`, `<f n="1"/>`, `<nf xsi:nil="true"/>`}
+// undecided: a child of a complex type that is no match, one holding a
+// declared element or carrying a declared attribute, and one nilled.
+var altHeld = []string{`<cas><q>1</q></cas>`, `<f><i>1</i></f>`, `<f n="1"/>`, `<nf xsi:nil="true"/>`}
 
 // nstRows are nst's contents, one v of alt's choice, occurring once or twice.
 var nstRows = []contentRow{
@@ -109,7 +112,7 @@ var nstRows = []contentRow{
 	{`<v><i>1</i><f k="1">x<zz/>y</f></v>`, ""},
 	// "refusing", "any" and "skipping" decide one each, in that order.
 	{`<v><zz/></v>`, "cvc-assess-elt"},
-	{`<v><cpx/></v>`, "cvc-complex-content"},
+	{`<v><cas/></v>`, "cvc-complex-content"},
 	{`<v><f><i>x</i></f></v>`, "cvc-type"},
 }
 
@@ -134,11 +137,13 @@ var (
 		{`<f/>`, ""},
 		{`<t>x</t>`, ""},
 		{`<i>1</i>`, ""},
+		{`<cpx><q>1</q></cpx>`, ""},
+		{`<cpx/>`, "cvc-complex-content"},
 		// As alt's: "refusing" decides the first, "any" the second, whose type
 		// requires a child, "typed" the third and "unattributed" the fourth to
 		// the sixth.
 		{`<zz/>`, "cvc-assess-elt"},
-		{`<cpx/>`, "cvc-complex-content"},
+		{`<cas/>`, "cvc-complex-content"},
 		{`<fx>w</fx>`, "cvc-elt"},
 		{`<f n="x"/>`, "cvc-attribute"},
 		{`<f xsi:type="nope"/>`, "cvc-attribute"},
@@ -148,9 +153,9 @@ var (
 )
 
 // wrapHeld are wrap's contents codec.Decode decodes and DecodeWrap leaves
-// undecided: a child holding an element, which no wrapper's hold may, and one
-// of another complex type.
-var wrapHeld = []string{`<f>x<zz/></f>`, `<cpx><q>1</q></cpx>`}
+// undecided: a child holding an element that names no match, which no wrapper's
+// hold may, and one of a complex type that is no match.
+var wrapHeld = []string{`<f>x<zz/></f>`, `<cas><q>1</q></cas>`}
 
 // laxwrapRows are laxwrap's contents, one child of any name, lax, on a type
 // restricting another, and laxaltRows laxalt's, such a child | a.
@@ -159,7 +164,7 @@ var (
 		{`<f/>`, ""},
 		{`<i>1</i>`, ""},
 		// "any" decides the first, "unattributed" the second.
-		{`<cpx/>`, "cvc-complex-content"},
+		{`<cas/>`, "cvc-complex-content"},
 		{`<f n="x"/>`, "cvc-attribute"},
 	}
 	laxaltRows = []contentRow{
@@ -167,7 +172,7 @@ var (
 		{`<f k="1">x<zz/>y</f>`, ""},
 		{`<a>1</a>`, ""},
 		// "any" decides the first, "skipping" the second.
-		{`<cpx/>`, "cvc-complex-content"},
+		{`<cas/>`, "cvc-complex-content"},
 		{`<f><i>x</i></f>`, "cvc-type"},
 	}
 )
@@ -220,7 +225,7 @@ var (
 		{`<a>1</a><f k="1">x<zz/>y</f><i>1</i>`, ""},
 		{`<nf/><a>1</a><t/>`, ""},
 		// "any", "typed" and "skipping" decide one each, in that order.
-		{`<cpx/>`, "cvc-complex-content"},
+		{`<cas/>`, "cvc-complex-content"},
 		{`<fx>w</fx>`, "cvc-elt"},
 		{`<f><i>x</i></f>`, "cvc-type"},
 	}
@@ -372,8 +377,8 @@ func TestDecode(t *testing.T) {
 
 // letters are the children TestDecodeWords strings together: a, c, t and i of
 // xs:int's value, t and i of none, f and nf of none, of an element and of a
-// declared one's, fx, fa, cpx and a name no declaration has.
-var letters = []string{`<a>1</a>`, `<c>1</c>`, `<t>1</t>`, `<t/>`, `<i>1</i>`, `<i>x</i>`, `<f/>`, `<f><zz/></f>`, `<f><i>x</i></f>`, `<nf xsi:nil="true"/>`, `<fx/>`, `<fa/>`, `<cpx/>`, `<zz/>`}
+// declared one's, fx, fa, cpx, cas and a name no declaration has.
+var letters = []string{`<a>1</a>`, `<c>1</c>`, `<t>1</t>`, `<t/>`, `<i>1</i>`, `<i>x</i>`, `<f/>`, `<f><zz/></f>`, `<f><i>x</i></f>`, `<nf xsi:nil="true"/>`, `<fx/>`, `<fa/>`, `<cpx/>`, `<cas/>`, `<zz/>`}
 
 // TestDecodeWords holds each entry to checkEntry over every word of at most
 // three letters: none decides a document codec.Decode charges, or to another

@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<!-- Top-level declarations of complex types that a wildcard's child may name,
+     and the wildcards that admit them. e, mx, at, sc, qn, en, nl and lx are of
+     types a match may have: a sequence of two leaves, mixed content, attribute
+     uses alone, simple content, a child of xs:QName, one of xs:ENTITY, e's on a
+     nillable declaration, and e's beside an {attribute wildcard}. i, twoid and
+     r hold an attribute of xs:ID or xs:IDREF, z being twoid's child, and lid is
+     of xs:ID itself, a match of a simple type. as, uq, fs, al, ab and tt are no
+     matches: as has an assertion no DecodeN evaluates, uq a unique, fs a fixed
+     value, al an all, ab is {abstract}, and tt has a {type table}.
+     Each element from rep on holds a wildcard: rep's a strict alternative,
+     repeated, and mrep's the same in mixed content; laxrep's a lax one; self's
+     one at a sequence position, any number of times, admitting self itself and
+     e; wrap's and laxwrap's a wrapper's; whole's the whole content of a nested
+     type and beside's behind an element; open's a strict {open content}'s and
+     laxopen's a lax one's; and wt's a wrapper's whose base gives e the type e
+     has, and t one its own is not validly substitutable for. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="E">
+    <xs:sequence>
+      <xs:element name="p" type="xs:int"/>
+      <xs:element name="q" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="s" type="xs:int"/>
+  <xs:element name="lid" type="xs:ID"/>
+  <xs:element name="e" type="E"/>
+  <xs:element name="mx">
+    <xs:complexType mixed="true"><xs:sequence><xs:element name="p" type="xs:int"/><xs:element name="q" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="at">
+    <xs:complexType>
+      <xs:attribute name="k" type="xs:int" use="required"/>
+      <xs:attribute name="d" type="xs:int" default="7"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sc">
+    <xs:complexType><xs:simpleContent><xs:extension base="xs:int"><xs:attribute name="k" type="xs:int"/></xs:extension></xs:simpleContent></xs:complexType>
+  </xs:element>
+  <xs:element name="qn">
+    <xs:complexType><xs:sequence><xs:element name="n" type="xs:QName"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="en">
+    <xs:complexType><xs:sequence><xs:element name="n" type="xs:ENTITY"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="nl" type="E" nillable="true"/>
+  <xs:element name="lx">
+    <xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType>
+  </xs:element>
+  <xs:element name="i">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence>
+      <xs:attribute name="i" type="xs:ID"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="twoid">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z" maxOccurs="unbounded"><xs:complexType><xs:attribute name="i" type="xs:ID"/></xs:complexType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="r">
+    <xs:complexType><xs:attribute name="r" type="xs:IDREF"/></xs:complexType>
+  </xs:element>
+  <xs:element name="as">
+    <xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="p gt 3"/></xs:complexType>
+  </xs:element>
+  <xs:element name="uq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x" maxOccurs="unbounded"><xs:complexType><xs:attribute name="k" type="xs:int"/></xs:complexType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="uqk"><xs:selector xpath="x"/><xs:field xpath="@k"/></xs:unique>
+  </xs:element>
+  <xs:element name="fs" fixed="7">
+    <xs:complexType><xs:simpleContent><xs:extension base="xs:int"/></xs:simpleContent></xs:complexType>
+  </xs:element>
+  <xs:element name="al">
+    <xs:complexType><xs:all><xs:element name="p" type="xs:int"/><xs:element name="q" type="xs:boolean"/></xs:all></xs:complexType>
+  </xs:element>
+  <xs:element name="ab" type="E" abstract="true"/>
+  <xs:element name="tt" type="E">
+    <xs:alternative test="@k" type="xs:error"/>
+  </xs:element>
+  <xs:element name="t"><xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="rep">
+    <xs:complexType><xs:choice maxOccurs="unbounded"><xs:any/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="mrep">
+    <xs:complexType mixed="true"><xs:choice maxOccurs="unbounded"><xs:any/><xs:element name="a" type="xs:int"/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="laxrep">
+    <xs:complexType><xs:choice maxOccurs="unbounded"><xs:any processContents="lax"/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="self">
+    <xs:complexType><xs:sequence><xs:any minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="wrap">
+    <xs:complexType><xs:sequence><xs:any/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="laxwrap">
+    <xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="whole">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v"><xs:complexType><xs:sequence><xs:any/></xs:sequence></xs:complexType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="beside">
+    <xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/><xs:any/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent><xs:any/></xs:openContent>
+      <xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxopen">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="C">
+    <xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="WT">
+    <xs:sequence><xs:any/><xs:element name="t" type="C" minOccurs="0"/><xs:element name="e" type="E" minOccurs="0"/></xs:sequence>
+  </xs:complexType>
+  <xs:element name="wt">
+    <xs:complexType>
+      <xs:complexContent><xs:restriction base="WT"><xs:sequence><xs:any/></xs:sequence></xs:restriction></xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
