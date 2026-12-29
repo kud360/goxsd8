@@ -74,6 +74,7 @@ var fastGoldens = []struct {
 	{"precisions", filepath.Join("internal", "fastpath", "precisions"), strict.New()},
 	{"substitutions", filepath.Join("internal", "fastpath", "substitutions"), strict.New()},
 	{"alls", filepath.Join("internal", "fastpath", "alls"), strict.New()},
+	{"nestedalls", filepath.Join("internal", "fastpath", "nestedalls"), strict.New()},
 	{"nillables", filepath.Join("internal", "fastpath", "nillables"), strict.New()},
 	{"simplecontents", filepath.Join("internal", "fastpath", "simplecontents"), strict.New()},
 	{"identities", filepath.Join("internal", "fastpath", "identities"), strict.New()},
@@ -1750,53 +1751,54 @@ func TestFastSpecialBackends(t *testing.T) {
 // alternatives among the names ahead of d; shc's, after c, in a content sequence occurring at most once, so held;
 // snxu's in that of NC, its child n's type, under a unique over n's y, at n's site; and unc's, after c, under one over
 // c, at its content's. unx and uns decline as snxu and unc do, each over an optional sequence held as a pointer, unx's
-// in that of NS. Each element from nca on holds a child n of a nested type whose content particle's term is no
-// sequence: nca's NA an all; ncg's NG a choice whose alternative c is of the nested type CC; ncw's NW a choice beside
-// whose alternative z sit a strict ##other wildcard, which no top-level declaration matches, and a skip ##local one,
-// which every declaration's name goes to, so that attributesTo reading any wildcard's answer as the first one's admits
-// ncw; ncm's NM a mixed choice, n fixed; and unt's NT a choice of two xs:boolean alternatives, after c, under a unique
-// over c. Each element from xr to xuy declines below a child of a nested type: xr's XR reaches itself directly, and
-// xm's XM1 and XM2 reach each other; xah's child h is of XAH, whose particle q is of XA, whose particle c is of an
-// anonymous type, a third level. The child h of each other one is of a nested type whose one particle q is of a second
-// one: xcc's a choice with an alternative of type C, a third level; and, under a unique, xut's a choice, and xuy's an
-// element of xs:anyType itself, which the selector descends into. Each element from grc on reaches a <group ref>.
-// grc's, in its content choice, and grs's, in a choice of its content sequence, is an alternative, to the sequence
-// group GS, that repeats, so held in a choice's branch struct. grd's, to GS, and gre's, to the choice group GC, each
-// follow an element c, whose name their group declares, and each decline where particleTerms tests the names admitted
-// ahead of the <group ref>. That of grn's child n of NGA is the content particle, to the all group GA. gry's type YT
-// holds, through GY, a child y of YT itself. Each element from gsi on reaches an <element ref> to the head of a
-// substitution group declared from sh to dm, whose Condition is one of its members': gsi's im is of xs:ID, gsr's rm of
-// xs:IDREF, gsl's lm is nillable, which itself gets a DecodeN, gsk's km carries a unique and gsy's ym is of a union
-// with an xs:ID basic member, where the head is none of these. gsu's content sequence, under a unique over its child c,
-// holds the ref, and gsn's holds a child n of a nested type that does. gsf's holds a ref to the member sm after the one
-// to its head sh, and gst's before it; gsa's a local va after the ref to the abstract head va; and gsc's a local sm
-// after a choice whose alternative is the ref. gsd's ref is at the second nested level, its members of the complex type
-// C. aw has an all for its content particle's term, which holds a wildcard after c. Each element from ocn to oct has an
-// {open content}, itself or in its child t: ocn's and ocm's strict, admitting no top-level declaration's name; och's
-// beside a held sequence, oca's a held all and ocf's a flattened sequence; ocu's and ocv's lax, under a unique whose
-// selector reaches its children; and ocw's, ocs's and oct's skip, of {mode} interleave, suffix and interleave, beside a
-// sequence holding a wildcard, itself, in a choice and by <group ref>, each of which TermSequenceWildcard declines.
-// Each element from cah to cay has a choice one alternative of which, or two of cas's, is a model group: cah's a
-// sequence occurring without bound, so held; cae's a sequence of no particle, by which "# Particles" flattens the
-// content choice, and caf's one holding a choice "# Particles" flattens; cad's a sequence of c and d beside d, which
-// declines where the sequence's names are ahead of the next alternative's, cat's one of c, d and c beside d, and cai's
-// the same beside e, which declines where a particle's are ahead of the next one's of its own sequence alone; cas's two
-// choices of two elements each beside an element choice, whose three branch structs each have one field Choice; cau's
-// under a unique over its sequence's d; and caq's, cav's, by <group ref>, and cay's a sequence whose second particle
-// has a {value constraint} of its Condition, a default one over xs:QName and a fixed one over a union and over
-// xs:anyType itself. Each element from ltd on is of a list type or holds a list in a field, and declines on its row's
-// Condition: ltd and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name;
-// lvd's and lvdr's simple content is one of each; lu's child is a list of a union, ls's a list of xs:dateTimeStamp with
-// an enumeration, and la's a list with an assertion; ltf's use of a list is fixed, lt2's fixed to another value than
-// its declaration's, which UseFixedTwice would name were it asked first, and lq's a list of xs:QName with a default; lk
-// is under a unique over its repeated list child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it;
-// lcq's child and lvq's simple content are a list of xs:QName with a default {value constraint}; and lcf's child, lvf's
-// simple content and lgf's d, in a choice's model group alternative, are a list with a fixed one. as and each element
-// from asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its {attribute
-// wildcard} alone admits, of asl one of a list type, of asb one of a child and of asx reads the value of a grandchild,
-// none of which attributeUsesOf compiles; and asp's second of two is in no form read, its first in one. vutw's schema
-// is not conforming, since its use and its declaration gufix differ in {value} (Structures §3.5.6 au-props-correct
-// clause 3), and it is gap-accepted.
+// in that of NS. Each element from ncg on holds a child n of a nested type whose content particle's term is no
+// sequence: ncg's NG a choice whose alternative c is of the nested type CC; ncw's NW a choice beside whose alternative
+// z sit a strict ##other wildcard, which no top-level declaration matches, and a skip ##local one, which every
+// declaration's name goes to, so that attributesTo reading any wildcard's answer as the first one's admits ncw; ncm's
+// NM a mixed choice, n fixed; and unt's NT a choice of two xs:boolean alternatives, after c, under a unique over c.
+// Each element from xr to xuy declines below a child of a nested type: xr's XR reaches itself directly, and xm's XM1
+// and XM2 reach each other; xah's child h is of XAH, whose particle q is of XA, whose particle c is of an anonymous
+// type, a third level. The child h of each other one is of a nested type whose one particle q is of a second one: xcc's
+// a choice with an alternative of type C, a third level; and, under a unique, xut's a choice, and xuy's an element of
+// xs:anyType itself, which the selector descends into. Each element from grc on reaches a <group ref>. grc's, in its
+// content choice, and grs's, in a choice of its content sequence, is an alternative, to the sequence group GS, that
+// repeats, so held in a choice's branch struct. grd's, to GS, and gre's, to the choice group GC, each follow an element
+// c, whose name their group declares, and each decline where particleTerms tests the names admitted ahead of the <group
+// ref>. gry's type YT holds, through GY, a child y of YT itself. Each element from gsi on reaches an <element ref> to
+// the head of a substitution group declared from sh to dm, whose Condition is one of its members': gsi's im is of
+// xs:ID, gsr's rm of xs:IDREF, gsl's lm is nillable, which itself gets a DecodeN, gsk's km carries a unique and gsy's
+// ym is of a union with an xs:ID basic member, where the head is none of these. gsu's content sequence, under a unique
+// over its child c, holds the ref, and gsn's holds a child n of a nested type that does. gsf's holds a ref to the
+// member sm after the one to its head sh, and gst's before it; gsa's a local va after the ref to the abstract head va;
+// and gsc's a local sm after a choice whose alternative is the ref. gsd's ref is at the second nested level, its
+// members of the complex type C. aw has an all for its content particle's term, which holds a wildcard after c, and
+// awn's child n is of a nested type with such an all. Each element from ocn to oct has an {open content}, itself or in
+// its child t: ocn's and ocm's strict, admitting no top-level declaration's name; och's beside a held sequence, oca's a
+// held all and ocf's a flattened sequence; ocu's and ocv's lax, under a unique whose selector reaches its children; and
+// ocw's, ocs's and oct's skip, of {mode} interleave, suffix and interleave, beside a sequence holding a wildcard,
+// itself, in a choice and by <group ref>, each of which TermSequenceWildcard declines. ocb's and ocd's child t is of a
+// type whose content particle's term is an all: ocb's held, beside a skip one, and ocd's spliced, beside a strict one
+// admitting no top-level declaration's name. Each element from cah to cay has a choice one alternative of which, or two
+// of cas's, is a model group: cah's a sequence occurring without bound, so held; cae's a sequence of no particle, by
+// which "# Particles" flattens the content choice, and caf's one holding a choice "# Particles" flattens; cad's a
+// sequence of c and d beside d, which declines where the sequence's names are ahead of the next alternative's, cat's
+// one of c, d and c beside d, and cai's the same beside e, which declines where a particle's are ahead of the next
+// one's of its own sequence alone; cas's two choices of two elements each beside an element choice, whose three branch
+// structs each have one field Choice; cau's under a unique over its sequence's d; and caq's, cav's, by <group ref>, and
+// cay's a sequence whose second particle has a {value constraint} of its Condition, a default one over xs:QName and a
+// fixed one over a union and over xs:anyType itself. Each element from ltd on is of a list type or holds a list in a
+// field, and declines on its row's Condition: ltd and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's
+// and lrdr's <element ref> name; lvd's and lvdr's simple content is one of each; lu's child is a list of a union, ls's
+// a list of xs:dateTimeStamp with an enumeration, and la's a list with an assertion; ltf's use of a list is fixed,
+// lt2's fixed to another value than its declaration's, which UseFixedTwice would name were it asked first, and lq's a
+// list of xs:QName with a default; lk is under a unique over its repeated list child, and lkr under a key over its use
+// of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple content are a list of xs:QName with a default {value
+// constraint}; and lcf's child, lvf's simple content and lgf's d, in a choice's model group alternative, are a list
+// with a fixed one. as and each element from asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw
+// names an attribute its {attribute wildcard} alone admits, of asl one of a list type, of asb one of a child and of asx
+// reads the value of a grandchild, none of which attributeUsesOf compiles; and asp's second of two is in no form read,
+// its first in one. vutw's schema is not conforming, since its use and its declaration gufix differ in {value}
+// (Structures §3.5.6 au-props-correct clause 3), and it is gap-accepted.
 //
 // GAP(xsd): clause 3 is not decided for a list or union {type definition}, since value's sharedMapping refuses both
 // varieties and checkAttributeUseValueConstraint accepts an undecided answer, #2087.
@@ -2029,8 +2031,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="NS"><xs:sequence><xs:element name="y" type="xs:boolean"/><xs:sequence minOccurs="0"><xs:element name="z" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType>
   <xs:element name="unx"><xs:complexType><xs:sequence><xs:element name="n" type="NS"/></xs:sequence></xs:complexType><xs:unique name="i66"><xs:selector xpath="n"/><xs:field xpath="y"/></xs:unique></xs:element>
   <xs:element name="uns"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="0"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType><xs:unique name="i67"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
-  <xs:complexType name="NA"><xs:all><xs:element name="z" type="xs:boolean"/></xs:all></xs:complexType>
-  <xs:element name="nca"><xs:complexType><xs:sequence><xs:element name="n" type="NA"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NG"><xs:choice><xs:element name="c" type="CC"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:element name="ncg"><xs:complexType><xs:sequence><xs:element name="n" type="NG"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NW"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:any namespace="##other" processContents="strict"/><xs:any namespace="##local" processContents="skip"/></xs:choice></xs:complexType>
@@ -2061,13 +2061,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="xuy"><xs:complexType><xs:sequence><xs:element name="h" type="XUYH"/></xs:sequence></xs:complexType><xs:unique name="i36"><xs:selector xpath="h/q/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:group name="GS"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
   <xs:group name="GC"><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:group>
-  <xs:group name="GA"><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:group>
   <xs:element name="grc"><xs:complexType><xs:choice><xs:element name="d" type="xs:boolean"/><xs:group ref="GS" maxOccurs="unbounded"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="grs"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:group ref="GS" maxOccurs="2"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="grd"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GS"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="gre"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GC"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NGA"><xs:group ref="GA"/></xs:complexType>
-  <xs:element name="grn"><xs:complexType><xs:sequence><xs:element name="n" type="NGA"/></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GY"><xs:sequence><xs:element name="y" type="YT" minOccurs="0"/></xs:sequence></xs:group>
   <xs:complexType name="YT"><xs:group ref="GY"/></xs:complexType>
   <xs:element name="gry" type="YT"/>
@@ -2103,6 +2100,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="GSH"><xs:sequence><xs:element name="q" type="GSD"/></xs:sequence></xs:complexType>
   <xs:element name="gsd"><xs:complexType><xs:sequence><xs:element name="h" type="GSH"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="aw"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:any namespace="##other" processContents="skip"/></xs:all></xs:complexType></xs:element>
+  <xs:complexType name="AWN"><xs:all><xs:element name="c" type="xs:boolean"/><xs:any namespace="##other" processContents="skip"/></xs:all></xs:complexType>
+  <xs:element name="awn"><xs:complexType><xs:sequence><xs:element name="n" type="AWN"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="OCN"><xs:openContent><xs:any namespace="urn:none" processContents="strict"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:complexType name="OCF"><xs:openContent><xs:any processContents="lax"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ocn" type="OCN"/>
@@ -2110,6 +2109,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="och"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="oca"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:all minOccurs="0"><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="ocf"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="OCA"><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:all minOccurs="0"><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType>
+  <xs:element name="ocb"><xs:complexType><xs:sequence><xs:element name="t" type="OCA"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="OCD"><xs:openContent><xs:any namespace="urn:none" processContents="strict"/></xs:openContent><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType>
+  <xs:element name="ocd"><xs:complexType><xs:sequence><xs:element name="t" type="OCD"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ocu" type="OCF"><xs:unique name="i60"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ocv"><xs:complexType><xs:sequence><xs:element name="t" type="OCF"/></xs:sequence></xs:complexType><xs:unique name="i61"><xs:selector xpath="t/*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ocw"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any processContents="lax" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
@@ -2345,7 +2348,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "unc"}, Condition: fastdecline.UniqueNestedSlot},
 		{Element: xsd.QName{Local: "unx"}, Condition: fastdecline.UniqueNestedTypeSlot},
 		{Element: xsd.QName{Local: "uns"}, Condition: fastdecline.UniqueNestedSlot},
-		{Element: xsd.QName{Local: "nca"}, Condition: fastdecline.NestedContentAll},
 		{Element: xsd.QName{Local: "ncg"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "ncw"}, Condition: fastdecline.AlternativeNoMatch},
 		{Element: xsd.QName{Local: "ncm"}, Condition: fastdecline.ConstraintFixedMixed},
@@ -2362,7 +2364,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "grs"}, Condition: fastdecline.SequenceRepeatedInBranch},
 		{Element: xsd.QName{Local: "grd"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gre"}, Condition: fastdecline.ParticleDuplicateName},
-		{Element: xsd.QName{Local: "grn"}, Condition: fastdecline.NestedContentAll},
 		{Element: xsd.QName{Local: "gry"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "va"}, Condition: fastdecline.AbstractDeclaration},
 		{Element: xsd.QName{Local: "im"}, Condition: fastdecline.RootID},
@@ -2381,11 +2382,14 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "gsc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gsd"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "aw"}, Condition: fastdecline.TermSequenceWildcard},
+		{Element: xsd.QName{Local: "awn"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "ocn"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "ocm"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "och"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
 		{Element: xsd.QName{Local: "oca"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
 		{Element: xsd.QName{Local: "ocf"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
+		{Element: xsd.QName{Local: "ocb"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
+		{Element: xsd.QName{Local: "ocd"}, Condition: fastdecline.OpenContentNoMatch},
 		// Two children of one top-level declaration the {open content} takes
 		// may share a value, which a DecodeN of either row would hold raw
 		// untested (cvc-identity-constraint clause 4.1).
