@@ -1301,13 +1301,14 @@
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
 // particles, counted as that bullet counts them, is a wildcard alternative of that choice or that
 // sequence's wildcard (both below) or has a governing type, or each of its members has one, that is
-// a leaf type, a list the second bullet admits, a union the third does or xs:anyType itself, or,
-// where a particle of the declaration's own type has the nested type, another nested type, so
-// nesting goes two levels deep and a complex type that reaches itself is never one, and which is
+// a leaf type, a list the second bullet admits, a union the third does, xs:anyType
+// itself or a nested type in its turn, at any depth, that type itself among them, and which is
 // the type of the top-level declaration an <element ref> names, or of a member of the group of the
 // head it names, or an inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type
-// clause 3.2). A DecodeN decodes each child of a nested type by that type's own function, which the
-// fast file holds once however many DecodeN entries call it.
+// clause 3.2). Nested types may reach one another and themselves: they are the largest set of the
+// complex types so reached each of which is so admitted when that set's are. A DecodeN decodes each
+// child of a nested type by that type's own function, which every entry admitting the type alike
+// calls, and which calls itself, through its children's, where the type reaches itself.
 //
 // An element of xs:anyType itself, the document element, a particle of the declaration's own type
 // or of a nested type, inline or by <element ref>, or a member of one, is held raw as
@@ -1332,10 +1333,8 @@
 // either a leaf type, or a list the second bullet admits, that neither is nor derives from xs:IDREF
 // or xs:ENTITY, nor has an {item type definition} that does, and neither is nor has one over
 // xs:QName's datatype struct, or a complex type other than xs:anyType itself, of the content and the
-// uses the nested-type paragraph above admits, each particle of which has a type a particle of the
-// declaration's own type may have, a nested type among them, so that nesting goes two levels deep
-// below it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable
-// answers with no blocking keyword, for the locally declared type
+// uses the nested-type paragraph above admits, and, of either kind, is validly substitutable, as
+// xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared type
 // xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
 // (cvc-complex-type clause 5). Where a wildcard in the content of such a complex type needs a match,
 // another such declaration, or the one whose type it is, may be it: the declarations of complex
@@ -1399,7 +1398,7 @@
 //
 // A wildcard alternative is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a choice that is the whole content of the
-// declaration's own type or of a nested type, at either level: one a sequence holds, itself or in a
+// declaration's own type or of a nested type, at any depth: one a sequence holds, itself or in a
 // choice of its own, or a model group that is a choice's particle does, is a sequence's wildcard
 // (below). It takes a child whose expanded name xsd.Matcher.NextParticle, asked first of a new
 // xsd.Schema.ContentMatcher, attributes to that particle (cvc-accept clause 1, cvc-wildcard), so none
@@ -1425,7 +1424,7 @@
 //
 // A sequence's wildcard is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a sequence not flattened that is the content of
-// the declaration's own type or of a nested type, at either level, its particles counted as the
+// the declaration's own type or of a nested type, at any depth, its particles counted as the
 // complex-type bullet above counts them, or of a choice that bullet counts as one particle of such a
 // sequence, or of a model group that bullet counts, at any depth, as one particle of such a choice or
 // of a choice that is itself such a content. An all's is none, nor a flattened sequence's, nor one
@@ -1456,8 +1455,8 @@
 // {process contents}, does. The particle's field, or its branch struct's in a choice, holds the child
 // raw, as an alternative's does.
 //
-// An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at either
-// level, whose content particle's term is a sequence or an all, holding any number of particles,
+// An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at any
+// depth, whose content particle's term is a sequence or an all, holding any number of particles,
 // none a wildcard, itself or in a model group of its own, only where that particle is spliced
 // ("# Particles"), and, of a strict {wildcard}, only where it has a match or a declaration whose
 // child it holds raw, a child naming neither being undecided. The {wildcard} decides a child as a
@@ -1592,7 +1591,10 @@
 // itself among them, or an attribute whose use's {required} is false and which has no effective
 // value constraint, a unique or a key wherever a document can hold two, at one of which each
 // {fields} member can select a node, or a keyref referring to it can select an element at which
-// each of its own can, and that keyref wherever it can.
+// each of its own can, and that keyref wherever it can. Nor is a unique, a key or a keyref
+// admitted where a nested type stands below the second level, that of the nested types the
+// particles of one the declaration's own type holds have, whether or not a path reaches it, so
+// none is over a type that reaches itself.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a declaration with
 // no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing types", cvc-elt
@@ -1869,7 +1871,11 @@
 // float32 and float64 of the same bits, any NaN standing for any other, so -0 is not 0. Any other
 // error wraps errors.ErrUnsupported and nothing else, comes with the zero R, nil for a Nillable,
 // and is no verdict on data: DecodeN returns it for every document it does not decide, valid,
-// invalid, ill-formed or one codec declines alike, and codec.Decode gives the verdict. DecodeN
+// invalid, ill-formed or one codec declines alike, but one nested deeper than the goroutine
+// stack holds, and codec.Decode gives the verdict. GAP(codegen): the function of a type that
+// reaches itself, by its nested types or by a wildcard's match, calls itself once per level,
+// with that stack alone to bound it, whose overflow ends the process, no error returned, and does
+// so at a depth codec.Decode still decodes where that type's struct is wide (#5032). DecodeN
 // reads data through the Reader of package github.com/kud360/goxsd8/parser/xmltree and decides a
 // document only when it is well-formed, its document element has the declaration's expanded name
 // (cvc-elt clause 1), and no element in it but a skip wildcard's child and those in it, held raw as
