@@ -357,7 +357,7 @@ func DecodeSibling(data []byte) (Sibling, error) {
 				return zero, errUndecided
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "hm":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "h"}, {"", "hm"}, {"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsSiblingAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -450,7 +450,7 @@ func DecodeGroup(data []byte) (Group, error) {
 				return zero, errUndecided
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "hm":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsGroupAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -542,7 +542,7 @@ func DecodeBehind(data []byte) (Behind, error) {
 				}
 				v.Any = append(v.Any, s)
 				continue
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && admitsBehindAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -621,7 +621,7 @@ func DecodeBeyond(data []byte) (Beyond, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsBeyondAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -692,7 +692,7 @@ func DecodePast(data []byte) (Past, error) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsPastAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -760,7 +760,7 @@ func DecodeLong(data []byte) (Long, error) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsBeyondAny2(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -829,7 +829,7 @@ func DecodeNone(data []byte) (None, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "none"):
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "ah"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsNoneAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -961,7 +961,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsSpacesAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -969,7 +969,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any = &s
 				continue
-			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && admitsSpacesAny2(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -977,7 +977,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any2 = append(v.Any2, s)
 				continue
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2) && admitsSpacesAny(n):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1061,7 +1061,7 @@ func DecodeEither(data []byte) (Either, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsPastAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeTailAny(r, n)
@@ -1158,7 +1158,7 @@ func DecodeFirst(data []byte) (First, error) {
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsPastAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeTailAny(r, n)
@@ -1255,7 +1255,7 @@ func DecodeRun(data []byte) (Run, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0 && choice0 == 0 && len(c0b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && choice0 == 0 && len(c0b0.Any) < 2) && admitsPastAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1442,7 +1442,7 @@ func DecodeAfter(data []byte) (After, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAfterAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1636,7 +1636,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAfterAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1645,7 +1645,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(!slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAcrossAny(n):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1654,7 +1654,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsBeyondAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1731,7 +1731,7 @@ func DecodeOver(data []byte) (Over, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "over"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsOverAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1740,7 +1740,7 @@ func DecodeOver(data []byte) (Over, error) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsOverAny2(n):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1749,7 +1749,7 @@ func DecodeOver(data []byte) (Over, error) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == -1 || particle == 0) && !(!slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsAcrossAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1816,7 +1816,7 @@ func DecodeHeld(data []byte) (Held, error) {
 				particle = 0
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsHeldAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -2085,7 +2085,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "maybe"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsMaybeAny(n):
 				particle = 0
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2216,7 +2216,7 @@ func DecodeLocal(data []byte) (Local, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsLocalAny(n):
 				particle = 1
 				s, ok := decodeLocalAny(r, n, self)
 				if !ok {
@@ -2292,7 +2292,7 @@ func DecodeAlone(data []byte) (Alone, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsAloneAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2371,7 +2371,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 				}
 				v.Z = s
 				continue
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsAloneAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2432,7 +2432,7 @@ func DecodeWide(data []byte) (Wide, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsWideAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2511,7 +2511,7 @@ func DecodeSame(data []byte) (Same, error) {
 				}
 				v.W = W(s)
 				continue
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsMaybeAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2572,7 +2572,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == 0 || particle == 1) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -2678,7 +2678,7 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsLaxbothAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -3318,7 +3318,7 @@ func DecodeAlts(data []byte) (Alts, error) {
 				particle = 1
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 1 || particle == 2) && admitsAltsAny(n):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -3703,7 +3703,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 					return zero, errUndecided
 				}
 				particle = 1
-			case depth == 1 && len(v.Choice)+1 < 2 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "b"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.Choice)+1 < 2 && admitsAltwAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -3925,7 +3925,7 @@ func DecodeOwn(data []byte) (Own, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 1
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsAltsAny(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -4247,7 +4247,7 @@ func DecodeBegin(data []byte) (Begin, error) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -4397,7 +4397,7 @@ func DecodeBeginx(data []byte) (Beginx, error) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -4558,7 +4558,7 @@ func DecodeOption(data []byte) (Option, error) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -4696,7 +4696,7 @@ func DecodeBoundtail(data []byte) (Boundtail, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -4829,7 +4829,7 @@ func DecodeBoundturn(data []byte) (Boundturn, error) {
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -4967,7 +4967,7 @@ func DecodeBoundslot(data []byte) (Boundslot, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsBoundslotAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -5128,7 +5128,7 @@ func DecodeBoundpick(data []byte) (Boundpick, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && admitsBoundpickAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -5283,7 +5283,7 @@ func DecodeMixtail(data []byte) (Mixtail, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -5434,7 +5434,7 @@ func DecodeMixturn(data []byte) (Mixturn, error) {
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -5585,7 +5585,7 @@ func DecodeMixslot(data []byte) (Mixslot, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsStrictAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -5784,7 +5784,7 @@ func DecodeMixpick(data []byte) (Mixpick, error) {
 				continue
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, errUndecided
-			case depth == 1 && particle == 1 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 1 && admitsStrictAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -6001,7 +6001,7 @@ func DecodeTwice(data []byte) (Twice, error) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsTwiceAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -6126,7 +6126,7 @@ func DecodePicks(data []byte) (Picks, error) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsTwiceAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -6238,7 +6238,7 @@ func DecodeOnce(data []byte) (Once, error) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsHeldAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -6342,7 +6342,7 @@ func DecodeSeventeen(data []byte) (Seventeen, error) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 17 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsSeventeenAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -6502,6 +6502,48 @@ func decodeTailAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsSiblingAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsSiblingAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "h"}, {"", "hm"}, {"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsGroupAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsGroupAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsBehindAny2 reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsBehindAny2(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsBeyondAny2 reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsBeyondAny2(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsPastAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsPastAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsNoneAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsNoneAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "ah"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // parseXsiNil is the function an Emitter writes for bool.
 func parseXsiNil(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -6552,6 +6594,13 @@ func decodeNilBNillable(r nodeReader, n *xmltree.StartElement) (Nillable[int32, 
 	var c Content[int32, struct{}]
 	c.Content = s
 	return c, true
+}
+
+// admitsSpacesAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsSpacesAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()))
 }
 
 // patternId is the pattern facet of one derivation step of a simple type, its
@@ -6787,6 +6836,55 @@ func decodeSpacesAny2(r nodeReader, n *xmltree.StartElement, parent idElement) (
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsSpacesAny2 reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsSpacesAny2(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
+}
+
+// admitsAfterAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsAfterAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()))
+}
+
+// admitsAcrossAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsAcrossAny(n *xmltree.StartElement) bool {
+	return !(!slices.Contains([]string{""}, n.Name().Space()))
+}
+
+// admitsOverAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsOverAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
+}
+
+// admitsOverAny2 reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsOverAny2(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
+}
+
+// admitsHeldAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsHeldAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsMaybeAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsMaybeAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLocalAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -7001,6 +7099,34 @@ func decodeLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsLocalAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLocalAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsAloneAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsAloneAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsWideAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWideAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsStrictAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsStrictAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeLaxbothAnyAttribute collapses the whiteSpace of a lexical, matches it
 // against xs:integer's pattern, maps it to a value of type int32, returning the
 // mapping's rejection, then compares it with the bounds of its type's {facets}
@@ -7044,6 +7170,13 @@ func decodeLaxbothAnyAttribute2(lexical []byte) (string, error) {
 	}
 	v, err := parseT(normalized)
 	return string(v), err
+}
+
+// admitsLaxbothAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsLaxbothAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeOpen decodes, from the start tag n the reader r has just read through
@@ -7102,7 +7235,7 @@ func decodeOpen(r nodeReader, n *xmltree.StartElement, parent idElement) (Open, 
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsLaxbothAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -7219,6 +7352,13 @@ func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 	return v, true
 }
 
+// admitsOuterAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsOuterAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeOuter decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Outer nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -7264,7 +7404,7 @@ func decodeOuter(r nodeReader, n *xmltree.StartElement, parent idElement) (Outer
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "n":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsOuterAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -7422,6 +7562,13 @@ func decodeConstrained(r nodeReader, n *xmltree.StartElement) (Constrained, bool
 	return v, true
 }
 
+// admitsAltsAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsAltsAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeAlts2 decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Alts2 nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -7472,7 +7619,7 @@ func decodeAlts2(r nodeReader, n *xmltree.StartElement) (Alts2, bool) {
 				particle = 1
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 1 || particle == 2) && admitsAltsAny(n):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -7532,6 +7679,13 @@ func decodeAlts2(r nodeReader, n *xmltree.StartElement) (Alts2, bool) {
 	return v, true
 }
 
+// admitsAltwAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsAltwAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "b"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeStart decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Start nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -7564,7 +7718,7 @@ func decodeStart(r nodeReader, n *xmltree.StartElement) (Start, bool) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -7658,7 +7812,7 @@ func decodeStartMixed(r nodeReader, n *xmltree.StartElement) (StartMixed, bool) 
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -7776,7 +7930,7 @@ func decodeTrailing(r nodeReader, n *xmltree.StartElement) (Trailing, bool) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -7860,6 +8014,13 @@ func decodeM(r nodeReader, n *xmltree.StartElement, parent idElement) (M, bool) 
 	return v, true
 }
 
+// admitsBoundtailAny reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsBoundtailAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLaxTail decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type LaxTail nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -7891,7 +8052,7 @@ func decodeLaxTail(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -7958,7 +8119,7 @@ func decodeLaxTurn(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -7982,6 +8143,13 @@ func decodeLaxTurn(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 	}
 	v.Sequence = append(v.Sequence, occurrence)
 	return v, true
+}
+
+// admitsBoundslotAny reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsBoundslotAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeLaxSlot decodes, from the start tag n the reader r has just read
@@ -8030,7 +8198,7 @@ func decodeLaxSlot(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsBoundslotAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -8087,6 +8255,13 @@ func decodeLaxSlot(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 	return v, true
 }
 
+// admitsBoundpickAny reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsBoundpickAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLaxPick decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type LaxPick nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -8126,7 +8301,7 @@ func decodeLaxPick(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && admitsBoundpickAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -8216,7 +8391,7 @@ func decodeStrictTail(r nodeReader, n *xmltree.StartElement, parent idElement) (
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -8301,7 +8476,7 @@ func decodeStrictTurn(r nodeReader, n *xmltree.StartElement, parent idElement) (
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -8386,7 +8561,7 @@ func decodeStrictSlot(r nodeReader, n *xmltree.StartElement, parent idElement) (
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsStrictAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -8520,7 +8695,7 @@ func decodeStrictPick(r nodeReader, n *xmltree.StartElement, parent idElement) (
 				continue
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 1 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 1 && admitsStrictAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -8623,6 +8798,20 @@ func decodeSole2(r nodeReader, n *xmltree.StartElement) (Sole2, bool) {
 		}
 	}
 	return v, true
+}
+
+// admitsTwiceAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsTwiceAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsSeventeenAny reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsSeventeenAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeTail decodes, from the start tag n the reader r has just read through
@@ -8830,7 +9019,7 @@ func decodeSibling(r nodeReader, n *xmltree.StartElement) (Sibling, bool) {
 				return zero, false
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "hm":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "h"}, {"", "hm"}, {"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsSiblingAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -8931,7 +9120,7 @@ func decodeGroup(r nodeReader, n *xmltree.StartElement) (Group, bool) {
 				return zero, false
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "hm":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsGroupAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9031,7 +9220,7 @@ func decodeBehind(r nodeReader, n *xmltree.StartElement) (Behind, bool) {
 				}
 				v.Any = append(v.Any, s)
 				continue
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && admitsBehindAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9118,7 +9307,7 @@ func decodeBeyond(r nodeReader, n *xmltree.StartElement) (Beyond, bool) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsBeyondAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9197,7 +9386,7 @@ func decodePast(r nodeReader, n *xmltree.StartElement) (Past, bool) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsPastAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9273,7 +9462,7 @@ func decodeLong(r nodeReader, n *xmltree.StartElement) (Long, bool) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsBeyondAny2(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9350,7 +9539,7 @@ func decodeNone(r nodeReader, n *xmltree.StartElement) (None, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "ah"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsNoneAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9479,7 +9668,7 @@ func decodeSpaces(r nodeReader, n *xmltree.StartElement, parent idElement) (Spac
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsSpacesAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9487,7 +9676,7 @@ func decodeSpaces(r nodeReader, n *xmltree.StartElement, parent idElement) (Spac
 				}
 				v.Any = &s
 				continue
-			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && admitsSpacesAny2(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -9495,7 +9684,7 @@ func decodeSpaces(r nodeReader, n *xmltree.StartElement, parent idElement) (Spac
 				}
 				v.Any2 = append(v.Any2, s)
 				continue
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2) && admitsSpacesAny(n):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -9584,7 +9773,7 @@ func decodeEither(r nodeReader, n *xmltree.StartElement) (Either, bool) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsPastAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeTailAny(r, n)
@@ -9689,7 +9878,7 @@ func decodeFirst(r nodeReader, n *xmltree.StartElement) (First, bool) {
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsPastAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeTailAny(r, n)
@@ -9794,7 +9983,7 @@ func decodeRun(r nodeReader, n *xmltree.StartElement) (Run, bool) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && choice0 == 0 && len(c0b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && choice0 == 0 && len(c0b0.Any) < 2) && admitsPastAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -9997,7 +10186,7 @@ func decodeAfter(r nodeReader, n *xmltree.StartElement) (After, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAfterAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -10207,7 +10396,7 @@ func decodeAcross(r nodeReader, n *xmltree.StartElement) (Across, bool) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAfterAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -10216,7 +10405,7 @@ func decodeAcross(r nodeReader, n *xmltree.StartElement) (Across, bool) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(!slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsAcrossAny(n):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -10225,7 +10414,7 @@ func decodeAcross(r nodeReader, n *xmltree.StartElement) (Across, bool) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsBeyondAny2(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -10310,7 +10499,7 @@ func decodeOver(r nodeReader, n *xmltree.StartElement) (Over, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsOverAny(n):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -10319,7 +10508,7 @@ func decodeOver(r nodeReader, n *xmltree.StartElement) (Over, bool) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsOverAny2(n):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -10328,7 +10517,7 @@ func decodeOver(r nodeReader, n *xmltree.StartElement) (Over, bool) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == -1 || particle == 0) && !(!slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsAcrossAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -10402,7 +10591,7 @@ func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
 				particle = 0
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsHeldAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -10700,7 +10889,7 @@ func decodeMaybe(r nodeReader, n *xmltree.StartElement, parent idElement) (Maybe
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsMaybeAny(n):
 				particle = 0
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -10841,7 +11030,7 @@ func decodeLocal(r nodeReader, n *xmltree.StartElement, parent idElement) (Local
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsLocalAny(n):
 				particle = 1
 				s, ok := decodeLocalAny(r, n, self)
 				if !ok {
@@ -10921,7 +11110,7 @@ func decodeAlone(r nodeReader, n *xmltree.StartElement, parent idElement) (Alone
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsAloneAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -11004,7 +11193,7 @@ func decodeRaw(r nodeReader, n *xmltree.StartElement, parent idElement) (Raw, bo
 				}
 				v.Z = s
 				continue
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsAloneAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -11068,7 +11257,7 @@ func decodeWide(r nodeReader, n *xmltree.StartElement, parent idElement) (Wide, 
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsWideAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -11151,7 +11340,7 @@ func decodeSame(r nodeReader, n *xmltree.StartElement, parent idElement) (Same, 
 				}
 				v.W = W(s)
 				continue
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsMaybeAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -11215,7 +11404,7 @@ func decodeStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (Stri
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == 0 || particle == 1) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == 0 || particle == 1) && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -11325,7 +11514,7 @@ func decodeLaxboth(r nodeReader, n *xmltree.StartElement, parent idElement) (Lax
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsLaxbothAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -12004,7 +12193,7 @@ func decodeAlts(r nodeReader, n *xmltree.StartElement) (Alts, bool) {
 				particle = 1
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 1 || particle == 2) && admitsAltsAny(n):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -12419,7 +12608,7 @@ func decodeAltw(r nodeReader, n *xmltree.StartElement, parent idElement) (Altw, 
 					return zero, false
 				}
 				particle = 1
-			case depth == 1 && len(v.Choice)+1 < 2 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "b"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.Choice)+1 < 2 && admitsAltwAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -12654,7 +12843,7 @@ func decodeOwn(r nodeReader, n *xmltree.StartElement) (Own, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && admitted(n, "", "a"):
 				particle = 1
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "c"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsAltsAny(n):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -13000,7 +13189,7 @@ func decodeBegin(r nodeReader, n *xmltree.StartElement) (Begin, bool) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -13165,7 +13354,7 @@ func decodeBeginx(r nodeReader, n *xmltree.StartElement) (Beginx, bool) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -13341,7 +13530,7 @@ func decodeOption(r nodeReader, n *xmltree.StartElement) (Option, bool) {
 				particle = 2
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && !(slices.Contains([][2]string{{"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 3) && admitsPastAny(n):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -13493,7 +13682,7 @@ func decodeBoundtail(r nodeReader, n *xmltree.StartElement, parent idElement) (B
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -13632,7 +13821,7 @@ func decodeBoundturn(r nodeReader, n *xmltree.StartElement, parent idElement) (B
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsBoundtailAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -13776,7 +13965,7 @@ func decodeBoundslot(r nodeReader, n *xmltree.StartElement, parent idElement) (B
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "m"}, {"", "b"}, {"", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsBoundslotAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -13944,7 +14133,7 @@ func decodeBoundpick(r nodeReader, n *xmltree.StartElement, parent idElement) (B
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "c"}, {"", "m"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && admitsBoundpickAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -14106,7 +14295,7 @@ func decodeMixtail(r nodeReader, n *xmltree.StartElement, parent idElement) (Mix
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -14263,7 +14452,7 @@ func decodeMixturn(r nodeReader, n *xmltree.StartElement, parent idElement) (Mix
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsStrictAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -14420,7 +14609,7 @@ func decodeMixslot(r nodeReader, n *xmltree.StartElement, parent idElement) (Mix
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "" && n.Name().Local() == "c":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsStrictAny(n):
 				choice1 = 1
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
@@ -14626,7 +14815,7 @@ func decodeMixpick(r nodeReader, n *xmltree.StartElement, parent idElement) (Mix
 				continue
 			case depth == 1 && n.Name().Space() == "" && n.Name().Local() == "m":
 				return zero, false
-			case depth == 1 && particle == 1 && slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "id"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 1 && admitsStrictAny(n):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -14857,7 +15046,7 @@ func decodeTwice(r nodeReader, n *xmltree.StartElement, parent idElement) (Twice
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsTwiceAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -14986,7 +15175,7 @@ func decodePicks(r nodeReader, n *xmltree.StartElement, parent idElement) (Picks
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Choice)+1 < 3 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "idr"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && admitsTwiceAny(n):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n, self)
 				if !ok {
@@ -15103,7 +15292,7 @@ func decodeOnce(r nodeReader, n *xmltree.StartElement) (Once, bool) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 2 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsHeldAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -15215,7 +15404,7 @@ func decodeSeventeen(r nodeReader, n *xmltree.StartElement) (Seventeen, bool) {
 				particle = 0
 			case depth == 1 && particle == 0 && len(v.Sequence)+1 < 17 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "alt"}, {"", "alts"}, {"", "nestalts"}, {"", "more"}, {"", "whole"}, {"", "altw"}, {"", "under"}, {"", "own"}, {"", "slot"}, {"", "ahead"}, {"", "begin"}, {"", "nestbegin"}, {"", "beginx"}, {"", "nestbeginx"}, {"", "option"}, {"", "nestoption"}, {"", "boundtail"}, {"", "nestboundtail"}, {"", "boundturn"}, {"", "nestboundturn"}, {"", "boundslot"}, {"", "nestboundslot"}, {"", "boundpick"}, {"", "nestboundpick"}, {"", "mixtail"}, {"", "nestmixtail"}, {"", "mixturn"}, {"", "nestmixturn"}, {"", "mixslot"}, {"", "nestmixslot"}, {"", "mixpick"}, {"", "nestmixpick"}, {"", "sole"}, {"", "twice"}, {"", "picks"}, {"", "once"}, {"", "seventeen"}, {"", "a"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsSeventeenAny(n):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {

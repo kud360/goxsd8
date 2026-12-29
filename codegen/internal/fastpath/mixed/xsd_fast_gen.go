@@ -1065,7 +1065,7 @@ func DecodeWild(data []byte) (Wild, error) {
 				v.Text = text
 			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 1
 				s, ok := decodeWildAny(r, n)
 				if !ok {
@@ -1225,7 +1225,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsStrictAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -2420,7 +2420,7 @@ func DecodeFree(data []byte) (Free, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && admitsWildAny(n):
 				s, ok := decodeWildAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4424,6 +4424,13 @@ func decodeWildAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsWildAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWildAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space()))
+}
+
 // decodeDaysItem collapses the whiteSpace of a lexical, then maps it to the
 // unnamed struct of xs:date's fields.
 func decodeDaysItem(lexical []byte) (struct {
@@ -4605,6 +4612,13 @@ func decodeStrictAny(r nodeReader, n *xmltree.StartElement, parent idElement) (A
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsStrictAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsStrictAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeM2 decodes, from the start tag n the reader r has just read through its
@@ -5212,7 +5226,7 @@ func decodeFree2(r nodeReader, n *xmltree.StartElement) (Free2, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && admitsWildAny(n):
 				s, ok := decodeWildAny(r, n)
 				if !ok {
 					return zero, false
@@ -6942,7 +6956,7 @@ func decodeWild(r nodeReader, n *xmltree.StartElement) (Wild, bool) {
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 1
 				s, ok := decodeWildAny(r, n)
 				if !ok {
@@ -7049,7 +7063,7 @@ func decodeStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (Stri
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "any"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsStrictAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -8316,7 +8330,7 @@ func decodeFree(r nodeReader, n *xmltree.StartElement) (Free, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && admitsWildAny(n):
 				s, ok := decodeWildAny(r, n)
 				if !ok {
 					return zero, false

@@ -241,7 +241,7 @@ func DecodeOpenMember(data []byte) (OpenMember, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "ha":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:samenames", "ha"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsOpenMemberOpenContent(n):
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -348,7 +348,7 @@ func DecodeOpenHead(data []byte) (OpenHead, error) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "v":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:samenames", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsOpenHeadOpenContent(n):
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4684,7 +4684,7 @@ func DecodeOptional(data []byte) (Optional, error) {
 				particle = 2
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:samenames" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"urn:samenames", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsOptionalAny(n):
 				particle = 1
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
@@ -4769,7 +4769,7 @@ func DecodeOptionalHead(data []byte) (OptionalHead, error) {
 				particle = 2
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:samenames" && n.Name().Local() == "v":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"urn:samenames", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsOpenHeadOpenContent(n):
 				particle = 1
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
@@ -4943,7 +4943,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupThen"}, {"urn:samenames", "choiceThen"}, {"urn:samenames", "thenGroup"}, {"urn:samenames", "groupGroup"}, {"urn:samenames", "groupRun"}, {"urn:samenames", "choiceRun"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "abstractGroup"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsMatchedAny(n):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {
@@ -5426,6 +5426,20 @@ func decodeOpenMemberOpenContent(r nodeReader, n *xmltree.StartElement) (AnyElem
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsOpenMemberOpenContent reports whether a wildcard takes a child of the
+// start tag n by its expanded name, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
+func admitsOpenMemberOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:samenames", "ha"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// admitsOpenHeadOpenContent reports whether a wildcard takes a child of the
+// start tag n by its expanded name, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
+func admitsOpenHeadOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:samenames", "v"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeSpread2 decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type Spread2 nested in a document element,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -5755,6 +5769,13 @@ func decodeA(r nodeReader, n *xmltree.StartElement) (A, bool) {
 	return v, true
 }
 
+// admitsOptionalAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsOptionalAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:samenames", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeMatchedAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -5962,6 +5983,13 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchIds)
 	}
 	return zero, false
+}
+
+// admitsMatchedAny reports whether a wildcard takes a child of the start tag n
+// by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsMatchedAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupThen"}, {"urn:samenames", "choiceThen"}, {"urn:samenames", "thenGroup"}, {"urn:samenames", "groupGroup"}, {"urn:samenames", "groupRun"}, {"urn:samenames", "choiceRun"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "abstractGroup"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // parseI returns lexical as a string, unchanged.
@@ -6294,7 +6322,7 @@ func decodeOpenMember(r nodeReader, n *xmltree.StartElement) (OpenMember, bool) 
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "ha":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:samenames", "ha"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsOpenMemberOpenContent(n):
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -6409,7 +6437,7 @@ func decodeOpenHead(r nodeReader, n *xmltree.StartElement) (OpenHead, bool) {
 				particle = 2
 			case depth == 1 && particle == 1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "v":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:samenames", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsOpenHeadOpenContent(n):
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -10731,7 +10759,7 @@ func decodeOptional(r nodeReader, n *xmltree.StartElement) (Optional, bool) {
 				particle = 2
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:samenames" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"urn:samenames", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsOptionalAny(n):
 				particle = 1
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
@@ -10824,7 +10852,7 @@ func decodeOptionalHead(r nodeReader, n *xmltree.StartElement) (OptionalHead, bo
 				particle = 2
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:samenames" && n.Name().Local() == "v":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"urn:samenames", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && admitsOpenHeadOpenContent(n):
 				particle = 1
 				s, ok := decodeOpenMemberOpenContent(r, n)
 				if !ok {
@@ -11013,7 +11041,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "z":
 				return zero, false
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupThen"}, {"urn:samenames", "choiceThen"}, {"urn:samenames", "thenGroup"}, {"urn:samenames", "groupGroup"}, {"urn:samenames", "groupRun"}, {"urn:samenames", "choiceRun"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "abstractGroup"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && admitsMatchedAny(n):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {

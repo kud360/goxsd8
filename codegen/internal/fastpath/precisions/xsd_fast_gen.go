@@ -607,344 +607,6 @@ func decodeRate(lexical []byte) (Rate, error) {
 	return Rate(precisionDecimalOf(v)), nil
 }
 
-// DecodeWrap is generated from element {urn:precisions}wrap declared at precisions.xsd:80:3.
-// It decodes a document whose document element that declaration governs,
-// as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam". A non-nil error is no verdict: package
-// github.com/kud360/goxsd8/codec's Decode gives one.
-func DecodeWrap(data []byte) (Wrap, error) {
-	var zero, v Wrap
-	r := xmltree.NewReader("", bytes.NewReader(data))
-	// depth is 0 outside the document element, 1 in it and 2 in its child.
-	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
-	match := -1
-	// self is the document element, of the document's ID/IDREF table.
-	self := idElement{table: &idTable{}}
-	var content []byte
-	for {
-		n, err := r.Token()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil {
-			return zero, errUndecided
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			switch {
-			case depth == 0 && admitted(n, "urn:precisions", "wrap"):
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "amount"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "cents"):
-				match = 1
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "amounts"):
-				match = 2
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "atMostTwo"):
-				match = 3
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "pick":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchPick)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "row":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchRow)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "refs":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchRefs)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "nest":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchNest)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "total"):
-				match = 8
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "rate"):
-				match = 9
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "wrap":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:precisions" && n.Name().Local() == "open":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchOpen)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "notNumber"):
-				match = 12
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "nought"):
-				match = 13
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "three"):
-				match = 14
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "several"):
-				match = 15
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "scaleTwo"):
-				match = 16
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "whole"):
-				match = 17
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "tens"):
-				match = 18
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "wide"):
-				match = 19
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "digitsOne"):
-				match = 20
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "digitsTwo"):
-				match = 21
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromHundred"):
-				match = 22
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overHundred"):
-				match = 23
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "toHundred"):
-				match = 24
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "underHundred"):
-				match = 25
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromLeast"):
-				match = 26
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overLeast"):
-				match = 27
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "toMost"):
-				match = 28
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "underMost"):
-				match = 29
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromDebt"):
-				match = 30
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overNought"):
-				match = 31
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "price"):
-				match = 32
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "offer"):
-				match = 33
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "scaled"):
-				match = 34
-				v.Any = rawElement(n)
-			default:
-				return zero, errUndecided
-			}
-			content = content[:0]
-			depth++
-		case *xmltree.CharData:
-			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return zero, errUndecided
-			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
-		case *xmltree.EndElement:
-			depth--
-			if depth != 1 {
-				continue
-			}
-			switch match {
-			case 0:
-				if _, err := decodeAmount(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 1:
-				if _, err := decodeCents(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 2:
-				if _, err := decodeAmounts(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 3:
-				if _, err := decodeAtMostTwo(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 8:
-				if _, err := decodeTotal(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 9:
-				if _, err := decodeRate(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 12:
-				if _, err := decodeNotNumber(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 13:
-				if _, err := decodeNought(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 14:
-				if _, err := decodeThree(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 15:
-				if _, err := decodeSeveral(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 16:
-				if _, err := decodeScaleTwo(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 17:
-				if _, err := decodeWhole(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 18:
-				if _, err := decodeTens(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 19:
-				if _, err := decodeWide(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 20:
-				if _, err := decodeDigitsOne(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 21:
-				if _, err := decodeDigitsTwo(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 22:
-				if _, err := decodeFromHundred(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 23:
-				if _, err := decodeOverHundred(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 24:
-				if _, err := decodeToHundred(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 25:
-				if _, err := decodeUnderHundred(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 26:
-				if _, err := decodeFromLeast(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 27:
-				if _, err := decodeOverLeast(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 28:
-				if _, err := decodeToMost(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 29:
-				if _, err := decodeUnderMost(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 30:
-				if _, err := decodeFromDebt(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 31:
-				if _, err := decodeOverNought(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 32:
-				if _, err := decodePrice(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 33:
-				if _, err := decodeOffer(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 34:
-				if _, err := decodeScaled(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			}
-		}
-	}
-	if match == -1 {
-		return zero, errUndecided
-	}
-	if !self.table.resolved() {
-		return zero, errUndecided
-	}
-	return v, nil
-}
-
 // decodeNotNumber is generated from element {urn:precisions}notNumber declared at precisions.xsd:95:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to
 // xs:precisionDecimal's unnamed struct, compares that value with the
@@ -1504,6 +1166,62 @@ func decodeScaled(lexical []byte) (Scaled, error) {
 			return nil, err
 		}
 		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeWrap is generated from element {urn:precisions}wrap declared at precisions.xsd:80:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWrap(data []byte) (Wrap, error) {
+	var zero, v Wrap
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in its child.
+	depth := 0
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
+	match := -1
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:precisions", "wrap"):
+			case depth == 1 && match == -1 && admitsWrapAny(n):
+				match = 1
+				s, ok := decodeWrapAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if match == -1 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -2552,6 +2270,356 @@ func decodeScaledItem(lexical []byte) (PrecisionDecimal, error) {
 	return PrecisionDecimal(precisionDecimalOf(v)), nil
 }
 
+// decodeWrapAny decodes, from the start tag n the reader r has just read
+// through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWrapAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:precisions", "amount"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeAmount(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "cents"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeCents(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "amounts"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeAmounts(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "atMostTwo"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeAtMostTwo(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "pick"}:
+		return holdMatch(r, n, parent, matchPick)
+	case [2]string{"urn:precisions", "row"}:
+		return holdMatch(r, n, parent, matchRow)
+	case [2]string{"urn:precisions", "refs"}:
+		return holdMatch(r, n, parent, matchRefs)
+	case [2]string{"urn:precisions", "nest"}:
+		return holdMatch(r, n, parent, matchNest)
+	case [2]string{"urn:precisions", "total"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeTotal(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "rate"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeRate(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "wrap"}:
+		return holdMatch(r, n, parent, matchWrap)
+	case [2]string{"urn:precisions", "open"}:
+		return holdMatch(r, n, parent, matchOpen)
+	case [2]string{"urn:precisions", "notNumber"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNotNumber(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "nought"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNought(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "three"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeThree(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "several"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeSeveral(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "scaleTwo"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeScaleTwo(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "whole"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeWhole(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "tens"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeTens(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "wide"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeWide(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "digitsOne"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeDigitsOne(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "digitsTwo"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeDigitsTwo(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "fromHundred"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeFromHundred(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "overHundred"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeOverHundred(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "toHundred"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeToHundred(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "underHundred"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeUnderHundred(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "fromLeast"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeFromLeast(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "overLeast"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeOverLeast(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "toMost"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeToMost(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "underMost"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeUnderMost(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "fromDebt"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeFromDebt(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "overNought"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeOverNought(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "price"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodePrice(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "offer"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeOffer(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:precisions", "scaled"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeScaled(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	}
+	return zero, false
+}
+
+// admitsWrapAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWrapAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:precisions", "amount"}, {"urn:precisions", "cents"}, {"urn:precisions", "amounts"}, {"urn:precisions", "atMostTwo"}, {"urn:precisions", "pick"}, {"urn:precisions", "row"}, {"urn:precisions", "refs"}, {"urn:precisions", "nest"}, {"urn:precisions", "total"}, {"urn:precisions", "rate"}, {"urn:precisions", "wrap"}, {"urn:precisions", "open"}, {"urn:precisions", "notNumber"}, {"urn:precisions", "nought"}, {"urn:precisions", "three"}, {"urn:precisions", "several"}, {"urn:precisions", "scaleTwo"}, {"urn:precisions", "whole"}, {"urn:precisions", "tens"}, {"urn:precisions", "wide"}, {"urn:precisions", "digitsOne"}, {"urn:precisions", "digitsTwo"}, {"urn:precisions", "fromHundred"}, {"urn:precisions", "overHundred"}, {"urn:precisions", "toHundred"}, {"urn:precisions", "underHundred"}, {"urn:precisions", "fromLeast"}, {"urn:precisions", "overLeast"}, {"urn:precisions", "toMost"}, {"urn:precisions", "underMost"}, {"urn:precisions", "fromDebt"}, {"urn:precisions", "overNought"}, {"urn:precisions", "price"}, {"urn:precisions", "offer"}, {"urn:precisions", "scaled"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // boundAtLeastUnionPrecisionDecimal is the {value} of a bound facet of a
 // precisionDecimal type, its canonical form mapped by parseAmount at package
 // initialization.
@@ -3172,349 +3240,6 @@ func matchNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
-// decodeWrapAny decodes, from the start tag n the reader r has just read
-// through its end tag, a child a wildcard admits, held raw as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero AnyElement, for a child it does not decide,
-// its caller then reading r no further.
-func decodeWrapAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
-	var zero AnyElement
-	switch [2]string{n.Name().Space(), n.Name().Local()} {
-	case [2]string{"urn:precisions", "amount"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeAmount(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "cents"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeCents(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "amounts"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeAmounts(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "atMostTwo"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeAtMostTwo(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "pick"}:
-		return holdMatch(r, n, parent, matchPick)
-	case [2]string{"urn:precisions", "row"}:
-		return holdMatch(r, n, parent, matchRow)
-	case [2]string{"urn:precisions", "refs"}:
-		return holdMatch(r, n, parent, matchRefs)
-	case [2]string{"urn:precisions", "nest"}:
-		return holdMatch(r, n, parent, matchNest)
-	case [2]string{"urn:precisions", "total"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeTotal(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "rate"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeRate(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "wrap"}:
-		return holdMatch(r, n, parent, matchWrap)
-	case [2]string{"urn:precisions", "open"}:
-		return holdMatch(r, n, parent, matchOpen)
-	case [2]string{"urn:precisions", "notNumber"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeNotNumber(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "nought"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeNought(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "three"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeThree(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "several"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeSeveral(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "scaleTwo"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeScaleTwo(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "whole"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeWhole(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "tens"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeTens(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "wide"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeWide(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "digitsOne"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeDigitsOne(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "digitsTwo"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeDigitsTwo(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "fromHundred"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeFromHundred(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "overHundred"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeOverHundred(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "toHundred"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeToHundred(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "underHundred"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeUnderHundred(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "fromLeast"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeFromLeast(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "overLeast"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeOverLeast(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "toMost"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeToMost(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "underMost"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeUnderMost(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "fromDebt"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeFromDebt(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "overNought"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeOverNought(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "price"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodePrice(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "offer"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeOffer(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	case [2]string{"urn:precisions", "scaled"}:
-		content, ok := leafContent(r, n)
-		if !ok {
-			return zero, false
-		}
-		if _, err := decodeScaled(content); err != nil {
-			return zero, false
-		}
-		v := rawElement(n)
-		v.Content.Text = string(content)
-		return v, true
-	}
-	return zero, false
-}
-
 // decodeWrap decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Wrap nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3536,7 +3261,7 @@ func decodeWrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrap, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:precisions", "amount"}, {"urn:precisions", "cents"}, {"urn:precisions", "amounts"}, {"urn:precisions", "atMostTwo"}, {"urn:precisions", "pick"}, {"urn:precisions", "row"}, {"urn:precisions", "refs"}, {"urn:precisions", "nest"}, {"urn:precisions", "total"}, {"urn:precisions", "rate"}, {"urn:precisions", "wrap"}, {"urn:precisions", "open"}, {"urn:precisions", "notNumber"}, {"urn:precisions", "nought"}, {"urn:precisions", "three"}, {"urn:precisions", "several"}, {"urn:precisions", "scaleTwo"}, {"urn:precisions", "whole"}, {"urn:precisions", "tens"}, {"urn:precisions", "wide"}, {"urn:precisions", "digitsOne"}, {"urn:precisions", "digitsTwo"}, {"urn:precisions", "fromHundred"}, {"urn:precisions", "overHundred"}, {"urn:precisions", "toHundred"}, {"urn:precisions", "underHundred"}, {"urn:precisions", "fromLeast"}, {"urn:precisions", "overLeast"}, {"urn:precisions", "toMost"}, {"urn:precisions", "underMost"}, {"urn:precisions", "fromDebt"}, {"urn:precisions", "overNought"}, {"urn:precisions", "price"}, {"urn:precisions", "offer"}, {"urn:precisions", "scaled"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWrapAny(n):
 				particle = 0
 				s, ok := decodeWrapAny(r, n, self)
 				if !ok {

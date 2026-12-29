@@ -1269,7 +1269,7 @@ func DecodeNamed(data []byte) (Named, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:recursions", "named"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "opened"}, {"urn:recursions", "pair"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && admitsNamedAny(n):
 				particle = 0
 				s, ok := decodeNamedAny(r, n, self)
 				if !ok {
@@ -1333,7 +1333,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsWAny(n):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -2166,7 +2166,7 @@ func DecodeOpened(data []byte) (Opened, error) {
 				continue
 			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsKOpenContent(n):
 				s, ok := decodeWAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4210,6 +4210,13 @@ func decodeNamedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	return zero, false
 }
 
+// admitsNamedAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsNamedAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "opened"}, {"urn:recursions", "pair"}}, [2]string{n.Name().Space(), n.Name().Local()})
+}
+
 // decodeWAny decodes, from the start tag n the reader r has just read through
 // its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -4222,6 +4229,13 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsWAny reports whether a wildcard takes a child of the start tag n by its
+// expanded name, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam".
+func admitsWAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space()))
 }
 
 // decodeW decodes, from the start tag n the reader r has just read through its
@@ -4254,7 +4268,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement) (W, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsWAny(n):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -5911,6 +5925,13 @@ func canonicalIh(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
 }
 
+// admitsKOpenContent reports whether a wildcard takes a child of the start tag
+// n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsKOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeK decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type K nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -5963,7 +5984,7 @@ func decodeK(r nodeReader, n *xmltree.StartElement) (K, bool) {
 				continue
 			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsKOpenContent(n):
 				s, ok := decodeWAny(r, n)
 				if !ok {
 					return zero, false
@@ -7370,7 +7391,7 @@ func decodeBeside(r nodeReader, n *xmltree.StartElement) (Beside, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && admitsWAny(n):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -8123,7 +8144,7 @@ func decodeOpened(r nodeReader, n *xmltree.StartElement) (Opened, bool) {
 				continue
 			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsKOpenContent(n):
 				s, ok := decodeWAny(r, n)
 				if !ok {
 					return zero, false

@@ -351,12 +351,11 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
-	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// match is -1 before the child, 1 once one naming a match of the wildcard is
+	// read and 0 for any other, held raw.
 	match := -1
 	// self is the document element, of the document's ID/IDREF table.
 	self := idElement{table: &idTable{}}
-	var content []byte
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
@@ -369,87 +368,9 @@ func DecodeWrap(data []byte) (Wrap, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:specials", "wrap"):
-			case depth == 1 && match == -1 && admitted(n, "urn:specials", "any"):
-				match = 0
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:specials", "atom"):
+			case depth == 1 && match == -1 && admitsWrapAny(n):
 				match = 1
-				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "used":
-				match = 2
-				s, ok := holdMatch(r, n, self, matchUsed)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "held":
-				match = 3
-				s, ok := holdMatch(r, n, self, matchHeld)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "outer":
-				match = 4
-				s, ok := holdMatch(r, n, self, matchOuter)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "pick":
-				match = 5
-				s, ok := holdMatch(r, n, self, matchPick)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "wrap":
-				match = 6
-				s, ok := holdMatch(r, n, self, matchWrap)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "other":
-				match = 7
-				s, ok := holdMatch(r, n, self, matchOther)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "tagged":
-				match = 8
-				s, ok := holdMatch(r, n, self, matchTagged)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "line":
-				match = 9
-				s, ok := holdMatch(r, n, self, matchLine)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "plain":
-				match = 10
-				s, ok := holdMatch(r, n, self, matchPlain)
-				if !ok {
-					return zero, errUndecided
-				}
-				v.Any = s
-				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:specials" && n.Name().Local() == "mixed":
-				match = 11
-				s, ok := holdMatch(r, n, self, matchMixed)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -458,32 +379,13 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			default:
 				return zero, errUndecided
 			}
-			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
 				return zero, errUndecided
 			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
 		case *xmltree.EndElement:
 			depth--
-			if depth != 1 {
-				continue
-			}
-			switch match {
-			case 0:
-				if _, err := decodeAny(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			case 1:
-				if _, err := decodeAtom(content); err != nil {
-					return zero, errUndecided
-				}
-				v.Any.Content.Text = string(content)
-			}
 		}
 	}
 	if match == -1 {
@@ -534,7 +436,7 @@ func DecodeOther(data []byte) (Other, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 1
-			case depth == 1 && slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}, {"urn:specials", "used"}, {"urn:specials", "held"}, {"urn:specials", "outer"}, {"urn:specials", "pick"}, {"urn:specials", "wrap"}, {"urn:specials", "other"}, {"urn:specials", "tagged"}, {"urn:specials", "line"}, {"urn:specials", "plain"}, {"urn:specials", "mixed"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsWrapAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -542,7 +444,7 @@ func DecodeOther(data []byte) (Other, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-				s, ok := decodeOtherAny(r, n, self)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1223,12 +1125,12 @@ func decodeNT(r nodeReader, n *xmltree.StartElement) (NT, bool) {
 	return v, true
 }
 
-// decodeOtherAny decodes, from the start tag n the reader r has just read
+// decodeWrapAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeOtherAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
+func decodeWrapAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:specials", "any"}:
@@ -1275,6 +1177,13 @@ func decodeOtherAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchMixed)
 	}
 	return zero, false
+}
+
+// admitsWrapAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWrapAny(n *xmltree.StartElement) bool {
+	return slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}, {"urn:specials", "used"}, {"urn:specials", "held"}, {"urn:specials", "outer"}, {"urn:specials", "pick"}, {"urn:specials", "wrap"}, {"urn:specials", "other"}, {"urn:specials", "tagged"}, {"urn:specials", "line"}, {"urn:specials", "plain"}, {"urn:specials", "mixed"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // parseMixed is the function an Emitter writes for string.
@@ -1626,9 +1535,9 @@ func decodeWrap(r nodeReader, n *xmltree.StartElement, parent idElement) (Wrap, 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}, {"urn:specials", "used"}, {"urn:specials", "held"}, {"urn:specials", "outer"}, {"urn:specials", "pick"}, {"urn:specials", "wrap"}, {"urn:specials", "other"}, {"urn:specials", "tagged"}, {"urn:specials", "line"}, {"urn:specials", "plain"}, {"urn:specials", "mixed"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && admitsWrapAny(n):
 				particle = 0
-				s, ok := decodeOtherAny(r, n, self)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -1697,7 +1606,7 @@ func decodeOther(r nodeReader, n *xmltree.StartElement, parent idElement) (Other
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 1
-			case depth == 1 && slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}, {"urn:specials", "used"}, {"urn:specials", "held"}, {"urn:specials", "outer"}, {"urn:specials", "pick"}, {"urn:specials", "wrap"}, {"urn:specials", "other"}, {"urn:specials", "tagged"}, {"urn:specials", "line"}, {"urn:specials", "plain"}, {"urn:specials", "mixed"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && admitsWrapAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -1705,7 +1614,7 @@ func decodeOther(r nodeReader, n *xmltree.StartElement, parent idElement) (Other
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-				s, ok := decodeOtherAny(r, n, self)
+				s, ok := decodeWrapAny(r, n, self)
 				if !ok {
 					return zero, false
 				}

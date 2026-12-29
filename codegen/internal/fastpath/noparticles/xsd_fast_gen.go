@@ -927,7 +927,7 @@ func DecodeOFree(data []byte) (OFree, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:noparticles", "oFree"):
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -971,7 +971,7 @@ func DecodeOEnd(data []byte) (OEnd, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:noparticles", "oEnd"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -980,7 +980,7 @@ func DecodeOEnd(data []byte) (OEnd, error) {
 				continue
 			case depth == 1 && len(v.OpenContent) > 0:
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1031,7 +1031,7 @@ func DecodeOMixedFree(data []byte) (OMixedFree, error) {
 					return zero, errUndecided
 				}
 				v.Text = text
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1083,7 +1083,7 @@ func DecodeOMixedEnd(data []byte) (OMixedEnd, error) {
 					return zero, errUndecided
 				}
 				v.Text = text
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1097,7 +1097,7 @@ func DecodeOMixedEnd(data []byte) (OMixedEnd, error) {
 				continue
 			case depth == 1 && len(v.OpenContent) > 0:
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -2051,6 +2051,13 @@ func decodeOFreeOpenContent(r nodeReader, n *xmltree.StartElement) (AnyElement, 
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsOFreeOpenContent reports whether a wildcard takes a child of the start
+// tag n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsOFreeOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space()))
+}
+
 // decodeInFree decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type InFree nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -2068,7 +2075,7 @@ func decodeInFree(r nodeReader, n *xmltree.StartElement) (InFree, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2106,7 +2113,7 @@ func decodeInEnd(r nodeReader, n *xmltree.StartElement) (InEnd, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2115,7 +2122,7 @@ func decodeInEnd(r nodeReader, n *xmltree.StartElement) (InEnd, bool) {
 				continue
 			case depth == 1 && len(v.OpenContent) > 0:
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2160,7 +2167,7 @@ func decodeInMixedFree(r nodeReader, n *xmltree.StartElement) (InMixedFree, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2206,7 +2213,7 @@ func decodeInMixedEnd(r nodeReader, n *xmltree.StartElement) (InMixedEnd, bool) 
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2220,7 +2227,7 @@ func decodeInMixedEnd(r nodeReader, n *xmltree.StartElement) (InMixedEnd, bool) 
 				continue
 			case depth == 1 && len(v.OpenContent) > 0:
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:noparticles", "ref"}, {"urn:noparticles", "dropped"}, {"urn:noparticles", "allRef"}, {"urn:noparticles", "allDropped"}, {"urn:noparticles", "nest"}, {"urn:noparticles", "deep"}, {"urn:noparticles", "twice"}, {"urn:noparticles", "runs"}, {"urn:noparticles", "mixedRuns"}, {"urn:noparticles", "nestRuns"}, {"urn:noparticles", "bare"}, {"urn:noparticles", "mixedRef"}, {"urn:noparticles", "mixedDropped"}, {"urn:noparticles", "mixedAll"}, {"urn:noparticles", "nestBare"}, {"urn:noparticles", "mixedNest"}, {"urn:noparticles", "nilDropped"}, {"urn:noparticles", "nilBare"}, {"urn:noparticles", "nilNest"}, {"urn:noparticles", "oFree"}, {"urn:noparticles", "oEnd"}, {"urn:noparticles", "oMixedFree"}, {"urn:noparticles", "oMixedEnd"}, {"urn:noparticles", "oNest"}, {"urn:noparticles", "skipOpen"}, {"urn:noparticles", "uniq"}, {"urn:noparticles", "besides"}, {"urn:noparticles", "onlyNested"}, {"urn:noparticles", "mixedBesides"}, {"urn:noparticles", "allBesides"}, {"urn:noparticles", "nestBesides"}, {"urn:noparticles", "pick"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:noparticles"}, n.Name().Space())):
+			case depth == 1 && admitsOFreeOpenContent(n):
 				s, ok := decodeOFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
