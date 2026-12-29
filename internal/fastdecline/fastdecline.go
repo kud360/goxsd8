@@ -143,7 +143,6 @@ const (
 	ChoiceOpenContent
 	ChoiceEmpty
 	ChoiceFlattenedGroup
-	ParticleDuplicateName
 	ParticleIdentityConstraints
 	SumMemberNillable
 	ChoiceSharedBranch
@@ -368,7 +367,6 @@ var labels = [...]string{
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
-	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
