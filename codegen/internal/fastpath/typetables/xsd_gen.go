@@ -1055,6 +1055,69 @@ type Held struct {
 	C AnyType
 }
 
+// Den is generated from element {urn:typetables}den declared at typetables.xsd:287:3.
+type Den struct {
+	D RD
+}
+
+// RD is generated from complex type {urn:typetables}RD declared at typetables.xsd:286:3.
+type RD struct {
+	R R
+}
+
+// R is generated from complex type {urn:typetables}R declared at typetables.xsd:282:3.
+type R struct {
+	E    E
+	It   It
+	R    *R
+	Kind *string
+}
+
+// Deep is generated from element {urn:typetables}deep declared at typetables.xsd:288:3.
+type Deep struct {
+	E    E
+	It   It
+	R    *R
+	Kind *string
+}
+
+// Link is generated from the {type table} of element {urn:typetables}link declared at typetables.xsd:294:3.
+type Link interface {
+	isLink()
+}
+
+// LinkNI is generated from {type table} alternative 1 of element {urn:typetables}link declared at typetables.xsd:294:3.
+type LinkNI struct {
+	NI NI
+}
+
+func (LinkNI) isLink() {}
+
+// NI is generated from complex type {urn:typetables}NI declared at typetables.xsd:293:3.
+type NI struct {
+	V    int32
+	Link Link
+	Kind *string
+	Id   *string
+	R    *string
+}
+
+// LinkN is generated from {default type definition} of element {urn:typetables}link declared at typetables.xsd:294:3.
+type LinkN struct {
+	N N
+}
+
+func (LinkN) isLink() {}
+
+// N is generated from complex type {urn:typetables}N declared at typetables.xsd:289:3.
+type N struct {
+	V    big.Rat
+	Link Link
+	Kind *string
+	Id   *string
+	R    *string
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {

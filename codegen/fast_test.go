@@ -585,6 +585,17 @@ func TestEmitFastNone(t *testing.T) {
 		{"mutual, A asserts, rb first", mutualPair("A") + mutualRoot("B") + mutualRoot("A"), strict.New()},
 		{"mutual, B asserts, ra first", mutualPair("B") + mutualRoot("A") + mutualRoot("B"), strict.New()},
 		{"mutual, B asserts, rb first", mutualPair("B") + mutualRoot("B") + mutualRoot("A"), strict.New()},
+		// Y is still walked where its own X reaches it again, by a type the {type
+		// table} of X's k selects, or, in the second, by PQ, which no slot of it
+		// selects and an xsi:type alone names: namedTypes naming no child of a
+		// tabledChild leaves rX naming a type of no content, in the first, and
+		// naming those of the types selected alone gives it a DecodeRX, in the
+		// second.
+		{"mutual, through a {type table}'s selected type", tabledPair(`type="xs:anyType"><xs:alternative test="@k='a'" type="Y"/>`) + mutualRoot("Y") + mutualRoot("X"), strict.New()},
+		{"mutual, through a {type table}'s unselected type", tabledPair(`type="P"><xs:alternative test="@k='a'" type="PC"/>`) + mutualRoot("Y") + mutualRoot("X"), strict.New()},
+		// t's walk leaves B admitted where A declines: tableFunction closing the
+		// table of an admitted walk alone leaves rB naming a type of no content.
+		{"mutual, below a document element's {type table}", mutualPair("A") + `<xs:element name="t" type="xs:anyType"><xs:alternative test="@k='a'" type="A"/></xs:element>` + mutualRoot("B"), strict.New()},
 		// x is walked below y while A is, and admitted, y alone failing for A:
 		// admissionOf ending after that round keeps x a match of o's.
 		{"match admitted beside a type that declines", `<xs:complexType name="A"><xs:sequence><xs:element ref="x" minOccurs="0"/></xs:sequence><xs:assert test="true()"/></xs:complexType><xs:element name="y"><xs:complexType><xs:sequence><xs:element name="a" type="A"/></xs:sequence></xs:complexType></xs:element><xs:element name="x"><xs:complexType><xs:sequence><xs:element name="a" type="A" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
@@ -650,6 +661,19 @@ func mutualPair(asserting string) string {
 		return `<xs:complexType name="` + name + `"><xs:sequence><xs:element name="c" type="` + other + `" minOccurs="0"/></xs:sequence>` + assert + `</xs:complexType>`
 	}
 	return body("A", "B") + body("B", "A")
+}
+
+// tabledPair is the named complex types Y, of an optional element of X, with an
+// {assertions} no DecodeN evaluates, and X, of an element k of table, its
+// attributes and its {type table}; and the abstract P, with PC, which adds nothing
+// to it, and PQ, which adds an optional element of Y.
+func tabledPair(table string) string {
+	extends := func(name, content string) string {
+		return `<xs:complexType name="` + name + `"><xs:complexContent><xs:extension base="P">` + content + `</xs:extension></xs:complexContent></xs:complexType>`
+	}
+	return `<xs:complexType name="Y"><xs:sequence><xs:element name="x" type="X" minOccurs="0"/></xs:sequence><xs:attribute name="k"/><xs:assert test="true()"/></xs:complexType>` +
+		`<xs:complexType name="X"><xs:sequence><xs:element name="k" ` + table + `</xs:element></xs:sequence></xs:complexType>` +
+		`<xs:complexType name="P" abstract="true"><xs:sequence/><xs:attribute name="k"/></xs:complexType>` + extends("PC", "") + extends("PQ", `<xs:sequence><xs:element name="y" type="Y" minOccurs="0"/></xs:sequence>`)
 }
 
 // mutualRoot is the element r followed by typ, whose anonymous type holds one
@@ -2577,7 +2601,8 @@ func TestFastDeclinesUngenerated(t *testing.T) {
 // of 2 to 7 named types, to reachability: the root of each type, which holds
 // one element of it, declines exactly where the type reaches one carrying an
 // {assertions} no DecodeN evaluates, itself among them. An edge is an element
-// of a sequence or of a choice, plain, optional, nillable or repeated, so many
+// of a sequence or of a choice, plain, optional, nillable, repeated or of
+// xs:anyType with a {type table} selecting the edge's type, so many
 // a type reaches itself, and is admitted while one it reaches is still walked.
 func TestFastDeclinesReachable(t *testing.T) {
 	random := rand.New(rand.NewPCG(1, 1))
@@ -2604,6 +2629,10 @@ func TestFastDeclinesReachable(t *testing.T) {
 				edge := occurs[random.IntN(len(occurs))]
 				if edge == "" && to <= i {
 					edge = occurs[1]
+				}
+				if random.IntN(5) == 0 {
+					particles += fmt.Sprintf(`<xs:element name="c%d" type="xs:anyType" minOccurs="0"><xs:alternative test="@k='a'" type="T%d"/></xs:element>`, k, to)
+					continue
 				}
 				particles += fmt.Sprintf(`<xs:element name="c%d" type="T%d"%s/>`, k, to, edge)
 			}

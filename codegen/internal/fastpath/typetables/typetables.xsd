@@ -273,4 +273,23 @@
   <xs:element name="strict"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="laxly"><xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="held"><xs:complexType><xs:sequence><xs:element name="c" type="xs:anyType"/></xs:sequence></xs:complexType></xs:element>
+
+  <!-- Types that reach a {type table} through themselves. R holds an e and an it,
+       each below its own kind or the nearest R's that has one, and an R; den holds
+       an RD, which holds an R and no e of its own, and deep, behind it, is of R.
+       link is of N, or of NI where kind is i, each of which holds a link, so that
+       its table, the document element's too, selects anew at each level. -->
+  <xs:complexType name="R">
+    <xs:sequence><xs:element ref="s:e" minOccurs="0"/><xs:element ref="s:it" minOccurs="0"/><xs:element name="r" type="s:R" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="kind" inheritable="true"/>
+  </xs:complexType>
+  <xs:complexType name="RD"><xs:sequence><xs:element name="r" type="s:R"/></xs:sequence></xs:complexType>
+  <xs:element name="den"><xs:complexType><xs:sequence><xs:element name="d" type="s:RD"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="deep" type="s:R"/>
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/><xs:element ref="s:link" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="kind" inheritable="true"/><xs:attribute name="id" type="xs:ID"/><xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:complexType name="NI"><xs:complexContent><xs:restriction base="s:N"><xs:sequence><xs:element name="v" type="xs:int"/><xs:element ref="s:link" minOccurs="0"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>
+  <xs:element name="link" type="s:N"><xs:alternative test="@kind='i'" type="s:NI"/></xs:element>
 </xs:schema>
