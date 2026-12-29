@@ -1553,6 +1553,13 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"list simple content, then a root", none, boolList + emptyDecl(simpleBody("BL", "")) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"attribute wildcard's list match, then a root", none, boolList + `<xs:attribute name="v" type="BL"/>` + emptyDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
+		// A nested type's declared match is reached behind its particles, so it
+		// is the one refused: listed ahead of what its type takes, a nestedChild
+		// has the particle refused, and DecodeO gone.
+		{"nested type, a particle before a declared match", none, v + nestedDecl(`<xs:sequence>`+child+`</xs:sequence>`+laxAnyAttribute), both("math/rand"), []string{decode("O")}, []string{"func decodeTAnyAttribute(lexical []byte) (bool, error) {"}},
+		// xsi:nil is read ahead of the content: a nillableChild listed behind
+		// that has xs:boolean's function refused, and DecodeO gone.
+		{"nillable nested type, xsi:nil before a declared match", none, `<xs:attribute name="v" type="xs:string"/>` + strings.Replace(nestedDecl(laxAnyAttribute), `type="T"/>`, `type="T" nillable="true"/>`, 1), both("math/rand"), []string{decode("O")}, []string{"func parseT("}},
 		// q's admission withholds xs:boolean's function, reached after s, and
 		// r's does anew, so each of the two is of a nested type T of its own,
 		// whose one source calls itself under each one's name.

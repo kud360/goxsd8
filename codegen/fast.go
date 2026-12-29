@@ -2603,10 +2603,11 @@ type nestedChild struct {
 // value, compared by identity, however many particles are of it (nestedTable),
 // but for a type of simple content, whose content reads the {value constraint}
 // of its particle's declaration, so that each particle has its own: content,
-// its content, nil only while nestedTable's walk of it runs, whose particles
-// may be of the type itself; and the two facts nestedTable.close fixes of any
-// other content once every type it names is walked, each true of a type by way
-// of the types it names, which may name it: takesParent, whether its decode
+// its content, whose particles may be of the type itself, nil while
+// nestedTypeOf walks it and where it is declined; and the two facts
+// nestedTable.close fixes of any other content once every type
+// it names is walked, each true of a type by way of the types
+// it names, which may name it: takesParent, whether its decode
 // function takes the idElement of its parent, as records answers of its
 // content; and recursive, whether it reaches itself, so that its decode
 // function calls itself through those of its children.
