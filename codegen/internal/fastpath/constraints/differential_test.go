@@ -177,7 +177,7 @@ var boolsRows = []documentRow{
 var kindsRows = []documentRow{
 	// Fails under zeroed.
 	{``, ``, "", nil},
-	// Fails under checked, over each of the four kinds.
+	// Fails under checked.
 	{` date="2021-01-02" dtd="PT1S" ymd="P1M" pd="INF"`, ``, "", nil},
 	// Fails under literal.
 	{` dec="1.5" hex="0A" dur="PT60M" dtdf="PT60M" ymdf="P12M" atom="1"`, ``, "", nil},
