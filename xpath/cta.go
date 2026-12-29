@@ -722,10 +722,11 @@ func ctaYield[N ctaNode](yield func(ctaNode) bool, nodes ...N) {
 // (ctaNode), so a branch added without them does not compile. The static
 // questions the assertion façade asks of a tree are folds over those operands
 // — ctaReadsChild ([AssertionTest.ReadsChild]), ctaChildAttributes
-// ([AssertionTest.ReadsChildAttributes]), ctaKeysOf ([AssertionTest.Tally])
-// and ctaReadsContextItem ([AssertionTest.ReadsContextItem]) — each answering
-// a branch it names no case for by its operands' answers, so a branch added is
-// checked against each fold's cases, which its doc lists, by whoever adds it.
+// ([AssertionTest.ReadsChildAttributes]), ctaKeysOf ([AssertionTest.Tally]),
+// ctaReadsContextItem ([AssertionTest.ReadsContextItem]) and
+// ctaAssertionUnread ([AssertionTest.Conditions]) — each answering a branch it
+// names no case for by its operands' answers, so a branch added is checked
+// against each fold's cases, which its doc lists, by whoever adds it.
 type ctaExpr interface {
 	ctaNode
 	ctaExpr()
