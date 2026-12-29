@@ -13286,7 +13286,10 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 func (e *emitter) nestedTypeOf(own scope, t xsd.ComplexType, b value.Backend, typ emittedType) (*nestedType, fastdecline.Condition, error) {
 	table := e.admission.nested
 	if nested, stored := table.types[typ.name]; stored {
-		return nested, table.declined[nested], nil
+		if c := table.declined[nested]; c != 0 {
+			return nil, c, nil
+		}
+		return nested, 0, nil
 	}
 	nested := &nestedType{}
 	table.types[typ.name] = nested
