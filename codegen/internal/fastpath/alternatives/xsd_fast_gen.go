@@ -1916,7 +1916,7 @@ func DecodeWild(data []byte) (Wild, error) {
 				particle = 0
 			case depth == 1 && particle == 0 && admitted(n, "urn:alts", "c"):
 				particle = 1
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 2
 				s, ok := decodeFreeOpenContent(r, n)
 				if !ok {
@@ -2013,7 +2013,7 @@ func DecodeWilds(data []byte) (Wilds, error) {
 					b1 = WildsChoiceSequence{}
 				}
 				particle = 1
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsWildAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -2159,7 +2159,7 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:alts", "c"):
 				particle = 2
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "v"}, {"urn:alts", "b"}, {"urn:alts", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsLaxesAny(n):
 				particle = 0
 				s, ok := decodeLaxesAny(r, n, self)
 				if !ok {
@@ -2336,7 +2336,7 @@ func DecodeSums(data []byte) (Sums, error) {
 					b1 = SumsChoiceSequence{}
 				}
 				particle = 1
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsSumsAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -2992,6 +2992,13 @@ func decodeMid(r nodeReader, n *xmltree.StartElement) (Mid, bool) {
 	return v, true
 }
 
+// admitsWildAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsWildAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // decodeLaxesAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3080,9 +3087,23 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// admitsLaxesAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsLaxesAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "v"}, {"urn:alts", "b"}, {"urn:alts", "c"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // canonicalH is the function an Emitter's EmitAppend writes for int32.
 func canonicalH(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
+}
+
+// admitsSumsAny reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsSumsAny(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // parseXsiNil is the function an Emitter writes for bool.
@@ -5281,7 +5302,7 @@ func decodeWild(r nodeReader, n *xmltree.StartElement) (Wild, bool) {
 				particle = 0
 			case depth == 1 && particle == 0 && admitted(n, "urn:alts", "c"):
 				particle = 1
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && admitsWildAny(n):
 				particle = 2
 				s, ok := decodeFreeOpenContent(r, n)
 				if !ok {
@@ -5386,7 +5407,7 @@ func decodeWilds(r nodeReader, n *xmltree.StartElement) (Wilds, bool) {
 					b1 = WildsChoiceSequence{}
 				}
 				particle = 1
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsWildAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -5489,7 +5510,7 @@ func decodeLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxes
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:alts", "c"):
 				particle = 2
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "v"}, {"urn:alts", "b"}, {"urn:alts", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && admitsLaxesAny(n):
 				particle = 0
 				s, ok := decodeLaxesAny(r, n, self)
 				if !ok {
@@ -5603,7 +5624,7 @@ func decodeSums(r nodeReader, n *xmltree.StartElement) (Sums, bool) {
 					b1 = SumsChoiceSequence{}
 				}
 				particle = 1
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:alts", "x"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && admitsSumsAny(n):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)

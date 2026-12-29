@@ -2143,7 +2143,7 @@ func DecodeOpen(data []byte) (Open, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:sealedrefs" && n.Name().Local() == "nu":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:sealedrefs", "ac"}, {"urn:sealedrefs", "nc"}, {"urn:sealedrefs", "nu"}, {"urn:sealedrefs", "au"}, {"urn:sealedrefs", "vc"}, {"urn:sealedrefs", "vu"}, {"urn:sealedrefs", "du"}, {"urn:sealedrefs", "ic"}, {"urn:sealedrefs", "k"}, {"urn:sealedrefs", "kl"}, {"urn:sealedrefs", "ku"}, {"urn:sealedrefs", "kc"}, {"urn:sealedrefs", "single"}, {"urn:sealedrefs", "optional"}, {"urn:sealedrefs", "repeated"}, {"urn:sealedrefs", "members"}, {"urn:sealedrefs", "nil"}, {"urn:sealedrefs", "mixed"}, {"urn:sealedrefs", "ids"}, {"urn:sealedrefs", "picked"}, {"urn:sealedrefs", "picks"}, {"urn:sealedrefs", "every"}, {"urn:sealedrefs", "held"}, {"urn:sealedrefs", "slotted"}, {"urn:sealedrefs", "flat"}, {"urn:sealedrefs", "nests"}, {"urn:sealedrefs", "open"}, {"urn:sealedrefs", "uniq"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:sealedrefs"}, n.Name().Space())):
+			case depth == 1 && admitsOpenOpenContent(n):
 				s, ok := decodeOpenOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -3162,6 +3162,13 @@ func decodeOpenOpenContent(r nodeReader, n *xmltree.StartElement) (AnyElement, b
 		return zero, false
 	}
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// admitsOpenOpenContent reports whether a wildcard takes a child of the start
+// tag n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam".
+func admitsOpenOpenContent(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:sealedrefs", "ac"}, {"urn:sealedrefs", "nc"}, {"urn:sealedrefs", "nu"}, {"urn:sealedrefs", "au"}, {"urn:sealedrefs", "vc"}, {"urn:sealedrefs", "vu"}, {"urn:sealedrefs", "du"}, {"urn:sealedrefs", "ic"}, {"urn:sealedrefs", "k"}, {"urn:sealedrefs", "kl"}, {"urn:sealedrefs", "ku"}, {"urn:sealedrefs", "kc"}, {"urn:sealedrefs", "single"}, {"urn:sealedrefs", "optional"}, {"urn:sealedrefs", "repeated"}, {"urn:sealedrefs", "members"}, {"urn:sealedrefs", "nil"}, {"urn:sealedrefs", "mixed"}, {"urn:sealedrefs", "ids"}, {"urn:sealedrefs", "picked"}, {"urn:sealedrefs", "picks"}, {"urn:sealedrefs", "every"}, {"urn:sealedrefs", "held"}, {"urn:sealedrefs", "slotted"}, {"urn:sealedrefs", "flat"}, {"urn:sealedrefs", "nests"}, {"urn:sealedrefs", "open"}, {"urn:sealedrefs", "uniq"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:sealedrefs"}, n.Name().Space()))
 }
 
 // errUndecided is the error of each Decode function on a document it does
