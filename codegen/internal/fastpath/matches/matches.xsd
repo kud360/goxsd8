@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
 <!-- Top-level declarations of complex types that a wildcard's child may name,
-     and the wildcards that admit them. e, mx, at, sc, qn, en, nl and lx are of
-     types a match may have: a sequence of two leaves, mixed content, attribute
-     uses alone, simple content, a child of xs:QName, one of xs:ENTITY, e's on a
-     nillable declaration, and e's beside an {attribute wildcard}. i, twoid and
-     r hold an attribute of xs:ID or xs:IDREF, z being twoid's child, and lid is
-     of xs:ID itself, a match of a simple type. as, uq, fs, al, ab and tt are no
+     and the wildcards that admit them. e, mx, at, sc, qn, en, nl, lx and al are
+     of types a match may have: a sequence of two leaves, mixed content,
+     attribute uses alone, simple content, a child of xs:QName, one of xs:ENTITY,
+     e's, nillable, e's beside an {attribute wildcard}, and an all. i, twoid and
+     r hold an attribute of xs:ID or xs:IDREF, z being twoid's child; lid, of
+     xs:ID itself, is a match of a simple type. as, uq, fs, ab and tt are no
      matches: as has an assertion no DecodeN evaluates, uq a unique, fs a fixed
-     value, al an all, ab is {abstract}, and tt has a {type table}.
+     value, ab is {abstract}, tt has a {type table}.
      Each element from rep on holds a wildcard: rep's a strict alternative,
      repeated, and mrep's the same in mixed content; laxrep's a lax one; self's
      one at a sequence position, any number of times, admitting self itself and

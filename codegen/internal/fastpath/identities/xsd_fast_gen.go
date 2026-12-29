@@ -3264,6 +3264,8 @@ func decodeTOpenContent(r nodeReader, n *xmltree.StartElement, parent idElement)
 		return holdMatch(r, n, parent, matchHeld)
 	case [2]string{"urn:identities", "heldNest"}:
 		return holdMatch(r, n, parent, matchHeldNest)
+	case [2]string{"urn:identities", "heldAll"}:
+		return holdMatch(r, n, parent, matchHeldAll)
 	case [2]string{"urn:identities", "sole"}:
 		return holdMatch(r, n, parent, matchSole)
 	case [2]string{"urn:identities", "only"}:
@@ -3320,7 +3322,7 @@ func decodeT(r nodeReader, n *xmltree.StartElement, parent idElement) (T, bool) 
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:identities" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:identities", "heldAll"}, {"urn:identities", "uniq"}, {"urn:identities", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:identities", "uniq"}, {"urn:identities", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeTOpenContent(r, n, self)
 				if !ok {
 					return zero, false
@@ -4358,6 +4360,97 @@ func matchHeldNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 		return false
 	}
 	_, ok := decodeHeldNest(r, n, parent)
+	return ok
+}
+
+// decodeHeldAll decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type HeldAll nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero HeldAll, for an element it does not
+// decide, its caller then reading r no further.
+func decodeHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) (HeldAll, bool) {
+	var zero, v HeldAll
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	// occurrence is the occurrence of the content all the children fill.
+	var occurrence HeldAllAll
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:identities", "i"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "urn:identities", "r"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeCrossTo(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				occurrence.I = s
+			case 1:
+				s, err := decodeCrossTo(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				occurrence.R = &s
+			}
+		}
+	}
+	if seen != [2]bool{} {
+		if !seen[0] {
+			return zero, false
+		}
+		v.All = &occurrence
+	}
+	return v, true
+}
+
+// matchHeldAll reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:identities}heldAll declared at identities.xsd:205:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:identities", "heldAll") {
+		return false
+	}
+	_, ok := decodeHeldAll(r, n, parent)
 	return ok
 }
 

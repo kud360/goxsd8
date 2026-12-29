@@ -127,7 +127,6 @@ const (
 	TypeTableSharedBranch
 	AlternativeNoMatch
 	OpenContentNoMatch
-	NestedContentAll
 	NestedHeldChoice
 	NestedParticleComplex
 	LeafChildID
@@ -355,7 +354,6 @@ var labels = [...]string{
 	TypeTableSharedBranch:        "tabledChildOf: two branch structs of one field name",
 	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
-	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
 	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
 	NestedParticleComplex:        "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",

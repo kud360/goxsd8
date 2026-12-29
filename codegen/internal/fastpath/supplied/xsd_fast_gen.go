@@ -3265,7 +3265,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "c"):
 				particle = 2
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -4870,8 +4870,16 @@ func DecodeW1(data []byte) (W1, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "al":
 				match = 10
+				s, ok := holdMatch(r, n, self, matchAl)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
+				match = 11
 				s, ok := holdMatch(r, n, self, matchRf)
 				if !ok {
 					return zero, errUndecided
@@ -4879,7 +4887,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alt":
-				match = 11
+				match = 12
 				s, ok := holdMatch(r, n, self, matchAlt)
 				if !ok {
 					return zero, errUndecided
@@ -4887,7 +4895,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altr":
-				match = 12
+				match = 13
 				s, ok := holdMatch(r, n, self, matchAltr)
 				if !ok {
 					return zero, errUndecided
@@ -4895,7 +4903,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alts":
-				match = 13
+				match = 14
 				s, ok := holdMatch(r, n, self, matchAlts)
 				if !ok {
 					return zero, errUndecided
@@ -4903,7 +4911,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altp":
-				match = 14
+				match = 15
 				s, ok := holdMatch(r, n, self, matchAltp)
 				if !ok {
 					return zero, errUndecided
@@ -4911,7 +4919,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altk":
-				match = 15
+				match = 16
 				s, ok := holdMatch(r, n, self, matchAltk)
 				if !ok {
 					return zero, errUndecided
@@ -4919,7 +4927,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altn":
-				match = 16
+				match = 17
 				s, ok := holdMatch(r, n, self, matchAltn)
 				if !ok {
 					return zero, errUndecided
@@ -4927,7 +4935,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altw":
-				match = 17
+				match = 18
 				s, ok := holdMatch(r, n, self, matchAltw)
 				if !ok {
 					return zero, errUndecided
@@ -4935,10 +4943,10 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "sn"):
-				match = 18
+				match = 19
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "sg":
-				match = 19
+				match = 20
 				s, ok := holdMatch(r, n, self, matchSg)
 				if !ok {
 					return zero, errUndecided
@@ -4946,7 +4954,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ids":
-				match = 20
+				match = 21
 				s, ok := holdMatch(r, n, self, matchIds)
 				if !ok {
 					return zero, errUndecided
@@ -4954,7 +4962,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "refs":
-				match = 21
+				match = 22
 				s, ok := holdMatch(r, n, self, matchRefs)
 				if !ok {
 					return zero, errUndecided
@@ -4962,7 +4970,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idn":
-				match = 22
+				match = 23
 				s, ok := holdMatch(r, n, self, matchIdn)
 				if !ok {
 					return zero, errUndecided
@@ -4970,7 +4978,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idv":
-				match = 23
+				match = 24
 				s, ok := holdMatch(r, n, self, matchIdv)
 				if !ok {
 					return zero, errUndecided
@@ -4978,7 +4986,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idk":
-				match = 24
+				match = 25
 				s, ok := holdMatch(r, n, self, matchIdk)
 				if !ok {
 					return zero, errUndecided
@@ -4986,7 +4994,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idg":
-				match = 25
+				match = 26
 				s, ok := holdMatch(r, n, self, matchIdg)
 				if !ok {
 					return zero, errUndecided
@@ -4994,7 +5002,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idc":
-				match = 26
+				match = 27
 				s, ok := holdMatch(r, n, self, matchIdc)
 				if !ok {
 					return zero, errUndecided
@@ -5002,7 +5010,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idh":
-				match = 27
+				match = 28
 				s, ok := holdMatch(r, n, self, matchIdh)
 				if !ok {
 					return zero, errUndecided
@@ -5010,15 +5018,23 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idf":
-				match = 28
+				match = 29
 				s, ok := holdMatch(r, n, self, matchIdf)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Any = s
 				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idl":
+				match = 30
+				s, ok := holdMatch(r, n, self, matchIdl)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ents":
-				match = 29
+				match = 31
 				s, ok := holdMatch(r, n, self, matchEnts)
 				if !ok {
 					return zero, errUndecided
@@ -5026,10 +5042,10 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "plain"):
-				match = 30
+				match = 32
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "w1":
-				match = 31
+				match = 33
 				s, ok := holdMatch(r, n, self, matchW1)
 				if !ok {
 					return zero, errUndecided
@@ -5037,7 +5053,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "lx":
-				match = 32
+				match = 34
 				s, ok := holdMatch(r, n, self, matchLx)
 				if !ok {
 					return zero, errUndecided
@@ -5045,7 +5061,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "op":
-				match = 33
+				match = 35
 				s, ok := holdMatch(r, n, self, matchOp)
 				if !ok {
 					return zero, errUndecided
@@ -5053,7 +5069,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apd":
-				match = 34
+				match = 36
 				s, ok := holdMatch(r, n, self, matchApd)
 				if !ok {
 					return zero, errUndecided
@@ -5061,7 +5077,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apc":
-				match = 35
+				match = 37
 				s, ok := holdMatch(r, n, self, matchApc)
 				if !ok {
 					return zero, errUndecided
@@ -5069,7 +5085,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apf":
-				match = 36
+				match = 38
 				s, ok := holdMatch(r, n, self, matchApf)
 				if !ok {
 					return zero, errUndecided
@@ -5077,7 +5093,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ape":
-				match = 37
+				match = 39
 				s, ok := holdMatch(r, n, self, matchApe)
 				if !ok {
 					return zero, errUndecided
@@ -5094,7 +5110,7 @@ func DecodeW1(data []byte) (W1, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 38
+				match = 40
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -5114,17 +5130,17 @@ func DecodeW1(data []byte) (W1, error) {
 				continue
 			}
 			switch match {
-			case 18:
+			case 19:
 				if _, err := decodeSn(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 30:
+			case 32:
 				if _, err := decodePlain(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 38:
+			case 40:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -5247,8 +5263,16 @@ func DecodeLx(data []byte) (Lx, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "al":
 				match = 10
+				s, ok := holdMatch(r, n, self, matchAl)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
+				match = 11
 				s, ok := holdMatch(r, n, self, matchRf)
 				if !ok {
 					return zero, errUndecided
@@ -5256,7 +5280,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alt":
-				match = 11
+				match = 12
 				s, ok := holdMatch(r, n, self, matchAlt)
 				if !ok {
 					return zero, errUndecided
@@ -5264,7 +5288,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altr":
-				match = 12
+				match = 13
 				s, ok := holdMatch(r, n, self, matchAltr)
 				if !ok {
 					return zero, errUndecided
@@ -5272,7 +5296,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alts":
-				match = 13
+				match = 14
 				s, ok := holdMatch(r, n, self, matchAlts)
 				if !ok {
 					return zero, errUndecided
@@ -5280,7 +5304,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altp":
-				match = 14
+				match = 15
 				s, ok := holdMatch(r, n, self, matchAltp)
 				if !ok {
 					return zero, errUndecided
@@ -5288,7 +5312,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altk":
-				match = 15
+				match = 16
 				s, ok := holdMatch(r, n, self, matchAltk)
 				if !ok {
 					return zero, errUndecided
@@ -5296,7 +5320,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altn":
-				match = 16
+				match = 17
 				s, ok := holdMatch(r, n, self, matchAltn)
 				if !ok {
 					return zero, errUndecided
@@ -5304,7 +5328,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altw":
-				match = 17
+				match = 18
 				s, ok := holdMatch(r, n, self, matchAltw)
 				if !ok {
 					return zero, errUndecided
@@ -5312,10 +5336,10 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "sn"):
-				match = 18
+				match = 19
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "sg":
-				match = 19
+				match = 20
 				s, ok := holdMatch(r, n, self, matchSg)
 				if !ok {
 					return zero, errUndecided
@@ -5323,7 +5347,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ids":
-				match = 20
+				match = 21
 				s, ok := holdMatch(r, n, self, matchIds)
 				if !ok {
 					return zero, errUndecided
@@ -5331,7 +5355,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "refs":
-				match = 21
+				match = 22
 				s, ok := holdMatch(r, n, self, matchRefs)
 				if !ok {
 					return zero, errUndecided
@@ -5339,7 +5363,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idn":
-				match = 22
+				match = 23
 				s, ok := holdMatch(r, n, self, matchIdn)
 				if !ok {
 					return zero, errUndecided
@@ -5347,7 +5371,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idv":
-				match = 23
+				match = 24
 				s, ok := holdMatch(r, n, self, matchIdv)
 				if !ok {
 					return zero, errUndecided
@@ -5355,7 +5379,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idk":
-				match = 24
+				match = 25
 				s, ok := holdMatch(r, n, self, matchIdk)
 				if !ok {
 					return zero, errUndecided
@@ -5363,7 +5387,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idg":
-				match = 25
+				match = 26
 				s, ok := holdMatch(r, n, self, matchIdg)
 				if !ok {
 					return zero, errUndecided
@@ -5371,7 +5395,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idc":
-				match = 26
+				match = 27
 				s, ok := holdMatch(r, n, self, matchIdc)
 				if !ok {
 					return zero, errUndecided
@@ -5379,7 +5403,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idh":
-				match = 27
+				match = 28
 				s, ok := holdMatch(r, n, self, matchIdh)
 				if !ok {
 					return zero, errUndecided
@@ -5387,15 +5411,23 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idf":
-				match = 28
+				match = 29
 				s, ok := holdMatch(r, n, self, matchIdf)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Any = s
 				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idl":
+				match = 30
+				s, ok := holdMatch(r, n, self, matchIdl)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ents":
-				match = 29
+				match = 31
 				s, ok := holdMatch(r, n, self, matchEnts)
 				if !ok {
 					return zero, errUndecided
@@ -5403,10 +5435,10 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "plain"):
-				match = 30
+				match = 32
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "w1":
-				match = 31
+				match = 33
 				s, ok := holdMatch(r, n, self, matchW1)
 				if !ok {
 					return zero, errUndecided
@@ -5414,7 +5446,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "lx":
-				match = 32
+				match = 34
 				s, ok := holdMatch(r, n, self, matchLx)
 				if !ok {
 					return zero, errUndecided
@@ -5422,7 +5454,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "op":
-				match = 33
+				match = 35
 				s, ok := holdMatch(r, n, self, matchOp)
 				if !ok {
 					return zero, errUndecided
@@ -5430,7 +5462,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apd":
-				match = 34
+				match = 36
 				s, ok := holdMatch(r, n, self, matchApd)
 				if !ok {
 					return zero, errUndecided
@@ -5438,7 +5470,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apc":
-				match = 35
+				match = 37
 				s, ok := holdMatch(r, n, self, matchApc)
 				if !ok {
 					return zero, errUndecided
@@ -5446,7 +5478,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apf":
-				match = 36
+				match = 38
 				s, ok := holdMatch(r, n, self, matchApf)
 				if !ok {
 					return zero, errUndecided
@@ -5454,7 +5486,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ape":
-				match = 37
+				match = 39
 				s, ok := holdMatch(r, n, self, matchApe)
 				if !ok {
 					return zero, errUndecided
@@ -5471,7 +5503,7 @@ func DecodeLx(data []byte) (Lx, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 38
+				match = 40
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -5491,17 +5523,17 @@ func DecodeLx(data []byte) (Lx, error) {
 				continue
 			}
 			switch match {
-			case 18:
+			case 19:
 				if _, err := decodeSn(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 30:
+			case 32:
 				if _, err := decodePlain(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 38:
+			case 40:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -5543,7 +5575,7 @@ func DecodeOp(data []byte) (Op, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "op"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -5556,7 +5588,7 @@ func DecodeOp(data []byte) (Op, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -7794,6 +7826,8 @@ func decodeAltwAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 		return holdMatch(r, n, parent, matchFl)
 	case [2]string{"urn:supplied", "hl"}:
 		return holdMatch(r, n, parent, matchHl)
+	case [2]string{"urn:supplied", "al"}:
+		return holdMatch(r, n, parent, matchAl)
 	case [2]string{"urn:supplied", "rf"}:
 		return holdMatch(r, n, parent, matchRf)
 	case [2]string{"urn:supplied", "alt"}:
@@ -7841,6 +7875,8 @@ func decodeAltwAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 		return holdMatch(r, n, parent, matchIdh)
 	case [2]string{"urn:supplied", "idf"}:
 		return holdMatch(r, n, parent, matchIdf)
+	case [2]string{"urn:supplied", "idl"}:
+		return holdMatch(r, n, parent, matchIdl)
 	case [2]string{"urn:supplied", "ents"}:
 		return holdMatch(r, n, parent, matchEnts)
 	case [2]string{"urn:supplied", "plain"}:
@@ -9510,6 +9546,93 @@ func matchHl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// decodeAl decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Al nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Al, for an element it does not decide, its
+// caller then reading r no further.
+func decodeAl(r nodeReader, n *xmltree.StartElement) (Al, bool) {
+	var zero, v Al
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:supplied", "a"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "urn:supplied", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("1")
+				}
+				s, err := decodeOI(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("x")
+				}
+				s, err := parseS(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if !seen[0] {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchAl reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:supplied}al declared at supplied.xsd:107:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchAl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:supplied", "al") {
+		return false
+	}
+	_, ok := decodeAl(r, n)
+	return ok
+}
+
 // decodeRf decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type Rf nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -10409,7 +10532,7 @@ func decodeAltw(r nodeReader, n *xmltree.StartElement, parent idElement) (Altw, 
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "c"):
 				particle = 2
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -11430,6 +11553,104 @@ func matchIdf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// decodeIdl decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Idl nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Idl, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIdl(r nodeReader, n *xmltree.StartElement, parent idElement) (Idl, bool) {
+	var zero, v Idl
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [3]bool
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:supplied", "i"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "urn:supplied", "r"):
+				particle = 1
+				seen[particle] = true
+			case depth == 1 && !seen[2] && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 2
+				seen[particle] = true
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.N = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.I = &s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.R = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// matchIdl reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:supplied}idl declared at supplied.xsd:253:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchIdl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:supplied", "idl") {
+		return false
+	}
+	_, ok := decodeIdl(r, n, parent)
+	return ok
+}
+
 // decodeEnts decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Ents nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -11537,7 +11758,7 @@ func decodeW1(r nodeReader, n *xmltree.StartElement, parent idElement) (W1, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "ents"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -11596,7 +11817,7 @@ func decodeLx(r nodeReader, n *xmltree.StartElement, parent idElement) (Lx, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -11656,7 +11877,7 @@ func decodeOp(r nodeReader, n *xmltree.StartElement, parent idElement) (Op, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -11669,7 +11890,7 @@ func decodeOp(r nodeReader, n *xmltree.StartElement, parent idElement) (Op, bool
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "al"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "idl"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, false
