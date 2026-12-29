@@ -2379,7 +2379,11 @@ func (c wildcardChild) cases(mark, test, opens, fn string, recv receiver, undeci
 func (c wildcardChild) source(raw rawNames) string {
 	var matches strings.Builder
 	for _, m := range c.decision.matchList() {
-		fmt.Fprintf(&matches, "\tcase [2]string{%q, %q}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n%s\t\tv := rawElement(n)\n\t\tv.Content.Text = string(content)\n\t\treturn v, true\n", m.name.Space, m.name.Local, checkSource("decode"+m.typ+"(content)", m.bindSource(), nestedUndecided, 2))
+		mc, isLeaf := m.content.(leafMatch)
+		if !isLeaf {
+			continue
+		}
+		fmt.Fprintf(&matches, "\tcase [2]string{%q, %q}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n%s\t\tv := rawElement(n)\n\t\tv.Content.Text = string(content)\n\t\treturn v, true\n", m.name.Space, m.name.Local, checkSource("decode"+m.typ+"(content)", bindSource(mc), nestedUndecided, 2))
 	}
 	matched := ""
 	if matches.Len() > 0 {
@@ -3444,12 +3448,16 @@ func (r rawChild) refuses() string {
 
 // matchFunctions returns the Emit function of each of c's matchList's leaves,
 // a list's item's, in match order: the matches renderFast renders a decodeN
-// for, none for a skipWildcard.
+// for, none for a skipWildcard. matchContent is a closed sum, so the switch is
+// STYLE T2's sealed-sum exception.
 func matchFunctions(c wildcardDecision) []function {
 	matches := c.matchList()
 	fns := make([]function, 0, len(matches))
 	for _, m := range matches {
-		fns = append(fns, m.content.mapped().functions()...)
+		switch mc := m.content.(type) {
+		case leafMatch:
+			fns = append(fns, mc.mapped().functions()...)
+		}
 	}
 	return fns
 }
@@ -3509,13 +3517,20 @@ type wildcardMatch struct {
 	content matchContent
 }
 
-// matchContent is the content of a wildcardMatch by its governing type's
-// {variety} (Datatypes §2.4.1): an atomicMatch or a listMatch, sealed by
-// isMatchContent, the sealed sum STYLE T2 allows a schema-closed set.
+// matchContent is the content of a wildcardMatch by its governing type: a
+// leafMatch, sealed by isMatchContent, the sealed sum STYLE T2 allows a
+// schema-closed set.
 type matchContent interface {
+	isMatchContent()
+}
+
+// leafMatch is the matchContent of a simple type by its {variety} (Datatypes
+// §2.4.1), whose decodeN maps the child's character content: an atomicMatch or
+// a listMatch.
+type leafMatch interface {
+	matchContent
 	// mapped returns the leafValue mapping the content's value.
 	mapped() leafValue
-	isMatchContent()
 }
 
 // atomicMatch is the content of a wildcardMatch whose governing type is a
@@ -3539,15 +3554,15 @@ func (c listMatch) mapped() leafValue { return listValue{c.list.listLeaf} }
 func (listMatch) isMatchContent()     {}
 
 // bindSource renders the statements a wildcardChild's decode function runs on
-// s, the value m's decodeN returned, by identityTest on the parent, a defined
-// type over string converted to it. matchContent is a closed sum, so the
-// assertion is STYLE T2's sealed-sum exception.
-func (m wildcardMatch) bindSource() string {
+// s, the value the decodeN of a match of content m returned, by identityTest
+// on the parent, a defined type over string converted to it. leafMatch is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception.
+func bindSource(m leafMatch) string {
 	s := "string(s)"
-	if _, isList := m.content.(listMatch); isList {
+	if _, isList := m.(listMatch); isList {
 		s = "s"
 	}
-	return identityTest(m.content.mapped(), s, parentName, nestedUndecided, 2)
+	return identityTest(m.mapped(), s, parentName, nestedUndecided, 2)
 }
 
 // member is the attribute declaration of the attribute use, or the element declaration of
@@ -6481,7 +6496,8 @@ func takesParent(p contentParticle) bool {
 	switch p := p.(type) {
 	case wildcardChild:
 		return slices.ContainsFunc(p.decision.matchList(), func(m wildcardMatch) bool {
-			return m.content.mapped().identity() == idIdentity
+			mc, isLeaf := m.content.(leafMatch)
+			return isLeaf && mc.mapped().identity() == idIdentity
 		})
 	case nestedChild:
 		if n, isSimple := p.nested.(nestedSimple); isSimple && (n.value.identity() == idIdentity || n.value.identity() == idrefIdentity) {
