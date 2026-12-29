@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Content models giving one expanded name to two element particles, for
+     samenames' differential tests: a, b and z of xs:int wherever they stand but
+     where a declaration says otherwise. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:samenames" targetNamespace="urn:samenames" elementFormDefault="qualified">
+
+  <!-- v is abstract with the member vm, and h has the member hm and the abstract
+       member ha. -->
+  <xs:element name="v" type="xs:int" abstract="true"/>
+  <xs:element name="vm" type="xs:int" substitutionGroup="s:v"/>
+  <xs:element name="h" type="xs:int"/>
+  <xs:element name="hm" type="xs:int" substitutionGroup="s:h"/>
+  <xs:element name="ha" type="xs:int" abstract="true" substitutionGroup="s:h"/>
+
+  <!-- A particle of the name of an abstract declaration of another particle's
+       substitution group, beside an {open content}. -->
+  <xs:element name="openMember">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element ref="s:h"/>
+        <xs:element name="z" type="xs:int"/>
+        <xs:element name="ha" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -13053,12 +13053,9 @@ func (e *emitter) locallyDeclaredNames(t xsd.ComplexType) []xsd.QName {
 // cos-nonambig §3.8.6.4), whose cases startCases.source renders ahead, since
 // cvc-wildcard (§3.10.4.1) reads no position. A name it does not report may
 // still be the wildcard's at another point, or, where feedAhead stops, at
-// each, so its caller leaves such a child undecided. The name of an {abstract}
-// declaration the type contains, a member of a substitution group's, is never
-// reported: no start case admits a child of it, which an element particle may
-// take and cvc-elt clause 2 then charges, so its case would be the wildcard's.
-// Attribution is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// each, so its caller leaves such a child undecided. A name namesAbstract
+// reports of the type's contained declarations is never reported. Attribution
+// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) attributesTo(seat wildcardSeat) func(name xsd.QName) (bool, fastdecline.Condition) {
 	contained := e.schema.ContainedElementDeclarations(seat.within)
 	return func(name xsd.QName) (bool, fastdecline.Condition) {
@@ -13066,14 +13063,23 @@ func (e *emitter) attributesTo(seat wildcardSeat) func(name xsd.QName) (bool, fa
 		if !ok {
 			return false, fastdecline.WildcardNoMatcher
 		}
-		abstract := slices.ContainsFunc(contained, func(d xsd.ElementDeclaration) bool { return d.Name() == name && d.Abstract() })
-		if abstract || !feedAhead(m, seat.ahead) {
+		if namesAbstract(contained, name) || !feedAhead(m, seat.ahead) {
 			return false, 0
 		}
 		a, position, ok := m.NextParticle(name)
 		_, isWildcard := a.(xsd.Wildcard)
 		return ok && isWildcard && slices.Equal(position, seat.path), 0
 	}
+}
+
+// namesAbstract reports whether name is that of an {abstract} declaration among
+// contained, those a type contains: a substitution group's head or member an
+// element particle refers to. attributesTo and openAttributes report no such
+// name the wildcard's, whether or not another particle's declaration has it too:
+// where the head's particle takes a child of that name, which cvc-elt clause 2
+// then charges, no start case admits it, so its case would be the wildcard's.
+func namesAbstract(contained []xsd.ElementDeclaration, name xsd.QName) bool {
+	return slices.ContainsFunc(contained, func(d xsd.ElementDeclaration) bool { return d.Name() == name && d.Abstract() })
 }
 
 // matcherRun is how many children of one name feedAhead and openAttributes give
@@ -13750,16 +13756,15 @@ func (e *emitter) wildcardChildOf(t wildcardTerm, b value.Backend) (elementChild
 // children alone and behind one child of each of started: a name so taken once
 // is admitted wherever no particle takes it, since cvc-wildcard (§3.10.4.1)
 // reads no position. One a particle takes each time is reported false, which
-// leaves undecided a child codec.Decode may decode; so is one a declaration t
-// contains has and no start case admits, an {abstract} member of a substitution
-// group's, which a particle may take and cvc-elt clause 2 then charges; and so
-// is every name of a t of no Matcher, which sequenceOf declines on
+// leaves undecided a child codec.Decode may decode; so is one namesAbstract
+// reports of the declarations t contains, whether or not started holds it; and
+// so is every name of a t of no Matcher, which sequenceOf declines on
 // ContentNoMatcher. Attribution is a closed sum, so the assertion is STYLE T2's
 // sealed-sum exception.
 func (e *emitter) openAttributes(t xsd.ComplexType, started []xsd.QName) func(name xsd.QName) (bool, fastdecline.Condition) {
+	contained := e.schema.ContainedElementDeclarations(t)
 	return func(name xsd.QName) (bool, fastdecline.Condition) {
-		contained := slices.ContainsFunc(e.schema.ContainedElementDeclarations(t), func(d xsd.ElementDeclaration) bool { return d.Name() == name })
-		if contained && !slices.Contains(started, name) {
+		if namesAbstract(contained, name) {
 			return false, 0
 		}
 		for _, ahead := range [][]xsd.QName{nil, started} {

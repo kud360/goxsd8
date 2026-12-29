@@ -94,6 +94,7 @@ var fastGoldens = []struct {
 	{"sealedrefs", filepath.Join("internal", "fastpath", "sealedrefs"), strict.New()},
 	{"fixedunions", filepath.Join("internal", "fastpath", "fixedunions"), strict.New()},
 	{"typetables", filepath.Join("internal", "fastpath", "typetables"), strict.New()},
+	{"samenames", filepath.Join("internal", "fastpath", "samenames"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a

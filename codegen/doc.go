@@ -1454,7 +1454,7 @@
 // otherwise {min occurs}, and, of a model group, those that fill a sequence's particles or one of a
 // choice's, {min occurs} times, or once where that is 0. Where a particle ahead has no such children
 // to give, a wildcard of {min occurs} 1 or more or a particle of a {min occurs} above 16 among those,
-// it is asked of no name. A child with the name of a top-level element declaration, or of a
+// it is asked of no name. Any other child with the name of a top-level element declaration, or of a
 // declaration the type contains, that is not so attributed is undecided, whatever codec.Decode makes
 // of it where it stands; so is one with the name of an {abstract} declaration the type contains, a
 // member of a head's substitution group's, which an element particle may take (cvc-elt clause 2). It
@@ -1478,15 +1478,15 @@
 // is tested of the others alone (clauses 2.2 and 3.2). Undecided are a child a particle takes there
 // whose start tag carries an attribute its type does not admit; one the {wildcard} does not admit
 // (clauses 2.4 and 3.4); one naming an {abstract} declaration of a particle's substitution group,
-// whether or not that particle takes it; and, conservatively, one naming a particle's declaration
-// where xsd.Matcher.Next, given 16 children of that name, alone or behind one child of each name a
-// particle admits, in order, attributes none to the {open content}, and any document holding, of a
-// sequence, a child that names a particle while a particle before it, or the alternative or the
-// occurrence a nested model group before it last holds, has one or more children but fewer than its
-// {min occurs}, where that is above 1, or, being a model group, none of a particle it requires, or
-// that nested model group fewer occurrences than its {min occurs}, and every particle between the
-// two is emptiable, or a child that may open the next occurrence of a nested model group while its
-// last one holds as few.
+// whether or not that particle takes it, but where another particle takes it there; and,
+// conservatively, one naming a particle's declaration where xsd.Matcher.Next, given 16 children of
+// that name, alone or behind one child of each name a particle admits, in order, attributes none to
+// the {open content}, and any document holding, of a sequence, a child that names a particle while
+// a particle before it, or the alternative or the occurrence a nested model group before it last
+// holds, has one or more children but fewer than its {min occurs}, where that is above 1, or, being
+// a model group, none of a particle it requires, or that nested model group fewer occurrences than
+// its {min occurs}, and every particle between the two is emptiable, or a child that may open the
+// next occurrence of a nested model group while its last one holds as few.
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
