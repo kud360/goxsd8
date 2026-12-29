@@ -108,8 +108,6 @@ const (
 	WildcardNotSole
 	WildcardMixed
 	WildcardOpenContent
-	WildcardContentOccurs
-	WildcardParticleOccurs
 	WildcardAttributeUses
 	WildcardAttributeWildcard
 	WildcardNoMatch
@@ -330,8 +328,6 @@ var labels = [...]string{
 	WildcardNotSole:              "wildcardContentOf: no sole wildcard particle",
 	WildcardMixed:                "wildcardContentOf: mixed content",
 	WildcardOpenContent:          "wildcardContentOf: an {open content}",
-	WildcardContentOccurs:        "wildcardContentOf: a content particle not occurring exactly once",
-	WildcardParticleOccurs:       "wildcardContentOf: a wildcard particle not occurring exactly once",
 	WildcardAttributeUses:        "wildcardContentOf: an attribute use",
 	WildcardAttributeWildcard:    "wildcardContentOf: an {attribute wildcard}",
 	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
@@ -340,7 +336,7 @@ var labels = [...]string{
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
-	AlternativeNoMatch:           "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
+	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
 	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
 	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
@@ -379,7 +375,7 @@ var labels = [...]string{
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermSequenceWildcard:         "particleDeclaration: a wildcard other than an alternative of a content choice",
+	TermSequenceWildcard:         "particleDeclaration: a wildcard at an all's position, a flattened content sequence's or inside a nested group held by its occurrence, or in a type of an {open content}",
 	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
 	EmitRefused:                  "emitted: an Emitter answering ok false",
