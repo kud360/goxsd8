@@ -13,10 +13,11 @@ import (
 	"math/big"
 	"regexp"
 	"slices"
+	"strconv"
 	"unicode/utf8"
 )
 
-// DecodeChain is generated from element {urn:recursions}chain declared at recursions.xsd:30:3.
+// DecodeChain is generated from element {urn:recursions}chain declared at recursions.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -67,7 +68,7 @@ func DecodeChain(data []byte) (Chain, error) {
 	return v, nil
 }
 
-// DecodePermuted is generated from element {urn:recursions}permuted declared at recursions.xsd:40:3.
+// DecodePermuted is generated from element {urn:recursions}permuted declared at recursions.xsd:49:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -118,7 +119,7 @@ func DecodePermuted(data []byte) (Permuted, error) {
 	return v, nil
 }
 
-// DecodeInner is generated from element {urn:recursions}inner declared at recursions.xsd:47:3.
+// DecodeInner is generated from element {urn:recursions}inner declared at recursions.xsd:56:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -169,7 +170,7 @@ func DecodeInner(data []byte) (Inner, error) {
 	return v, nil
 }
 
-// DecodeSelf is generated from element {urn:recursions}self declared at recursions.xsd:54:3.
+// DecodeSelf is generated from element {urn:recursions}self declared at recursions.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -238,7 +239,7 @@ func DecodeSelf(data []byte) (Self, error) {
 	return v, nil
 }
 
-// DecodeMutual is generated from element {urn:recursions}mutual declared at recursions.xsd:67:3.
+// DecodeMutual is generated from element {urn:recursions}mutual declared at recursions.xsd:76:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -289,7 +290,7 @@ func DecodeMutual(data []byte) (Mutual, error) {
 	return v, nil
 }
 
-// DecodeLate is generated from element {urn:recursions}late declared at recursions.xsd:74:3.
+// DecodeLate is generated from element {urn:recursions}late declared at recursions.xsd:83:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -345,7 +346,7 @@ func DecodeLate(data []byte) (Late, error) {
 	return v, nil
 }
 
-// DecodeText is generated from element {urn:recursions}text declared at recursions.xsd:81:3.
+// DecodeText is generated from element {urn:recursions}text declared at recursions.xsd:90:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -428,7 +429,7 @@ func DecodeText(data []byte) (Text, error) {
 	return v, nil
 }
 
-// DecodeSlot is generated from element {urn:recursions}slot declared at recursions.xsd:91:3.
+// DecodeSlot is generated from element {urn:recursions}slot declared at recursions.xsd:100:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -521,7 +522,7 @@ func DecodeSlot(data []byte) (Slot, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:recursions}held declared at recursions.xsd:98:3.
+// DecodeHeld is generated from element {urn:recursions}held declared at recursions.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -596,7 +597,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element {urn:recursions}group declared at recursions.xsd:108:3.
+// DecodeGroup is generated from element {urn:recursions}group declared at recursions.xsd:117:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -688,7 +689,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:recursions}flat declared at recursions.xsd:115:3.
+// DecodeFlat is generated from element {urn:recursions}flat declared at recursions.xsd:124:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -772,7 +773,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeGrouped is generated from element {urn:recursions}grouped declared at recursions.xsd:118:3.
+// DecodeGrouped is generated from element {urn:recursions}grouped declared at recursions.xsd:127:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -830,7 +831,7 @@ func DecodeGrouped(data []byte) (Grouped, error) {
 	return v, nil
 }
 
-// DecodeRef is generated from element {urn:recursions}ref declared at recursions.xsd:119:3.
+// DecodeRef is generated from element {urn:recursions}ref declared at recursions.xsd:128:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -895,7 +896,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:recursions}nil declared at recursions.xsd:131:3.
+// DecodeNil is generated from element {urn:recursions}nil declared at recursions.xsd:140:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -960,7 +961,7 @@ func DecodeNil(data []byte) (Nil, error) {
 	return v, nil
 }
 
-// DecodeHead is generated from element {urn:recursions}head declared at recursions.xsd:138:3.
+// DecodeHead is generated from element {urn:recursions}head declared at recursions.xsd:147:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1041,7 +1042,7 @@ func DecodeHead(data []byte) (Head, error) {
 	return v, nil
 }
 
-// DecodeMember is generated from element {urn:recursions}member declared at recursions.xsd:139:3.
+// DecodeMember is generated from element {urn:recursions}member declared at recursions.xsd:148:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1122,7 +1123,7 @@ func DecodeMember(data []byte) (Member, error) {
 	return v, nil
 }
 
-// DecodeNode is generated from element {urn:recursions}node declared at recursions.xsd:140:3.
+// DecodeNode is generated from element {urn:recursions}node declared at recursions.xsd:149:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1191,7 +1192,57 @@ func DecodeNode(data []byte) (Node, error) {
 	return v, nil
 }
 
-// DecodeNamed is generated from element {urn:recursions}named declared at recursions.xsd:148:3.
+// decodeIh is generated from element {urn:recursions}ih declared at recursions.xsd:261:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a Ih, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
+func decodeIh(lexical []byte) (Ih, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Ih
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseC4(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Ih(v), err
+}
+
+// decodeIm is generated from element {urn:recursions}im declared at recursions.xsd:262:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a Im, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
+func decodeIm(lexical []byte) (Im, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Im
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseC4(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Im(v), err
+}
+
+// DecodeNamed is generated from element {urn:recursions}named declared at recursions.xsd:157:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1218,7 +1269,7 @@ func DecodeNamed(data []byte) (Named, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:recursions", "named"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "opened"}, {"urn:recursions", "pair"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
 				s, ok := decodeNamedAny(r, n, self)
 				if !ok {
@@ -1247,7 +1298,7 @@ func DecodeNamed(data []byte) (Named, error) {
 	return v, nil
 }
 
-// DecodeBeside is generated from element {urn:recursions}beside declared at recursions.xsd:157:3.
+// DecodeBeside is generated from element {urn:recursions}beside declared at recursions.xsd:166:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1282,7 +1333,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -1308,7 +1359,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 	return v, nil
 }
 
-// DecodeLinked is generated from element {urn:recursions}linked declared at recursions.xsd:163:3.
+// DecodeLinked is generated from element {urn:recursions}linked declared at recursions.xsd:172:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1364,7 +1415,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	return v, nil
 }
 
-// DecodeSupplied is generated from element {urn:recursions}supplied declared at recursions.xsd:171:3.
+// DecodeSupplied is generated from element {urn:recursions}supplied declared at recursions.xsd:180:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1420,7 +1471,7 @@ func DecodeSupplied(data []byte) (Supplied, error) {
 	return v, nil
 }
 
-// DecodeDefaults is generated from element {urn:recursions}defaults declared at recursions.xsd:173:3.
+// DecodeDefaults is generated from element {urn:recursions}defaults declared at recursions.xsd:182:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1479,7 +1530,7 @@ func DecodeDefaults(data []byte) (Defaults, error) {
 	return v, nil
 }
 
-// DecodeTimed is generated from element {urn:recursions}timed declared at recursions.xsd:201:3.
+// DecodeTimed is generated from element {urn:recursions}timed declared at recursions.xsd:210:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1567,7 +1618,7 @@ func DecodeTimed(data []byte) (Timed, error) {
 	return v, nil
 }
 
-// DecodeSpans is generated from element {urn:recursions}spans declared at recursions.xsd:211:3.
+// DecodeSpans is generated from element {urn:recursions}spans declared at recursions.xsd:220:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1613,6 +1664,717 @@ func DecodeSpans(data []byte) (Spans, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwice is generated from element {urn:recursions}twice declared at recursions.xsd:231:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwice(data []byte) (Twice, error) {
+	var zero, v Twice
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "twice":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "id"}:
+						s, err := decodePBId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
+						v.Id = &s
+					case [2]string{"", "r"}:
+						s, err := decodePBId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						self.refer(s)
+						v.R = &s
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+						return zero, errUndecided
+					default:
+						if slices.Contains([]string{"", "urn:recursions"}, a.Name().Space()) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 0
+				s, ok := decodeJJNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.J = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 2
+				s, ok := decodeJ2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.J2 = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOrder is generated from element {urn:recursions}order declared at recursions.xsd:241:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOrder(data []byte) (Order, error) {
+	var zero, v Order
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 OSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "order"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:recursions", "o"):
+				sequence0 = 1
+				particle = 0
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				c0b0.O = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "o"):
+				particle = 1
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.O = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.W = s
+				}
+			}
+		}
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWithin is generated from element {urn:recursions}within declared at recursions.xsd:252:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWithin(data []byte) (Within, error) {
+	var zero, v Within
+	// bI holds the branch struct of the alternative at index I.
+	var b0 WithinSequence
+	var b1 WithinW
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "within"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "x"):
+				particle = 0
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.X = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "w"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "x"):
+				particle = 2
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.X2 = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				particle = 3
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.W = s
+			case 3:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.W = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 2:
+		v = b0
+	case 3:
+		v = b1
+	case 0, 1:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEither is generated from element {urn:recursions}either declared at recursions.xsd:260:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEither(data []byte) (Either, error) {
+	var zero, v Either
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "either"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "either"):
+				particle = 0
+				s, ok := decodeEither(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Either = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "either"):
+				particle = 2
+				s, ok := decodeE(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Either2 = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIh is generated from element {urn:recursions}ih declared at recursions.xsd:261:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIh(data []byte) (Ih, error) {
+	var zero Ih
+	lexical, _, _, ok := rootContent(data, "urn:recursions", "ih")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIh(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// AppendIh is generated from element {urn:recursions}ih declared at recursions.xsd:261:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendIh(dst []byte, v Ih) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<ih xmlns=\""...)
+	out = appendEscaped(out, "urn:recursions", true)
+	out = append(out, "\">"...)
+	out = canonicalIh(out, int32(v))
+	return append(out, "</ih>"...), nil
+}
+
+// DecodeIm is generated from element {urn:recursions}im declared at recursions.xsd:262:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIm(data []byte) (Im, error) {
+	var zero Im
+	lexical, _, _, ok := rootContent(data, "urn:recursions", "im")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIm(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// AppendIm is generated from element {urn:recursions}im declared at recursions.xsd:262:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendIm(dst []byte, v Im) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<im xmlns=\""...)
+	out = appendEscaped(out, "urn:recursions", true)
+	out = append(out, "\">"...)
+	out = canonicalIh(out, int32(v))
+	return append(out, "</im>"...), nil
+}
+
+// DecodeOpened is generated from element {urn:recursions}opened declared at recursions.xsd:273:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOpened(data []byte) (Opened, error) {
+	var zero, v Opened
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "opened"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "ih"):
+				member = 0
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "im"):
+				member = 1
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ih":
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "im":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "v":
+				return zero, errUndecided
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "ia"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ia":
+				return zero, errUndecided
+			case depth == 1 && particle == 2 && admitted(n, "urn:recursions", "k"):
+				particle = 3
+				s, ok := decodeK(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = &s
+				continue
+			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				return zero, errUndecided
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				s, ok := decodeWAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch member {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					var b IhSubstitutionGroupIh
+					b.Ih = Ih(s)
+					v.Ih = b
+				case 1:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					var b IhSubstitutionGroupIm
+					b.Im = Im(s)
+					v.Ih = b
+				}
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.V = s
+			case 2:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Ia = s
+			}
+		}
+	}
+	if particle < 2 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTabled is generated from element {urn:recursions}tabled declared at recursions.xsd:293:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTabled(data []byte) (Tabled, error) {
+	var zero, v Tabled
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "tabled", [2]string{"", "kind"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "kind"}:
+						s, err := parseTabled([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Kind = &s
+					}
+				}
+				handed = nil
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 0
+				s, ok := decodeKTKSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "z"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 2
+				s, ok := decodeKTKSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K2 = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeKTZ(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Z = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodePair is generated from element {urn:recursions}pair declared at recursions.xsd:294:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePair(data []byte) (Pair, error) {
+	var zero, v Pair
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:recursions", "pair"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "a"):
+				particle = 0
+				s, ok := decodeV(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.A = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "a"):
+				particle = 1
+				s, ok := decodeV2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.A2 = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 1 {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -3410,6 +4172,40 @@ func decodeNamedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchTimed)
 	case [2]string{"urn:recursions", "spans"}:
 		return holdMatch(r, n, parent, matchSpans)
+	case [2]string{"urn:recursions", "twice"}:
+		return holdMatch(r, n, parent, matchTwice)
+	case [2]string{"urn:recursions", "order"}:
+		return holdMatch(r, n, parent, matchOrder)
+	case [2]string{"urn:recursions", "within"}:
+		return holdMatch(r, n, parent, matchWithin)
+	case [2]string{"urn:recursions", "either"}:
+		return holdMatch(r, n, parent, matchEither)
+	case [2]string{"urn:recursions", "ih"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeIh(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:recursions", "im"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeIm(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:recursions", "opened"}:
+		return holdMatch(r, n, parent, matchOpened)
+	case [2]string{"urn:recursions", "pair"}:
+		return holdMatch(r, n, parent, matchPair)
 	}
 	return zero, false
 }
@@ -3458,7 +4254,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement) (W, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -4533,6 +5329,993 @@ func decodeR1(r nodeReader, n *xmltree.StartElement) (R1, bool) {
 	return v, true
 }
 
+// decodeJJNillable decodes, from the start tag n the reader r has just read
+// through its end tag, a child of a nillable element declaration, nilled or
+// not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[J, JAttributes], for
+// a child it does not decide, its caller then reading r no further.
+func decodeJJNillable(r nodeReader, n *xmltree.StartElement, parent idElement) (Nillable[J, JAttributes], bool) {
+	var zero Nillable[J, JAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v JAttributes
+		self := parent.child()
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{"", "id"}:
+				s, err := decodePBId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.Id = &s
+			case [2]string{"", "r"}:
+				s, err := decodePBId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.R = &s
+			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+			case [2]string{xsiNamespace, "type"}:
+				return zero, false
+			default:
+				if slices.Contains([]string{"", "urn:recursions"}, a.Name().Space()) {
+					return zero, false
+				}
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[J, JAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeJ(r, n, parent)
+	if !ok {
+		return zero, false
+	}
+	var c Content[J, JAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeJ2 decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type J nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero J, for an element it does not decide, its
+// caller then reading r no further.
+func decodeJ2(r nodeReader, n *xmltree.StartElement, parent idElement) (J, bool) {
+	var zero, v J
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		case [2]string{"", "r"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.R = &s
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+			return zero, false
+		default:
+			if slices.Contains([]string{"", "urn:recursions"}, a.Name().Space()) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 0
+				s, ok := decodeJJNillable(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 2
+				s, ok := decodeJ2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J2 = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeJ decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type J nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero J, for an element it does not decide, its
+// caller then reading r no further.
+func decodeJ(r nodeReader, n *xmltree.StartElement, parent idElement) (J, bool) {
+	var zero, v J
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		case [2]string{"", "r"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.R = &s
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+		case [2]string{xsiNamespace, "type"}:
+			return zero, false
+		default:
+			if slices.Contains([]string{"", "urn:recursions"}, a.Name().Space()) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 0
+				s, ok := decodeJJNillable(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 2
+				s, ok := decodeJ2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J2 = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeO decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type O nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero O, for an element it does not decide, its
+// caller then reading r no further.
+func decodeO(r nodeReader, n *xmltree.StartElement) (O, bool) {
+	var zero, v O
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 OSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:recursions", "o"):
+				sequence0 = 1
+				particle = 0
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, false
+				}
+				c0b0.O = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "o"):
+				particle = 1
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.O = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.W = s
+				}
+			}
+		}
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeX decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type X nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero X, for an element it does not decide, its
+// caller then reading r no further.
+func decodeX(r nodeReader, n *xmltree.StartElement) (X, bool) {
+	var zero, v X
+	// bI holds the branch struct of the alternative at index I.
+	var b0 XSequence
+	var b1 XW
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "x"):
+				particle = 0
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.X = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "w"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "x"):
+				particle = 2
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.X2 = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				particle = 3
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.W = s
+			case 3:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.W = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 2:
+		v = b0
+	case 3:
+		v = b1
+	case 0, 1:
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeE decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type E nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero E, for an element it does not decide, its
+// caller then reading r no further.
+func decodeE(r nodeReader, n *xmltree.StartElement) (E, bool) {
+	var zero, v E
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "either"):
+				particle = 0
+				s, ok := decodeEither(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Either = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "either"):
+				particle = 2
+				s, ok := decodeE(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Either2 = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeEither decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Either nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Either, for an element it does not
+// decide, its caller then reading r no further.
+func decodeEither(r nodeReader, n *xmltree.StartElement) (Either, bool) {
+	var zero, v Either
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "either"):
+				particle = 0
+				s, ok := decodeEither(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Either = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "either"):
+				particle = 2
+				s, ok := decodeE(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Either2 = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// canonicalIh is the function an Emitter's EmitAppend writes for int32.
+func canonicalIh(dst []byte, v int32) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
+// decodeK decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type K nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero K, for an element it does not decide, its
+// caller then reading r no further.
+func decodeK(r nodeReader, n *xmltree.StartElement) (K, bool) {
+	var zero, v K
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "ih"):
+				member = 0
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "im"):
+				member = 1
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ih":
+				return zero, false
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "im":
+				return zero, false
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "v":
+				return zero, false
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "ia"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ia":
+				return zero, false
+			case depth == 1 && particle == 2 && admitted(n, "urn:recursions", "k"):
+				particle = 3
+				s, ok := decodeK(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.K = &s
+				continue
+			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				return zero, false
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				s, ok := decodeWAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch member {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					var b IhSubstitutionGroupIh
+					b.Ih = Ih(s)
+					v.Ih = b
+				case 1:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					var b IhSubstitutionGroupIm
+					b.Im = Im(s)
+					v.Ih = b
+				}
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			case 2:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Ia = s
+			}
+		}
+	}
+	if particle < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// parseTabled returns lexical as a string, unchanged.
+func parseTabled(lexical []byte) (string, error) {
+	return string(lexical), nil
+}
+
+// decodeKTKSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:recursions}k by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero KTK, for an element it does not decide, its
+// caller then reading r no further.
+func decodeKTKSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (KTK, bool) {
+	var zero KTK
+	switch {
+	case attributeIs(n, inherited, "", "kind", "i"):
+		// The {test} is "@kind='i'" (key-cta-ta-select).
+		if !admitted(n, "urn:recursions", "k", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKI(r, n, inherited)
+		if !ok {
+			return zero, false
+		}
+		var v KTKKI
+		v.KI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:recursions", "k", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKT(r, n, inherited)
+		if !ok {
+			return zero, false
+		}
+		var v KTKKT
+		v.KT = s
+		return v, true
+	}
+}
+
+// parseKT is the function an Emitter writes for big.Rat.
+func parseKT(lexical []byte) (big.Rat, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return big.Rat{}, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	var v big.Rat
+	if _, ok := v.SetString(string(lexical[start:])); !ok {
+		return big.Rat{}, fmt.Errorf("big.Rat does not read %q", lexical[start:])
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil
+}
+
+// decodeKTZ collapses the whiteSpace of a lexical, then maps it to a value of
+// type big.Rat.
+func decodeKTZ(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseKT(normalized)
+	return big.Rat(v), err
+}
+
+// decodeKT decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type KT nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero KT, for an element it does not decide, its
+// caller then reading r no further.
+func decodeKT(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (KT, bool) {
+	var zero, v KT
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseTabled([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		}
+	}
+	handed := inherited
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 0
+				s, ok := decodeKTKSelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				v.K = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "z"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 2
+				s, ok := decodeKTKSelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				v.K2 = s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeKTZ(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Z = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeKIKSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:recursions}k by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero KIK, for an element it does not decide, its
+// caller then reading r no further.
+func decodeKIKSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (KIK, bool) {
+	var zero KIK
+	switch {
+	case attributeIs(n, inherited, "", "kind", "i"):
+		// The {test} is "@kind='i'" (key-cta-ta-select).
+		if !admitted(n, "urn:recursions", "k", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKI(r, n, inherited)
+		if !ok {
+			return zero, false
+		}
+		var v KIKKI
+		v.KI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:recursions", "k", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKT(r, n, inherited)
+		if !ok {
+			return zero, false
+		}
+		var v KIKKT
+		v.KT = s
+		return v, true
+	}
+}
+
+// decodeKI decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type KI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero KI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeKI(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (KI, bool) {
+	var zero, v KI
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseTabled([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		}
+	}
+	handed := inherited
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 0
+				s, ok := decodeKIKSelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				v.K = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "z"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				particle = 2
+				s, ok := decodeKIKSelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				v.K2 = s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Z = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
 // decodeChain decodes, from the start tag n the reader r has just read through
 // its end tag, an element of type Chain nested in a document element, as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -4580,7 +6363,7 @@ func decodeChain(r nodeReader, n *xmltree.StartElement) (Chain, bool) {
 
 // matchChain reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}chain declared at recursions.xsd:30:3, parent the element
+// {urn:recursions}chain declared at recursions.xsd:39:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4638,7 +6421,7 @@ func decodePermuted(r nodeReader, n *xmltree.StartElement) (Permuted, bool) {
 
 // matchPermuted reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}permuted declared at recursions.xsd:40:3, parent the element
+// {urn:recursions}permuted declared at recursions.xsd:49:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchPermuted(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4696,7 +6479,7 @@ func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 
 // matchInner reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}inner declared at recursions.xsd:47:3, parent the element
+// {urn:recursions}inner declared at recursions.xsd:56:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchInner(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4773,7 +6556,7 @@ func decodeSelf(r nodeReader, n *xmltree.StartElement) (Self, bool) {
 
 // matchSelf reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}self declared at recursions.xsd:54:3, parent the element
+// {urn:recursions}self declared at recursions.xsd:63:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSelf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4831,7 +6614,7 @@ func decodeMutual(r nodeReader, n *xmltree.StartElement) (Mutual, bool) {
 
 // matchMutual reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}mutual declared at recursions.xsd:67:3, parent the element
+// {urn:recursions}mutual declared at recursions.xsd:76:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMutual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4890,7 +6673,7 @@ func decodeLate(r nodeReader, n *xmltree.StartElement, parent idElement) (Late, 
 
 // matchLate reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}late declared at recursions.xsd:74:3, parent the element
+// {urn:recursions}late declared at recursions.xsd:83:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLate(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -4981,7 +6764,7 @@ func decodeText(r nodeReader, n *xmltree.StartElement) (Text, bool) {
 
 // matchText reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}text declared at recursions.xsd:81:3, parent the element
+// {urn:recursions}text declared at recursions.xsd:90:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5082,7 +6865,7 @@ func decodeSlot(r nodeReader, n *xmltree.StartElement) (Slot, bool) {
 
 // matchSlot reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}slot declared at recursions.xsd:91:3, parent the element
+// {urn:recursions}slot declared at recursions.xsd:100:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSlot(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5165,7 +6948,7 @@ func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
 
 // matchHeld reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}held declared at recursions.xsd:98:3, parent the element
+// {urn:recursions}held declared at recursions.xsd:107:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5265,7 +7048,7 @@ func decodeGroup(r nodeReader, n *xmltree.StartElement) (Group, bool) {
 
 // matchGroup reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}group declared at recursions.xsd:108:3, parent the element
+// {urn:recursions}group declared at recursions.xsd:117:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5357,7 +7140,7 @@ func decodeFlat(r nodeReader, n *xmltree.StartElement) (Flat, bool) {
 
 // matchFlat reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}flat declared at recursions.xsd:115:3, parent the element
+// {urn:recursions}flat declared at recursions.xsd:124:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5422,7 +7205,7 @@ func decodeGrouped(r nodeReader, n *xmltree.StartElement) (Grouped, bool) {
 
 // matchGrouped reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}grouped declared at recursions.xsd:118:3, parent the element
+// {urn:recursions}grouped declared at recursions.xsd:127:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5435,7 +7218,7 @@ func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchRef reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}ref declared at recursions.xsd:119:3, parent the element
+// {urn:recursions}ref declared at recursions.xsd:128:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchRef(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5507,7 +7290,7 @@ func decodeNil(r nodeReader, n *xmltree.StartElement) (Nil, bool) {
 
 // matchNil reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}nil declared at recursions.xsd:131:3, parent the element
+// {urn:recursions}nil declared at recursions.xsd:140:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5520,7 +7303,7 @@ func matchNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHead reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}head declared at recursions.xsd:138:3, parent the element
+// {urn:recursions}head declared at recursions.xsd:147:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5533,7 +7316,7 @@ func matchHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchMember reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}member declared at recursions.xsd:139:3, parent the element
+// {urn:recursions}member declared at recursions.xsd:148:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMember(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5546,7 +7329,7 @@ func matchMember(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNode reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}node declared at recursions.xsd:140:3, parent the element
+// {urn:recursions}node declared at recursions.xsd:149:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNode(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5587,7 +7370,7 @@ func decodeBeside(r nodeReader, n *xmltree.StartElement) (Beside, bool) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "w":
 				return zero, false
-			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"urn:recursions", "chain"}, {"urn:recursions", "permuted"}, {"urn:recursions", "inner"}, {"urn:recursions", "self"}, {"urn:recursions", "mutual"}, {"urn:recursions", "late"}, {"urn:recursions", "text"}, {"urn:recursions", "slot"}, {"urn:recursions", "held"}, {"urn:recursions", "group"}, {"urn:recursions", "flat"}, {"urn:recursions", "grouped"}, {"urn:recursions", "ref"}, {"urn:recursions", "nil"}, {"urn:recursions", "head"}, {"urn:recursions", "member"}, {"urn:recursions", "node"}, {"urn:recursions", "named"}, {"urn:recursions", "beside"}, {"urn:recursions", "linked"}, {"urn:recursions", "supplied"}, {"urn:recursions", "defaults"}, {"urn:recursions", "timed"}, {"urn:recursions", "spans"}, {"urn:recursions", "twice"}, {"urn:recursions", "order"}, {"urn:recursions", "within"}, {"urn:recursions", "either"}, {"urn:recursions", "ih"}, {"urn:recursions", "im"}, {"urn:recursions", "ia"}, {"urn:recursions", "opened"}, {"urn:recursions", "tabled"}, {"urn:recursions", "pair"}, {"urn:recursions", "w"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:recursions"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWAny(r, n)
 				if !ok {
@@ -5614,7 +7397,7 @@ func decodeBeside(r nodeReader, n *xmltree.StartElement) (Beside, bool) {
 
 // matchBeside reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}beside declared at recursions.xsd:157:3, parent the element
+// {urn:recursions}beside declared at recursions.xsd:166:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBeside(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5673,7 +7456,7 @@ func decodeLinked(r nodeReader, n *xmltree.StartElement, parent idElement) (Link
 
 // matchLinked reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}linked declared at recursions.xsd:163:3, parent the element
+// {urn:recursions}linked declared at recursions.xsd:172:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLinked(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5732,7 +7515,7 @@ func decodeSupplied(r nodeReader, n *xmltree.StartElement, parent idElement) (Su
 
 // matchSupplied reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}supplied declared at recursions.xsd:171:3, parent the element
+// {urn:recursions}supplied declared at recursions.xsd:180:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSupplied(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5798,7 +7581,7 @@ func decodeDefaults(r nodeReader, n *xmltree.StartElement) (Defaults, bool) {
 
 // matchDefaults reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:recursions}defaults declared at recursions.xsd:173:3, parent the element
+// {urn:recursions}defaults declared at recursions.xsd:182:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchDefaults(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5894,7 +7677,7 @@ func decodeTimed(r nodeReader, n *xmltree.StartElement) (Timed, bool) {
 
 // matchTimed reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}timed declared at recursions.xsd:201:3, parent the element
+// {urn:recursions}timed declared at recursions.xsd:210:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTimed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5952,7 +7735,7 @@ func decodeSpans(r nodeReader, n *xmltree.StartElement) (Spans, bool) {
 
 // matchSpans reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:recursions}spans declared at recursions.xsd:211:3, parent the element
+// {urn:recursions}spans declared at recursions.xsd:220:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSpans(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5960,6 +7743,527 @@ func matchSpans(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 		return false
 	}
 	_, ok := decodeSpans(r, n)
+	return ok
+}
+
+// decodeTwice decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Twice nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Twice, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTwice(r nodeReader, n *xmltree.StartElement, parent idElement) (Twice, bool) {
+	var zero, v Twice
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		case [2]string{"", "r"}:
+			s, err := decodePBId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.R = &s
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+			return zero, false
+		default:
+			if slices.Contains([]string{"", "urn:recursions"}, a.Name().Space()) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 0
+				s, ok := decodeJJNillable(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "j":
+				particle = 2
+				s, ok := decodeJ2(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.J2 = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchTwice reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}twice declared at recursions.xsd:231:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchTwice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	_, ok := decodeTwice(r, n, parent)
+	return ok
+}
+
+// decodeOrder decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Order nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Order, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOrder(r nodeReader, n *xmltree.StartElement) (Order, bool) {
+	var zero, v Order
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 OSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:recursions", "o"):
+				sequence0 = 1
+				particle = 0
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, false
+				}
+				c0b0.O = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:recursions", "o"):
+				particle = 1
+				s, ok := decodeO(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.O = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.W = s
+				}
+			}
+		}
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchOrder reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}order declared at recursions.xsd:241:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchOrder(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "order") {
+		return false
+	}
+	_, ok := decodeOrder(r, n)
+	return ok
+}
+
+// decodeWithin decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Within nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Within, for an element it does not
+// decide, its caller then reading r no further.
+func decodeWithin(r nodeReader, n *xmltree.StartElement) (Within, bool) {
+	var zero, v Within
+	// bI holds the branch struct of the alternative at index I.
+	var b0 WithinSequence
+	var b1 WithinW
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "x"):
+				particle = 0
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.X = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "w"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "x"):
+				particle = 2
+				s, ok := decodeX(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.X2 = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "w"):
+				particle = 3
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.W = s
+			case 3:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.W = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 2:
+		v = b0
+	case 3:
+		v = b1
+	case 0, 1:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchWithin reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}within declared at recursions.xsd:252:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchWithin(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "within") {
+		return false
+	}
+	_, ok := decodeWithin(r, n)
+	return ok
+}
+
+// matchEither reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}either declared at recursions.xsd:260:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchEither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "either") {
+		return false
+	}
+	_, ok := decodeEither(r, n)
+	return ok
+}
+
+// decodeOpened decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Opened nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Opened, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOpened(r nodeReader, n *xmltree.StartElement) (Opened, bool) {
+	var zero, v Opened
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "ih"):
+				member = 0
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "im"):
+				member = 1
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ih":
+				return zero, false
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "im":
+				return zero, false
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "v"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "v":
+				return zero, false
+			case depth == 1 && particle == 1 && admitted(n, "urn:recursions", "ia"):
+				particle = 2
+			case depth == 1 && particle == 1 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "ia":
+				return zero, false
+			case depth == 1 && particle == 2 && admitted(n, "urn:recursions", "k"):
+				particle = 3
+				s, ok := decodeK(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.K = &s
+				continue
+			case depth == 1 && particle == 2 && n.Name().Space() == "urn:recursions" && n.Name().Local() == "k":
+				return zero, false
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:recursions", "ia"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				s, ok := decodeWAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch member {
+				case 0:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					var b IhSubstitutionGroupIh
+					b.Ih = Ih(s)
+					v.Ih = b
+				case 1:
+					s, err := decodeC4V(content)
+					if err != nil {
+						return zero, false
+					}
+					var b IhSubstitutionGroupIm
+					b.Im = Im(s)
+					v.Ih = b
+				}
+			case 1:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			case 2:
+				s, err := decodeC4V(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Ia = s
+			}
+		}
+	}
+	if particle < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchOpened reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}opened declared at recursions.xsd:273:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchOpened(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "opened") {
+		return false
+	}
+	_, ok := decodeOpened(r, n)
+	return ok
+}
+
+// decodePair decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Pair nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Pair, for an element it does not decide, its
+// caller then reading r no further.
+func decodePair(r nodeReader, n *xmltree.StartElement) (Pair, bool) {
+	var zero, v Pair
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:recursions", "a"):
+				particle = 0
+				s, ok := decodeV(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.A = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:recursions", "a"):
+				particle = 1
+				s, ok := decodeV2(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.A2 = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchPair reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:recursions}pair declared at recursions.xsd:294:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchPair(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:recursions", "pair") {
+		return false
+	}
+	_, ok := decodePair(r, n)
 	return ok
 }
 
@@ -5989,6 +8293,76 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
+}
+
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but those admitted
+// passes over given uses (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and
+// holds no element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string, uses ...[2]string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
+	inRoot := false
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return content, root, r, true
+		}
+		if err != nil {
+			return nil, nil, nil, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if inRoot || !admitted(n, space, local, uses...) {
+				return nil, nil, nil, false
+			}
+			root, inRoot = n, true
+		case *xmltree.CharData:
+			if inRoot {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			inRoot = false
+		}
+	}
 }
 
 // whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
@@ -6184,6 +8558,40 @@ func holdMatch(r nodeReader, n *xmltree.StartElement, parent idElement, match fu
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, ok
 }
 
+// leafContent returns, from the start tag n the reader r has just read through
+// its end tag, the character content of n's element, ok true, where that
+// element carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
+// (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
+// caller then reading r no further.
+func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {
+	if !admitted(n, n.Name().Space(), n.Name().Local()) {
+		return nil, false
+	}
+	return characterContent(r)
+}
+
+// characterContent returns the character content of the element whose start tag
+// the reader r has just read, reading r through its end tag, ok true, where that
+// element holds no element (cvc-type clause 3.1.2); ok is false for any other
+// and where r faults, its caller then reading r no further.
+func characterContent(r nodeReader) (content []byte, ok bool) {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return nil, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return nil, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			return content, true
+		}
+	}
+}
+
 // isNilled reports whether an element of a declaration with {nillable} true
 // whose start tag is e is nilled (key-nilled, Structures §3.3.4.3): whether e
 // carries xsi:nil whose value, mapped as an xs:boolean's, is true. ok is false
@@ -6274,6 +8682,34 @@ func (t *idTable) resolved() bool {
 		}
 	}
 	return true
+}
+
+// namedAttribute is a member of an element's [inherited attributes] (Structures
+// §3.3.5.6): its expanded name, a namespace name, "" for none, and a local
+// name; and its value, as the Reader normalized it or the {lexical form} of
+// the {value constraint} that supplied it.
+type namedAttribute struct {
+	name  [2]string
+	value string
+}
+
+// attributeIs reports whether an attribute of the expanded name space and local
+// has the value text, no whiteSpace of its type applied: the one the start tag
+// n carries, whatever n's type makes of it, or, where it carries none, the first
+// of that name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). It is false where there is neither.
+func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+	for _, a := range n.Attributes() {
+		if a.Name().Space() == space && a.Name().Local() == local {
+			return a.Value() == text
+		}
+	}
+	for _, a := range inherited {
+		if a.name == [2]string{space, local} {
+			return a.value == text
+		}
+	}
+	return false
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes
