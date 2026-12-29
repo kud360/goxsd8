@@ -972,6 +972,644 @@ func DecodeLease(data []byte) (Lease, error) {
 	return v, nil
 }
 
+// DecodeDaily is generated from element {urn:durations}daily declared at durations.xsd:155:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDaily(data []byte) (Daily, error) {
+	var zero Daily
+	lexical, _, _, ok := rootContent(data, "urn:durations", "daily")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDaily(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDaily is generated from element {urn:durations}daily declared at durations.xsd:155:3.
+// It collapses the whiteSpace of a lexical of {urn:durations}oneDay, matches it
+// against its type's pattern facets, maps it to a Daily, then compares that
+// value with the members of its type's enumeration facet by identity.
+func decodeDaily(lexical []byte) (Daily, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Daily
+	if !patternNotice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseNotice(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersDaily, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Daily(v), nil
+}
+
+// DecodeAnnual is generated from element {urn:durations}annual declared at durations.xsd:156:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAnnual(data []byte) (Annual, error) {
+	var zero Annual
+	lexical, _, _, ok := rootContent(data, "urn:durations", "annual")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeAnnual(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeAnnual is generated from element {urn:durations}annual declared at durations.xsd:156:3.
+// It collapses the whiteSpace of a lexical of {urn:durations}oneYear, matches
+// it against its type's pattern facets, maps it to a Annual, then compares that
+// value with the members of its type's enumeration facet by identity.
+func decodeAnnual(lexical []byte) (Annual, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Annual
+	if !patternTenure.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTenure(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersAnnual, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Annual(v), nil
+}
+
+// DecodeShift is generated from element {urn:durations}shift declared at durations.xsd:157:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeShift(data []byte) (Shift, error) {
+	var zero Shift
+	lexical, _, _, ok := rootContent(data, "urn:durations", "shift")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeShift(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeShift is generated from element {urn:durations}shift declared at durations.xsd:157:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Shift, then compares that value with
+// the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeShift(lexical []byte) (Shift, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Shift
+	if !patternNotice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseNotice(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Seconds.Cmp(&boundShift.Seconds) < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -P2D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if v.Seconds.Cmp(&boundShift2.Seconds) > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1DT0.5S, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Shift(v), nil
+}
+
+// DecodeOpenShift is generated from element {urn:durations}openShift declared at durations.xsd:165:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOpenShift(data []byte) (OpenShift, error) {
+	var zero OpenShift
+	lexical, _, _, ok := rootContent(data, "urn:durations", "openShift")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOpenShift(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeOpenShift is generated from element {urn:durations}openShift declared at durations.xsd:165:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a OpenShift, then compares that value
+// with the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeOpenShift(lexical []byte) (OpenShift, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero OpenShift
+	if !patternNotice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseNotice(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Seconds.Cmp(&boundShift.Seconds) <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -P2D, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	if v.Seconds.Cmp(&boundOpenShift.Seconds) >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is P9D, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return OpenShift(v), nil
+}
+
+// DecodeService is generated from element {urn:durations}service declared at durations.xsd:173:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeService(data []byte) (Service, error) {
+	var zero Service
+	lexical, _, _, ok := rootContent(data, "urn:durations", "service")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeService(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeService is generated from element {urn:durations}service declared at durations.xsd:173:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Service, then compares that value
+// with the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeService(lexical []byte) (Service, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Service
+	if !patternTenure.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTenure(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Months.Cmp(&boundService.Months) < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -P1Y, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if v.Months.Cmp(&boundService2.Months) >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is P9Y, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Service(v), nil
+}
+
+// DecodeYearAtMost is generated from element {urn:durations}yearAtMost declared at durations.xsd:181:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYearAtMost(data []byte) (YearAtMost, error) {
+	var zero YearAtMost
+	lexical, _, _, ok := rootContent(data, "urn:durations", "yearAtMost")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeYearAtMost(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeYearAtMost is generated from element {urn:durations}yearAtMost declared at durations.xsd:181:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a YearAtMost, then compares that value
+// with the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeYearAtMost(lexical []byte) (YearAtMost, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero YearAtMost
+	if !patternTenure.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTenure(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Months.Cmp(&boundYearAtMost.Months) > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1Y, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return YearAtMost(v), nil
+}
+
+// DecodeClocked is generated from element {urn:durations}clocked declared at durations.xsd:188:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeClocked(data []byte) (Clocked, error) {
+	var zero Clocked
+	lexical, _, _, ok := rootContent(data, "urn:durations", "clocked")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeClocked(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeClocked is generated from element {urn:durations}clocked declared at durations.xsd:188:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Clocked, then compares that value
+// with the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeClocked(lexical []byte) (Clocked, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Clocked
+	if !patternNotice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternClocked.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseNotice(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Seconds.Cmp(&boundClocked.Seconds) > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Clocked(v), nil
+}
+
+// DecodeMonthsOver is generated from element {urn:durations}monthsOver declared at durations.xsd:196:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMonthsOver(data []byte) (MonthsOver, error) {
+	var zero MonthsOver
+	lexical, _, _, ok := rootContent(data, "urn:durations", "monthsOver")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMonthsOver(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeMonthsOver is generated from element {urn:durations}monthsOver declared at durations.xsd:196:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a MonthsOver, then compares that value
+// with the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeMonthsOver(lexical []byte) (MonthsOver, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero MonthsOver
+	if !patternTenure.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternMonthsOver.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTenure(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Months.Cmp(&boundYearAtMost.Months) <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is P1Y, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return MonthsOver(v), nil
+}
+
+// DecodeDayPair is generated from element {urn:durations}dayPair declared at durations.xsd:204:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDayPair(data []byte) (DayPair, error) {
+	var zero DayPair
+	lexical, _, _, ok := rootContent(data, "urn:durations", "dayPair")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDayPair(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationDayPair holds the members of the enumeration facet of decodeDayPair's
+// list type, each mapped to a DayPair at package initialization.
+var enumerationDayPair = func() []DayPair {
+	item := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseNotice([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []DayPair{
+		{item("P1D"), item("PT1S")},
+	}
+}()
+
+// decodeDayPair is generated from element {urn:durations}dayPair declared at durations.xsd:204:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a DayPair, then tests the list against its
+// enumeration facet.
+func decodeDayPair(lexical []byte) (DayPair, error) {
+	v := make(DayPair, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNoticesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationDayPair, func(m DayPair) bool {
+		return func() bool {
+			if len(v) != len(m) {
+				return false
+			}
+			for i := range v {
+				if v[i].Seconds.Cmp(&m[i].Seconds) != 0 {
+					return false
+				}
+			}
+			return true
+		}()
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeYearPair is generated from element {urn:durations}yearPair declared at durations.xsd:214:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYearPair(data []byte) (YearPair, error) {
+	var zero YearPair
+	lexical, _, _, ok := rootContent(data, "urn:durations", "yearPair")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeYearPair(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationYearPair holds the members of the enumeration facet of decodeYearPair's
+// list type, each mapped to a YearPair at package initialization.
+var enumerationYearPair = func() []YearPair {
+	item := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseTenure([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []YearPair{
+		{item("P1Y"), item("P1M")},
+	}
+}()
+
+// decodeYearPair is generated from element {urn:durations}yearPair declared at durations.xsd:214:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a YearPair, then tests the list against its
+// enumeration facet.
+func decodeYearPair(lexical []byte) (YearPair, error) {
+	v := make(YearPair, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeTenuresItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationYearPair, func(m YearPair) bool {
+		return func() bool {
+			if len(v) != len(m) {
+				return false
+			}
+			for i := range v {
+				if v[i].Months.Cmp(&m[i].Months) != 0 {
+					return false
+				}
+			}
+			return true
+		}()
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeRental is generated from element {urn:durations}rental declared at durations.xsd:224:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRental(data []byte) (Rental, error) {
+	var zero, v Rental
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:durations", "rental", [2]string{"", "days"}, [2]string{"", "years"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "days"}:
+						s, err := decodeRentalDays([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.Days, s)
+					case [2]string{"", "years"}:
+						s, err := decodeRentalYears([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.Years, s)
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:durations", "day"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:durations", "year"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeRentalDays(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Day = s
+			case 1:
+				s, err := decodeRentalYears(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Year = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeDayNote is generated from element {urn:durations}dayNote declared at durations.xsd:234:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDayNote(data []byte) (DayNote, error) {
+	var zero, v DayNote
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:durations", "dayNote"):
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	s, err := decodeRentalDays(content)
+	if err != nil {
+		return zero, errUndecided
+	}
+	v.Value = s
+	return v, nil
+}
+
+// DecodeYearNote is generated from element {urn:durations}yearNote declared at durations.xsd:241:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYearNote(data []byte) (YearNote, error) {
+	var zero, v YearNote
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:durations", "yearNote"):
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	s, err := decodeRentalYears(content)
+	if err != nil {
+		return zero, errUndecided
+	}
+	v.Value = s
+	return v, nil
+}
+
 // parsePeriod is the function an Emitter writes for struct { Months big.Int; Seconds big.Rat }.
 func parsePeriod(lexical []byte) (struct {
 	Months  big.Int
@@ -1454,6 +2092,200 @@ var patternDayless = regexp.MustCompile("(?:\\A(?:[^D]*)\\z)")
 // patternYearsOnly is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternYearsOnly = regexp.MustCompile("(?:\\A(?:-?P\\p{Nd}+Y)\\z)")
+
+// membersDaily is the {value} of an enumeration facet, each member's canonical
+// form mapped by parseNotice at package initialization.
+var membersDaily = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseNotice([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("P1D")}
+}()
+
+// membersAnnual is the {value} of an enumeration facet, each member's canonical
+// form mapped by parseTenure at package initialization.
+var membersAnnual = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseTenure([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// boundShift is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parseNotice at package initialization.
+var boundShift = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseNotice([]byte("-P2D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundShift2 is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parseNotice at package initialization.
+var boundShift2 = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseNotice([]byte("P1DT0.5S"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundOpenShift is the {value} of a bound facet of a duration type, its
+// canonical form mapped by parseNotice at package initialization.
+var boundOpenShift = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseNotice([]byte("P9D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundService is the {value} of a bound facet of a duration type, its
+// canonical form mapped by parseTenure at package initialization.
+var boundService = func() struct {
+	Months big.Int
+} {
+	v, err := parseTenure([]byte("-P1Y"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundService2 is the {value} of a bound facet of a duration type, its
+// canonical form mapped by parseTenure at package initialization.
+var boundService2 = func() struct {
+	Months big.Int
+} {
+	v, err := parseTenure([]byte("P9Y"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundYearAtMost is the {value} of a bound facet of a duration type, its
+// canonical form mapped by parseTenure at package initialization.
+var boundYearAtMost = func() struct {
+	Months big.Int
+} {
+	v, err := parseTenure([]byte("P1Y"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// patternClocked is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternClocked = regexp.MustCompile("(?:\\A(?:PT[^\\n\\r]*)\\z)")
+
+// boundClocked is the {value} of a bound facet of a duration type, its
+// canonical form mapped by parseNotice at package initialization.
+var boundClocked = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseNotice([]byte("P1D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// patternMonthsOver is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternMonthsOver = regexp.MustCompile("(?:\\A(?:P\\p{Nd}+M)\\z)")
+
+// decodeRentalDays collapses the whiteSpace of a lexical, matches it against
+// its type's pattern facets, maps it to the unnamed struct of
+// xs:dayTimeDuration's fields, then compares that value with the members of its
+// type's enumeration facet by identity.
+func decodeRentalDays(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternNotice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseNotice(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersDaily, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// decodeRentalYears collapses the whiteSpace of a lexical, matches it against
+// its type's pattern facets, maps it to the unnamed struct of
+// xs:yearMonthDuration's fields, then compares that value with the members of
+// its type's enumeration facet by identity.
+func decodeRentalYears(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternTenure.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseTenure(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersAnnual, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
+}
 
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the

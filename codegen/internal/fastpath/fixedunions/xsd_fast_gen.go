@@ -19,7 +19,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeIb is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:35:3.
+// DecodeIb is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:38:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -40,7 +40,7 @@ func DecodeIb(data []byte) (Ib, error) {
 	return v, nil
 }
 
-// decodeIb is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:35:3.
+// decodeIb is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:38:3.
 // It maps a lexical of {urn:fixedunions}IB to a Ib by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -70,7 +70,7 @@ func decodeIb(lexical []byte) (Ib, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeBt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:36:3.
+// DecodeBt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -91,7 +91,7 @@ func DecodeBt(data []byte) (Bt, error) {
 	return v, nil
 }
 
-// decodeBt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:36:3.
+// decodeBt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:39:3.
 // It maps a lexical of {urn:fixedunions}IB to a Bt by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -121,7 +121,7 @@ func decodeBt(lexical []byte) (Bt, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeBf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:37:3.
+// DecodeBf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:40:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -142,7 +142,7 @@ func DecodeBf(data []byte) (Bf, error) {
 	return v, nil
 }
 
-// decodeBf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:37:3.
+// decodeBf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:40:3.
 // It maps a lexical of {urn:fixedunions}IB to a Bf by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -172,7 +172,7 @@ func decodeBf(lexical []byte) (Bf, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeId is generated from element {urn:fixedunions}id declared at fixedunions.xsd:38:3.
+// DecodeId is generated from element {urn:fixedunions}id declared at fixedunions.xsd:41:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -193,7 +193,7 @@ func DecodeId(data []byte) (Id, error) {
 	return v, nil
 }
 
-// decodeId is generated from element {urn:fixedunions}id declared at fixedunions.xsd:38:3.
+// decodeId is generated from element {urn:fixedunions}id declared at fixedunions.xsd:41:3.
 // It maps a lexical of {urn:fixedunions}ID to a Id by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -224,7 +224,7 @@ func decodeId(lexical []byte) (Id, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeSi is generated from element {urn:fixedunions}si declared at fixedunions.xsd:39:3.
+// DecodeSi is generated from element {urn:fixedunions}si declared at fixedunions.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -245,7 +245,7 @@ func DecodeSi(data []byte) (Si, error) {
 	return v, nil
 }
 
-// decodeSi is generated from element {urn:fixedunions}si declared at fixedunions.xsd:39:3.
+// decodeSi is generated from element {urn:fixedunions}si declared at fixedunions.xsd:42:3.
 // It maps a lexical of {urn:fixedunions}SI to a Si by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -275,7 +275,7 @@ func decodeSi(lexical []byte) (Si, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodePt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:40:3.
+// DecodePt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:43:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -296,7 +296,7 @@ func DecodePt(data []byte) (Pt, error) {
 	return v, nil
 }
 
-// decodePt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:40:3.
+// decodePt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:43:3.
 // It maps a lexical of {urn:fixedunions}PT to a Pt by the first of its basic
 // members' chains, in basic-member order, that accepts it, matches it,
 // normalized by that chain's whiteSpace stage, against its type's pattern
@@ -336,7 +336,7 @@ func decodePt(lexical []byte) (Pt, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeEn is generated from element {urn:fixedunions}en declared at fixedunions.xsd:41:3.
+// DecodeEn is generated from element {urn:fixedunions}en declared at fixedunions.xsd:44:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -357,7 +357,7 @@ func DecodeEn(data []byte) (En, error) {
 	return v, nil
 }
 
-// decodeEn is generated from element {urn:fixedunions}en declared at fixedunions.xsd:41:3.
+// decodeEn is generated from element {urn:fixedunions}en declared at fixedunions.xsd:44:3.
 // It maps a lexical of {urn:fixedunions}EN to a En by the first of its basic
 // members' chains, in basic-member order, that accepts it, tests that value
 // against its type's enumeration facet, then tests that value against its
@@ -403,7 +403,7 @@ func decodeEn(lexical []byte) (En, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeDay is generated from element {urn:fixedunions}day declared at fixedunions.xsd:42:3.
+// DecodeDay is generated from element {urn:fixedunions}day declared at fixedunions.xsd:45:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -424,7 +424,7 @@ func DecodeDay(data []byte) (Day, error) {
 	return v, nil
 }
 
-// decodeDay is generated from element {urn:fixedunions}day declared at fixedunions.xsd:42:3.
+// decodeDay is generated from element {urn:fixedunions}day declared at fixedunions.xsd:45:3.
 // It maps a lexical of {urn:fixedunions}DS to a Day by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -463,7 +463,7 @@ func decodeDay(lexical []byte) (Day, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeText is generated from element {urn:fixedunions}text declared at fixedunions.xsd:43:3.
+// DecodeText is generated from element {urn:fixedunions}text declared at fixedunions.xsd:46:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -484,7 +484,7 @@ func DecodeText(data []byte) (Text, error) {
 	return v, nil
 }
 
-// decodeText is generated from element {urn:fixedunions}text declared at fixedunions.xsd:43:3.
+// decodeText is generated from element {urn:fixedunions}text declared at fixedunions.xsd:46:3.
 // It maps a lexical of {urn:fixedunions}DS to a Text by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -523,7 +523,7 @@ func decodeText(lexical []byte) (Text, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodePd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:44:3.
+// DecodePd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -544,7 +544,7 @@ func DecodePd(data []byte) (Pd, error) {
 	return v, nil
 }
 
-// decodePd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:44:3.
+// decodePd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:47:3.
 // It maps a lexical of {urn:fixedunions}PD to a Pd by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -574,7 +574,160 @@ func decodePd(lexical []byte) (Pd, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeAs is generated from element {urn:fixedunions}as declared at fixedunions.xsd:45:3.
+// DecodeDti is generated from element {urn:fixedunions}dti declared at fixedunions.xsd:48:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDti(data []byte) (Dti, error) {
+	var zero Dti
+	lexical, _, _, ok := rootContent(data, "urn:fixedunions", "dti")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("1")
+	}
+	v, err := decodeDti(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDti is generated from element {urn:fixedunions}dti declared at fixedunions.xsd:48:3.
+// It maps a lexical of {urn:fixedunions}DT to a Dti by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeDti(lexical []byte) (Dti, error) {
+	var zero Dti
+	v0, err := decodeIBInt(lexical)
+	if err == nil {
+		if _, err := decodeIBIntFixed(lexical); err != nil {
+			return zero, err
+		}
+		return DTInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	_, err = decodeDTDayTimeDuration(lexical)
+	if err == nil {
+		// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+		const ruleElement xsderr.Rule = "cvc-elt"
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeDtd is generated from element {urn:fixedunions}dtd declared at fixedunions.xsd:49:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDtd(data []byte) (Dtd, error) {
+	var zero Dtd
+	lexical, _, _, ok := rootContent(data, "urn:fixedunions", "dtd")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("P1D")
+	}
+	v, err := decodeDtd(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDtd is generated from element {urn:fixedunions}dtd declared at fixedunions.xsd:49:3.
+// It maps a lexical of {urn:fixedunions}DT to a Dtd by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeDtd(lexical []byte) (Dtd, error) {
+	var zero Dtd
+	_, err := decodeIBInt(lexical)
+	if err == nil {
+		// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+		const ruleElement xsderr.Rule = "cvc-elt"
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeDTDayTimeDuration(lexical)
+	if err == nil {
+		if _, err := decodeDTDayTimeDurationFixed(lexical); err != nil {
+			return zero, err
+		}
+		return DTDayTimeDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeYmd is generated from element {urn:fixedunions}ymd declared at fixedunions.xsd:50:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYmd(data []byte) (Ymd, error) {
+	var zero Ymd
+	lexical, _, _, ok := rootContent(data, "urn:fixedunions", "ymd")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("P1Y")
+	}
+	v, err := decodeYmd(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeYmd is generated from element {urn:fixedunions}ymd declared at fixedunions.xsd:50:3.
+// It maps a lexical of {urn:fixedunions}YM to a Ymd by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeYmd(lexical []byte) (Ymd, error) {
+	var zero Ymd
+	_, err := decodeIBInt(lexical)
+	if err == nil {
+		// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+		const ruleElement xsderr.Rule = "cvc-elt"
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeYMYearMonthDuration(lexical)
+	if err == nil {
+		if _, err := decodeYMYearMonthDurationFixed(lexical); err != nil {
+			return zero, err
+		}
+		return YMYearMonthDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeAs is generated from element {urn:fixedunions}as declared at fixedunions.xsd:51:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -595,7 +748,7 @@ func DecodeAs(data []byte) (As, error) {
 	return v, nil
 }
 
-// decodeAs is generated from element {urn:fixedunions}as declared at fixedunions.xsd:45:3.
+// decodeAs is generated from element {urn:fixedunions}as declared at fixedunions.xsd:51:3.
 // It maps a lexical of {urn:fixedunions}AS to a As by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -634,7 +787,7 @@ func decodeAs(lexical []byte) (As, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeNr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:46:3.
+// DecodeNr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:52:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -655,7 +808,7 @@ func DecodeNr(data []byte) (Nr, error) {
 	return v, nil
 }
 
-// decodeNr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:46:3.
+// decodeNr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:52:3.
 // It maps a lexical of {urn:fixedunions}IB to a Nr by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -685,7 +838,7 @@ func decodeNr(lexical []byte) (Nr, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeUib is generated from element {urn:fixedunions}uib declared at fixedunions.xsd:51:3.
+// DecodeUib is generated from element {urn:fixedunions}uib declared at fixedunions.xsd:57:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -744,7 +897,7 @@ func DecodeUib(data []byte) (Uib, error) {
 	return v, nil
 }
 
-// DecodeUid is generated from element {urn:fixedunions}uid declared at fixedunions.xsd:52:3.
+// DecodeUid is generated from element {urn:fixedunions}uid declared at fixedunions.xsd:58:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -803,7 +956,7 @@ func DecodeUid(data []byte) (Uid, error) {
 	return v, nil
 }
 
-// DecodeUsi is generated from element {urn:fixedunions}usi declared at fixedunions.xsd:53:3.
+// DecodeUsi is generated from element {urn:fixedunions}usi declared at fixedunions.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -862,7 +1015,7 @@ func DecodeUsi(data []byte) (Usi, error) {
 	return v, nil
 }
 
-// DecodeUen is generated from element {urn:fixedunions}uen declared at fixedunions.xsd:54:3.
+// DecodeUen is generated from element {urn:fixedunions}uen declared at fixedunions.xsd:60:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -921,7 +1074,7 @@ func DecodeUen(data []byte) (Uen, error) {
 	return v, nil
 }
 
-// DecodeUg is generated from element {urn:fixedunions}ug declared at fixedunions.xsd:55:3.
+// DecodeUg is generated from element {urn:fixedunions}ug declared at fixedunions.xsd:61:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -980,7 +1133,7 @@ func DecodeUg(data []byte) (Ug, error) {
 	return v, nil
 }
 
-// DecodeUgg is generated from element {urn:fixedunions}ugg declared at fixedunions.xsd:56:3.
+// DecodeUgg is generated from element {urn:fixedunions}ugg declared at fixedunions.xsd:62:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1039,7 +1192,7 @@ func DecodeUgg(data []byte) (Ugg, error) {
 	return v, nil
 }
 
-// DecodeUnan is generated from element {urn:fixedunions}unan declared at fixedunions.xsd:57:3.
+// DecodeUnan is generated from element {urn:fixedunions}unan declared at fixedunions.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1093,7 +1246,7 @@ func DecodeUnan(data []byte) (Unan, error) {
 	return v, nil
 }
 
-// DecodeR is generated from element {urn:fixedunions}r declared at fixedunions.xsd:60:3.
+// DecodeR is generated from element {urn:fixedunions}r declared at fixedunions.xsd:66:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1154,7 +1307,7 @@ func DecodeR(data []byte) (R, error) {
 	return v, nil
 }
 
-// DecodeRef is generated from element {urn:fixedunions}ref declared at fixedunions.xsd:61:3.
+// DecodeRef is generated from element {urn:fixedunions}ref declared at fixedunions.xsd:67:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1218,7 +1371,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeP is generated from element {urn:fixedunions}p declared at fixedunions.xsd:62:3.
+// DecodeP is generated from element {urn:fixedunions}p declared at fixedunions.xsd:68:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1323,7 +1476,7 @@ func DecodeP(data []byte) (P, error) {
 	return v, nil
 }
 
-// DecodeNc is generated from element {urn:fixedunions}nc declared at fixedunions.xsd:72:3.
+// DecodeNc is generated from element {urn:fixedunions}nc declared at fixedunions.xsd:78:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1387,7 +1540,7 @@ func DecodeNc(data []byte) (Nc, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:73:3.
+// DecodeAlt is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:79:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1478,7 +1631,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:85:3.
+// DecodeFlat is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1566,7 +1719,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:95:3.
+// DecodeKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:101:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1584,14 +1737,14 @@ func DecodeKl(data []byte) (Kl, error) {
 	return v, nil
 }
 
-// decodeKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:95:3.
+// decodeKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:101:3.
 // It maps a lexical of xs:string to a Kl.
 func decodeKl(lexical []byte) (Kl, error) {
 	v, err := parseSi(lexical)
 	return Kl(v), err
 }
 
-// DecodeKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:96:3.
+// DecodeKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:102:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1612,7 +1765,7 @@ func DecodeKu(data []byte) (Ku, error) {
 	return v, nil
 }
 
-// decodeKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:96:3.
+// decodeKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:102:3.
 // It maps a lexical of {urn:fixedunions}IB to a Ku by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -1642,7 +1795,7 @@ func decodeKu(lexical []byte) (Ku, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeMembers is generated from element {urn:fixedunions}members declared at fixedunions.xsd:97:3.
+// DecodeMembers is generated from element {urn:fixedunions}members declared at fixedunions.xsd:103:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1726,7 +1879,7 @@ func DecodeMembers(data []byte) (Members, error) {
 	return v, nil
 }
 
-// DecodeMixed is generated from element {urn:fixedunions}mixed declared at fixedunions.xsd:98:3.
+// DecodeMixed is generated from element {urn:fixedunions}mixed declared at fixedunions.xsd:104:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1799,7 +1952,7 @@ func DecodeMixed(data []byte) (Mixed, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:fixedunions}nest declared at fixedunions.xsd:103:3.
+// DecodeNest is generated from element {urn:fixedunions}nest declared at fixedunions.xsd:109:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1850,7 +2003,7 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
-// DecodeKr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:106:3.
+// DecodeKr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:112:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1871,7 +2024,7 @@ func DecodeKr(data []byte) (Kr, error) {
 	return v, nil
 }
 
-// decodeKr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:106:3.
+// decodeKr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:112:3.
 // It maps a lexical of {urn:fixedunions}IB to a Kr by the first of its basic
 // members' chains, in basic-member order, that accepts it, then tests that
 // value against its element declaration's fixed {value constraint}.
@@ -1901,7 +2054,7 @@ func decodeKr(lexical []byte) (Kr, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeKa is generated from element {urn:fixedunions}ka declared at fixedunions.xsd:107:3.
+// DecodeKa is generated from element {urn:fixedunions}ka declared at fixedunions.xsd:113:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1960,7 +2113,7 @@ func DecodeKa(data []byte) (Ka, error) {
 	return v, nil
 }
 
-// DecodeWild is generated from element {urn:fixedunions}wild declared at fixedunions.xsd:110:3.
+// DecodeWild is generated from element {urn:fixedunions}wild declared at fixedunions.xsd:116:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2722,6 +2875,332 @@ func decodePDPrecisionDecimalFixed(lexical []byte) (PrecisionDecimal, error) {
 		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
 	}
 	return PrecisionDecimal(precisionDecimalOf(v)), nil
+}
+
+// parseDti is the function an Emitter writes for struct { Seconds big.Rat }.
+func parseDti(lexical []byte) (struct{ Seconds big.Rat }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Seconds big.Rat }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	var seconds big.Rat
+	// foreign is whether a field has been read of the half
+	// xs:dayTimeDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			foreign = true
+			continue
+		}
+		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:dayTimeDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		seconds.Neg(&seconds)
+	}
+	// Seconds is read by SetString into a zero value from RatString's form,
+	// whose every form SetString reads, so its ok is not read.
+	v.Seconds.SetString(seconds.RatString())
+	return v, nil
+}
+
+// patternDTDayTimeDuration is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternDTDayTimeDuration = regexp.MustCompile("(?:\\A(?:[^MY]*(?:T[^\\n\\r]*)?)\\z)")
+
+// decodeDTDayTimeDuration collapses the whiteSpace of a lexical, matches it
+// against its type's pattern facets, then maps it to the unnamed struct of
+// xs:dayTimeDuration's fields.
+func decodeDTDayTimeDuration(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternDTDayTimeDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDti(normalized)
+	return struct {
+		Seconds big.Rat
+	}(v), err
+}
+
+// membersDTDayTimeDurationFixed is the {value} of an element declaration's
+// fixed {value constraint}, its canonical form mapped by parseDti at package
+// initialization.
+var membersDTDayTimeDurationFixed = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseDti([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("P1D")}
+}()
+
+// decodeDTDayTimeDurationFixed collapses the whiteSpace of a lexical, maps it
+// to the unnamed struct of xs:dayTimeDuration's fields, then compares that
+// value with its element declaration's fixed {value constraint} by identity.
+func decodeDTDayTimeDurationFixed(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	v, err := parseDti(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersDTDayTimeDurationFixed, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// parseYmd is the function an Emitter writes for struct { Months big.Int }.
+func parseYmd(lexical []byte) (struct{ Months big.Int }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Months big.Int }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:yearMonthDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	// foreign is whether a field has been read of the half
+	// xs:yearMonthDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			v.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))
+			continue
+		}
+		foreign = true
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:yearMonthDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a day or time field, so it does not match yearMonthDuration's pattern facet [^DT]*, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		v.Months.Neg(&v.Months)
+	}
+	return v, nil
+}
+
+// patternYMYearMonthDuration is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternYMYearMonthDuration = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
+
+// decodeYMYearMonthDuration collapses the whiteSpace of a lexical, matches it
+// against its type's pattern facets, then maps it to the unnamed struct of
+// xs:yearMonthDuration's fields.
+func decodeYMYearMonthDuration(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternYMYearMonthDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseYmd(normalized)
+	return struct {
+		Months big.Int
+	}(v), err
+}
+
+// membersYMYearMonthDurationFixed is the {value} of an element declaration's
+// fixed {value constraint}, its canonical form mapped by parseYmd at package
+// initialization.
+var membersYMYearMonthDurationFixed = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseYmd([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// decodeYMYearMonthDurationFixed collapses the whiteSpace of a lexical, maps it
+// to the unnamed struct of xs:yearMonthDuration's fields, then compares that
+// value with its element declaration's fixed {value constraint} by identity.
+func decodeYMYearMonthDurationFixed(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	v, err := parseYmd(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersYMYearMonthDurationFixed, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
 }
 
 // decodeASStringFixed maps a lexical to a value of type string, then tests that

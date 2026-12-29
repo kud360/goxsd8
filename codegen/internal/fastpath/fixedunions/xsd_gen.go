@@ -4,88 +4,97 @@ package fixedunions
 
 import "math/big"
 
-// Ib is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:35:3.
+// Ib is generated from element {urn:fixedunions}ib declared at fixedunions.xsd:38:3.
 type Ib IB
 
-// Bt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:36:3.
+// Bt is generated from element {urn:fixedunions}bt declared at fixedunions.xsd:39:3.
 type Bt IB
 
-// Bf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:37:3.
+// Bf is generated from element {urn:fixedunions}bf declared at fixedunions.xsd:40:3.
 type Bf IB
 
-// Id is generated from element {urn:fixedunions}id declared at fixedunions.xsd:38:3.
+// Id is generated from element {urn:fixedunions}id declared at fixedunions.xsd:41:3.
 type Id ID
 
-// Si is generated from element {urn:fixedunions}si declared at fixedunions.xsd:39:3.
+// Si is generated from element {urn:fixedunions}si declared at fixedunions.xsd:42:3.
 type Si SI
 
-// Pt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:40:3.
+// Pt is generated from element {urn:fixedunions}pt declared at fixedunions.xsd:43:3.
 type Pt PT
 
-// En is generated from element {urn:fixedunions}en declared at fixedunions.xsd:41:3.
+// En is generated from element {urn:fixedunions}en declared at fixedunions.xsd:44:3.
 type En EN
 
-// Day is generated from element {urn:fixedunions}day declared at fixedunions.xsd:42:3.
+// Day is generated from element {urn:fixedunions}day declared at fixedunions.xsd:45:3.
 type Day DS
 
-// Text is generated from element {urn:fixedunions}text declared at fixedunions.xsd:43:3.
+// Text is generated from element {urn:fixedunions}text declared at fixedunions.xsd:46:3.
 type Text DS
 
-// Pd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:44:3.
+// Pd is generated from element {urn:fixedunions}pd declared at fixedunions.xsd:47:3.
 type Pd PD
 
-// As is generated from element {urn:fixedunions}as declared at fixedunions.xsd:45:3.
+// Dti is generated from element {urn:fixedunions}dti declared at fixedunions.xsd:48:3.
+type Dti DT
+
+// Dtd is generated from element {urn:fixedunions}dtd declared at fixedunions.xsd:49:3.
+type Dtd DT
+
+// Ymd is generated from element {urn:fixedunions}ymd declared at fixedunions.xsd:50:3.
+type Ymd YM
+
+// As is generated from element {urn:fixedunions}as declared at fixedunions.xsd:51:3.
 type As AS
 
-// Nr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:46:3.
+// Nr is generated from element {urn:fixedunions}nr declared at fixedunions.xsd:52:3.
 type Nr IB
 
-// Uib is generated from element {urn:fixedunions}uib declared at fixedunions.xsd:51:3.
+// Uib is generated from element {urn:fixedunions}uib declared at fixedunions.xsd:57:3.
 type Uib struct {
 	A IB
 }
 
-// Uid is generated from element {urn:fixedunions}uid declared at fixedunions.xsd:52:3.
+// Uid is generated from element {urn:fixedunions}uid declared at fixedunions.xsd:58:3.
 type Uid struct {
 	A ID
 }
 
-// Usi is generated from element {urn:fixedunions}usi declared at fixedunions.xsd:53:3.
+// Usi is generated from element {urn:fixedunions}usi declared at fixedunions.xsd:59:3.
 type Usi struct {
 	A SI
 }
 
-// Uen is generated from element {urn:fixedunions}uen declared at fixedunions.xsd:54:3.
+// Uen is generated from element {urn:fixedunions}uen declared at fixedunions.xsd:60:3.
 type Uen struct {
 	A EN
 }
 
-// Ug is generated from element {urn:fixedunions}ug declared at fixedunions.xsd:55:3.
+// Ug is generated from element {urn:fixedunions}ug declared at fixedunions.xsd:61:3.
 type Ug struct {
 	G IB
 }
 
-// Ugg is generated from element {urn:fixedunions}ugg declared at fixedunions.xsd:56:3.
+// Ugg is generated from element {urn:fixedunions}ugg declared at fixedunions.xsd:62:3.
 type Ugg struct {
 	G IB
 }
 
-// Unan is generated from element {urn:fixedunions}unan declared at fixedunions.xsd:57:3.
+// Unan is generated from element {urn:fixedunions}unan declared at fixedunions.xsd:63:3.
 type Unan struct {
 	A IF
 }
 
-// R is generated from element {urn:fixedunions}r declared at fixedunions.xsd:60:3.
+// R is generated from element {urn:fixedunions}r declared at fixedunions.xsd:66:3.
 type R struct {
 	E []IB
 }
 
-// Ref is generated from element {urn:fixedunions}ref declared at fixedunions.xsd:61:3.
+// Ref is generated from element {urn:fixedunions}ref declared at fixedunions.xsd:67:3.
 type Ref struct {
 	Ib Ib
 }
 
-// P is generated from element {urn:fixedunions}p declared at fixedunions.xsd:62:3.
+// P is generated from element {urn:fixedunions}p declared at fixedunions.xsd:68:3.
 type P struct {
 	C IB
 	D IB
@@ -93,24 +102,24 @@ type P struct {
 	A IB
 }
 
-// Nc is generated from element {urn:fixedunions}nc declared at fixedunions.xsd:72:3.
+// Nc is generated from element {urn:fixedunions}nc declared at fixedunions.xsd:78:3.
 type Nc struct {
 	N []IB
 }
 
-// Alt is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:73:3.
+// Alt is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:79:3.
 type Alt interface {
 	isAlt()
 }
 
-// AltQ is generated from element {urn:fixedunions}q declared at fixedunions.xsd:76:9.
+// AltQ is generated from element {urn:fixedunions}q declared at fixedunions.xsd:82:9.
 type AltQ struct {
 	Q int32
 }
 
 func (AltQ) isAlt() {}
 
-// AltSequence is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:73:3.
+// AltSequence is generated from element {urn:fixedunions}alt declared at fixedunions.xsd:79:3.
 type AltSequence struct {
 	S string
 	E IB
@@ -118,86 +127,86 @@ type AltSequence struct {
 
 func (AltSequence) isAlt() {}
 
-// Flat is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:85:3.
+// Flat is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:91:3.
 type Flat struct {
 	Choice []FlatChoice
 }
 
-// FlatChoice is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:85:3.
+// FlatChoice is generated from element {urn:fixedunions}flat declared at fixedunions.xsd:91:3.
 type FlatChoice interface {
 	isFlatChoice()
 }
 
-// FlatChoiceE is generated from element {urn:fixedunions}e declared at fixedunions.xsd:88:9.
+// FlatChoiceE is generated from element {urn:fixedunions}e declared at fixedunions.xsd:94:9.
 type FlatChoiceE struct {
 	E IB
 }
 
 func (FlatChoiceE) isFlatChoice() {}
 
-// FlatChoiceS is generated from element {urn:fixedunions}s declared at fixedunions.xsd:89:9.
+// FlatChoiceS is generated from element {urn:fixedunions}s declared at fixedunions.xsd:95:9.
 type FlatChoiceS struct {
 	S string
 }
 
 func (FlatChoiceS) isFlatChoice() {}
 
-// Kl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:95:3.
+// Kl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:101:3.
 type Kl string
 
-// Ku is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:96:3.
+// Ku is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:102:3.
 type Ku IB
 
-// Members is generated from element {urn:fixedunions}members declared at fixedunions.xsd:97:3.
+// Members is generated from element {urn:fixedunions}members declared at fixedunions.xsd:103:3.
 type Members struct {
 	K []KSubstitutionGroup
 }
 
-// KSubstitutionGroup is generated from the substitution group of element {urn:fixedunions}k declared at fixedunions.xsd:94:3.
+// KSubstitutionGroup is generated from the substitution group of element {urn:fixedunions}k declared at fixedunions.xsd:100:3.
 type KSubstitutionGroup interface {
 	isKSubstitutionGroup()
 }
 
-// KSubstitutionGroupKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:95:3.
+// KSubstitutionGroupKl is generated from element {urn:fixedunions}kl declared at fixedunions.xsd:101:3.
 type KSubstitutionGroupKl struct {
 	Kl Kl
 }
 
 func (KSubstitutionGroupKl) isKSubstitutionGroup() {}
 
-// KSubstitutionGroupKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:96:3.
+// KSubstitutionGroupKu is generated from element {urn:fixedunions}ku declared at fixedunions.xsd:102:3.
 type KSubstitutionGroupKu struct {
 	Ku Ku
 }
 
 func (KSubstitutionGroupKu) isKSubstitutionGroup() {}
 
-// Mixed is generated from element {urn:fixedunions}mixed declared at fixedunions.xsd:98:3.
+// Mixed is generated from element {urn:fixedunions}mixed declared at fixedunions.xsd:104:3.
 type Mixed struct {
 	Text string
 	E    []MixedChild[IB]
 }
 
-// Nest is generated from element {urn:fixedunions}nest declared at fixedunions.xsd:103:3.
+// Nest is generated from element {urn:fixedunions}nest declared at fixedunions.xsd:109:3.
 type Nest struct {
 	N []N
 }
 
-// N is generated from complex type {urn:fixedunions}N declared at fixedunions.xsd:99:3.
+// N is generated from complex type {urn:fixedunions}N declared at fixedunions.xsd:105:3.
 type N struct {
 	E IB
 	A IB
 }
 
-// Kr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:106:3.
+// Kr is generated from element {urn:fixedunions}kr declared at fixedunions.xsd:112:3.
 type Kr IB
 
-// Ka is generated from element {urn:fixedunions}ka declared at fixedunions.xsd:107:3.
+// Ka is generated from element {urn:fixedunions}ka declared at fixedunions.xsd:113:3.
 type Ka struct {
 	A IB
 }
 
-// Wild is generated from element {urn:fixedunions}wild declared at fixedunions.xsd:110:3.
+// Wild is generated from element {urn:fixedunions}wild declared at fixedunions.xsd:116:3.
 type Wild struct {
 	AnyAttribute []AnyAttribute
 }
@@ -311,7 +320,7 @@ type DSString string
 
 func (DSString) isDS() {}
 
-// PD is generated from simple type {urn:fixedunions}PD declared at fixedunions.xsd:26:3.
+// PD is generated from simple type {urn:fixedunions}PD declared at fixedunions.xsd:29:3.
 type PD interface {
 	isPD()
 }
@@ -361,7 +370,47 @@ type PrecisionDecimalValueNotANumber struct{}
 
 func (PrecisionDecimalValueNotANumber) isPrecisionDecimalValue() {}
 
-// AS is generated from simple type {urn:fixedunions}AS declared at fixedunions.xsd:28:3.
+// DT is generated from simple type {urn:fixedunions}DT declared at fixedunions.xsd:27:3.
+type DT interface {
+	isDT()
+}
+
+// DTInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type DTInt int32
+
+func (DTInt) isDT() {}
+
+// DTDayTimeDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type DTDayTimeDuration DayTimeDuration
+
+func (DTDayTimeDuration) isDT() {}
+
+// DayTimeDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type DayTimeDuration struct {
+	Seconds big.Rat
+}
+
+// YM is generated from simple type {urn:fixedunions}YM declared at fixedunions.xsd:28:3.
+type YM interface {
+	isYM()
+}
+
+// YMInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type YMInt int32
+
+func (YMInt) isYM() {}
+
+// YMYearMonthDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type YMYearMonthDuration YearMonthDuration
+
+func (YMYearMonthDuration) isYM() {}
+
+// YearMonthDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type YearMonthDuration struct {
+	Months big.Int
+}
+
+// AS is generated from simple type {urn:fixedunions}AS declared at fixedunions.xsd:31:3.
 type AS interface {
 	isAS()
 }
@@ -376,7 +425,7 @@ type ASString string
 
 func (ASString) isAS() {}
 
-// ASInt is generated from simple type (anonymous) declared at fixedunions.xsd:30:7.
+// ASInt is generated from simple type (anonymous) declared at fixedunions.xsd:33:7.
 type ASInt int32
 
 func (ASInt) isAS() {}

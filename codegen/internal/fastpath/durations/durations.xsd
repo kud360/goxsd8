@@ -142,4 +142,107 @@
       <xs:attribute name="term" type="xs:yearMonthDuration" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:simpleType name="oneDay">
+    <xs:restriction base="xs:dayTimeDuration">
+      <xs:enumeration value="P1D"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="oneYear">
+    <xs:restriction base="xs:yearMonthDuration">
+      <xs:enumeration value="P1Y"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="daily" type="d:oneDay"/>
+  <xs:element name="annual" type="d:oneYear"/>
+  <xs:element name="shift">
+    <xs:simpleType>
+      <xs:restriction base="xs:dayTimeDuration">
+        <xs:minInclusive value="-P2D"/>
+        <xs:maxInclusive value="P1DT0.5S"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="openShift">
+    <xs:simpleType>
+      <xs:restriction base="xs:dayTimeDuration">
+        <xs:minExclusive value="-P2D"/>
+        <xs:maxExclusive value="P9D"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="service">
+    <xs:simpleType>
+      <xs:restriction base="xs:yearMonthDuration">
+        <xs:minInclusive value="-P1Y"/>
+        <xs:maxExclusive value="P9Y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="yearAtMost">
+    <xs:simpleType>
+      <xs:restriction base="xs:yearMonthDuration">
+        <xs:maxInclusive value="P1Y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="clocked">
+    <xs:simpleType>
+      <xs:restriction base="xs:dayTimeDuration">
+        <xs:pattern value="PT.*"/>
+        <xs:maxInclusive value="P1D"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="monthsOver">
+    <xs:simpleType>
+      <xs:restriction base="xs:yearMonthDuration">
+        <xs:pattern value="P\d+M"/>
+        <xs:minExclusive value="P1Y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="dayPair">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:dayTimeDuration"/>
+        </xs:simpleType>
+        <xs:enumeration value="P1D PT1S"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="yearPair">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:yearMonthDuration"/>
+        </xs:simpleType>
+        <xs:enumeration value="P1Y P1M"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="rental">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="day" type="d:oneDay"/>
+        <xs:element name="year" type="d:oneYear"/>
+      </xs:sequence>
+      <xs:attribute name="days" type="d:oneDay"/>
+      <xs:attribute name="years" type="d:oneYear"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dayNote">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="d:oneDay"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="yearNote">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="d:oneYear"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

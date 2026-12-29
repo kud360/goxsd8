@@ -181,6 +181,15 @@ type Keyed struct {
 	A IB
 }
 
+// SpanFacets is generated from element {urn:unions}spanFacets declared at unions.xsd:285:3.
+type SpanFacets SpanFacetsUnion
+
+// IntOrDay is generated from element {urn:unions}intOrDay declared at unions.xsd:302:3.
+type IntOrDay IntOrDayUnion
+
+// IntOrYear is generated from element {urn:unions}intOrYear declared at unions.xsd:313:3.
+type IntOrYear IntOrYearUnion
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -585,3 +594,63 @@ func (TopUnionBoolean) isTopUnion() {}
 type TopUnionInt int32
 
 func (TopUnionInt) isTopUnion() {}
+
+// SpanFacetsUnion is generated from simple type (anonymous) declared at unions.xsd:286:5.
+type SpanFacetsUnion interface {
+	isSpanFacetsUnion()
+}
+
+// SpanFacetsUnionInt is generated from simple type (anonymous) declared at unions.xsd:288:9.
+type SpanFacetsUnionInt int32
+
+func (SpanFacetsUnionInt) isSpanFacetsUnion() {}
+
+// SpanFacetsUnionDayTimeDuration is generated from simple type (anonymous) declared at unions.xsd:289:9.
+type SpanFacetsUnionDayTimeDuration DayTimeDuration
+
+func (SpanFacetsUnionDayTimeDuration) isSpanFacetsUnion() {}
+
+// SpanFacetsUnionYearMonthDuration is generated from simple type (anonymous) declared at unions.xsd:294:9.
+type SpanFacetsUnionYearMonthDuration YearMonthDuration
+
+func (SpanFacetsUnionYearMonthDuration) isSpanFacetsUnion() {}
+
+// DayTimeDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type DayTimeDuration struct {
+	Seconds big.Rat
+}
+
+// YearMonthDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type YearMonthDuration struct {
+	Months big.Int
+}
+
+// IntOrDayUnion is generated from simple type (anonymous) declared at unions.xsd:303:5.
+type IntOrDayUnion interface {
+	isIntOrDayUnion()
+}
+
+// IntOrDayUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IntOrDayUnionInt int32
+
+func (IntOrDayUnionInt) isIntOrDayUnion() {}
+
+// IntOrDayUnionDayTimeDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type IntOrDayUnionDayTimeDuration DayTimeDuration
+
+func (IntOrDayUnionDayTimeDuration) isIntOrDayUnion() {}
+
+// IntOrYearUnion is generated from simple type (anonymous) declared at unions.xsd:314:5.
+type IntOrYearUnion interface {
+	isIntOrYearUnion()
+}
+
+// IntOrYearUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IntOrYearUnionInt int32
+
+func (IntOrYearUnionInt) isIntOrYearUnion() {}
+
+// IntOrYearUnionYearMonthDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type IntOrYearUnionYearMonthDuration YearMonthDuration
+
+func (IntOrYearUnionYearMonthDuration) isIntOrYearUnion() {}
