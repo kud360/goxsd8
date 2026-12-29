@@ -254,6 +254,7 @@ func TestAssertionUnread(t *testing.T) {
 		{"count(a) = 1 or a", element, AssertionSubtree},
 		{"not(count(a) = 1 and a)", element, AssertionSubtree},
 		{"@x eq count(.//a)", element, AssertionSubtree},
+		{"@s = 'v' and count(.//a) = 1", element, AssertionSubtree},
 		{"@s = count(a)", element, AssertionOther},
 		{"count(a[. = 'oo']) lt 2", element, AssertionSubtree},
 		{"count(a[@x]) = 1", element, AssertionSubtree},
