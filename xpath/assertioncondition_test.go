@@ -221,6 +221,7 @@ func TestAssertionUnread(t *testing.T) {
 		{"empty(.//comment())", element, AssertionOther},
 		{"/a", element, AssertionOther},
 		{"a = 5", element, AssertionOther},
+		{"xs:duration(a) lt xs:duration(a)", element, AssertionOther},
 		{"current-date() = 5", element, AssertionOther},
 		{"count(a) = 'x'", element, AssertionOther},
 		{"count(/a) = 1", element, AssertionOther},
