@@ -472,7 +472,7 @@ func (u *unit) unwithheld(aliased []bool) []fastFunc {
 		return slices.ContainsFunc(u.closure(roots), func(i int) bool { return foreign[i] })
 	}
 	holdsAliased := func(d matchedDecl) bool {
-		return slices.ContainsFunc(childHolders([]contentParticle{d.child()}, d.typ, false), func(h string) bool {
+		return slices.ContainsFunc(childHolders(d.below), func(h string) bool {
 			i := index(h)
 			return i >= 0 && aliased[i]
 		})
@@ -481,11 +481,12 @@ func (u *unit) unwithheld(aliased []bool) []fastFunc {
 	for _, f := range u.fast {
 		matched := make([]matchedDecl, len(f.matched))
 		for i, d := range f.matched {
-			d.withheld = holdsAliased(d) || fills(d.typ, leaves(childMatches(d.nested.takers())))
+			d.withheld = holdsAliased(d) || fills(d.typ, leaves(childMatches(d.below)))
 			matched[i] = d
 		}
-		f.matched = reachedMatches(f.content, matched)
-		if !fills(f.name, leaves(calledMatches(f.content))) {
+		called := calledMatches(f.content, f.below)
+		f.matched = reachedMatches(called, matched)
+		if !fills(f.name, leaves(called)) {
 			kept = append(kept, f)
 		}
 	}

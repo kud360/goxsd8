@@ -150,14 +150,10 @@ type emitter struct {
 	// order, each with its slot in tailDecls, which emit fills from attributes
 	// once every turn is walked.
 	nilled []nilledAttributes
-	// withheld holds the literals of the Emitter functions admitted withholds
-	// from the declaration it is admitting, which emittedLeaf treats as
-	// functions their Emitter does not emit; nil outside admitted.
-	withheld []string
-	// complexMatches holds what complexMatchesOf returns under withheld, or,
-	// while it runs, the declarations it has not dropped, of which
-	// wildcardDecisionOf reads the names alone; nil in any other walk.
-	complexMatches []matchedDecl
+	// admission is the one fastFunctions admits a declaration under, admitted's
+	// while it withholds an Emitter function and admissionOf's while that runs;
+	// its zero value in any other walk, which admits none.
+	admission admission
 	// base is the directory headerLoc renders each Loc of the fast file's
 	// headers against, which fastFunctions sets; "" in any other walk.
 	base string

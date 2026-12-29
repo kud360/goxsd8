@@ -1,0 +1,178 @@
+<?xml version="1.0"?>
+<!-- Each element declaration holds nested types at a third level or deeper, or
+     one that reaches itself. chain's C1 to C4 are a chain of four named types,
+     and permuted's third level is an all, x and y required and z optional; inner's
+     is an anonymous type. self's T holds any number of T. mutual's A and B
+     reach each other, B through its choice, and late's PA and PB do, PB alone
+     holding an xs:ID and an xs:IDREF. text's M is self's in mixed content.
+     slot's S holds itself in an alternative of a choice beside a leaf, held's H
+     in a sequence occurring any number of times, group's G in an optional
+     sequence, flat's F in a sequence "# Particles" flattens, grouped's Y by way
+     of a group, and ref, of an anonymous type, by an <element ref> to itself.
+     nil's N is nillable in itself, and head, whose group is head and member, in
+     itself by a ref to its head. named's strict wildcard admits node, whose
+     anonymous type holds itself, and beside's W holds itself ahead of a lax
+     wildcard. linked's L has a use of xs:ID and one of xs:IDREF, and
+     supplied's D a child of xs:ID with a default. defaults holds two elements
+     of the simple content type V, each of its own default. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:r="urn:recursions"
+           targetNamespace="urn:recursions" elementFormDefault="qualified">
+  <xs:complexType name="C1"><xs:sequence><xs:element name="c" type="r:C2"/></xs:sequence></xs:complexType>
+  <xs:complexType name="C2"><xs:sequence><xs:element name="c" type="r:C3" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  <xs:complexType name="C3"><xs:sequence><xs:element name="c" type="r:C4" minOccurs="0"/></xs:sequence></xs:complexType>
+  <xs:complexType name="C4">
+    <xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence>
+    <xs:attribute name="k" type="xs:int"/>
+  </xs:complexType>
+  <xs:element name="chain" type="r:C1"/>
+  <xs:complexType name="P1"><xs:sequence><xs:element name="p" type="r:P2"/></xs:sequence></xs:complexType>
+  <xs:complexType name="P2"><xs:sequence><xs:element name="p" type="r:P3"/></xs:sequence></xs:complexType>
+  <xs:complexType name="P3">
+    <xs:all>
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:int"/>
+      <xs:element name="z" type="xs:string" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="permuted"><xs:complexType><xs:sequence><xs:element name="p" type="r:P1"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="I1"><xs:sequence><xs:element name="i" type="r:I2"/></xs:sequence></xs:complexType>
+  <xs:complexType name="I2">
+    <xs:sequence>
+      <xs:element name="i"><xs:complexType><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:complexType></xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="inner"><xs:complexType><xs:sequence><xs:element name="i" type="r:I1"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="T">
+    <xs:sequence>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="t" type="r:T" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="self" type="r:T"/>
+  <xs:complexType name="A">
+    <xs:sequence>
+      <xs:element name="v" type="xs:string"/>
+      <xs:element name="b" type="r:B" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="B">
+    <xs:choice>
+      <xs:element name="a" type="r:A"/>
+      <xs:element name="i" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="mutual"><xs:complexType><xs:sequence><xs:element name="a" type="r:A"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="PA"><xs:sequence><xs:element name="b" type="r:PB" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  <xs:complexType name="PB">
+    <xs:sequence><xs:element name="a" type="r:PA" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="id" type="xs:ID"/>
+    <xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:element name="late"><xs:complexType><xs:sequence><xs:element name="a" type="r:PA"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="M" mixed="true">
+    <xs:sequence>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="m" type="r:M" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="text" type="r:M"/>
+  <xs:complexType name="S">
+    <xs:sequence>
+      <xs:element name="v" type="xs:int"/>
+      <xs:choice>
+        <xs:element name="s" type="r:S"/>
+        <xs:element name="e" type="xs:string"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="slot" type="r:S"/>
+  <xs:complexType name="H">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="v" type="xs:int"/>
+      <xs:element name="h" type="r:H" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="held" type="r:H"/>
+  <xs:complexType name="G">
+    <xs:sequence>
+      <xs:element name="v" type="xs:int"/>
+      <xs:sequence minOccurs="0">
+        <xs:element name="w" type="xs:int"/>
+        <xs:element name="g" type="r:G"/>
+      </xs:sequence>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="group" type="r:G"/>
+  <xs:complexType name="F">
+    <xs:sequence minOccurs="0" maxOccurs="2">
+      <xs:element name="v" type="xs:int" maxOccurs="2"/>
+      <xs:element name="f" type="r:F" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="flat" type="r:F"/>
+  <xs:group name="GY"><xs:sequence><xs:element name="y" type="r:Y" minOccurs="0"/></xs:sequence></xs:group>
+  <xs:complexType name="Y"><xs:group ref="r:GY"/><xs:attribute name="k" type="xs:int"/></xs:complexType>
+  <xs:element name="grouped" type="r:Y"/>
+  <xs:element name="ref">
+    <xs:complexType>
+      <xs:sequence><xs:element ref="r:ref" minOccurs="0" maxOccurs="2"/></xs:sequence>
+      <xs:attribute name="k" type="xs:int" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="N">
+    <xs:sequence>
+      <xs:element name="n" type="r:N" nillable="true" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="k" type="xs:int" use="required"/>
+  </xs:complexType>
+  <xs:element name="nil" type="r:N"/>
+  <xs:complexType name="HD">
+    <xs:sequence>
+      <xs:element name="v" type="xs:int"/>
+      <xs:element ref="r:head" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="head" type="r:HD"/>
+  <xs:element name="member" type="r:HD" substitutionGroup="r:head"/>
+  <xs:element name="node">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:int"/>
+        <xs:element ref="r:node" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="named">
+    <xs:complexType><xs:sequence><xs:any namespace="##targetNamespace" maxOccurs="unbounded" notQName="r:named"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:complexType name="W">
+    <xs:sequence>
+      <xs:element name="w" type="r:W" minOccurs="0"/>
+      <xs:any namespace="##other" processContents="skip" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="beside" type="r:W"/>
+  <xs:complexType name="L">
+    <xs:sequence><xs:element name="l" type="r:L" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    <xs:attribute name="id" type="xs:ID"/>
+    <xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:element name="linked"><xs:complexType><xs:sequence><xs:element name="l" type="r:L"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="D">
+    <xs:sequence>
+      <xs:element name="i" type="xs:ID" default="dflt" minOccurs="0"/>
+      <xs:element name="d" type="r:D" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="r" type="xs:IDREF"/>
+  </xs:complexType>
+  <xs:element name="supplied"><xs:complexType><xs:sequence><xs:element name="d" type="r:D"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="V"><xs:simpleContent><xs:extension base="xs:int"/></xs:simpleContent></xs:complexType>
+  <xs:element name="defaults">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="r:V" default="1"/>
+        <xs:element name="b" type="r:V" default="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
