@@ -44,8 +44,9 @@ func five(open, inner, shut string) string {
 	return strings.Repeat(open, 5) + inner + strings.Repeat(shut, 5)
 }
 
-// Each list below but the last holds a valid document whose deepest element is
-// at the third nested level or deeper, and one invalid for what stands there.
+// Each list below but defaultsRows holds a valid document whose deepest element
+// is at the third nested level or deeper, and one invalid for what stands
+// there.
 var (
 	// chainRows are chain's contents, c of C2, of c{1,unbounded} of C3, of c? of
 	// C4, of v.
@@ -157,6 +158,8 @@ var (
 		{five(`<node><v>1</v>`, `<node/>`, `</node>`), "cvc-complex-content"},
 		{five(`<node><v>1</v>`, `<node><v>x</v></node>`, `</node>`), "cvc-type"},
 		{`<linked><l id="x"><l><l r="z"/></l></l></linked><late><a><b id="y"/></a></late>`, "cvc-id"},
+		{`<timed><d>PT24H</d>` + five(`<q><d>P1D</d><m>P12M</m>`, ``, `</q>`) + `</timed>`, ""},
+		{`<timed><d>P1D</d>` + five(`<q><d>P1D</d>`, `<m>P13M</m>`, `</q>`) + `</timed>`, "cvc-elt"},
 	}
 	// besideRows are beside's contents, w?, of the same, ahead of a skip wildcard
 	// of any other namespace, taken once or twice.
@@ -190,6 +193,27 @@ var (
 		{`<a/><b/>`, ""},
 		{`<a>5</a><b/>`, ""},
 		{`<a/><b>x</b>`, "cvc-complex-type"},
+	}
+	// timedRows are timed's contents, d of xs:dayTimeDuration up to P1D, m? of
+	// xs:yearMonthDuration fixed P1Y, n? of the enumeration P1Y with a use of d's
+	// type, and q? of the same.
+	timedRows = []contentRow{
+		{`<d>P1D</d>` + five(`<q><d>PT24H</d><m>P12M</m><n d="-P2D">P12M</n>`, ``, `</q>`), ""},
+		{`<d>P1D</d>` + five(`<q><d>PT1S</d>`, `<m/>`, `</q>`), ""},
+		{`<d>P1D</d>` + five(`<q><d>P1D</d>`, `<q><d>PT24H0.1S</d></q>`, `</q>`), "cvc-type"},
+		{`<d>P1D</d>` + five(`<q><d>P1D</d>`, `<m>P13M</m>`, `</q>`), "cvc-elt"},
+		{`<d>P1D</d>` + five(`<q><d>P1D</d>`, `<n>P13M</n>`, `</q>`), "cvc-complex-type"},
+		{`<d>P1D</d>` + five(`<q><d>P1D</d>`, `<n d="P2D">P1Y</n>`, `</q>`), "cvc-attribute"},
+	}
+	// spansRows are spans's contents, s of s of s of l, of the list enumeration
+	// P1D PT1S, and u, of a union fixed P1Y, with a use fixed PT1H.
+	spansRows = []contentRow{
+		{`<s><s><s f="PT60M"><l>PT24H PT1.0S</l><u>P12M</u></s></s></s>`, ""},
+		{`<s><s><s><l>P1D PT1S</l><u/></s></s></s>`, ""},
+		{`<s><s><s><l>PT1S P1D</l><u/></s></s></s>`, "cvc-type"},
+		{`<s><s><s><l>P1D PT1S</l><u>P13M</u></s></s></s>`, "cvc-elt"},
+		{`<s><s><s><l>P1D PT1S</l><u>12</u></s></s></s>`, "cvc-elt"},
+		{`<s><s><s f="PT61M"><l>P1D PT1S</l><u/></s></s></s>`, "cvc-au"},
 	}
 )
 
@@ -274,6 +298,8 @@ var entries = []entry{
 	entryOf("linked", "", DecodeLinked, linkedRows),
 	entryOf("supplied", "", DecodeSupplied, suppliedRows),
 	entryOf("defaults", "", DecodeDefaults, defaultsRows),
+	entryOf("timed", "", DecodeTimed, timedRows),
+	entryOf("spans", "", DecodeSpans, spansRows, codec.WithBranches[Months](MonthsInt(0), MonthsYearMonthDuration{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

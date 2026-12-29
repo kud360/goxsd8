@@ -1517,6 +1517,153 @@ func DecodeKeyed(data []byte) (Keyed, error) {
 	return v, nil
 }
 
+// DecodeSpanFacets is generated from element {urn:unions}spanFacets declared at unions.xsd:285:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSpanFacets(data []byte) (SpanFacets, error) {
+	var zero SpanFacets
+	lexical, _, _, ok := rootContent(data, "urn:unions", "spanFacets")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSpanFacets(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSpanFacets is generated from element {urn:unions}spanFacets declared at unions.xsd:285:3.
+// It maps a lexical of (anonymous) to a SpanFacets by the first of its basic
+// members' chains, in basic-member order, that accepts it.
+func decodeSpanFacets(lexical []byte) (SpanFacets, error) {
+	var zero SpanFacets
+	v0, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		return SpanFacetsUnionInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeSpanFacetsUnionDayTimeDuration(lexical)
+	if err == nil {
+		return SpanFacetsUnionDayTimeDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v2, err := decodeSpanFacetsUnionYearMonthDuration(lexical)
+	if err == nil {
+		return SpanFacetsUnionYearMonthDuration(v2), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeIntOrDay is generated from element {urn:unions}intOrDay declared at unions.xsd:302:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIntOrDay(data []byte) (IntOrDay, error) {
+	var zero IntOrDay
+	lexical, _, _, ok := rootContent(data, "urn:unions", "intOrDay")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIntOrDay(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeIntOrDay is generated from element {urn:unions}intOrDay declared at unions.xsd:302:3.
+// It maps a lexical of (anonymous) to a IntOrDay by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeIntOrDay(lexical []byte) (IntOrDay, error) {
+	var zero IntOrDay
+	v0, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		if _, err := decodeIntOrDecimalUnionIntEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return IntOrDayUnionInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrDayUnionDayTimeDuration(lexical)
+	if err == nil {
+		if _, err := decodeIntOrDayUnionDayTimeDurationEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return IntOrDayUnionDayTimeDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeIntOrYear is generated from element {urn:unions}intOrYear declared at unions.xsd:313:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIntOrYear(data []byte) (IntOrYear, error) {
+	var zero IntOrYear
+	lexical, _, _, ok := rootContent(data, "urn:unions", "intOrYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIntOrYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeIntOrYear is generated from element {urn:unions}intOrYear declared at unions.xsd:313:3.
+// It maps a lexical of (anonymous) to a IntOrYear by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeIntOrYear(lexical []byte) (IntOrYear, error) {
+	var zero IntOrYear
+	v0, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		if _, err := decodeIntOrDecimalUnionIntEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return IntOrYearUnionInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrYearUnionYearMonthDuration(lexical)
+	if err == nil {
+		if _, err := decodeIntOrYearUnionYearMonthDurationEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return IntOrYearUnionYearMonthDuration(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
 // parseIntOrBool is the function an Emitter writes for int32.
 func parseIntOrBool(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -3140,6 +3287,405 @@ func decodeTagged(r nodeReader, n *xmltree.StartElement) (Tagged, bool) {
 		return zero, false
 	}
 	return v, true
+}
+
+// parseSpanFacets is the function an Emitter writes for struct { Seconds big.Rat }.
+func parseSpanFacets(lexical []byte) (struct{ Seconds big.Rat }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Seconds big.Rat }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	var seconds big.Rat
+	// foreign is whether a field has been read of the half
+	// xs:dayTimeDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			foreign = true
+			continue
+		}
+		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:dayTimeDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		seconds.Neg(&seconds)
+	}
+	// Seconds is read by SetString into a zero value from RatString's form,
+	// whose every form SetString reads, so its ok is not read.
+	v.Seconds.SetString(seconds.RatString())
+	return v, nil
+}
+
+// patternSpanFacetsUnionDayTimeDuration is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternSpanFacetsUnionDayTimeDuration = regexp.MustCompile("(?:\\A(?:[^MY]*(?:T[^\\n\\r]*)?)\\z)")
+
+// boundSpanFacetsUnionDayTimeDuration is the {value} of a bound facet of a
+// duration type, its canonical form mapped by parseSpanFacets at package
+// initialization.
+var boundSpanFacetsUnionDayTimeDuration = func() struct {
+	Seconds big.Rat
+} {
+	v, err := parseSpanFacets([]byte("P1D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeSpanFacetsUnionDayTimeDuration collapses the whiteSpace of a lexical,
+// matches it against its type's pattern facets, maps it to the unnamed struct
+// of xs:dayTimeDuration's fields, then compares that value with the bounds of
+// its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeSpanFacetsUnionDayTimeDuration(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternSpanFacetsUnionDayTimeDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseSpanFacets(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if v.Seconds.Cmp(&boundSpanFacetsUnionDayTimeDuration.Seconds) > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// parseSpanFacets2 is the function an Emitter writes for struct { Months big.Int }.
+func parseSpanFacets2(lexical []byte) (struct{ Months big.Int }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Months big.Int }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:yearMonthDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	// foreign is whether a field has been read of the half
+	// xs:yearMonthDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			v.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))
+			continue
+		}
+		foreign = true
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:yearMonthDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a day or time field, so it does not match yearMonthDuration's pattern facet [^DT]*, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		v.Months.Neg(&v.Months)
+	}
+	return v, nil
+}
+
+// patternSpanFacetsUnionYearMonthDuration is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternSpanFacetsUnionYearMonthDuration = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
+
+// membersSpanFacetsUnionYearMonthDuration is the {value} of an enumeration
+// facet, each member's canonical form mapped by parseSpanFacets2 at package
+// initialization.
+var membersSpanFacetsUnionYearMonthDuration = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseSpanFacets2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// decodeSpanFacetsUnionYearMonthDuration collapses the whiteSpace of a lexical,
+// matches it against its type's pattern facets, maps it to the unnamed struct
+// of xs:yearMonthDuration's fields, then compares that value with the members
+// of its type's enumeration facet by identity.
+func decodeSpanFacetsUnionYearMonthDuration(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternSpanFacetsUnionYearMonthDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseSpanFacets2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersSpanFacetsUnionYearMonthDuration, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
+}
+
+// decodeIntOrDayUnionDayTimeDuration collapses the whiteSpace of a lexical,
+// matches it against its type's pattern facets, then maps it to the unnamed
+// struct of xs:dayTimeDuration's fields.
+func decodeIntOrDayUnionDayTimeDuration(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternSpanFacetsUnionDayTimeDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseSpanFacets(normalized)
+	return struct {
+		Seconds big.Rat
+	}(v), err
+}
+
+// membersIntOrDayUnionDayTimeDurationEnumeration is the {value} of an
+// enumeration facet, each member's canonical form mapped by parseSpanFacets at
+// package initialization.
+var membersIntOrDayUnionDayTimeDurationEnumeration = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseSpanFacets([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("P1D")}
+}()
+
+// decodeIntOrDayUnionDayTimeDurationEnumeration collapses the whiteSpace of a
+// lexical, maps it to the unnamed struct of xs:dayTimeDuration's fields, then
+// compares that value with the members of its type's enumeration facet by
+// identity.
+func decodeIntOrDayUnionDayTimeDurationEnumeration(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	v, err := parseSpanFacets(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersIntOrDayUnionDayTimeDurationEnumeration, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
+}
+
+// decodeIntOrYearUnionYearMonthDuration collapses the whiteSpace of a lexical,
+// matches it against its type's pattern facets, then maps it to the unnamed
+// struct of xs:yearMonthDuration's fields.
+func decodeIntOrYearUnionYearMonthDuration(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	if !patternSpanFacetsUnionYearMonthDuration.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseSpanFacets2(normalized)
+	return struct {
+		Months big.Int
+	}(v), err
+}
+
+// decodeIntOrYearUnionYearMonthDurationEnumeration collapses the whiteSpace of
+// a lexical, maps it to the unnamed struct of xs:yearMonthDuration's fields,
+// then compares that value with the members of its type's enumeration facet by
+// identity.
+func decodeIntOrYearUnionYearMonthDurationEnumeration(lexical []byte) (struct {
+	Months big.Int
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months big.Int
+	}
+	v, err := parseSpanFacets2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersSpanFacetsUnionYearMonthDuration, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Months big.Int
+	}(v), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does
