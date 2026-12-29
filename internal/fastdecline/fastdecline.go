@@ -24,6 +24,7 @@ const (
 	UniqueNestedChoiceType
 	UniqueNestedFlattenedType
 	UniqueNestedTypeSlot
+	UniqueTypeTable
 	UniqueNestedSlot
 	UniqueChoice
 	UniqueFlattened
@@ -45,6 +46,14 @@ const (
 	RootValueIDREF
 	AbstractDeclaration
 	AbstractType
+	TypeTableNillable
+	TypeTableUnevaluated
+	TypeTableCast
+	TypeTableNumber
+	TypeTablePresence
+	TypeTableNegation
+	TypeTableForm
+	TypeTableNoType
 	KeyrefElsewhere
 	UniqueRawContent
 	UniqueSelectorUncompiled
@@ -115,6 +124,7 @@ const (
 	MatchENTITY
 	MatchScoped
 	ElementOnlyHeldChoice
+	TypeTableSharedBranch
 	AlternativeNoMatch
 	OpenContentNoMatch
 	NestedContentAll
@@ -137,7 +147,6 @@ const (
 	ChoiceEmpty
 	ChoiceFlattenedGroup
 	ParticleDuplicateName
-	TypeTable
 	ParticleIdentityConstraints
 	SumMemberNillable
 	ChoiceSharedBranch
@@ -243,6 +252,7 @@ var labels = [...]string{
 	UniqueNestedChoiceType:       "site: a nested type's choice content",
 	UniqueNestedFlattenedType:    "site: a nested type's flattened content",
 	UniqueNestedTypeSlot:         "site: a nested type's nested choice or held nested sequence",
+	UniqueTypeTable:              "site: an element of a declaration with a {type table}",
 	UniqueNestedSlot:             "site: a content sequence's nested choice or held nested sequence",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueFlattened:              "site: a flattened content",
@@ -264,6 +274,14 @@ var labels = [...]string{
 	RootValueIDREF:               "fastFunction: simple content of role xs:IDREF",
 	AbstractDeclaration:          "admissible: {abstract} true",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
+	TypeTableNillable:            "selectionOf: a nillable declaration of other than one governing type or of a slot holding xs:error",
+	TypeTableUnevaluated:         "selectionOf: a {test} xpath.CompileCTATest declines",
+	TypeTableCast:                "selectionOf: a {test} holding a cast or a constructor function call",
+	TypeTableNumber:              "selectionOf: a {test} holding a numeric literal",
+	TypeTablePresence:            "selectionOf: a {test} testing an attribute's presence",
+	TypeTableNegation:            "selectionOf: a {test} holding fn:not or !=",
+	TypeTableForm:                "selectionOf: a {test} in no form xpath reads as a condition",
+	TypeTableNoType:              "selectionOf: a {type table} each slot of which holds xs:error or a complex type with {abstract} true",
 	KeyrefElsewhere:              "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
 	UniqueRawContent:             "uniqueStageOf: content holding an element of xs:anyType itself",
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
@@ -334,6 +352,7 @@ var labels = [...]string{
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
+	TypeTableSharedBranch:        "tabledChildOf: two branch structs of one field name",
 	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
 	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
@@ -356,7 +375,6 @@ var labels = [...]string{
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
-	TypeTable:                    "fastFunction and particleTerms: a {type table}",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",

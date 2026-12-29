@@ -1,0 +1,657 @@
+package typetables
+
+import (
+	"errors"
+	"reflect"
+	"testing"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
+)
+
+// parseSchema parses this package's typetables.xsd on strict's backend.
+func parseSchema(t testing.TB) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("typetables.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// docRow is one document TestDecode compares an entry and codec.Decode on: attrs,
+// what its document element's start tag holds behind the namespace bindings;
+// content, what that element holds; and codec, codec.Decode's outcome, as
+// codecOutcome names it, "" for a valid document. undecided marks a valid one
+// the entry leaves to codec.Decode.
+type docRow struct {
+	attrs, content, codec string
+	undecided             bool
+}
+
+// document is the document whose element, local in urn:typetables, carries
+// attrs and holds content, binding the prefix s to that namespace too and xsi.
+func document(local, attrs, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:typetables" xmlns:s="urn:typetables" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ` + attrs + `>` + content + `</` + local + `>`)
+}
+
+// The contents v holds, valid of xs:decimal alone, of every type of v, and of
+// xs:int and not xs:positiveInteger.
+const (
+	half = `<v>1.5</v>`
+	one  = `<v>1</v>`
+	zero = `<v>0</v>`
+)
+
+// The outcomes of a value, of a content and of an attribute, or of a value of
+// simple content, the selected type does not admit; of xs:error or an abstract
+// type selected at the document element, and of xs:error at a child, below which
+// cvc-complex-type clause 5 charges it first; of a broken ID constraint; and of an
+// xsi:type overriding the selection, which codec.Decode does not decode.
+const (
+	value    = "cvc-type"
+	model    = "cvc-complex-content"
+	attr     = "cvc-complex-type"
+	noType   = "cvc-type"
+	noChild  = "cvc-complex-type"
+	identID  = "cvc-id"
+	declined = "decline"
+)
+
+// eRows are e's, T, or I where kind is i: at 788a86a4 e had no entry. The second
+// fails where the declared type decides, the fourth where an absent kind reads
+// as a match or stops the decode, the fifth where kind's value is collapsed
+// ahead of the {test}, and the last two where a selection stands beside an
+// xsi:type, which overrides it (cvc-elt clause 4).
+var eRows = []docRow{
+	{`kind="i"`, one, "", false},
+	{`kind="i"`, half, value, false},
+	{`kind="z"`, half, "", false},
+	{``, half, "", false},
+	{`kind=" i "`, half, "", false},
+	{`kind="&#105;"`, half, value, false},
+	{`kind="&#105;"`, one, "", false},
+	{`kind=""`, half, "", false},
+	{`s:kind="i"`, half, attr, false},
+	{`kind="i" xsi:noNamespaceSchemaLocation="x"`, one, "", false},
+	{`kind="i"`, ``, model, false},
+	{`kind="z" xsi:type="I"`, one, declined, false},
+	{`kind="z" xsi:type="I"`, half, value, false},
+	{`kind="i" xsi:type="I"`, one, declined, false},
+}
+
+// twoRows are two's: I where kind is i, then P where it is i or p. The first
+// fails where the last true alternative wins, the third where one disjunct is
+// read.
+var twoRows = []docRow{
+	{`kind="i"`, zero, "", false},
+	{`kind="i"`, half, value, false},
+	{`kind="p"`, zero, value, false},
+	{`kind="p"`, one, "", false},
+	{`kind="q"`, half, "", false},
+}
+
+// errRows are err's, of the one governing type T, kind x selecting xs:error;
+// absRows abs', kind a selecting the abstract A, which M, a governing type no
+// {test} selects, may stand for by an xsi:type; onlyRows only's, I whatever kind
+// is; and tokenRows token's, whose kind is an xs:NMTOKEN, i selecting xs:error.
+var errRows = []docRow{
+	{`kind="x"`, one, noType, false},
+	{`kind="y"`, half, "", false},
+	{``, half, "", false},
+}
+var absRows = []docRow{
+	{`kind="a"`, one, noType, false},
+	{`kind="a" xsi:type="M"`, one, declined, false},
+	{`kind="b"`, half, "", false},
+}
+var onlyRows = []docRow{
+	{``, one, "", false},
+	{`kind="z"`, one, "", false},
+	{``, half, value, false},
+}
+var tokenRows = []docRow{
+	{`kind="i"`, one, noType, false},
+	{`kind=" i "`, half, "", false},
+	{`kind="y"`, half, "", false},
+}
+
+// ownRows are own's, whose {test} reads m, which each type defaults to i: the
+// first fails where the {test} reads the default.
+var ownRows = []docRow{
+	{``, half, "", false},
+	{`m="i"`, half, value, false},
+	{`m="i"`, one, "", false},
+}
+
+// bothRows are both's: a v of one character under `@a='1' and (@b='2' or
+// @c='3')`, of two under `@a='1' and @b='4' or @c=”`, and of any number else.
+var bothRows = []docRow{
+	{`a="1" b="2"`, `<v>x</v>`, "", false},
+	{`a="1" b="2"`, `<v>xy</v>`, value, false},
+	{`a="1" c="3"`, `<v>x</v>`, "", false},
+	{`a="1" c="3"`, `<v>xyz</v>`, value, false},
+	{`b="2" c="3"`, `<v>xyz</v>`, "", false},
+	{`a="1"`, `<v>xyz</v>`, "", false},
+	{`a="1" b="4"`, `<v>xy</v>`, "", false},
+	{`a="1" b="4"`, `<v>x</v>`, value, false},
+	{`c=""`, `<v>xy</v>`, "", false},
+	{`c=""`, `<v>xyz</v>`, value, false},
+	{`b="4"`, `<v>xyz</v>`, "", false},
+}
+
+// xiRows are xi's, whose {test} names xsi:noNamespaceSchemaLocation, which each
+// start test passes over: they fail where the {test} reads claimed uses alone.
+// The rows of the declarations of one governing type that is no complex type of
+// attribute uses follow, that attribute, or raw's kind, selecting xs:error.
+const xsiX, xsiY = `xsi:noNamespaceSchemaLocation="x"`, `xsi:noNamespaceSchemaLocation="y"`
+
+var xiRows = []docRow{
+	{xsiX, half, value, false},
+	{xsiX, one, "", false},
+	{xsiY, half, "", false},
+	{``, half, "", false},
+}
+var listRows = []docRow{
+	{``, `2001-01-02 2001-01-03Z`, "", false},
+	{xsiY, ``, "", false},
+	{xsiX, `2001-01-02`, noType, false},
+	{``, `x`, value, false},
+}
+var dayRows = []docRow{
+	{``, `2001-01-02`, "", false},
+	{xsiX, `2001-01-02`, noType, false},
+	{``, `x`, value, false},
+	{`kind="i"`, `2001-01-02`, value, false},
+}
+var unionRows = []docRow{
+	{``, `1`, "", false},
+	{xsiY, `true`, "", false},
+	{xsiX, `1`, noType, false},
+	{``, `x`, value, false},
+}
+var choiceRows = []docRow{
+	{``, `<a>1</a>`, "", false},
+	{xsiY, `<b>t</b>`, "", false},
+	{xsiX, `<a>1</a>`, noType, false},
+	{``, ``, model, false},
+}
+var rawRows = []docRow{
+	{`kind="y"`, `t<q xmlns="urn:q">u</q>`, "", false},
+	{``, ``, "", false},
+	{`kind="x"`, ``, noType, false},
+}
+
+// anyRows are any's as the document element, where a kind selecting a simple
+// type or C, neither of which admits one, leaves no document valid; anysRows
+// anys', which hands kind down to each.
+var anyRows = []docRow{
+	{`kind="i"`, one, "", false},
+	{`kind="i"`, half, value, false},
+	{`kind="z"`, half, "", false},
+	{`kind="d"`, `2001-01-02`, value, false},
+	{`kind="c"`, `<a>1</a>`, attr, false},
+}
+var anysRows = []docRow{
+	{`kind="d"`, `<any>2001-01-02</any><any kind="z">t</any>`, "", false},
+	{`kind="d"`, `<any>x</any>`, value, false},
+	{`kind="l"`, `<any>2001-01-02 2001-01-03</any><any/>`, "", false},
+	{`kind="u"`, `<any>true</any><any>1</any><any kind="i">` + one + `</any>`, "", false},
+	{`kind="u"`, `<any>x</any>`, value, false},
+	{`kind="c"`, `<any><a>1</a></any><any><b>t</b></any>`, "", false},
+	{`kind="c"`, `<any>t</any>`, attr, false},
+	{``, `<any>t</any>`, "", false},
+}
+
+// openRows are open's, each of whose types has an {attribute wildcard}; defRows
+// def's, defaulted to 7, and fixRows fix's, fixed to 7, over a decimal, or an
+// integer where kind is i.
+var openRows = []docRow{
+	{`kind="i" z="1"`, one, "", false},
+	{`kind="i" z="1"`, half, value, false},
+	{`kind="z"`, half, "", false},
+	{`kind="i" xsi:type="OI"`, one, declined, false},
+}
+var defRows = []docRow{
+	{``, ``, "", false},
+	{`kind="i"`, ``, "", false},
+	{`kind="i"`, `8`, "", false},
+	{`kind="i"`, `7.0`, attr, false},
+	{``, `7.0`, "", false},
+}
+var fixRows = []docRow{
+	{``, ``, "", false},
+	{`kind="i"`, ``, "", false},
+	{`kind="i"`, `07`, "", false},
+	{`kind="i"`, `7.0`, attr, false},
+	{``, `7.0`, "", false},
+	{``, `8`, "cvc-elt", false},
+	{`kind="i"`, `8`, "cvc-elt", false},
+}
+
+// nilsRows are nils', nillable.
+var nilsRows = []docRow{
+	{``, half, "", false},
+	{`xsi:nil="true" kind="x"`, ``, "", false},
+	{`xsi:nil="false" kind="y"`, half, "", false},
+	{`xsi:nil="true"`, half, "cvc-elt", false},
+	{`xsi:nil="true" xsi:type="T"`, ``, declined, false},
+	{``, ``, model, false},
+}
+
+// refsRows are refs', e, two?, err?, head{0,2}, abs*, head's group holding
+// member, whose own table a child naming it reads.
+var refsRows = []docRow{
+	{``, `<e>` + half + `</e>`, "", false},
+	{``, `<e kind="i">` + one + `</e><two kind="i">` + zero + `</two><err>` + half + `</err><head kind="i">` + one + `</head><member kind="p">` + one + `</member><abs>` + half + `</abs><abs kind="b">` + half + `</abs>`, "", false},
+	{``, `<e kind="i">` + half + `</e>`, value, false},
+	{``, `<e>` + half + `</e><two kind="p">` + zero + `</two>`, value, false},
+	{``, `<e>` + half + `</e><err kind="x">` + one + `</err>`, noChild, false},
+	{``, `<e>` + half + `</e><head kind="i">` + half + `</head>`, value, false},
+	{``, `<e>` + half + `</e><member kind="i">` + half + `</member>`, "", false},
+	{``, `<e>` + half + `</e><member kind="p">` + zero + `</member>`, value, false},
+	{``, `<e>` + half + `</e><head/><head/><member/>`, model, false},
+	{``, `<e>` + half + `</e><abs kind="a">` + one + `</abs>`, noType, false},
+	{``, `<e>` + half + `</e><abs kind="a" xsi:type="M">` + one + `</abs>`, declined, false},
+	{``, `<e kind="z" xsi:type="I">` + one + `</e>`, declined, false},
+	{``, `<two>` + half + `</two>`, model, false},
+}
+
+// solesRows are soles', a particle for each declaration of one governing type, by
+// ref and inline.
+var solesRows = []docRow{
+	{``, ``, "", false},
+	{``, `<list>2001-01-02</list><day>2001-01-02</day><union>1</union><choice><b>t</b></choice><raw>t</raw><nils>` + half + `</nils>`, "", false},
+	{``, `<dl>2001-01-02</dl><dl>2001-01-02 2001-01-03</dl><dd>2001-01-02</dd><dr>t</dr><dc kind="y">` + one + `</dc>`, "", false},
+	{``, `<nils xsi:nil="true"/><dl/>`, "", false},
+	{``, `<list ` + xsiX + `>2001-01-02</list>`, noChild, false},
+	{``, `<day>x</day>`, value, false},
+	{``, `<union ` + xsiX + `>1</union>`, noChild, false},
+	{``, `<choice/>`, model, false},
+	{``, `<raw kind="x"/>`, noType, false},
+	{``, `<dl ` + xsiX + `/>`, noChild, false},
+	{``, `<dd ` + xsiX + `>2001-01-02</dd>`, noChild, false},
+	{``, `<dr kind="x"/>`, noType, false},
+	{``, `<dc kind="x">` + one + `</dc>`, noChild, false},
+	{``, `<dc>` + half + `</dc>`, value, false},
+}
+
+// localsRows are locals', mixed, a repeated choice of x, y and (err, e{1,2}), y of
+// two anonymous types; everyRows every's, an all of e and two?.
+var localsRows = []docRow{
+	{``, `p<x>` + half + `</x>q<x kind="i">` + one + `</x>r<y kind="i">` + one + `</y><y><w>1</w></y>s<err>` + half + `</err>t<e kind="i">` + one + `</e><e>` + half + `</e>`, "", false},
+	{``, `<x kind="i">` + half + `</x>`, value, false},
+	{``, `<y><v>1</v></y>`, model, false},
+	{``, `<y kind="i"><w>1</w></y>`, model, false},
+	{``, `<err kind="x">` + one + `</err><e>` + half + `</e>`, noChild, false},
+	{``, `<err>` + one + `</err>`, model, false},
+}
+var everyRows = []docRow{
+	{``, `<two kind="p">` + one + `</two><e kind="i">` + one + `</e>`, "", false},
+	{``, `<e kind="i">` + half + `</e>`, value, false},
+	{``, `<two/>`, model, false},
+}
+
+// The [inherited attributes] rows, over e children without a kind of their own
+// but where one is written. parentRows' second fails where nothing is handed
+// down, its third where the inherited value wins over e's own, its fifth where a
+// decoded value is, its sixth and seventh where a nested type or a nilled one's
+// passes none on, its eighth and ninth where g's default is not handed down or
+// is behind parent's, its tenth where g's own is, and its eleventh where err's
+// selection reads e's alone.
+var parentRows = []docRow{
+	{`kind="i"`, `<e>` + one + `</e>`, "", false},
+	{`kind="i"`, `<e>` + half + `</e>`, value, false},
+	{`kind="i"`, `<e kind="z">` + half + `</e>`, "", false},
+	{``, `<e>` + half + `</e>`, "", false},
+	{`kind=" i "`, `<e>` + half + `</e>`, "", false},
+	{`kind="i"`, `<h><e>` + half + `</e></h>`, value, false},
+	{`kind="i"`, `<h><e>` + one + `</e></h>`, "", false},
+	{``, `<g><e>` + half + `</e></g>`, value, false},
+	{`kind="z"`, `<g><e>` + half + `</e></g>`, value, false},
+	{`kind="i"`, `<g kind="z"><e>` + half + `</e></g>`, "", false},
+	{`kind="x"`, `<h><e>` + one + `</e><err>` + one + `</err></h>`, noChild, false},
+	{`kind="x"`, `<h><e>` + one + `</e><err kind="y">` + half + `</err></h>`, "", false},
+	{`kind="i"`, `<h xsi:nil="true"/>`, "", false},
+}
+
+// childlessRows are childless', which reaches parent's nested types and hands
+// nothing down, keptRows kept's, whose kind is not inheritable, and defaultedRows
+// defaulted's, whose kind is supplied and handed down.
+var childlessRows = []docRow{
+	{``, `<e>` + half + `</e><g><e>` + one + `</e></g><h><e>` + half + `</e></h>`, "", false},
+	{``, `<g><e>` + half + `</e></g>`, value, false},
+	{``, `<g kind="z"><e>` + half + `</e></g>`, "", false},
+}
+var keptRows = []docRow{
+	{`kind="i"`, `<e>` + half + `</e><h><e>` + half + `</e></h>`, "", false},
+	{`kind="i"`, `<e kind="i">` + half + `</e>`, value, false},
+}
+var defaultedRows = []docRow{
+	{``, `<e>` + half + `</e>`, value, false},
+	{``, `<e>` + one + `</e>`, "", false},
+	{``, `<h><e>` + half + `</e></h>`, value, false},
+	{`kind="z"`, `<e>` + half + `</e>`, "", false},
+}
+
+// nestsRows are nests', which hands kind to an e below each other shape of
+// content a nested type has: each charged one fails, decided, where the function
+// of that shape passes nothing on, gt's where it passes its own tag alone.
+var nestsRows = []docRow{
+	{`kind="i"`, `<gc><e>` + one + `</e></gc><gf><e>` + one + `</e><w>1</w></gf><gs><e>` + one + `</e></gs><gm><head>` + one + `</head></gm><gh><e>` + one + `</e><w>1</w></gh><gh/>`, "", false},
+	{`kind="i"`, `<gc><e>` + half + `</e></gc>`, value, false},
+	{`kind="i"`, `<gf><e>` + one + `</e><e>` + half + `</e></gf>`, value, false},
+	{`kind="i"`, `<gm><head>` + half + `</head></gm>`, value, false},
+	{`kind="i"`, `<gs><e>` + half + `</e></gs>`, value, false},
+	{`kind="p"`, `<gm><member>` + zero + `</member></gm>`, value, false},
+	{`kind="i"`, `<gt tag="t"><e>` + half + `</e></gt>`, value, false},
+	{`kind="i"`, `<gt tag="t"><e>` + one + `</e></gt><gt><e kind="z">` + half + `</e></gt>`, "", false},
+	{`kind="i"`, `<gh><e>` + half + `</e><w>1</w></gh>`, value, false},
+	{``, `<gc><e>` + half + `</e></gc><gf><e>` + half + `</e></gf><gm><head>` + half + `</head></gm><gs/><gh><e>` + half + `</e><w>1</w></gh>`, "", false},
+}
+
+// besideRows are beside's, e? ahead of a skip wildcard: an e its particle
+// refuses is undecided and never held raw.
+var besideRows = []docRow{
+	{``, `<e kind="i">` + one + `</e><q xmlns="urn:q"/>`, "", false},
+	{``, `<q xmlns="urn:q"/>`, "", false},
+	{``, `<e kind="i">` + half + `</e>`, value, false},
+	{``, `<e z="1">` + half + `</e>`, attr, false},
+	{``, `<e/><e/>`, model, false},
+}
+
+// flatRows are flat's, whose own content is flattened.
+var flatRows = []docRow{
+	{`kind="i"`, `<e>` + one + `</e><e>` + one + `</e><w>1</w>`, "", false},
+	{`kind="i"`, `<w>1</w><e>` + half + `</e>`, value, false},
+	{`kind="i"`, `<e kind="z">` + half + `</e>`, "", false},
+}
+
+// laxRows are lax's, whose {attribute wildcard} attributes s:kind to the
+// inheritable top-level declaration, and skipRows skip's, whose does not.
+var laxRows = []docRow{
+	{`s:kind="i"`, `<qe>` + half + `</qe>`, value, false},
+	{`s:kind="i"`, `<qe>` + one + `</qe>`, "", false},
+	{`s:kind="z" kind="i"`, `<qe>` + half + `</qe>`, "", false},
+}
+var skipRows = []docRow{
+	{`s:kind="i"`, `<qe>` + half + `</qe>`, "", false},
+}
+
+// itRows are it's, the document element's own ID one of the document's, and
+// idsRows ids', x's content an xs:ID, bound by ids itself, where kind is i.
+var itRows = []docRow{
+	{`id="a"`, ``, "", false},
+	{`id="a" kind="i"`, `<r>a</r>`, "", false},
+	{`id="a"`, `<r>b</r>`, identID, false},
+	{`kind="i"`, ``, model, false},
+}
+var idsRows = []docRow{
+	{``, `<x>a</x><x>a</x>`, "", false},
+	{`kind="i"`, `<x>a</x><it kind="z"><r>a</r></it>`, "", false},
+	{``, `<x>a</x><it><r>a</r></it>`, identID, false},
+	{`kind="i"`, `<x>a</x><it kind="z" id="a"/>`, identID, false},
+	{``, `<it id="a"/><it id="a"/>`, identID, false},
+	{``, `<it id="a"/><it id="b"><r>a</r></it>`, "", false},
+	{`kind="i"`, `<x>1</x>`, value, false},
+}
+
+// The wildcard guard's rows. A child of a wildcard, or an element below one or
+// below an element of xs:anyType itself, that names a declaration with a {type
+// table}, or whose content does, is undecided whatever codec.Decode makes of it.
+// The first and the third of guardRows, e's and err's, fail where a wildcard's
+// match is read from such a declaration's own {type definition}, the third
+// decided, and the fourth where one is from a type holding one's element; the
+// valid ones pin that the child is undecided and not refused, and plain's that
+// the entry decides another.
+var guardRows = []docRow{
+	{``, `<e kind="i">` + half + `</e>`, value, false},
+	{``, `<e kind="i">` + one + `</e>`, "", true},
+	{``, `<err kind="x">` + one + `</err>`, noType, false},
+	{``, `<box><e kind="i">` + half + `</e></box>`, value, false},
+	{``, `<box><e kind="i">` + one + `</e></box>`, "", true},
+	{``, `<raw kind="x"/>`, noType, false},
+	{``, `<raw kind="y"/>`, "", true},
+	{``, `<plain>1</plain>`, "", false},
+	{``, `<plain>x</plain>`, value, false},
+	{``, `<untabled kind="i">` + half + `</untabled>`, "", false},
+}
+
+// wildRows are wild's, one of whose types holds a strict wildcard: a child it
+// admits is decided by its own declaration, as strict's is.
+var wildRows = []docRow{
+	{`kind="i"`, `<plain>1</plain>`, "", false},
+	{`kind="i"`, `<plain>x</plain>`, value, false},
+	{`kind="i"`, `<untabled>` + half + `</untabled>`, "", false},
+	{`kind="i"`, `<untabled>x</untabled>`, attr, false},
+	{`kind="i"`, `<e kind="i">` + half + `</e>`, value, false},
+	{`kind="i"`, `<e kind="i">` + one + `</e>`, "", true},
+	{``, `t`, "", false},
+}
+
+// laxlyRows are the rows of laxly, whose lax wildcard holds an undeclared child
+// raw, and heldRows held's, whose c is of xs:anyType itself: each second one
+// fails, decided, where a raw hold follows raw's declaration, of the one
+// governing type xs:anyType itself.
+var laxlyRows = []docRow{
+	{``, `<q xmlns="urn:q"/>`, "", false},
+	{``, `<raw kind="x"/>`, noType, false},
+	{``, `<raw/>`, "", true},
+	{``, `<e kind="i">` + half + `</e>`, value, false},
+}
+var heldRows = []docRow{
+	{``, `<c>t<q xmlns="urn:q"/></c>`, "", false},
+	{``, `<c><raw kind="x"/></c>`, noType, false},
+	{``, `<c><raw/></c>`, "", true},
+	{``, `<c><e kind="i">` + half + `</e></c>`, value, false},
+}
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
+// of the entry contract package codegen's doc states under "The Emitter
+// seam", codec.Decode called with options, and reports whether decode decided
+// doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), options []codec.Option, doc []byte) bool {
+	t.Helper()
+	got, err := decode(doc)
+	if err != nil {
+		var zero T
+		if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, zero) {
+			t.Errorf("%q: the entry of %T answers (%+v, %v), want the zero value and an error wrapping errors.ErrUnsupported", doc, got, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[T](schema, strict.New(), doc, options...)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
+	}
+	return true
+}
+
+// entry is one declaration's entry under test: the local name of its document
+// element; its rows; and check, which runs checkEntry on doc and names
+// codec.Decode's outcome on it.
+type entry struct {
+	local string
+	rows  []docRow
+	check func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
+}
+
+// branches are the codec.WithBranches of each sealed interface, and each
+// instantiation of Nillable, the entries reach.
+var branches = []codec.Option{
+	codec.WithBranches[E](EI{}, ET{}),
+	codec.WithBranches[Two](TwoI{}, TwoP{}, TwoT{}),
+	codec.WithBranches[Abs](AbsM{}, AbsT{}),
+	codec.WithBranches[Own](OwnDI{}, OwnD{}),
+	codec.WithBranches[Both](BothAlternative1{}, BothAlternative2{}, BothJ{}),
+	codec.WithBranches[Xi](XiI{}, XiT{}),
+	codec.WithBranches[Union](UInt(0), UBoolean(false)),
+	codec.WithBranches[U](UInt(0), UBoolean(false)),
+	codec.WithBranches[Choice](ChoiceA{}, ChoiceB{}),
+	codec.WithBranches[C](CA{}, CB{}),
+	codec.WithBranches[Any](AnyI{}, AnyDate{}, AnyDates{}, AnyU{}, AnyC{}, AnyAnyType{}),
+	codec.WithBranches[Open](OpenOI{}, OpenO{}),
+	codec.WithBranches[Def](DefSI{}, DefS{}),
+	codec.WithBranches[Fix](FixSI{}, FixS{}),
+	codec.WithBranches[Nillable[Nils, NilsAttributes]](Nilled[Nils, NilsAttributes]{}, Content[Nils, NilsAttributes]{}),
+	codec.WithBranches[Nillable[H, struct{}]](Nilled[H, struct{}]{}, Content[H, struct{}]{}),
+	codec.WithBranches[Head](HeadI{}, HeadT{}),
+	codec.WithBranches[Member](MemberP{}, MemberT{}),
+	codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupMember{}),
+	codec.WithBranches[LocalsChoice](LocalsChoiceX{}, LocalsChoiceY{}, LocalsChoiceSequence{}),
+	codec.WithBranches[LocalsX](LocalsXI{}, LocalsXT{}),
+	codec.WithBranches[LocalsY](LocalsYAlternative1{}, LocalsYDefault{}),
+	codec.WithBranches[DefaultedChoice](DefaultedChoiceE{}, DefaultedChoiceH{}),
+	codec.WithBranches[NestsChoice](NestsChoiceGc{}, NestsChoiceGf{}, NestsChoiceGs{}, NestsChoiceGm{}, NestsChoiceGt{}, NestsChoiceGh{}),
+	codec.WithBranches[GC](GCE{}, GCW{}),
+	codec.WithBranches[GFChoice](GFChoiceE{}, GFChoiceW{}),
+	codec.WithBranches[GSChoice](GSChoiceE{}, GSChoiceW{}),
+	codec.WithBranches[FlatChoice](FlatChoiceE{}, FlatChoiceW{}),
+	codec.WithBranches[Qe](QeI{}, QeT{}),
+	codec.WithBranches[It](ItIR{}, ItIT{}),
+	codec.WithBranches[IdsX](IdsXID{}, IdsXString{}),
+	codec.WithBranches[Wild](WildW{}, WildAnyType{}),
+}
+
+// entryOf is the entry of decode, the Decode function of T, codec.Decode called
+// with branches.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []docRow) entry {
+	return entry{local, rows, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+		_, err := codec.Decode[T](schema, strict.New(), doc, branches...)
+		return checkEntry(t, schema, decode, branches, doc), codecOutcome(err)
+	}}
+}
+
+// entries are the entries of typetables.xsd's declarations but plain, untabled,
+// box, qe, head and member, which its others reach, in its order.
+var entries = []entry{
+	entryOf("e", DecodeE, eRows),
+	entryOf("two", DecodeTwo, twoRows),
+	entryOf("err", DecodeErr, errRows),
+	entryOf("abs", DecodeAbs, absRows),
+	entryOf("only", DecodeOnly, onlyRows),
+	entryOf("token", DecodeToken, tokenRows),
+	entryOf("own", DecodeOwn, ownRows),
+	entryOf("both", DecodeBoth, bothRows),
+	entryOf("xi", DecodeXi, xiRows),
+	entryOf("list", DecodeList, listRows),
+	entryOf("day", DecodeDay, dayRows),
+	entryOf("union", DecodeUnion, unionRows),
+	entryOf("choice", DecodeChoice, choiceRows),
+	entryOf("raw", DecodeRaw, rawRows),
+	entryOf("any", DecodeAny, anyRows),
+	entryOf("anys", DecodeAnys, anysRows),
+	entryOf("open", DecodeOpen, openRows),
+	entryOf("def", DecodeDef, defRows),
+	entryOf("fix", DecodeFix, fixRows),
+	entryOf("nils", DecodeNils, nilsRows),
+	entryOf("refs", DecodeRefs, refsRows),
+	entryOf("soles", DecodeSoles, solesRows),
+	entryOf("locals", DecodeLocals, localsRows),
+	entryOf("every", DecodeEvery, everyRows),
+	entryOf("parent", DecodeParent, parentRows),
+	entryOf("childless", DecodeChildless, childlessRows),
+	entryOf("kept", DecodeKept, keptRows),
+	entryOf("defaulted", DecodeDefaulted, defaultedRows),
+	entryOf("nests", DecodeNests, nestsRows),
+	entryOf("flat", DecodeFlat, flatRows),
+	entryOf("beside", DecodeBeside, besideRows),
+	entryOf("lax", DecodeLax, laxRows),
+	entryOf("skip", DecodeSkip, skipRows),
+	entryOf("it", DecodeIt, itRows),
+	entryOf("ids", DecodeIds, idsRows),
+	entryOf("wild", DecodeWild, wildRows),
+	entryOf("strict", DecodeStrict, guardRows),
+	entryOf("laxly", DecodeLaxly, laxlyRows),
+	entryOf("held", DecodeHeld, heldRows),
+}
+
+// TestDecode holds each entry to codec.Decode on strict's backend over its own
+// rows: each row's codec outcome is codec.Decode's, and each valid document but
+// one marked undecided is decided to codec.Decode's value, and no other is.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range entries {
+		for _, row := range e.rows {
+			doc := document(e.local, row.attrs, row.content)
+			decided, outcome := e.check(t, schema, doc)
+			if outcome != row.codec {
+				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
+			}
+			if want := row.codec == "" && !row.undecided; decided != want {
+				t.Errorf("%q: %s's entry decides it: %t, want %t; the row's outcome is %q", doc, e.local, decided, want, row.codec)
+			}
+		}
+	}
+}
+
+// TestDecodeCrossed holds each entry to codec.Decode over every pair of an attrs
+// and a content of its rows, its own row or not: none decides a document
+// codec.Decode does not decode, or to another value, and none but one with a row
+// marked undecided leaves undecided one codec.Decode decodes.
+func TestDecodeCrossed(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range entries {
+		partial := false
+		for _, row := range e.rows {
+			partial = partial || row.undecided
+		}
+		documents, decodes := 0, 0
+		for _, tag := range e.rows {
+			for _, row := range e.rows {
+				doc := document(e.local, tag.attrs, row.content)
+				decided, outcome := e.check(t, schema, doc)
+				documents++
+				if outcome != "" {
+					continue
+				}
+				decodes++
+				if !decided && !partial {
+					t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.local)
+				}
+			}
+		}
+		t.Logf("%s: codec.Decode decodes %d of %d documents", e.local, decodes, documents)
+	}
+}
+
+// FuzzDecode runs every entry's check on fuzzed documents from every entry's
+// rows; an entry leaves a document of another root undecided, which checkEntry
+// accepts.
+func FuzzDecode(f *testing.F) {
+	for _, e := range entries {
+		for _, row := range e.rows {
+			f.Add(document(e.local, row.attrs, row.content))
+		}
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, e := range entries {
+			e.check(t, schema, doc)
+		}
+	})
+}

@@ -222,7 +222,8 @@ func abstractMembers(schema *xsd.Schema, decl xsd.ElementDeclaration, t xsd.Comp
 // AlternativeSlot index+1 where index is below len(table.Alternatives()), and
 // the DefaultSlot where it equals it. Any other index answers ok false. It is
 // the one map from that position to a Slot: GoverningTypes builds a table's
-// slots through it, and codec maps that method's answer through it.
+// slots through it, codec maps that method's answer through it, and codegen
+// reads each slot of a table by it.
 func TableSlot(table xsd.TypeTable, index int) (slot Slot, ref xsd.TypeDefinitionOrRef, ok bool) {
 	alts := table.Alternatives()
 	if index < 0 || index > len(alts) {
