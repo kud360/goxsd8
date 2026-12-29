@@ -1307,13 +1307,13 @@
 // content, whose Text package codec's doc, "# What decodes", states. Of a fixed one, a last stage
 // of the mapping holds any content to the {value} (clause 5.2.2.2.2) as the paragraph below on
 // constrained uses states a use's holds an attribute's. The constraint is the declaration's and not
-// its type's, so a type of simple content, or a union, has a function for each constraint its
-// elements have. No declaration, and none of a particle or a member, is admitted with a {value
-// constraint}, default or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION
-// shares, or a list of one, whose {lexical form} resolves under the schema document's bindings
-// (Datatypes §3.3.18), or a fixed one over a list or, since clause 5.2.2.1 then admits no element
-// child and clause 5.2.2.2.1 compares the ·initial value·, xs:anyType itself or a type of mixed
-// content, or a type of which the paragraph on constrained uses admits no fixed use.
+// its type's, so a type of simple content has a function for each constraint its elements have. No
+// declaration, and none of a particle or a member, is admitted with a {value constraint}, default
+// or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION shares, or a list of
+// one, whose {lexical form} resolves under the schema document's bindings (Datatypes §3.3.18), or a
+// fixed one over a list or, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
+// compares the ·initial value·, xs:anyType itself or a type of mixed content, or a fixed one the
+// paragraph on constrained uses admits of no use of the type it is read under.
 //
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence or a choice each of whose particles,
@@ -1451,20 +1451,23 @@
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
 // definition}, is over xs:QName's datatype struct, a {lexical form} resolving under the schema
 // document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or it is
-// fixed and the use's type is a list, or is over, or is a union with a basic member over,
-// xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, whose chains have no stage to
-// hold a value to it, or its {value} is not decided valid against that type, or, of a union,
-// against one of its basic members and decided invalid against each ahead of that one, or folds to
-// no form that stage admits, or, of a union, that the stage of each basic member of that one's
-// {primitive type definition} admits, or the use's own {lexical form} is not its declaration's,
-// both being fixed. Where the attribute is absent, its element nilled or not, and its use's field
-// then holds the constraint's value, a DecodeN maps the {lexical form} by the function it maps a
-// present one's normalized value by, and that value meets each test a present one's does, of an
-// xs:ENTITY (cvc-simple-type clause 3), of cvc-id and, as a node a {fields} member selects, of a
-// unique, a key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each
-// below. A default constraint adds no check on a present attribute. Of a fixed one, a last stage
-// of the mapping, after the Emitter's function and every stage of the type's own, whatever the
-// type, rejects a value not equal or identical to its {value}, the use's own (cvc-au) or its
+// fixed and the use's type is a list; or it is fixed and the use's type is over, or is a union
+// with a basic member over, xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, whose
+// chains have no stage to hold a value to it; or it is fixed and its {value} is not one the next
+// sentence admits; or the use's own {lexical form} is not its declaration's, both being fixed. The
+// {value} of a fixed one is admitted, of a special type, whatever it is; of any other atomic type,
+// where it is decided valid against that type and folds to a form the stage that holds a value to
+// it (below) admits; and, of a union, where the first basic member, in basic-member order, that it
+// is not decided invalid against is one it is decided valid against, and it folds to a form that
+// such a stage of every basic member of that member's {primitive type definition} admits. Where
+// the attribute is absent, its element nilled or not, and its use's field then holds the
+// constraint's value, a DecodeN maps the {lexical form} by the function it maps a present one's
+// normalized value by, and that value meets each test a present one's does, of an xs:ENTITY
+// (cvc-simple-type clause 3), of cvc-id and, as a node a {fields} member selects, of a unique, a
+// key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each below. A
+// default constraint adds no check on a present attribute. Of a fixed one, a last stage of the
+// mapping, after the Emitter's function and every stage of the type's own, whatever the type,
+// rejects a value not equal or identical to its {value}, the use's own (cvc-au) or its
 // declaration's (cvc-attribute clause 4), folded to its canonical form at generation time, and
 // compares the two as an enumeration of the type compares a value with a member (below), or, over
 // bool, by Go's ==, and of a union as the paragraph below on its fast function states, so 01 is

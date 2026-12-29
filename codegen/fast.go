@@ -5492,7 +5492,7 @@ func importName(path string) string {
 // temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue
 // and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal
 // chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage,
-// integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger or a precisionDecimal chain has a scaleLimit,
+// integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function an xpath.AttributeInteger, or a precisionDecimal chain has a scaleLimit,
 // collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or
 // the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's
 // whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is replace
