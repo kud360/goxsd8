@@ -25,6 +25,7 @@ import (
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/value"
+	"github.com/kud360/goxsd8/xpath"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -96,6 +97,7 @@ var fastGoldens = []struct {
 	{"fixedunions", filepath.Join("internal", "fastpath", "fixedunions"), strict.New()},
 	{"typetables", filepath.Join("internal", "fastpath", "typetables"), strict.New()},
 	{"samenames", filepath.Join("internal", "fastpath", "samenames"), strict.New()},
+	{"childcounts", filepath.Join("internal", "fastpath", "childcounts"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -1906,8 +1908,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="asb"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:attribute name="x" type="xs:int"/></xs:complexType></xs:element></xs:sequence><xs:assert test="sum(n/@x) = 1"/></xs:complexType></xs:element>
   <xs:element name="asx"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="m" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="data(n/m) instance of xs:int*"/></xs:complexType></xs:element>
   <xs:element name="asd"><xs:complexType><xs:attribute name="x" type="xs:date"/><xs:assert test="@x lt current-date()"/></xs:complexType></xs:element>
-  <xs:element name="asc"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x eq count(./a)"/></xs:complexType></xs:element>
+  <xs:element name="asc"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x eq count(.//a)"/></xs:complexType></xs:element>
   <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="a gt 1"/></xs:complexType></xs:element>
+  <xs:element name="asg"><xs:complexType><xs:sequence><xs:element name="a"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="a/b"/></xs:complexType></xs:element>
+  <xs:element name="asn"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence><xs:assert test="count(b) = 1 and .//b"/></xs:complexType></xs:element>
   <xs:element name="asv"><xs:complexType><xs:simpleContent><xs:extension base="xs:integer"><xs:assert test="$value gt 5"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="asi"><xs:complexType><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>
   <xs:element name="ass"><xs:complexType><xs:attribute name="x"/><xs:assert test="@x > 300"/></xs:complexType></xs:element>
@@ -2254,6 +2258,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "asd"}, Condition: fastdecline.TypeAssertionCurrentDate},
 		{Element: xsd.QName{Local: "asc"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "ast"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asg"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asn"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asv"}, Condition: fastdecline.TypeAssertionValue},
 		{Element: xsd.QName{Local: "asi"}, Condition: fastdecline.TypeAssertionForm},
 		{Element: xsd.QName{Local: "ass"}, Condition: fastdecline.TypeAssertionForm},
@@ -2969,6 +2975,57 @@ func TestEmitFastAssertionHelpers(t *testing.T) {
 		{"day", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/>`), []string{rule, timeline}, []string{window, "type temporalValue", "func integerOf(", "ruleMinInclusiveValid"}},
 		{"day and bound", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/><xs:minInclusive value="2000-01-01"/>`), []string{rule, timeline, "func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {"}, nil},
 		{"year", restrict("xs:date", `<xs:assertion test="year-from-date($value) = 2008"/>`), []string{rule, reads}, []string{"func instant(", window}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// TestTypeConditionOfUnknownForm pins that a condition of no form codegen has a
+// case for is an error, so that Generate fails where xpath grows a form codegen
+// does not render: the zero AssertionCondition's form is nil, the one value
+// outside the sealed sum a package other than xpath can build.
+func TestTypeConditionOfUnknownForm(t *testing.T) {
+	if c, err := typeConditionOf(xpath.AssertionCondition{}); err == nil {
+		t.Errorf("typeConditionOf of a condition of no form = %+v, want an error", c)
+	}
+}
+
+// TestEmitFastTypeAssertionHelpers pins the helper and the import the conditions
+// of a complex type's {assertions} bring to a fast file whose every other type
+// brings neither: each row's holds its present lines and none of its absent
+// ones, and type-checks with xsd_gen.go. The rows of a count compared with a
+// constant call integerOf, that of a wildcard wrapper the only one to; a count
+// or a sized integer beside an integer attribute reads math/big and calls no
+// integerOf; and a presence neither.
+func TestEmitFastTypeAssertionHelpers(t *testing.T) {
+	const (
+		reads = "func integerOf(lexical string) *big.Int {"
+		big   = "\t\"math/big\""
+	)
+	attributeOf := func(typ, test string) string {
+		return `<xs:attribute name="x" type="` + typ + `"/><xs:assert test="` + test + `"/>`
+	}
+	some := `<xs:element name="a" type="xs:int" minOccurs="0"/>`
+	skip := `<xs:any processContents="skip"/>`
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"count", elementOnlyDecl("", some, `<xs:assert test="count(a) = 1"/>`), []string{reads, big}, nil},
+		{"existence", elementOnlyDecl("", some, `<xs:assert test="a"/>`), []string{reads, big}, nil},
+		{"wildcard wrapper count", elementOnlyDecl("", skip, `<xs:assert test="count(a) = 1"/>`), []string{reads, big}, nil},
+		{"count beside an xs:integer attribute", elementOnlyDecl("", some, attributeOf("xs:integer", "@x = count(a)")), []string{big}, []string{"integerOf("}},
+		{"count beside a sized attribute", elementOnlyDecl("", some, attributeOf("xs:int", "count(a) lt @x")), []string{big}, []string{"integerOf("}},
+		{"empty content's count beside an attribute", emptyDecl(attributeOf("xs:integer", "@x = count(a)")), []string{big}, []string{"integerOf("}},
+		{"sized attributes", emptyDecl(attributeOf("xs:int", "@x = @x")), []string{big}, []string{"integerOf("}},
+		{"attribute presence", emptyDecl(attributeOf("xs:int", "@x")), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)

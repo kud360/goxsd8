@@ -97,7 +97,8 @@ func (c IntegerCondition) Modulus() (m *big.Int, ok bool) {
 
 // Comparator is op: with any fn:not over the comparison applied in a condition
 // an assertions facet's reader answers, and as the {test} writes it in one
-// [AttributeInteger.Of] does.
+// [AttributeInteger.Of] or [ChildCount.Of] does, `>` where the {test} asks
+// whether there is a child and so writes none.
 func (c IntegerCondition) Comparator() Comparator { return c.op }
 
 // Operand is n, a new copy.
@@ -196,6 +197,12 @@ func (c Comparator) String() string {
 // order.
 func (c Comparator) negated() Comparator {
 	return Comparator{[...]ctaComparator{ctaEqual: ctaNotEqual, ctaNotEqual: ctaEqual, ctaLess: ctaGreaterEqual, ctaLessEqual: ctaGreater, ctaGreater: ctaLessEqual, ctaGreaterEqual: ctaLess}[c.op]}
+}
+
+// mirrored is the comparator that holds of y and x exactly where c does of x
+// and y, which is not negated's.
+func (c Comparator) mirrored() Comparator {
+	return Comparator{[...]ctaComparator{ctaEqual: ctaEqual, ctaNotEqual: ctaNotEqual, ctaLess: ctaGreater, ctaLessEqual: ctaGreaterEqual, ctaGreater: ctaLess, ctaGreaterEqual: ctaLessEqual}[c.op]}
 }
 
 // MatchFunction is fn:contains, fn:starts-with or fn:ends-with.
