@@ -110,7 +110,7 @@ var outRows = []documentRow{
 const outValid, outInvalid = 10, 13
 
 // pickyRows are picky's documents, whose wildcard's {disallowed names} holds
-// before, so that its matches are after, nums, stamp, id and ids.
+// before, so that its matches are out's but before.
 var pickyRows = []documentRow{
 	{`<picky><after>x</after></picky>`, ""},
 	// before, which picky's wildcard does not admit (cvc-wildcard clause

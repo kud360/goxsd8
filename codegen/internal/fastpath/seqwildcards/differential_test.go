@@ -410,7 +410,7 @@ var sameRows = []contentRow{
 }
 
 // strictRows are strict's documents, sequence(a, any strict *), whose matches
-// are t, u, h, hm and id, and which holds a child w raw.
+// of a simple type are t, u, h, hm and id, and which holds a child w raw.
 var strictRows = []contentRow{
 	{``, `<a>1</a>`, ""},
 	{``, `<a>1</a><u> 1 </u><t/><hm>s</hm>`, ""},
