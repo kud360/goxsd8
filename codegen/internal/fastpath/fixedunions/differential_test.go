@@ -384,7 +384,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []row, he
 }
 
 // entries are the entries of fixedunions.xsd's declarations, in its order, but
-// unan's, which TestDecodeNaN holds to codec.Decode.
+// kl's, ku's and unan's, the last of which TestDecodeNaN holds to codec.Decode.
 var entries = []entry{
 	entryOf("ib", DecodeIb, ibRows),
 	entryOf("bt", DecodeBt, btRows),
@@ -437,10 +437,10 @@ func TestDecode(t *testing.T) {
 	}
 }
 
-// TestDecodeLexicals holds each simple root but nr to codec.Decode over the
-// character content of every simple root's rows and of a few lexicals more:
-// none decides a document codec.Decode charges, or to another value, or leaves
-// undecided one codec.Decode decodes.
+// TestDecodeLexicals holds each entry ahead of nr's, a simple root's, to
+// codec.Decode over the character content of every such entry's rows and of a
+// few lexicals more: none decides a document codec.Decode charges, or to
+// another value, or leaves undecided one codec.Decode decodes.
 func TestDecodeLexicals(t *testing.T) {
 	schema := parseSchema(t)
 	simple := entries[:slices.IndexFunc(entries, func(e entry) bool { return e.local == "nr" })]
