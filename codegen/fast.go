@@ -9714,18 +9714,18 @@ func admitsHeader(name string) string {
 // doc's "# The Emitter seam" states for a wildcard wrapper, and every other
 // document errUndecided with the zero value of f's result, as elementOnlyEntry
 // does: its document element's start tag is admitted with no attribute use,
-// nilledStart's statements run on it, and its child, where the name test admits
-// it, is read through its end tag by the decode function, whose value the field
-// holds, and, failing that, taken by rawCase, of a laxWildcard or a
-// skipWildcard, or of a namedWildcard that holds a name raw; a second child, a
-// child neither takes, an element in a child held raw, character data outside
-// the child but XML 1.0's S, or no child at all is undecided (cvc-accept clauses
-// 1.2 and 1.1 for the count). As soon as a raw child is taken, the field holds
-// what rawElement makes of its start tag, and once its end tag is read, the
-// field's Text holds its character content as read. A laxWildcard's raw case and
-// a namedWildcard's test the child by laxAttributeTest of attributes, laxNames'
-// attributes. wildcardDecision is a sealed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// nilledStart's statements and startSource's run on it, and its child, where the
+// name test admits it, is read through its end tag by the decode function, whose
+// value the field holds, and, failing that, taken by rawCase, of a laxWildcard
+// or a skipWildcard, or of a namedWildcard that holds a name raw; a second
+// child, a child neither takes, an element in a child held raw, character data
+// outside the child but XML 1.0's S, or no child at all is undecided (cvc-accept
+// clauses 1.2 and 1.1 for the count). As soon as a raw child is taken, the field
+// holds what rawElement makes of its start tag, and once its end tag is read,
+// the field's Text holds its character content as read. A laxWildcard's raw case
+// and a namedWildcard's test the child by laxAttributeTest of attributes,
+// laxNames' attributes. wildcardDecision is a sealed sum, so the switch is STYLE
+// T2's sealed-sum exception.
 func (f fastFunc) wildcardEntry(c wildcardContent, fns []string, attributes []xsd.QName) string {
 	var starts, ends string
 	if len(fns) > 0 {
