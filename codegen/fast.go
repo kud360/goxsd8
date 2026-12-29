@@ -14271,7 +14271,7 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []alternativeT
 // branchOf returns the choiceBranch of terms, the particles of one alternative of
 // a choice or of a sequence held by its occurrence, whose struct the walk named
 // name, in a type of mixed content where mixed holds, whose struct's scope is
-// parent, and the zero Condition: its children those particlesOf gives terms over
+// parent, and the zero Condition: its children those particlesOf gives terms,
 // each field the one declFields reads from that struct. Its Condition is
 // particlesOf's, and its error particlesOf's or declFields'.
 func branchOf(e *emitter, parent scope, name string, terms []contentTerm, mixed bool, b value.Backend) (choiceBranch, fastdecline.Condition, error) {
