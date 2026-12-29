@@ -17,7 +17,9 @@
 // which reads an assertions facet's {test} as a conjunction of comparisons of
 // `$value` with constants, whose forms its doc states, and
 // AssertionTest.Conditions, which reads a compiled assertion {test} as a
-// conjunction of conditions on E's attributes on the same terms, for the Go
+// conjunction of conditions on E's attributes on the same terms, and
+// CTATest.Condition, which reads a Type Alternative's {test} CompileCTATest
+// compiled as conditions on E's attributes under `and` and `or`, for the Go
 // code codegen writes to decide where no XPath runs. The full grammar and
 // function library are tier 3 below.
 //
