@@ -7590,12 +7590,14 @@ func (f fastFunc) uniqueTests(root string) string {
 // sound over them for two reasons. No child has two element particles that may
 // take it on a path that is valid so far (cos-nonambig §3.8.6.4). And where the
 // start cases of two of one name both hold, the particle that holds the child
-// ahead, or the occurrence in hand, has fewer children than its {min occurs},
-// or the two would compete; its case comes first, startCases keeping element
-// cases in {particles} order and one that continues an occurrence ahead of one
-// that opens the next; and a child it refuses, which the later particle may
-// admit, as one of the two may be nillable and the other not, leaves it short,
-// and so the element undecided at its end or its occurrence's (particle.short,
+// ahead has fewer children than its {min occurs}, or the group occurrence in
+// hand lacks children another particle of it requires, as after b in ((b, a)?,
+// a), or the two would compete. The case of that particle, or of one of that
+// occurrence, comes first, startCases keeping element cases in {particles}
+// order, a groupSlot's at its place, and one that continues an occurrence ahead
+// of one that opens the next. A child it refuses, which the later particle may
+// admit, one being nillable and the other not, leaves the particle short or the
+// occurrence not whole, and so the element undecided (particle.short,
 // heldShort, choiceMatch.store). A repeated particle's children are
 // consecutive, each appended to its field, so the field's length is the run's,
 // whole once the end tag is read, since the index returns to no particle it
@@ -8413,7 +8415,8 @@ func wholeCase(test, admits, opens, mark, fn, set, undecided, arguments string) 
 // particle such a child, which codec.Decode charges (cvc-elt clause 2), is
 // undecided: no start case admits the child, a required particle ahead of the
 // other being unmet or the other's own place past or full, or the other takes
-// it and c's own children end short. Each stores into c's field of recv's
+// it and c's particle ends short or the group occurrence it stands in not
+// whole, as particleSource states. Each stores into c's field of recv's
 // variable, by assignSealed under types.store, the branch struct of the member,
 // its field set by childAssign, unwrapped in mixed content too.
 func (c sumChild) cases(mark string, label int, test, opens string, fns []string, recv receiver, self, undecided string, types childTypes) (start, end string) {
