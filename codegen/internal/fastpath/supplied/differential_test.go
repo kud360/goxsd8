@@ -154,6 +154,25 @@ var (
 		{``, ``, ""},
 		{``, `P2M`, ""},
 	}
+	// ymdfRows are ymdf's, xs:yearMonthDuration fixed P1Y, dtdfRows dtdf's,
+	// xs:dayTimeDuration fixed P1D, and daysRows days', i+ of dtdf's type and
+	// constraint.
+	ymdfRows = []row{
+		{``, ``, ""},
+		{``, `P1Y`, ""},
+		{``, `P12M`, ""},
+		{``, `P13M`, "cvc-elt"},
+	}
+	dtdfRows = []row{
+		{``, ``, ""},
+		{``, `P1D`, ""},
+		{``, `PT24H`, ""},
+		{``, `P2D`, "cvc-elt"},
+	}
+	daysRows = []row{
+		{``, `<i/><i>PT24H</i>`, ""},
+		{``, `<i/><i>P2D</i>`, "cvc-elt"},
+	}
 	// exactRows are exact's, xs:precisionDecimal default 1.0.
 	exactRows = []row{
 		{``, ``, ""},
@@ -799,6 +818,9 @@ var entries = []entry{
 	entryOf("stamp", DecodeStamp, stampRows),
 	entryOf("dur", DecodeDur, durRows),
 	entryOf("ymd", DecodeYmd, ymdRows),
+	entryOf("ymdf", DecodeYmdf, ymdfRows),
+	entryOf("dtdf", DecodeDtdf, dtdfRows),
+	entryOf("dtdn", DecodeDtdn, dtdfRows),
 	entryOf("exact", DecodeExact, exactRows, arms),
 	entryOf("any", DecodeAny, sdRows),
 	entryOf("anyf", DecodeAnyf, anyfRows).holding(anyfHeld),
@@ -818,6 +840,7 @@ var entries = []entry{
 	entryOf("nva", DecodeNva, nvaRows, armsOf[Nva, NvaAttributes]()),
 	entryOf("o", DecodeO, oRows),
 	entryOf("o1", DecodeO1, o1Rows),
+	entryOf("days", DecodeDays, daysRows),
 	entryOf("two", DecodeTwo, twoRows, armsOf[Sh, ShAttributes]()),
 	entryOf("cu", DecodeCu, cuRows, arms, armsOf[int32, struct{}](), armsOf[NuUnion, struct{}](), codec.WithBranches[CuUUnion](CuUUnionInt(0), CuUUnionBoolean(false)), codec.WithBranches[NuUnion](NuUnionInt(0), NuUnionBoolean(false))),
 	entryOf("bs", DecodeBs, bsRows),

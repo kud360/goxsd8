@@ -21,6 +21,9 @@
   <xs:element name="stamp" type="xs:dateTimeStamp" fixed="2000-01-01T00:00:00Z"/>
   <xs:element name="dur" type="xs:duration" fixed="P1Y"/>
   <xs:element name="ymd" type="xs:yearMonthDuration" default="P1Y"/>
+  <xs:element name="ymdf" type="xs:yearMonthDuration" fixed="P1Y"/>
+  <xs:element name="dtdf" type="xs:dayTimeDuration" fixed="P1D"/>
+  <xs:element name="dtdn" type="xs:dayTimeDuration" nillable="true" fixed="P1D"/>
   <xs:element name="exact" type="xs:precisionDecimal" default="1.0"/>
   <xs:element name="any" type="xs:anySimpleType" default="1"/>
   <xs:element name="anyf" type="xs:anySimpleType" fixed="1"/>
@@ -62,6 +65,9 @@
   </xs:element>
   <xs:element name="o1">
     <xs:complexType><xs:sequence><xs:element name="i" type="xs:int" default="1" minOccurs="0"/><xs:element name="v" type="xs:int" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="days">
+    <xs:complexType><xs:sequence><xs:element name="i" type="xs:dayTimeDuration" fixed="P1D" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
   </xs:element>
   <xs:element name="two">
     <xs:complexType><xs:sequence>

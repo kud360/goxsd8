@@ -282,4 +282,43 @@
       <xs:field xpath="@a"/>
     </xs:key>
   </xs:element>
+  <xs:element name="spanFacets">
+    <xs:simpleType>
+      <xs:union>
+        <xs:simpleType><xs:restriction base="xs:int"/></xs:simpleType>
+        <xs:simpleType>
+          <xs:restriction base="xs:dayTimeDuration">
+            <xs:maxInclusive value="P1D"/>
+          </xs:restriction>
+        </xs:simpleType>
+        <xs:simpleType>
+          <xs:restriction base="xs:yearMonthDuration">
+            <xs:enumeration value="P1Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:union>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="intOrDay">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:dayTimeDuration"/>
+        </xs:simpleType>
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="P1D"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="intOrYear">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:yearMonthDuration"/>
+        </xs:simpleType>
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="P1Y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>

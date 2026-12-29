@@ -103,6 +103,8 @@
       <xs:attribute name="dec" type="xs:decimal" fixed="1.50"/>
       <xs:attribute name="hex" type="xs:hexBinary" fixed="0a"/>
       <xs:attribute name="dur" type="xs:duration" fixed="PT1H"/>
+      <xs:attribute name="dtdf" type="xs:dayTimeDuration" fixed="PT1H"/>
+      <xs:attribute name="ymdf" type="xs:yearMonthDuration" fixed="P1Y"/>
       <xs:attribute name="atom" type="xs:anyAtomicType" fixed="1"/>
     </xs:complexType>
   </xs:element>

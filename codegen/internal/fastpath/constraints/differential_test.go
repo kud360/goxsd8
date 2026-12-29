@@ -171,20 +171,22 @@ var boolsRows = []documentRow{
 
 // kindsRows are kinds' documents: date, dtd, ymd and pd have a default over
 // xs:date, xs:dayTimeDuration, xs:yearMonthDuration and xs:precisionDecimal,
-// and dec, hex, dur and atom are fixed, 1.50 over xs:decimal, 0a over
-// xs:hexBinary, PT1H over xs:duration and 1 over xs:anyAtomicType.
+// and dec, hex, dur, dtdf, ymdf and atom are fixed, 1.50 over xs:decimal, 0a
+// over xs:hexBinary, PT1H over xs:duration and xs:dayTimeDuration, P1Y over
+// xs:yearMonthDuration and 1 over xs:anyAtomicType.
 var kindsRows = []documentRow{
 	// Fails under zeroed.
 	{``, ``, "", nil},
-	// Fails under checked, over each kind with a stage; xs:dayTimeDuration's
-	// and xs:yearMonthDuration's has none.
+	// Fails under checked.
 	{` date="2021-01-02" dtd="PT1S" ymd="P1M" pd="INF"`, ``, "", nil},
 	// Fails under literal.
-	{` dec="1.5" hex="0A" dur="PT60M" atom="1"`, ``, "", nil},
-	// These four fail under unfixed.
+	{` dec="1.5" hex="0A" dur="PT60M" dtdf="PT60M" ymdf="P12M" atom="1"`, ``, "", nil},
+	// These six fail under unfixed.
 	{` dec="1.51"`, ``, "cvc-au", nil},
 	{` hex="0b"`, ``, "cvc-au", nil},
 	{` dur="PT61M"`, ``, "cvc-au", nil},
+	{` dtdf="PT2H"`, ``, "cvc-au", nil},
+	{` ymdf="P13M"`, ``, "cvc-au", nil},
 	{` atom="2"`, ``, "cvc-au", nil},
 	{` date="x"`, ``, "cvc-attribute", nil},
 }

@@ -673,7 +673,148 @@ func decodeYmd(lexical []byte) (Ymd, error) {
 	return Ymd(v), err
 }
 
-// DecodeExact is generated from element {urn:supplied}exact declared at supplied.xsd:24:3.
+// DecodeYmdf is generated from element {urn:supplied}ymdf declared at supplied.xsd:24:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYmdf(data []byte) (Ymdf, error) {
+	var zero Ymdf
+	lexical, _, _, ok := rootContent(data, "urn:supplied", "ymdf")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("P1Y")
+	}
+	v, err := decodeYmdf(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeYmdf is generated from element {urn:supplied}ymdf declared at supplied.xsd:24:3.
+// It collapses the whiteSpace of a lexical of xs:yearMonthDuration, matches it
+// against its type's pattern facets, maps it to a Ymdf, then compares that
+// value with its element declaration's fixed {value constraint} by identity.
+func decodeYmdf(lexical []byte) (Ymdf, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Ymdf
+	if !patternYmd.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseYmd(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersYmdf, func(m struct {
+		Months big.Int
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return Ymdf(v), nil
+}
+
+// DecodeDtdf is generated from element {urn:supplied}dtdf declared at supplied.xsd:25:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDtdf(data []byte) (Dtdf, error) {
+	var zero Dtdf
+	lexical, _, _, ok := rootContent(data, "urn:supplied", "dtdf")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("P1D")
+	}
+	v, err := decodeDtdf(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDtdf is generated from element {urn:supplied}dtdf declared at supplied.xsd:25:3.
+// It collapses the whiteSpace of a lexical of xs:dayTimeDuration, matches it
+// against its type's pattern facets, maps it to a Dtdf, then compares that
+// value with its element declaration's fixed {value constraint} by identity.
+func decodeDtdf(lexical []byte) (Dtdf, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Dtdf
+	if !patternDtdf.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDtdf(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersDtdf, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return Dtdf(v), nil
+}
+
+// DecodeDtdn is generated from element {urn:supplied}dtdn declared at supplied.xsd:26:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDtdn(data []byte) (Dtdn, error) {
+	var zero Dtdn
+	lexical, _, _, ok := rootContent(data, "urn:supplied", "dtdn")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("P1D")
+	}
+	v, err := decodeDtdn(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDtdn is generated from element {urn:supplied}dtdn declared at supplied.xsd:26:3.
+// It collapses the whiteSpace of a lexical of xs:dayTimeDuration, matches it
+// against its type's pattern facets, maps it to a Dtdn, then compares that
+// value with its element declaration's fixed {value constraint} by identity.
+func decodeDtdn(lexical []byte) (Dtdn, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Dtdn
+	if !patternDtdf.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDtdf(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersDtdf, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return Dtdn(v), nil
+}
+
+// DecodeExact is generated from element {urn:supplied}exact declared at supplied.xsd:27:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -694,7 +835,7 @@ func DecodeExact(data []byte) (Exact, error) {
 	return v, nil
 }
 
-// decodeExact is generated from element {urn:supplied}exact declared at supplied.xsd:24:3.
+// decodeExact is generated from element {urn:supplied}exact declared at supplied.xsd:27:3.
 // It collapses the whiteSpace of a lexical of xs:precisionDecimal, maps it to
 // xs:precisionDecimal's unnamed struct, then converts that value to a Exact.
 func decodeExact(lexical []byte) (Exact, error) {
@@ -707,7 +848,7 @@ func decodeExact(lexical []byte) (Exact, error) {
 	return Exact(precisionDecimalOf(v)), nil
 }
 
-// DecodeAny is generated from element {urn:supplied}any declared at supplied.xsd:25:3.
+// DecodeAny is generated from element {urn:supplied}any declared at supplied.xsd:28:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -728,14 +869,14 @@ func DecodeAny(data []byte) (Any, error) {
 	return v, nil
 }
 
-// decodeAny is generated from element {urn:supplied}any declared at supplied.xsd:25:3.
+// decodeAny is generated from element {urn:supplied}any declared at supplied.xsd:28:3.
 // It maps a lexical of xs:anySimpleType to a Any.
 func decodeAny(lexical []byte) (Any, error) {
 	v, err := parseAny(lexical)
 	return Any(v), err
 }
 
-// DecodeAnyf is generated from element {urn:supplied}anyf declared at supplied.xsd:26:3.
+// DecodeAnyf is generated from element {urn:supplied}anyf declared at supplied.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -756,7 +897,7 @@ func DecodeAnyf(data []byte) (Anyf, error) {
 	return v, nil
 }
 
-// decodeAnyf is generated from element {urn:supplied}anyf declared at supplied.xsd:26:3.
+// decodeAnyf is generated from element {urn:supplied}anyf declared at supplied.xsd:29:3.
 // It maps a lexical of xs:anySimpleType to a Anyf, then tests that value
 // against its element declaration's fixed {value constraint}.
 func decodeAnyf(lexical []byte) (Anyf, error) {
@@ -774,7 +915,7 @@ func decodeAnyf(lexical []byte) (Anyf, error) {
 	return Anyf(v), nil
 }
 
-// DecodeEnt is generated from element {urn:supplied}ent declared at supplied.xsd:27:3.
+// DecodeEnt is generated from element {urn:supplied}ent declared at supplied.xsd:30:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -798,7 +939,7 @@ func DecodeEnt(data []byte) (Ent, error) {
 	return v, nil
 }
 
-// decodeEnt is generated from element {urn:supplied}ent declared at supplied.xsd:27:3.
+// decodeEnt is generated from element {urn:supplied}ent declared at supplied.xsd:30:3.
 // It collapses the whiteSpace of a lexical of xs:ENTITY, matches it against its
 // type's pattern facets, then maps it to a Ent.
 func decodeEnt(lexical []byte) (Ent, error) {
@@ -814,7 +955,7 @@ func decodeEnt(lexical []byte) (Ent, error) {
 	return Ent(v), err
 }
 
-// DecodeEnte is generated from element {urn:supplied}ente declared at supplied.xsd:28:3.
+// DecodeEnte is generated from element {urn:supplied}ente declared at supplied.xsd:31:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -838,7 +979,7 @@ func DecodeEnte(data []byte) (Ente, error) {
 	return v, nil
 }
 
-// decodeEnte is generated from element {urn:supplied}ente declared at supplied.xsd:28:3.
+// decodeEnte is generated from element {urn:supplied}ente declared at supplied.xsd:31:3.
 // It collapses the whiteSpace of a lexical of xs:ENTITY, matches it against its
 // type's pattern facets, then maps it to a Ente.
 func decodeEnte(lexical []byte) (Ente, error) {
@@ -854,7 +995,7 @@ func decodeEnte(lexical []byte) (Ente, error) {
 	return Ente(v), err
 }
 
-// DecodeRanged is generated from element {urn:supplied}ranged declared at supplied.xsd:29:3.
+// DecodeRanged is generated from element {urn:supplied}ranged declared at supplied.xsd:32:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -875,7 +1016,7 @@ func DecodeRanged(data []byte) (Ranged, error) {
 	return v, nil
 }
 
-// decodeRanged is generated from element {urn:supplied}ranged declared at supplied.xsd:29:3.
+// decodeRanged is generated from element {urn:supplied}ranged declared at supplied.xsd:32:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Ranged, returning the mapping's rejection,
 // then compares it with the bounds and enumeration of its type's {facets} and
@@ -911,7 +1052,7 @@ func decodeRanged(lexical []byte) (Ranged, error) {
 	return Ranged(v), err
 }
 
-// DecodeL is generated from element {urn:supplied}l declared at supplied.xsd:32:3.
+// DecodeL is generated from element {urn:supplied}l declared at supplied.xsd:35:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -932,7 +1073,7 @@ func DecodeL(data []byte) (L, error) {
 	return v, nil
 }
 
-// decodeL is generated from element {urn:supplied}l declared at supplied.xsd:32:3.
+// decodeL is generated from element {urn:supplied}l declared at supplied.xsd:35:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a L.
 func decodeL(lexical []byte) (L, error) {
@@ -947,7 +1088,7 @@ func decodeL(lexical []byte) (L, error) {
 	return v, nil
 }
 
-// DecodeLent is generated from element {urn:supplied}lent declared at supplied.xsd:35:3.
+// DecodeLent is generated from element {urn:supplied}lent declared at supplied.xsd:38:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -973,7 +1114,7 @@ func DecodeLent(data []byte) (Lent, error) {
 	return v, nil
 }
 
-// decodeLent is generated from element {urn:supplied}lent declared at supplied.xsd:35:3.
+// decodeLent is generated from element {urn:supplied}lent declared at supplied.xsd:38:3.
 // It splits a lexical of xs:ENTITIES into its items at each run of white space,
 // maps each to an element of a Lent, then tests the list against its minLength
 // facet.
@@ -994,7 +1135,7 @@ func decodeLent(lexical []byte) (Lent, error) {
 	return v, nil
 }
 
-// DecodeU is generated from element {urn:supplied}u declared at supplied.xsd:36:3.
+// DecodeU is generated from element {urn:supplied}u declared at supplied.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1015,7 +1156,7 @@ func DecodeU(data []byte) (U, error) {
 	return v, nil
 }
 
-// decodeU is generated from element {urn:supplied}u declared at supplied.xsd:36:3.
+// decodeU is generated from element {urn:supplied}u declared at supplied.xsd:39:3.
 // It maps a lexical of (anonymous) to a U by the first of its basic members'
 // chains, in basic-member order, that accepts it.
 func decodeU(lexical []byte) (U, error) {
@@ -1039,7 +1180,7 @@ func decodeU(lexical []byte) (U, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeAd is generated from element {urn:supplied}ad declared at supplied.xsd:39:3.
+// DecodeAd is generated from element {urn:supplied}ad declared at supplied.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1069,7 +1210,7 @@ func DecodeAd(data []byte) (Ad, error) {
 	}
 }
 
-// DecodeSc is generated from element {urn:supplied}sc declared at supplied.xsd:46:3.
+// DecodeSc is generated from element {urn:supplied}sc declared at supplied.xsd:49:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1125,7 +1266,7 @@ func DecodeSc(data []byte) (Sc, error) {
 	return v, nil
 }
 
-// DecodeScf is generated from element {urn:supplied}scf declared at supplied.xsd:47:3.
+// DecodeScf is generated from element {urn:supplied}scf declared at supplied.xsd:50:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1181,7 +1322,7 @@ func DecodeScf(data []byte) (Scf, error) {
 	return v, nil
 }
 
-// DecodeNv is generated from element {urn:supplied}nv declared at supplied.xsd:49:3.
+// DecodeNv is generated from element {urn:supplied}nv declared at supplied.xsd:52:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1209,7 +1350,7 @@ func DecodeNv(data []byte) (Nillable[Nv, struct{}], error) {
 	return Content[Nv, struct{}]{Content: v}, nil
 }
 
-// decodeNv is generated from element {urn:supplied}nv declared at supplied.xsd:49:3.
+// decodeNv is generated from element {urn:supplied}nv declared at supplied.xsd:52:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Nv, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -1234,7 +1375,7 @@ func decodeNv(lexical []byte) (Nv, error) {
 	return Nv(v), err
 }
 
-// DecodeNf is generated from element {urn:supplied}nf declared at supplied.xsd:50:3.
+// DecodeNf is generated from element {urn:supplied}nf declared at supplied.xsd:53:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1255,7 +1396,7 @@ func DecodeNf(data []byte) (Nf, error) {
 	return v, nil
 }
 
-// decodeNf is generated from element {urn:supplied}nf declared at supplied.xsd:50:3.
+// decodeNf is generated from element {urn:supplied}nf declared at supplied.xsd:53:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Nf, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets} and its element
@@ -1286,7 +1427,7 @@ func decodeNf(lexical []byte) (Nf, error) {
 	return Nf(v), err
 }
 
-// DecodeNvs is generated from element {urn:supplied}nvs declared at supplied.xsd:51:3.
+// DecodeNvs is generated from element {urn:supplied}nvs declared at supplied.xsd:54:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1370,7 +1511,7 @@ func DecodeNvs(data []byte) (Nillable[Nvs, NvsAttributes], error) {
 	return w, nil
 }
 
-// DecodeNl is generated from element {urn:supplied}nl declared at supplied.xsd:52:3.
+// DecodeNl is generated from element {urn:supplied}nl declared at supplied.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1398,7 +1539,7 @@ func DecodeNl(data []byte) (Nillable[Nl, struct{}], error) {
 	return Content[Nl, struct{}]{Content: v}, nil
 }
 
-// decodeNl is generated from element {urn:supplied}nl declared at supplied.xsd:52:3.
+// decodeNl is generated from element {urn:supplied}nl declared at supplied.xsd:55:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Nl.
 func decodeNl(lexical []byte) (Nl, error) {
@@ -1413,7 +1554,7 @@ func decodeNl(lexical []byte) (Nl, error) {
 	return v, nil
 }
 
-// DecodeNva is generated from element {urn:supplied}nva declared at supplied.xsd:56:3.
+// DecodeNva is generated from element {urn:supplied}nva declared at supplied.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1521,7 +1662,7 @@ func DecodeNva(data []byte) (Nillable[Nva, NvaAttributes], error) {
 	return w, nil
 }
 
-// DecodeO is generated from element {urn:supplied}o declared at supplied.xsd:60:3.
+// DecodeO is generated from element {urn:supplied}o declared at supplied.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1582,7 +1723,7 @@ func DecodeO(data []byte) (O, error) {
 	return v, nil
 }
 
-// DecodeO1 is generated from element {urn:supplied}o1 declared at supplied.xsd:63:3.
+// DecodeO1 is generated from element {urn:supplied}o1 declared at supplied.xsd:66:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1651,7 +1792,71 @@ func DecodeO1(data []byte) (O1, error) {
 	return v, nil
 }
 
-// DecodeTwo is generated from element {urn:supplied}two declared at supplied.xsd:66:3.
+// DecodeDays is generated from element {urn:supplied}days declared at supplied.xsd:69:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDays(data []byte) (Days, error) {
+	var zero, v Days
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "days"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("P1D")
+				}
+				s, err := decodeDaysI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.I = append(v.I, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwo is generated from element {urn:supplied}two declared at supplied.xsd:72:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1723,7 +1928,7 @@ func DecodeTwo(data []byte) (Two, error) {
 	return v, nil
 }
 
-// DecodeCu is generated from element {urn:supplied}cu declared at supplied.xsd:74:3.
+// DecodeCu is generated from element {urn:supplied}cu declared at supplied.xsd:80:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1830,7 +2035,7 @@ func DecodeCu(data []byte) (Cu, error) {
 	return v, nil
 }
 
-// DecodeBs is generated from element {urn:supplied}bs declared at supplied.xsd:84:3.
+// DecodeBs is generated from element {urn:supplied}bs declared at supplied.xsd:90:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1902,7 +2107,7 @@ func DecodeBs(data []byte) (Bs, error) {
 	return v, nil
 }
 
-// DecodeM is generated from element {urn:supplied}m declared at supplied.xsd:96:3.
+// DecodeM is generated from element {urn:supplied}m declared at supplied.xsd:102:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1974,7 +2179,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// DecodeMm is generated from element {urn:supplied}mm declared at supplied.xsd:97:3.
+// DecodeMm is generated from element {urn:supplied}mm declared at supplied.xsd:103:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2025,7 +2230,7 @@ func DecodeMm(data []byte) (Mm, error) {
 	return v, nil
 }
 
-// DecodeCh is generated from element {urn:supplied}ch declared at supplied.xsd:98:3.
+// DecodeCh is generated from element {urn:supplied}ch declared at supplied.xsd:104:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2109,7 +2314,7 @@ func DecodeCh(data []byte) (Ch, error) {
 	return v, nil
 }
 
-// DecodeFl is generated from element {urn:supplied}fl declared at supplied.xsd:101:3.
+// DecodeFl is generated from element {urn:supplied}fl declared at supplied.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2204,7 +2409,7 @@ func DecodeFl(data []byte) (Fl, error) {
 	return v, nil
 }
 
-// DecodeHl is generated from element {urn:supplied}hl declared at supplied.xsd:104:3.
+// DecodeHl is generated from element {urn:supplied}hl declared at supplied.xsd:110:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2286,7 +2491,7 @@ func DecodeHl(data []byte) (Hl, error) {
 	return v, nil
 }
 
-// DecodeAl is generated from element {urn:supplied}al declared at supplied.xsd:107:3.
+// DecodeAl is generated from element {urn:supplied}al declared at supplied.xsd:113:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2365,7 +2570,7 @@ func DecodeAl(data []byte) (Al, error) {
 	return v, nil
 }
 
-// DecodeRf is generated from element {urn:supplied}rf declared at supplied.xsd:110:3.
+// DecodeRf is generated from element {urn:supplied}rf declared at supplied.xsd:116:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2449,7 +2654,7 @@ func DecodeRf(data []byte) (Rf, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element {urn:supplied}alt declared at supplied.xsd:119:3.
+// DecodeAlt is generated from element {urn:supplied}alt declared at supplied.xsd:125:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2546,7 +2751,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeAltr is generated from element {urn:supplied}altr declared at supplied.xsd:125:3.
+// DecodeAltr is generated from element {urn:supplied}altr declared at supplied.xsd:131:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2643,7 +2848,7 @@ func DecodeAltr(data []byte) (Altr, error) {
 	return v, nil
 }
 
-// DecodeAlts is generated from element {urn:supplied}alts declared at supplied.xsd:128:3.
+// DecodeAlts is generated from element {urn:supplied}alts declared at supplied.xsd:134:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2781,7 +2986,7 @@ func DecodeAlts(data []byte) (Alts, error) {
 	return v, nil
 }
 
-// DecodeAltp is generated from element {urn:supplied}altp declared at supplied.xsd:134:3.
+// DecodeAltp is generated from element {urn:supplied}altp declared at supplied.xsd:140:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2897,7 +3102,7 @@ func DecodeAltp(data []byte) (Altp, error) {
 	return v, nil
 }
 
-// DecodeAltk is generated from element {urn:supplied}altk declared at supplied.xsd:142:3.
+// DecodeAltk is generated from element {urn:supplied}altk declared at supplied.xsd:148:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3129,7 +3334,7 @@ func DecodeAltk(data []byte) (Altk, error) {
 	return v, nil
 }
 
-// DecodeAltn is generated from element {urn:supplied}altn declared at supplied.xsd:162:3.
+// DecodeAltn is generated from element {urn:supplied}altn declared at supplied.xsd:168:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3180,7 +3385,7 @@ func DecodeAltn(data []byte) (Altn, error) {
 	return v, nil
 }
 
-// decodeSn is generated from element {urn:supplied}sn declared at supplied.xsd:173:3.
+// decodeSn is generated from element {urn:supplied}sn declared at supplied.xsd:179:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Sn, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -3205,7 +3410,7 @@ func decodeSn(lexical []byte) (Sn, error) {
 	return Sn(v), err
 }
 
-// decodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
+// decodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:274:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Plain, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -3230,7 +3435,7 @@ func decodePlain(lexical []byte) (Plain, error) {
 	return Plain(v), err
 }
 
-// DecodeAltw is generated from element {urn:supplied}altw declared at supplied.xsd:165:3.
+// DecodeAltw is generated from element {urn:supplied}altw declared at supplied.xsd:171:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3265,7 +3470,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "c"):
 				particle = 2
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -3329,7 +3534,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 	return v, nil
 }
 
-// DecodeHead is generated from element {urn:supplied}head declared at supplied.xsd:170:3.
+// DecodeHead is generated from element {urn:supplied}head declared at supplied.xsd:176:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3350,7 +3555,7 @@ func DecodeHead(data []byte) (Head, error) {
 	return v, nil
 }
 
-// decodeHead is generated from element {urn:supplied}head declared at supplied.xsd:170:3.
+// decodeHead is generated from element {urn:supplied}head declared at supplied.xsd:176:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Head, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -3375,7 +3580,7 @@ func decodeHead(lexical []byte) (Head, error) {
 	return Head(v), err
 }
 
-// DecodeSm is generated from element {urn:supplied}sm declared at supplied.xsd:171:3.
+// DecodeSm is generated from element {urn:supplied}sm declared at supplied.xsd:177:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3396,7 +3601,7 @@ func DecodeSm(data []byte) (Sm, error) {
 	return v, nil
 }
 
-// decodeSm is generated from element {urn:supplied}sm declared at supplied.xsd:171:3.
+// decodeSm is generated from element {urn:supplied}sm declared at supplied.xsd:177:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Sm, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -3421,7 +3626,7 @@ func decodeSm(lexical []byte) (Sm, error) {
 	return Sm(v), err
 }
 
-// DecodeSf is generated from element {urn:supplied}sf declared at supplied.xsd:172:3.
+// DecodeSf is generated from element {urn:supplied}sf declared at supplied.xsd:178:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3442,7 +3647,7 @@ func DecodeSf(data []byte) (Sf, error) {
 	return v, nil
 }
 
-// decodeSf is generated from element {urn:supplied}sf declared at supplied.xsd:172:3.
+// decodeSf is generated from element {urn:supplied}sf declared at supplied.xsd:178:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Sf, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets} and its element
@@ -3473,7 +3678,7 @@ func decodeSf(lexical []byte) (Sf, error) {
 	return Sf(v), err
 }
 
-// DecodeSn is generated from element {urn:supplied}sn declared at supplied.xsd:173:3.
+// DecodeSn is generated from element {urn:supplied}sn declared at supplied.xsd:179:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3491,7 +3696,7 @@ func DecodeSn(data []byte) (Sn, error) {
 	return v, nil
 }
 
-// AppendSn is generated from element {urn:supplied}sn declared at supplied.xsd:173:3.
+// AppendSn is generated from element {urn:supplied}sn declared at supplied.xsd:179:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3507,7 +3712,7 @@ func AppendSn(dst []byte, v Sn) ([]byte, error) {
 	return append(out, "</sn>"...), nil
 }
 
-// DecodeSg is generated from element {urn:supplied}sg declared at supplied.xsd:174:3.
+// DecodeSg is generated from element {urn:supplied}sg declared at supplied.xsd:180:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3619,7 +3824,7 @@ func DecodeSg(data []byte) (Sg, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:supplied}ids declared at supplied.xsd:179:3.
+// DecodeIds is generated from element {urn:supplied}ids declared at supplied.xsd:185:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3700,7 +3905,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeRefs is generated from element {urn:supplied}refs declared at supplied.xsd:182:3.
+// DecodeRefs is generated from element {urn:supplied}refs declared at supplied.xsd:188:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3781,7 +3986,7 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeIdn is generated from element {urn:supplied}idn declared at supplied.xsd:212:3.
+// DecodeIdn is generated from element {urn:supplied}idn declared at supplied.xsd:218:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3877,7 +4082,7 @@ func DecodeIdn(data []byte) (Idn, error) {
 	return v, nil
 }
 
-// DecodeIdv is generated from element {urn:supplied}idv declared at supplied.xsd:222:3.
+// DecodeIdv is generated from element {urn:supplied}idv declared at supplied.xsd:228:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3946,7 +4151,7 @@ func DecodeIdv(data []byte) (Idv, error) {
 	return v, nil
 }
 
-// DecodeIdk is generated from element {urn:supplied}idk declared at supplied.xsd:229:3.
+// DecodeIdk is generated from element {urn:supplied}idk declared at supplied.xsd:235:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4023,7 +4228,7 @@ func DecodeIdk(data []byte) (Idk, error) {
 	return v, nil
 }
 
-// DecodeIdg is generated from element {urn:supplied}idg declared at supplied.xsd:237:3.
+// DecodeIdg is generated from element {urn:supplied}idg declared at supplied.xsd:243:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4092,7 +4297,7 @@ func DecodeIdg(data []byte) (Idg, error) {
 	return v, nil
 }
 
-// DecodeIdc is generated from element {urn:supplied}idc declared at supplied.xsd:244:3.
+// DecodeIdc is generated from element {urn:supplied}idc declared at supplied.xsd:250:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4216,7 +4421,7 @@ func DecodeIdc(data []byte) (Idc, error) {
 	return v, nil
 }
 
-// DecodeIdh is generated from element {urn:supplied}idh declared at supplied.xsd:247:3.
+// DecodeIdh is generated from element {urn:supplied}idh declared at supplied.xsd:253:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4315,7 +4520,7 @@ func DecodeIdh(data []byte) (Idh, error) {
 	return v, nil
 }
 
-// DecodeIdf is generated from element {urn:supplied}idf declared at supplied.xsd:250:3.
+// DecodeIdf is generated from element {urn:supplied}idf declared at supplied.xsd:256:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4413,7 +4618,7 @@ func DecodeIdf(data []byte) (Idf, error) {
 	return v, nil
 }
 
-// DecodeIdl is generated from element {urn:supplied}idl declared at supplied.xsd:253:3.
+// DecodeIdl is generated from element {urn:supplied}idl declared at supplied.xsd:259:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4507,7 +4712,7 @@ func DecodeIdl(data []byte) (Idl, error) {
 	return v, nil
 }
 
-// DecodeEnts is generated from element {urn:supplied}ents declared at supplied.xsd:256:3.
+// DecodeEnts is generated from element {urn:supplied}ents declared at supplied.xsd:262:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4585,7 +4790,7 @@ func DecodeEnts(data []byte) (Ents, error) {
 	return v, nil
 }
 
-// DecodeUn is generated from element {urn:supplied}un declared at supplied.xsd:259:3.
+// DecodeUn is generated from element {urn:supplied}un declared at supplied.xsd:265:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4660,7 +4865,7 @@ func DecodeUn(data []byte) (Un, error) {
 	return v, nil
 }
 
-// DecodeKk is generated from element {urn:supplied}kk declared at supplied.xsd:263:3.
+// DecodeKk is generated from element {urn:supplied}kk declared at supplied.xsd:269:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4727,7 +4932,7 @@ func DecodeKk(data []byte) (Kk, error) {
 	return v, nil
 }
 
-// DecodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
+// DecodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:274:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4745,7 +4950,7 @@ func DecodePlain(data []byte) (Plain, error) {
 	return v, nil
 }
 
-// AppendPlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
+// AppendPlain is generated from element {urn:supplied}plain declared at supplied.xsd:274:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4761,7 +4966,7 @@ func AppendPlain(dst []byte, v Plain) ([]byte, error) {
 	return append(out, "</plain>"...), nil
 }
 
-// DecodeW1 is generated from element {urn:supplied}w1 declared at supplied.xsd:269:3.
+// DecodeW1 is generated from element {urn:supplied}w1 declared at supplied.xsd:275:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4806,8 +5011,16 @@ func DecodeW1(data []byte) (W1, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "two":
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "days":
 				match = 2
+				s, ok := holdMatch(r, n, self, matchDays)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "two":
+				match = 3
 				s, ok := holdMatch(r, n, self, matchTwo)
 				if !ok {
 					return zero, errUndecided
@@ -4815,7 +5028,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "cu":
-				match = 3
+				match = 4
 				s, ok := holdMatch(r, n, self, matchCu)
 				if !ok {
 					return zero, errUndecided
@@ -4823,7 +5036,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "bs":
-				match = 4
+				match = 5
 				s, ok := holdMatch(r, n, self, matchBs)
 				if !ok {
 					return zero, errUndecided
@@ -4831,7 +5044,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "m":
-				match = 5
+				match = 6
 				s, ok := holdMatch(r, n, self, matchM)
 				if !ok {
 					return zero, errUndecided
@@ -4839,7 +5052,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "mm":
-				match = 6
+				match = 7
 				s, ok := holdMatch(r, n, self, matchMm)
 				if !ok {
 					return zero, errUndecided
@@ -4847,7 +5060,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ch":
-				match = 7
+				match = 8
 				s, ok := holdMatch(r, n, self, matchCh)
 				if !ok {
 					return zero, errUndecided
@@ -4855,7 +5068,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "fl":
-				match = 8
+				match = 9
 				s, ok := holdMatch(r, n, self, matchFl)
 				if !ok {
 					return zero, errUndecided
@@ -4863,7 +5076,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "hl":
-				match = 9
+				match = 10
 				s, ok := holdMatch(r, n, self, matchHl)
 				if !ok {
 					return zero, errUndecided
@@ -4871,7 +5084,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "al":
-				match = 10
+				match = 11
 				s, ok := holdMatch(r, n, self, matchAl)
 				if !ok {
 					return zero, errUndecided
@@ -4879,7 +5092,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
-				match = 11
+				match = 12
 				s, ok := holdMatch(r, n, self, matchRf)
 				if !ok {
 					return zero, errUndecided
@@ -4887,7 +5100,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alt":
-				match = 12
+				match = 13
 				s, ok := holdMatch(r, n, self, matchAlt)
 				if !ok {
 					return zero, errUndecided
@@ -4895,7 +5108,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altr":
-				match = 13
+				match = 14
 				s, ok := holdMatch(r, n, self, matchAltr)
 				if !ok {
 					return zero, errUndecided
@@ -4903,7 +5116,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alts":
-				match = 14
+				match = 15
 				s, ok := holdMatch(r, n, self, matchAlts)
 				if !ok {
 					return zero, errUndecided
@@ -4911,7 +5124,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altp":
-				match = 15
+				match = 16
 				s, ok := holdMatch(r, n, self, matchAltp)
 				if !ok {
 					return zero, errUndecided
@@ -4919,7 +5132,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altk":
-				match = 16
+				match = 17
 				s, ok := holdMatch(r, n, self, matchAltk)
 				if !ok {
 					return zero, errUndecided
@@ -4927,7 +5140,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altn":
-				match = 17
+				match = 18
 				s, ok := holdMatch(r, n, self, matchAltn)
 				if !ok {
 					return zero, errUndecided
@@ -4935,7 +5148,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altw":
-				match = 18
+				match = 19
 				s, ok := holdMatch(r, n, self, matchAltw)
 				if !ok {
 					return zero, errUndecided
@@ -4943,10 +5156,10 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "sn"):
-				match = 19
+				match = 20
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "sg":
-				match = 20
+				match = 21
 				s, ok := holdMatch(r, n, self, matchSg)
 				if !ok {
 					return zero, errUndecided
@@ -4954,7 +5167,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ids":
-				match = 21
+				match = 22
 				s, ok := holdMatch(r, n, self, matchIds)
 				if !ok {
 					return zero, errUndecided
@@ -4962,7 +5175,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "refs":
-				match = 22
+				match = 23
 				s, ok := holdMatch(r, n, self, matchRefs)
 				if !ok {
 					return zero, errUndecided
@@ -4970,7 +5183,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idn":
-				match = 23
+				match = 24
 				s, ok := holdMatch(r, n, self, matchIdn)
 				if !ok {
 					return zero, errUndecided
@@ -4978,7 +5191,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idv":
-				match = 24
+				match = 25
 				s, ok := holdMatch(r, n, self, matchIdv)
 				if !ok {
 					return zero, errUndecided
@@ -4986,7 +5199,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idk":
-				match = 25
+				match = 26
 				s, ok := holdMatch(r, n, self, matchIdk)
 				if !ok {
 					return zero, errUndecided
@@ -4994,7 +5207,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idg":
-				match = 26
+				match = 27
 				s, ok := holdMatch(r, n, self, matchIdg)
 				if !ok {
 					return zero, errUndecided
@@ -5002,7 +5215,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idc":
-				match = 27
+				match = 28
 				s, ok := holdMatch(r, n, self, matchIdc)
 				if !ok {
 					return zero, errUndecided
@@ -5010,7 +5223,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idh":
-				match = 28
+				match = 29
 				s, ok := holdMatch(r, n, self, matchIdh)
 				if !ok {
 					return zero, errUndecided
@@ -5018,7 +5231,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idf":
-				match = 29
+				match = 30
 				s, ok := holdMatch(r, n, self, matchIdf)
 				if !ok {
 					return zero, errUndecided
@@ -5026,7 +5239,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idl":
-				match = 30
+				match = 31
 				s, ok := holdMatch(r, n, self, matchIdl)
 				if !ok {
 					return zero, errUndecided
@@ -5034,7 +5247,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ents":
-				match = 31
+				match = 32
 				s, ok := holdMatch(r, n, self, matchEnts)
 				if !ok {
 					return zero, errUndecided
@@ -5042,10 +5255,10 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "plain"):
-				match = 32
+				match = 33
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "w1":
-				match = 33
+				match = 34
 				s, ok := holdMatch(r, n, self, matchW1)
 				if !ok {
 					return zero, errUndecided
@@ -5053,7 +5266,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "lx":
-				match = 34
+				match = 35
 				s, ok := holdMatch(r, n, self, matchLx)
 				if !ok {
 					return zero, errUndecided
@@ -5061,7 +5274,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "op":
-				match = 35
+				match = 36
 				s, ok := holdMatch(r, n, self, matchOp)
 				if !ok {
 					return zero, errUndecided
@@ -5069,7 +5282,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apd":
-				match = 36
+				match = 37
 				s, ok := holdMatch(r, n, self, matchApd)
 				if !ok {
 					return zero, errUndecided
@@ -5077,7 +5290,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apc":
-				match = 37
+				match = 38
 				s, ok := holdMatch(r, n, self, matchApc)
 				if !ok {
 					return zero, errUndecided
@@ -5085,7 +5298,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apf":
-				match = 38
+				match = 39
 				s, ok := holdMatch(r, n, self, matchApf)
 				if !ok {
 					return zero, errUndecided
@@ -5093,7 +5306,7 @@ func DecodeW1(data []byte) (W1, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ape":
-				match = 39
+				match = 40
 				s, ok := holdMatch(r, n, self, matchApe)
 				if !ok {
 					return zero, errUndecided
@@ -5110,7 +5323,7 @@ func DecodeW1(data []byte) (W1, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 40
+				match = 41
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -5130,17 +5343,17 @@ func DecodeW1(data []byte) (W1, error) {
 				continue
 			}
 			switch match {
-			case 19:
+			case 20:
 				if _, err := decodeSn(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 32:
+			case 33:
 				if _, err := decodePlain(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 40:
+			case 41:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -5154,7 +5367,7 @@ func DecodeW1(data []byte) (W1, error) {
 	return v, nil
 }
 
-// DecodeLx is generated from element {urn:supplied}lx declared at supplied.xsd:272:3.
+// DecodeLx is generated from element {urn:supplied}lx declared at supplied.xsd:278:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5199,8 +5412,16 @@ func DecodeLx(data []byte) (Lx, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "two":
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "days":
 				match = 2
+				s, ok := holdMatch(r, n, self, matchDays)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = s
+				continue
+			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "two":
+				match = 3
 				s, ok := holdMatch(r, n, self, matchTwo)
 				if !ok {
 					return zero, errUndecided
@@ -5208,7 +5429,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "cu":
-				match = 3
+				match = 4
 				s, ok := holdMatch(r, n, self, matchCu)
 				if !ok {
 					return zero, errUndecided
@@ -5216,7 +5437,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "bs":
-				match = 4
+				match = 5
 				s, ok := holdMatch(r, n, self, matchBs)
 				if !ok {
 					return zero, errUndecided
@@ -5224,7 +5445,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "m":
-				match = 5
+				match = 6
 				s, ok := holdMatch(r, n, self, matchM)
 				if !ok {
 					return zero, errUndecided
@@ -5232,7 +5453,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "mm":
-				match = 6
+				match = 7
 				s, ok := holdMatch(r, n, self, matchMm)
 				if !ok {
 					return zero, errUndecided
@@ -5240,7 +5461,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ch":
-				match = 7
+				match = 8
 				s, ok := holdMatch(r, n, self, matchCh)
 				if !ok {
 					return zero, errUndecided
@@ -5248,7 +5469,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "fl":
-				match = 8
+				match = 9
 				s, ok := holdMatch(r, n, self, matchFl)
 				if !ok {
 					return zero, errUndecided
@@ -5256,7 +5477,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "hl":
-				match = 9
+				match = 10
 				s, ok := holdMatch(r, n, self, matchHl)
 				if !ok {
 					return zero, errUndecided
@@ -5264,7 +5485,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "al":
-				match = 10
+				match = 11
 				s, ok := holdMatch(r, n, self, matchAl)
 				if !ok {
 					return zero, errUndecided
@@ -5272,7 +5493,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "rf":
-				match = 11
+				match = 12
 				s, ok := holdMatch(r, n, self, matchRf)
 				if !ok {
 					return zero, errUndecided
@@ -5280,7 +5501,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alt":
-				match = 12
+				match = 13
 				s, ok := holdMatch(r, n, self, matchAlt)
 				if !ok {
 					return zero, errUndecided
@@ -5288,7 +5509,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altr":
-				match = 13
+				match = 14
 				s, ok := holdMatch(r, n, self, matchAltr)
 				if !ok {
 					return zero, errUndecided
@@ -5296,7 +5517,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "alts":
-				match = 14
+				match = 15
 				s, ok := holdMatch(r, n, self, matchAlts)
 				if !ok {
 					return zero, errUndecided
@@ -5304,7 +5525,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altp":
-				match = 15
+				match = 16
 				s, ok := holdMatch(r, n, self, matchAltp)
 				if !ok {
 					return zero, errUndecided
@@ -5312,7 +5533,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altk":
-				match = 16
+				match = 17
 				s, ok := holdMatch(r, n, self, matchAltk)
 				if !ok {
 					return zero, errUndecided
@@ -5320,7 +5541,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altn":
-				match = 17
+				match = 18
 				s, ok := holdMatch(r, n, self, matchAltn)
 				if !ok {
 					return zero, errUndecided
@@ -5328,7 +5549,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "altw":
-				match = 18
+				match = 19
 				s, ok := holdMatch(r, n, self, matchAltw)
 				if !ok {
 					return zero, errUndecided
@@ -5336,10 +5557,10 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "sn"):
-				match = 19
+				match = 20
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "sg":
-				match = 20
+				match = 21
 				s, ok := holdMatch(r, n, self, matchSg)
 				if !ok {
 					return zero, errUndecided
@@ -5347,7 +5568,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ids":
-				match = 21
+				match = 22
 				s, ok := holdMatch(r, n, self, matchIds)
 				if !ok {
 					return zero, errUndecided
@@ -5355,7 +5576,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "refs":
-				match = 22
+				match = 23
 				s, ok := holdMatch(r, n, self, matchRefs)
 				if !ok {
 					return zero, errUndecided
@@ -5363,7 +5584,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idn":
-				match = 23
+				match = 24
 				s, ok := holdMatch(r, n, self, matchIdn)
 				if !ok {
 					return zero, errUndecided
@@ -5371,7 +5592,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idv":
-				match = 24
+				match = 25
 				s, ok := holdMatch(r, n, self, matchIdv)
 				if !ok {
 					return zero, errUndecided
@@ -5379,7 +5600,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idk":
-				match = 25
+				match = 26
 				s, ok := holdMatch(r, n, self, matchIdk)
 				if !ok {
 					return zero, errUndecided
@@ -5387,7 +5608,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idg":
-				match = 26
+				match = 27
 				s, ok := holdMatch(r, n, self, matchIdg)
 				if !ok {
 					return zero, errUndecided
@@ -5395,7 +5616,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idc":
-				match = 27
+				match = 28
 				s, ok := holdMatch(r, n, self, matchIdc)
 				if !ok {
 					return zero, errUndecided
@@ -5403,7 +5624,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idh":
-				match = 28
+				match = 29
 				s, ok := holdMatch(r, n, self, matchIdh)
 				if !ok {
 					return zero, errUndecided
@@ -5411,7 +5632,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idf":
-				match = 29
+				match = 30
 				s, ok := holdMatch(r, n, self, matchIdf)
 				if !ok {
 					return zero, errUndecided
@@ -5419,7 +5640,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "idl":
-				match = 30
+				match = 31
 				s, ok := holdMatch(r, n, self, matchIdl)
 				if !ok {
 					return zero, errUndecided
@@ -5427,7 +5648,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ents":
-				match = 31
+				match = 32
 				s, ok := holdMatch(r, n, self, matchEnts)
 				if !ok {
 					return zero, errUndecided
@@ -5435,10 +5656,10 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && admitted(n, "urn:supplied", "plain"):
-				match = 32
+				match = 33
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "w1":
-				match = 33
+				match = 34
 				s, ok := holdMatch(r, n, self, matchW1)
 				if !ok {
 					return zero, errUndecided
@@ -5446,7 +5667,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "lx":
-				match = 34
+				match = 35
 				s, ok := holdMatch(r, n, self, matchLx)
 				if !ok {
 					return zero, errUndecided
@@ -5454,7 +5675,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "op":
-				match = 35
+				match = 36
 				s, ok := holdMatch(r, n, self, matchOp)
 				if !ok {
 					return zero, errUndecided
@@ -5462,7 +5683,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apd":
-				match = 36
+				match = 37
 				s, ok := holdMatch(r, n, self, matchApd)
 				if !ok {
 					return zero, errUndecided
@@ -5470,7 +5691,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apc":
-				match = 37
+				match = 38
 				s, ok := holdMatch(r, n, self, matchApc)
 				if !ok {
 					return zero, errUndecided
@@ -5478,7 +5699,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "apf":
-				match = 38
+				match = 39
 				s, ok := holdMatch(r, n, self, matchApf)
 				if !ok {
 					return zero, errUndecided
@@ -5486,7 +5707,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ape":
-				match = 39
+				match = 40
 				s, ok := holdMatch(r, n, self, matchApe)
 				if !ok {
 					return zero, errUndecided
@@ -5494,7 +5715,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "days"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -5503,7 +5724,7 @@ func DecodeLx(data []byte) (Lx, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 40
+				match = 41
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -5523,17 +5744,17 @@ func DecodeLx(data []byte) (Lx, error) {
 				continue
 			}
 			switch match {
-			case 19:
+			case 20:
 				if _, err := decodeSn(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 32:
+			case 33:
 				if _, err := decodePlain(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
-			case 40:
+			case 41:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -5547,7 +5768,7 @@ func DecodeLx(data []byte) (Lx, error) {
 	return v, nil
 }
 
-// DecodeOp is generated from element {urn:supplied}op declared at supplied.xsd:275:3.
+// DecodeOp is generated from element {urn:supplied}op declared at supplied.xsd:281:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5575,7 +5796,7 @@ func DecodeOp(data []byte) (Op, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "op"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -5588,7 +5809,7 @@ func DecodeOp(data []byte) (Op, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
@@ -5634,7 +5855,7 @@ func DecodeOp(data []byte) (Op, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:281:3.
+// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:287:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5664,7 +5885,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	}
 }
 
-// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:283:3.
+// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:289:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5738,7 +5959,7 @@ func DecodeApd(data []byte) (Apd, error) {
 	return v, nil
 }
 
-// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:286:3.
+// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:292:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5812,7 +6033,7 @@ func DecodeApc(data []byte) (Apc, error) {
 	return v, nil
 }
 
-// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:289:3.
+// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:295:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5886,7 +6107,7 @@ func DecodeApf(data []byte) (Apf, error) {
 	return v, nil
 }
 
-// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:292:3.
+// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:298:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5957,7 +6178,7 @@ func DecodeApe(data []byte) (Ape, error) {
 	return v, nil
 }
 
-// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:292:3.
+// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:298:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5999,7 +6220,7 @@ func AppendApe(dst []byte, v Ape) ([]byte, error) {
 	return append(out, "</ape>"...), nil
 }
 
-// DecodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:296:3.
+// DecodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:302:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6020,7 +6241,7 @@ func DecodeExactf(data []byte) (Exactf, error) {
 	return v, nil
 }
 
-// decodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:296:3.
+// decodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:302:3.
 // It collapses the whiteSpace of a lexical of xs:precisionDecimal, maps it to
 // xs:precisionDecimal's unnamed struct, compares that value with its element
 // declaration's fixed {value constraint}, then converts that value to a Exactf.
@@ -6780,6 +7001,143 @@ func parseYmd(lexical []byte) (struct{ Months big.Int }, error) {
 // values translated to RE2 at code generation time as the branches of one.
 var patternYmd = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
 
+// membersYmdf is the {value} of an element declaration's fixed {value
+// constraint}, its canonical form mapped by parseYmd at package initialization.
+var membersYmdf = func() []struct {
+	Months big.Int
+} {
+	member := func(form string) struct {
+		Months big.Int
+	} {
+		v, err := parseYmd([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months big.Int
+	}{member("P1Y")}
+}()
+
+// parseDtdf is the function an Emitter writes for struct { Seconds big.Rat }.
+func parseDtdf(lexical []byte) (struct{ Seconds big.Rat }, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct{ Seconds big.Rat }
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	var seconds big.Rat
+	// foreign is whether a field has been read of the half
+	// xs:dayTimeDuration's values do not hold.
+	foreign := false
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			foreign = true
+			continue
+		}
+		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	// A field of that half fails xs:dayTimeDuration's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match", lexical)
+	}
+	if negative {
+		seconds.Neg(&seconds)
+	}
+	// Seconds is read by SetString into a zero value from RatString's form,
+	// whose every form SetString reads, so its ok is not read.
+	v.Seconds.SetString(seconds.RatString())
+	return v, nil
+}
+
+// patternDtdf is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternDtdf = regexp.MustCompile("(?:\\A(?:[^MY]*(?:T[^\\n\\r]*)?)\\z)")
+
+// membersDtdf is the {value} of an element declaration's fixed {value
+// constraint}, its canonical form mapped by parseDtdf at package
+// initialization.
+var membersDtdf = func() []struct {
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Seconds big.Rat
+	} {
+		v, err := parseDtdf([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Seconds big.Rat
+	}{member("P1D")}
+}()
+
 // parseExact is the function an Emitter writes for struct { Signed *struct { Negative bool; Finite *struct { Coefficient big.Int; Scale big.Int } } }.
 func parseExact(lexical []byte) (struct {
 	Signed *struct {
@@ -6968,6 +7326,38 @@ func decodeOI(lexical []byte) (int32, error) {
 		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
 	}
 	return int32(v), err
+}
+
+// decodeDaysI collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to the unnamed struct of xs:dayTimeDuration's
+// fields, then compares that value with its element declaration's fixed {value
+// constraint} by identity.
+func decodeDaysI(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Seconds big.Rat
+	}
+	if !patternDtdf.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDtdf(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersDtdf, func(m struct {
+		Seconds big.Rat
+	}) bool {
+		return v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Seconds big.Rat
+	}(v), nil
 }
 
 // decodeSh decodes, from the start tag n the reader r has just read through its
@@ -7810,6 +8200,8 @@ func decodeAltwAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 		return holdMatch(r, n, parent, matchO)
 	case [2]string{"urn:supplied", "o1"}:
 		return holdMatch(r, n, parent, matchO1)
+	case [2]string{"urn:supplied", "days"}:
+		return holdMatch(r, n, parent, matchDays)
 	case [2]string{"urn:supplied", "two"}:
 		return holdMatch(r, n, parent, matchTwo)
 	case [2]string{"urn:supplied", "cu"}:
@@ -8761,7 +9153,7 @@ func decodeO(r nodeReader, n *xmltree.StartElement) (O, bool) {
 
 // matchO reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element {urn:supplied}o
-// declared at supplied.xsd:60:3, parent the element holding it, as package
+// declared at supplied.xsd:63:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchO(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8838,7 +9230,7 @@ func decodeO1(r nodeReader, n *xmltree.StartElement) (O1, bool) {
 
 // matchO1 reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}o1 declared at supplied.xsd:63:3, parent the element holding
+// {urn:supplied}o1 declared at supplied.xsd:66:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchO1(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8846,6 +9238,78 @@ func matchO1(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 		return false
 	}
 	_, ok := decodeO1(r, n)
+	return ok
+}
+
+// decodeDays decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Days nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Days, for an element it does not decide, its
+// caller then reading r no further.
+func decodeDays(r nodeReader, n *xmltree.StartElement) (Days, bool) {
+	var zero, v Days
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("P1D")
+				}
+				s, err := decodeDaysI(content)
+				if err != nil {
+					return zero, false
+				}
+				v.I = append(v.I, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchDays reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:supplied}days declared at supplied.xsd:69:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchDays(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:supplied", "days") {
+		return false
+	}
+	_, ok := decodeDays(r, n)
 	return ok
 }
 
@@ -8917,7 +9381,7 @@ func decodeTwo(r nodeReader, n *xmltree.StartElement) (Two, bool) {
 
 // matchTwo reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}two declared at supplied.xsd:66:3, parent the element holding
+// {urn:supplied}two declared at supplied.xsd:72:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchTwo(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9032,7 +9496,7 @@ func decodeCu(r nodeReader, n *xmltree.StartElement) (Cu, bool) {
 
 // matchCu reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}cu declared at supplied.xsd:74:3, parent the element holding
+// {urn:supplied}cu declared at supplied.xsd:80:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchCu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9112,7 +9576,7 @@ func decodeBs(r nodeReader, n *xmltree.StartElement) (Bs, bool) {
 
 // matchBs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}bs declared at supplied.xsd:84:3, parent the element holding
+// {urn:supplied}bs declared at supplied.xsd:90:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchBs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9192,7 +9656,7 @@ func decodeM(r nodeReader, n *xmltree.StartElement) (M, bool) {
 
 // matchM reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element {urn:supplied}m
-// declared at supplied.xsd:96:3, parent the element holding it, as package
+// declared at supplied.xsd:102:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchM(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9250,7 +9714,7 @@ func decodeMm(r nodeReader, n *xmltree.StartElement) (Mm, bool) {
 
 // matchMm reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}mm declared at supplied.xsd:97:3, parent the element holding
+// {urn:supplied}mm declared at supplied.xsd:103:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchMm(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9342,7 +9806,7 @@ func decodeCh(r nodeReader, n *xmltree.StartElement) (Ch, bool) {
 
 // matchCh reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}ch declared at supplied.xsd:98:3, parent the element holding
+// {urn:supplied}ch declared at supplied.xsd:104:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchCh(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9445,7 +9909,7 @@ func decodeFl(r nodeReader, n *xmltree.StartElement) (Fl, bool) {
 
 // matchFl reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}fl declared at supplied.xsd:101:3, parent the element holding
+// {urn:supplied}fl declared at supplied.xsd:107:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchFl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9535,7 +9999,7 @@ func decodeHl(r nodeReader, n *xmltree.StartElement) (Hl, bool) {
 
 // matchHl reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}hl declared at supplied.xsd:104:3, parent the element holding
+// {urn:supplied}hl declared at supplied.xsd:110:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchHl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9622,7 +10086,7 @@ func decodeAl(r nodeReader, n *xmltree.StartElement) (Al, bool) {
 
 // matchAl reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}al declared at supplied.xsd:107:3, parent the element holding
+// {urn:supplied}al declared at supplied.xsd:113:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9714,7 +10178,7 @@ func decodeRf(r nodeReader, n *xmltree.StartElement) (Rf, bool) {
 
 // matchRf reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}rf declared at supplied.xsd:110:3, parent the element holding
+// {urn:supplied}rf declared at supplied.xsd:116:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchRf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9819,7 +10283,7 @@ func decodeAlt(r nodeReader, n *xmltree.StartElement) (Alt, bool) {
 
 // matchAlt reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}alt declared at supplied.xsd:119:3, parent the element holding
+// {urn:supplied}alt declared at supplied.xsd:125:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAlt(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9924,7 +10388,7 @@ func decodeAltr(r nodeReader, n *xmltree.StartElement) (Altr, bool) {
 
 // matchAltr reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}altr declared at supplied.xsd:125:3, parent the element holding
+// {urn:supplied}altr declared at supplied.xsd:131:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAltr(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10070,7 +10534,7 @@ func decodeAlts(r nodeReader, n *xmltree.StartElement) (Alts, bool) {
 
 // matchAlts reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}alts declared at supplied.xsd:128:3, parent the element holding
+// {urn:supplied}alts declared at supplied.xsd:134:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAlts(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10194,7 +10658,7 @@ func decodeAltp(r nodeReader, n *xmltree.StartElement) (Altp, bool) {
 
 // matchAltp reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}altp declared at supplied.xsd:134:3, parent the element holding
+// {urn:supplied}altp declared at supplied.xsd:140:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAltp(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10434,7 +10898,7 @@ func decodeAltk(r nodeReader, n *xmltree.StartElement) (Altk, bool) {
 
 // matchAltk reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}altk declared at supplied.xsd:142:3, parent the element holding
+// {urn:supplied}altk declared at supplied.xsd:148:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAltk(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10492,7 +10956,7 @@ func decodeAltn(r nodeReader, n *xmltree.StartElement) (Altn, bool) {
 
 // matchAltn reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}altn declared at supplied.xsd:162:3, parent the element holding
+// {urn:supplied}altn declared at supplied.xsd:168:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAltn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10532,7 +10996,7 @@ func decodeAltw(r nodeReader, n *xmltree.StartElement, parent idElement) (Altw, 
 				particle = 1
 			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "c"):
 				particle = 2
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "c"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -10595,7 +11059,7 @@ func decodeAltw(r nodeReader, n *xmltree.StartElement, parent idElement) (Altw, 
 
 // matchAltw reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}altw declared at supplied.xsd:165:3, parent the element holding
+// {urn:supplied}altw declared at supplied.xsd:171:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchAltw(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10715,7 +11179,7 @@ func decodeSg(r nodeReader, n *xmltree.StartElement) (Sg, bool) {
 
 // matchSg reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}sg declared at supplied.xsd:174:3, parent the element holding
+// {urn:supplied}sg declared at supplied.xsd:180:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchSg(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10800,7 +11264,7 @@ func decodeIds(r nodeReader, n *xmltree.StartElement, parent idElement) (Ids, bo
 
 // matchIds reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}ids declared at supplied.xsd:179:3, parent the element holding
+// {urn:supplied}ids declared at supplied.xsd:185:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10885,7 +11349,7 @@ func decodeRefs(r nodeReader, n *xmltree.StartElement, parent idElement) (Refs, 
 
 // matchRefs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}refs declared at supplied.xsd:182:3, parent the element holding
+// {urn:supplied}refs declared at supplied.xsd:188:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchRefs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10985,7 +11449,7 @@ func decodeIdn(r nodeReader, n *xmltree.StartElement, parent idElement) (Idn, bo
 
 // matchIdn reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idn declared at supplied.xsd:212:3, parent the element holding
+// {urn:supplied}idn declared at supplied.xsd:218:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11057,7 +11521,7 @@ func decodeIdv(r nodeReader, n *xmltree.StartElement, parent idElement) (Idv, bo
 
 // matchIdv reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idv declared at supplied.xsd:222:3, parent the element holding
+// {urn:supplied}idv declared at supplied.xsd:228:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdv(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11137,7 +11601,7 @@ func decodeIdk(r nodeReader, n *xmltree.StartElement, parent idElement) (Idk, bo
 
 // matchIdk reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idk declared at supplied.xsd:229:3, parent the element holding
+// {urn:supplied}idk declared at supplied.xsd:235:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdk(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11209,7 +11673,7 @@ func decodeIdg(r nodeReader, n *xmltree.StartElement, parent idElement) (Idg, bo
 
 // matchIdg reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idg declared at supplied.xsd:237:3, parent the element holding
+// {urn:supplied}idg declared at supplied.xsd:243:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdg(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11337,7 +11801,7 @@ func decodeIdc(r nodeReader, n *xmltree.StartElement, parent idElement) (Idc, bo
 
 // matchIdc reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idc declared at supplied.xsd:244:3, parent the element holding
+// {urn:supplied}idc declared at supplied.xsd:250:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdc(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11440,7 +11904,7 @@ func decodeIdh(r nodeReader, n *xmltree.StartElement, parent idElement) (Idh, bo
 
 // matchIdh reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idh declared at supplied.xsd:247:3, parent the element holding
+// {urn:supplied}idh declared at supplied.xsd:253:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdh(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11542,7 +12006,7 @@ func decodeIdf(r nodeReader, n *xmltree.StartElement, parent idElement) (Idf, bo
 
 // matchIdf reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idf declared at supplied.xsd:250:3, parent the element holding
+// {urn:supplied}idf declared at supplied.xsd:256:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11640,7 +12104,7 @@ func decodeIdl(r nodeReader, n *xmltree.StartElement, parent idElement) (Idl, bo
 
 // matchIdl reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}idl declared at supplied.xsd:253:3, parent the element holding
+// {urn:supplied}idl declared at supplied.xsd:259:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchIdl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11726,7 +12190,7 @@ func decodeEnts(r nodeReader, n *xmltree.StartElement) (Ents, bool) {
 
 // matchEnts reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}ents declared at supplied.xsd:256:3, parent the element holding
+// {urn:supplied}ents declared at supplied.xsd:262:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchEnts(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11758,7 +12222,7 @@ func decodeW1(r nodeReader, n *xmltree.StartElement, parent idElement) (W1, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "days"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -11785,7 +12249,7 @@ func decodeW1(r nodeReader, n *xmltree.StartElement, parent idElement) (W1, bool
 
 // matchW1 reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}w1 declared at supplied.xsd:269:3, parent the element holding
+// {urn:supplied}w1 declared at supplied.xsd:275:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchW1(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11817,7 +12281,7 @@ func decodeLx(r nodeReader, n *xmltree.StartElement, parent idElement) (Lx, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
@@ -11844,7 +12308,7 @@ func decodeLx(r nodeReader, n *xmltree.StartElement, parent idElement) (Lx, bool
 
 // matchLx reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}lx declared at supplied.xsd:272:3, parent the element holding
+// {urn:supplied}lx declared at supplied.xsd:278:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchLx(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -11877,7 +12341,7 @@ func decodeOp(r nodeReader, n *xmltree.StartElement, parent idElement) (Op, bool
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -11890,7 +12354,7 @@ func decodeOp(r nodeReader, n *xmltree.StartElement, parent idElement) (Op, bool
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n, self)
 				if !ok {
 					return zero, false
@@ -11935,7 +12399,7 @@ func decodeOp(r nodeReader, n *xmltree.StartElement, parent idElement) (Op, bool
 
 // matchOp reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}op declared at supplied.xsd:275:3, parent the element holding
+// {urn:supplied}op declared at supplied.xsd:281:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchOp(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -12017,7 +12481,7 @@ func decodeApd(r nodeReader, n *xmltree.StartElement) (Apd, bool) {
 
 // matchApd reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}apd declared at supplied.xsd:283:3, parent the element holding
+// {urn:supplied}apd declared at supplied.xsd:289:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchApd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -12099,7 +12563,7 @@ func decodeApc(r nodeReader, n *xmltree.StartElement) (Apc, bool) {
 
 // matchApc reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}apc declared at supplied.xsd:286:3, parent the element holding
+// {urn:supplied}apc declared at supplied.xsd:292:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchApc(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -12181,7 +12645,7 @@ func decodeApf(r nodeReader, n *xmltree.StartElement) (Apf, bool) {
 
 // matchApf reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}apf declared at supplied.xsd:289:3, parent the element holding
+// {urn:supplied}apf declared at supplied.xsd:295:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchApf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -12260,7 +12724,7 @@ func decodeApe(r nodeReader, n *xmltree.StartElement) (Ape, bool) {
 
 // matchApe reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:supplied}ape declared at supplied.xsd:292:3, parent the element holding
+// {urn:supplied}ape declared at supplied.xsd:298:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchApe(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -12476,7 +12940,7 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "days"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

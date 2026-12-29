@@ -92,8 +92,6 @@ const (
 	UnionValueUnparsed
 	UnionValueCanonicalRefused
 	UnionValueForm
-	UnionFixedVariant
-	FixedNoStage
 	FixedUndecided
 	FixedInvalid
 	FixedNoMapping
@@ -318,8 +316,6 @@ var labels = [...]string{
 	UnionValueUnparsed:           "foldUnionValue: an enumeration member or a fixed {value constraint} its primitive's mapping refuses",
 	UnionValueCanonicalRefused:   "foldUnionValue: an enumeration member or a fixed {value constraint} Canonical refuses",
 	UnionValueForm:               "foldUnionValue: an enumeration member or a fixed {value constraint} of a form a variant's stage does not admit",
-	UnionFixedVariant:            "fixedUnion: a fixed {value constraint} over a union with a basic member over xs:dayTimeDuration or xs:yearMonthDuration",
-	FixedNoStage:                 "fixedChain: a fixed {value constraint} over xs:dayTimeDuration or xs:yearMonthDuration",
 	FixedUndecided:               "fixedChain: a fixed {value} whose validity is undecided",
 	FixedInvalid:                 "fixedChain: a fixed {value} not Datatype Valid",
 	FixedNoMapping:               "fixedChain: no governing mapping",
