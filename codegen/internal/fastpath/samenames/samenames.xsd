@@ -210,6 +210,82 @@
     </xs:complexType>
   </xs:element>
 
+  <!-- Two start cases that may both admit a child, the first its particle's: one
+       of a group and one behind the group, then one of a run and one of a group
+       behind it, one of each of two groups, and two of one group. -->
+  <xs:element name="groupThen">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="a" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="choiceThen">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:sequence>
+            <xs:element name="b" type="xs:int"/>
+            <xs:element name="a" type="xs:int"/>
+          </xs:sequence>
+          <xs:element name="z" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="thenGroup">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="groupGroup">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="a" type="xs:int"/>
+        </xs:sequence>
+        <xs:choice>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="z" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="groupRun">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="a" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="choiceRun">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="a" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
   <!-- One brought by a <group ref>. -->
   <xs:group name="Sequence"><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence></xs:group>
   <xs:group name="Choice"><xs:choice><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:int"/></xs:choice></xs:group>
@@ -351,6 +427,18 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element ref="s:v"/>
+        <xs:element name="v" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="abstractGroup">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:int"/>
+          <xs:element ref="s:v" minOccurs="0"/>
+          <xs:element name="z" type="xs:int"/>
+        </xs:sequence>
         <xs:element name="v" type="xs:int"/>
       </xs:sequence>
     </xs:complexType>

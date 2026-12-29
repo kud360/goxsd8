@@ -205,6 +205,58 @@ var choicesRows = []contentRow{
 	{a + b + a2, partial},
 }
 
+// groupThenRows are groupThen's contents, (b, a)?, a, choiceThenRows
+// choiceThen's, ((b, a) | z), a, and groupGroupRows groupGroup's, (b, a)?,
+// (a | z). Behind b, the first group's a and the a behind that group may both
+// admit an a, so the entry leaves the first of the first two undecided where
+// particleSource files a group's cases behind every other particle's, and the
+// first two of the third where it files them ahead of those there.
+var groupThenRows = []contentRow{
+	{b + a + a2, ""},
+	{a, ""},
+	{b + a, partial},
+	{b + a + a2 + a3, partial},
+}
+var choiceThenRows = []contentRow{
+	{b + a + a2, ""},
+	{z + a, ""},
+	{b + a, partial},
+	{b + z + a, partial},
+}
+var groupGroupRows = []contentRow{
+	{b + a + a2, ""},
+	{b + a + z, ""},
+	{a, ""},
+	{b + a, partial},
+	{b + z, partial},
+}
+
+// thenGroupRows are thenGroup's contents, a{2,2}, (a, b)?, groupRunRows
+// groupRun's, z, (a{2,2}, a?)?, and choiceRunRows choiceRun's, ((a{2,2}, a?) |
+// z): the entry leaves the first two of each undecided where the cases of the
+// later a come ahead of those of the a{2,2}.
+var thenGroupRows = []contentRow{
+	{a + a2, ""},
+	{a + a2 + a3 + b, ""},
+	{a, partial},
+	{a + a2 + a3, partial},
+	{a + a2 + b, partial},
+}
+var groupRunRows = []contentRow{
+	{z + a + a2, ""},
+	{z + a + a2 + a3, ""},
+	{z, ""},
+	{z + a, partial},
+	{z + a + a2 + a3 + a, partial},
+}
+var choiceRunRows = []contentRow{
+	{a + a2, ""},
+	{a + a2 + a3, ""},
+	{z, ""},
+	{a, partial},
+	{a + a2 + z, partial},
+}
+
 // withinRows are within's contents, ((a, b, a) | b), betweenRows between's,
 // ((a, b) | b), insideRows inside's, ((a, b, a) | z), and repeatedRows
 // repeated's, ((a, b, a) | b)*. The entry leaves the first two of
@@ -294,6 +346,18 @@ var abstractHeadRows = []contentRow{
 	{v + v, "cvc-elt"},
 	{vm + vm, partial},
 	{v, "cvc-elt"},
+}
+
+// abstractGroupRows are abstractGroup's contents, (b, ref v ?, z)?, v: the entry
+// gives the v behind b to the last particle, which leaves the group's occurrence
+// without its z.
+var abstractGroupRows = []contentRow{
+	{b + vm + z + v, ""},
+	{b + z + v, ""},
+	{v, ""},
+	{b + v + z + v, "cvc-elt"},
+	{b + v, "cvc-elt"},
+	{b + vm + v, partial},
 }
 
 // memberLocalRows are memberLocal's contents, ((ref k | b), km).
@@ -561,6 +625,12 @@ var entries = []entry{
 	entryOf("choiceAfter", DecodeChoiceAfter, choiceAfterRows, "%", ab, codec.WithBranches[ChoiceAfterChoice](ChoiceAfterChoiceA{}, ChoiceAfterChoiceB{})),
 	entryOf("choiceBefore", DecodeChoiceBefore, choiceBeforeRows, "%", []string{a, b, b2, z}, codec.WithBranches[ChoiceBeforeChoice](ChoiceBeforeChoiceB{}, ChoiceBeforeChoiceZ{})),
 	entryOf("choices", DecodeChoices, choicesRows, "%", ab, codec.WithBranches[ChoicesChoice](ChoicesChoiceA{}, ChoicesChoiceB{}), codec.WithBranches[ChoicesChoice2](ChoicesChoice2A{}, ChoicesChoice2B{})),
+	entryOf("groupThen", DecodeGroupThen, groupThenRows, "%", ab),
+	entryOf("choiceThen", DecodeChoiceThen, choiceThenRows, "%", ab, codec.WithBranches[ChoiceThenChoice](ChoiceThenChoiceSequence{}, ChoiceThenChoiceZ{})),
+	entryOf("thenGroup", DecodeThenGroup, thenGroupRows, "%", ab),
+	entryOf("groupGroup", DecodeGroupGroup, groupGroupRows, "%", ab, codec.WithBranches[GroupGroupChoice](GroupGroupChoiceA{}, GroupGroupChoiceZ{})),
+	entryOf("groupRun", DecodeGroupRun, groupRunRows, "%", ab),
+	entryOf("choiceRun", DecodeChoiceRun, choiceRunRows, "%", ab, codec.WithBranches[ChoiceRun](ChoiceRunSequence{}, ChoiceRunZ{})),
 	entryOf("groupSequence", DecodeGroupSequence, splicedRows, "%", ab),
 	entryOf("groupChoice", DecodeGroupChoice, choiceAfterRows, "%", ab, codec.WithBranches[GroupChoiceChoice](GroupChoiceChoiceA{}, GroupChoiceChoiceB{})),
 	entryOf("within", DecodeWithin, withinRows, "%", ab, codec.WithBranches[Within](WithinSequence{}, WithinB{})),
@@ -575,6 +645,7 @@ var entries = []entry{
 	entryOf("headFirst", DecodeHeadFirst, headFirstRows, "%", trio, kBranches, kmBranches),
 	entryOf("memberFirst", DecodeMemberFirst, memberFirstRows, "%", trio, kBranches, kmBranches),
 	entryOf("abstractHead", DecodeAbstractHead, abstractHeadRows, "%", []string{v, vm, x}, vBranches),
+	entryOf("abstractGroup", DecodeAbstractGroup, abstractGroupRows, "%", []string{v, vm, b, z}, vBranches),
 	entryOf("memberLocal", DecodeMemberLocal, memberLocalRows, "%", []string{k, km, kn, b}, codec.WithBranches[MemberLocalChoice](MemberLocalChoiceK{}, MemberLocalChoiceB{}), kBranches),
 	entryOf("localRef", DecodeLocalRef, localRefRows, "%", []string{h, hm, x}),
 	entryOf("supplied", DecodeSupplied, suppliedRows, "%", []string{a3, `<a/>`, b}),

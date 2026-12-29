@@ -1809,7 +1809,596 @@ func DecodeChoices(data []byte) (Choices, error) {
 	return v, nil
 }
 
-// DecodeGroupSequence is generated from element {urn:samenames}groupSequence declared at samenames.xsd:216:3.
+// DecodeGroupThen is generated from element {urn:samenames}groupThen declared at samenames.xsd:216:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGroupThen(data []byte) (GroupThen, error) {
+	var zero, v GroupThen
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 GroupThenSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "groupThen"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeChoiceThen is generated from element {urn:samenames}choiceThen declared at samenames.xsd:227:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChoiceThen(data []byte) (ChoiceThen, error) {
+	var zero, v ChoiceThen
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
+	choice0 := -1
+	var c0b0 ChoiceThenChoiceSequence
+	var c0b1 ChoiceThenChoiceZ
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "choiceThen"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				choice0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && choice0 == 0 && admitted(n, "urn:samenames", "a"):
+				choice0 = 1
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				choice0 = 2
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch choice0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				case 2:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b1.Z = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch choice0 {
+	case 1:
+		v.Choice = c0b0
+	case 2:
+		v.Choice = c0b1
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeThenGroup is generated from element {urn:samenames}thenGroup declared at samenames.xsd:241:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeThenGroup(data []byte) (ThenGroup, error) {
+	var zero, v ThenGroup
+	// sequence1 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 1 its last child matched, -1 before the first.
+	sequence1 := -1
+	var c1b0 ThenGroupSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "thenGroup"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 2) && admitted(n, "urn:samenames", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				sequence1 = 0
+				particle = 1
+			case depth == 1 && particle == 1 && sequence1 == 0 && admitted(n, "urn:samenames", "b"):
+				sequence1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = append(v.A, s)
+			case 1:
+				switch sequence1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.A = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.B = s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	if len(v.A) < 2 {
+		return zero, errUndecided
+	}
+	switch sequence1 {
+	case 1:
+		v.Sequence = &c1b0
+	case 0:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeGroupGroup is generated from element {urn:samenames}groupGroup declared at samenames.xsd:252:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGroupGroup(data []byte) (GroupGroup, error) {
+	var zero, v GroupGroup
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 GroupGroupSequence
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 GroupGroupChoiceA
+	var c1b1 GroupGroupChoiceZ
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "groupGroup"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "a"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "z"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.A = s
+				}
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.A = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b1.Z = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, nil
+}
+
+// DecodeGroupRun is generated from element {urn:samenames}groupRun declared at samenames.xsd:266:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGroupRun(data []byte) (GroupRun, error) {
+	var zero, v GroupRun
+	// sequence1 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 1 its last child matched, -1 before the first.
+	sequence1 := -1
+	var c1b0 GroupRunSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "groupRun"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				particle = 0
+			case depth == 1 && (particle == 0 || particle == 1 && sequence1 == 0 && len(c1b0.A) < 2) && admitted(n, "urn:samenames", "a"):
+				sequence1 = 0
+				particle = 1
+			case depth == 1 && particle == 1 && sequence1 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Z = s
+			case 1:
+				switch sequence1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.A = append(c1b0.A, s)
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.A2 = &s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	switch sequence1 {
+	case 0, 1:
+		if len(c1b0.A) < 2 {
+			return zero, errUndecided
+		}
+		v.Sequence = &c1b0
+	}
+	return v, nil
+}
+
+// DecodeChoiceRun is generated from element {urn:samenames}choiceRun declared at samenames.xsd:277:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChoiceRun(data []byte) (ChoiceRun, error) {
+	var zero, v ChoiceRun
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ChoiceRunSequence
+	var b1 ChoiceRunZ
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "choiceRun"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.A) < 2) && admitted(n, "urn:samenames", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				particle = 2
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.A = append(b0.A, s)
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.A2 = &s
+			case 2:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.Z = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0, 1:
+		if len(b0.A) < 2 {
+			return zero, errUndecided
+		}
+		v = b0
+	case 2:
+		v = b1
+	}
+	return v, nil
+}
+
+// DecodeGroupSequence is generated from element {urn:samenames}groupSequence declared at samenames.xsd:292:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1878,7 +2467,7 @@ func DecodeGroupSequence(data []byte) (GroupSequence, error) {
 	return v, nil
 }
 
-// DecodeGroupChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:224:3.
+// DecodeGroupChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:300:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1971,7 +2560,7 @@ func DecodeGroupChoice(data []byte) (GroupChoice, error) {
 	return v, nil
 }
 
-// DecodeWithin is generated from element {urn:samenames}within declared at samenames.xsd:244:3.
+// DecodeWithin is generated from element {urn:samenames}within declared at samenames.xsd:320:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2067,7 +2656,7 @@ func DecodeWithin(data []byte) (Within, error) {
 	return v, nil
 }
 
-// DecodeBetween is generated from element {urn:samenames}between declared at samenames.xsd:245:3.
+// DecodeBetween is generated from element {urn:samenames}between declared at samenames.xsd:321:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2155,7 +2744,7 @@ func DecodeBetween(data []byte) (Between, error) {
 	return v, nil
 }
 
-// DecodeInside is generated from element {urn:samenames}inside declared at samenames.xsd:256:3.
+// DecodeInside is generated from element {urn:samenames}inside declared at samenames.xsd:332:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2251,7 +2840,7 @@ func DecodeInside(data []byte) (Inside, error) {
 	return v, nil
 }
 
-// DecodeRepeated is generated from element {urn:samenames}repeated declared at samenames.xsd:268:3.
+// DecodeRepeated is generated from element {urn:samenames}repeated declared at samenames.xsd:344:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2360,7 +2949,7 @@ func DecodeRepeated(data []byte) (Repeated, error) {
 	return v, nil
 }
 
-// DecodeRepeatedRun is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:280:3.
+// DecodeRepeatedRun is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:356:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2484,7 +3073,7 @@ func DecodeRepeatedRun(data []byte) (RepeatedRun, error) {
 	return v, nil
 }
 
-// DecodeWithinNest is generated from element {urn:samenames}withinNest declared at samenames.xsd:292:3.
+// DecodeWithinNest is generated from element {urn:samenames}withinNest declared at samenames.xsd:368:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2535,7 +3124,7 @@ func DecodeWithinNest(data []byte) (WithinNest, error) {
 	return v, nil
 }
 
-// DecodeH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// DecodeH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:378:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2553,7 +3142,7 @@ func DecodeH1(data []byte) (H1, error) {
 	return v, nil
 }
 
-// decodeH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// decodeH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:378:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a H1, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2578,7 +3167,7 @@ func decodeH1(lexical []byte) (H1, error) {
 	return H1(v), err
 }
 
-// AppendH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// AppendH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:378:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2594,7 +3183,7 @@ func AppendH1(dst []byte, v H1) ([]byte, error) {
 	return append(out, "</h1>"...), nil
 }
 
-// DecodeH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// DecodeH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:379:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2612,7 +3201,7 @@ func DecodeH2(data []byte) (H2, error) {
 	return v, nil
 }
 
-// decodeH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// decodeH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:379:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a H2, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2637,7 +3226,7 @@ func decodeH2(lexical []byte) (H2, error) {
 	return H2(v), err
 }
 
-// AppendH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// AppendH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:379:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2653,7 +3242,7 @@ func AppendH2(dst []byte, v H2) ([]byte, error) {
 	return append(out, "</h2>"...), nil
 }
 
-// DecodeHs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// DecodeHs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2671,7 +3260,7 @@ func DecodeHs(data []byte) (Hs, error) {
 	return v, nil
 }
 
-// decodeHs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// decodeHs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Hs, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2696,7 +3285,7 @@ func decodeHs(lexical []byte) (Hs, error) {
 	return Hs(v), err
 }
 
-// AppendHs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// AppendHs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2712,7 +3301,7 @@ func AppendHs(dst []byte, v Hs) ([]byte, error) {
 	return append(out, "</hs>"...), nil
 }
 
-// DecodeK is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// DecodeK is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2730,7 +3319,7 @@ func DecodeK(data []byte) (K, error) {
 	return v, nil
 }
 
-// decodeK is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// decodeK is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a K, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -2755,7 +3344,7 @@ func decodeK(lexical []byte) (K, error) {
 	return K(v), err
 }
 
-// AppendK is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// AppendK is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2771,7 +3360,7 @@ func AppendK(dst []byte, v K) ([]byte, error) {
 	return append(out, "</k>"...), nil
 }
 
-// DecodeKm is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// DecodeKm is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2789,7 +3378,7 @@ func DecodeKm(data []byte) (Km, error) {
 	return v, nil
 }
 
-// decodeKm is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// decodeKm is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Km, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2814,7 +3403,7 @@ func decodeKm(lexical []byte) (Km, error) {
 	return Km(v), err
 }
 
-// AppendKm is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// AppendKm is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2830,7 +3419,7 @@ func AppendKm(dst []byte, v Km) ([]byte, error) {
 	return append(out, "</km>"...), nil
 }
 
-// DecodeKn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// DecodeKn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2848,7 +3437,7 @@ func DecodeKn(data []byte) (Kn, error) {
 	return v, nil
 }
 
-// decodeKn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// decodeKn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Kn, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2873,7 +3462,7 @@ func decodeKn(lexical []byte) (Kn, error) {
 	return Kn(v), err
 }
 
-// AppendKn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// AppendKn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2889,7 +3478,7 @@ func AppendKn(dst []byte, v Kn) ([]byte, error) {
 	return append(out, "</kn>"...), nil
 }
 
-// DecodeShared is generated from element {urn:samenames}shared declared at samenames.xsd:308:3.
+// DecodeShared is generated from element {urn:samenames}shared declared at samenames.xsd:384:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2995,7 +3584,7 @@ func DecodeShared(data []byte) (Shared, error) {
 	return v, nil
 }
 
-// DecodeSharedRuns is generated from element {urn:samenames}sharedRuns declared at samenames.xsd:316:3.
+// DecodeSharedRuns is generated from element {urn:samenames}sharedRuns declared at samenames.xsd:392:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3109,7 +3698,7 @@ func DecodeSharedRuns(data []byte) (SharedRuns, error) {
 	return v, nil
 }
 
-// DecodeChain is generated from element {urn:samenames}chain declared at samenames.xsd:325:3.
+// DecodeChain is generated from element {urn:samenames}chain declared at samenames.xsd:401:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3217,7 +3806,7 @@ func DecodeChain(data []byte) (Chain, error) {
 	return v, nil
 }
 
-// DecodeHeadFirst is generated from element {urn:samenames}headFirst declared at samenames.xsd:334:3.
+// DecodeHeadFirst is generated from element {urn:samenames}headFirst declared at samenames.xsd:410:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3334,7 +3923,7 @@ func DecodeHeadFirst(data []byte) (HeadFirst, error) {
 	return v, nil
 }
 
-// DecodeMemberFirst is generated from element {urn:samenames}memberFirst declared at samenames.xsd:342:3.
+// DecodeMemberFirst is generated from element {urn:samenames}memberFirst declared at samenames.xsd:418:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3451,7 +4040,7 @@ func DecodeMemberFirst(data []byte) (MemberFirst, error) {
 	return v, nil
 }
 
-// DecodeAbstractHead is generated from element {urn:samenames}abstractHead declared at samenames.xsd:350:3.
+// DecodeAbstractHead is generated from element {urn:samenames}abstractHead declared at samenames.xsd:426:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3529,7 +4118,117 @@ func DecodeAbstractHead(data []byte) (AbstractHead, error) {
 	return v, nil
 }
 
-// DecodeMemberLocal is generated from element {urn:samenames}memberLocal declared at samenames.xsd:358:3.
+// DecodeAbstractGroup is generated from element {urn:samenames}abstractGroup declared at samenames.xsd:434:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAbstractGroup(data []byte) (AbstractGroup, error) {
+	var zero, v AbstractGroup
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 AbstractGroupSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:samenames", "abstractGroup"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "vm"):
+				sequence0 = 1
+				member = 0
+				particle = 0
+			case depth == 1 && particle == 0 && (sequence0 == 0 || sequence0 == 1) && admitted(n, "urn:samenames", "z"):
+				sequence0 = 2
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "v"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.B = s
+				case 1:
+					switch member {
+					case 0:
+						s, err := decodeOpenMemberH(content)
+						if err != nil {
+							return zero, errUndecided
+						}
+						var b VSubstitutionGroupVm
+						b.Vm = Vm(s)
+						c0b0.V = b
+					}
+				case 2:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c0b0.Z = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch sequence0 {
+	case 2:
+		v.Sequence = &c0b0
+	case 0, 1:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMemberLocal is generated from element {urn:samenames}memberLocal declared at samenames.xsd:446:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3655,7 +4354,7 @@ func DecodeMemberLocal(data []byte) (MemberLocal, error) {
 	return v, nil
 }
 
-// DecodeLocalRef is generated from element {urn:samenames}localRef declared at samenames.xsd:369:3.
+// DecodeLocalRef is generated from element {urn:samenames}localRef declared at samenames.xsd:457:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3725,7 +4424,7 @@ func DecodeLocalRef(data []byte) (LocalRef, error) {
 	return v, nil
 }
 
-// DecodeSupplied is generated from element {urn:samenames}supplied declared at samenames.xsd:380:3.
+// DecodeSupplied is generated from element {urn:samenames}supplied declared at samenames.xsd:468:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3800,7 +4499,7 @@ func DecodeSupplied(data []byte) (Supplied, error) {
 	return v, nil
 }
 
-// DecodeNils is generated from element {urn:samenames}nils declared at samenames.xsd:388:3.
+// DecodeNils is generated from element {urn:samenames}nils declared at samenames.xsd:476:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3880,7 +4579,7 @@ func DecodeNils(data []byte) (Nils, error) {
 	return v, nil
 }
 
-// DecodeRefused is generated from element {urn:samenames}refused declared at samenames.xsd:401:3.
+// DecodeRefused is generated from element {urn:samenames}refused declared at samenames.xsd:489:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3951,7 +4650,7 @@ func DecodeRefused(data []byte) (Refused, error) {
 	return v, nil
 }
 
-// DecodeOptional is generated from element {urn:samenames}optional declared at samenames.xsd:410:3.
+// DecodeOptional is generated from element {urn:samenames}optional declared at samenames.xsd:498:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4032,7 +4731,7 @@ func DecodeOptional(data []byte) (Optional, error) {
 	return v, nil
 }
 
-// DecodeOptionalHead is generated from element {urn:samenames}optionalHead declared at samenames.xsd:419:3.
+// DecodeOptionalHead is generated from element {urn:samenames}optionalHead declared at samenames.xsd:507:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4122,7 +4821,7 @@ func DecodeOptionalHead(data []byte) (OptionalHead, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:samenames}open declared at samenames.xsd:428:3.
+// DecodeOpen is generated from element {urn:samenames}open declared at samenames.xsd:516:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4212,7 +4911,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeMatched is generated from element {urn:samenames}matched declared at samenames.xsd:438:3.
+// DecodeMatched is generated from element {urn:samenames}matched declared at samenames.xsd:526:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4244,7 +4943,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupThen"}, {"urn:samenames", "choiceThen"}, {"urn:samenames", "thenGroup"}, {"urn:samenames", "groupGroup"}, {"urn:samenames", "groupRun"}, {"urn:samenames", "choiceRun"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "abstractGroup"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {
@@ -4288,7 +4987,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 	return v, nil
 }
 
-// DecodeTabled is generated from element {urn:samenames}tabled declared at samenames.xsd:456:3.
+// DecodeTabled is generated from element {urn:samenames}tabled declared at samenames.xsd:544:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4368,7 +5067,7 @@ func DecodeTabled(data []byte) (Tabled, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:samenames}ids declared at samenames.xsd:468:3.
+// DecodeIds is generated from element {urn:samenames}ids declared at samenames.xsd:556:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4445,7 +5144,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeSelected is generated from element {urn:samenames}selected declared at samenames.xsd:477:3.
+// DecodeSelected is generated from element {urn:samenames}selected declared at samenames.xsd:565:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4540,7 +5239,7 @@ func DecodeSelected(data []byte) (Selected, error) {
 	return v, nil
 }
 
-// DecodeField is generated from element {urn:samenames}field declared at samenames.xsd:487:3.
+// DecodeField is generated from element {urn:samenames}field declared at samenames.xsd:575:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5133,6 +5832,18 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchChoiceBefore)
 	case [2]string{"urn:samenames", "choices"}:
 		return holdMatch(r, n, parent, matchChoices)
+	case [2]string{"urn:samenames", "groupThen"}:
+		return holdMatch(r, n, parent, matchGroupThen)
+	case [2]string{"urn:samenames", "choiceThen"}:
+		return holdMatch(r, n, parent, matchChoiceThen)
+	case [2]string{"urn:samenames", "thenGroup"}:
+		return holdMatch(r, n, parent, matchThenGroup)
+	case [2]string{"urn:samenames", "groupGroup"}:
+		return holdMatch(r, n, parent, matchGroupGroup)
+	case [2]string{"urn:samenames", "groupRun"}:
+		return holdMatch(r, n, parent, matchGroupRun)
+	case [2]string{"urn:samenames", "choiceRun"}:
+		return holdMatch(r, n, parent, matchChoiceRun)
 	case [2]string{"urn:samenames", "groupSequence"}:
 		return holdMatch(r, n, parent, matchGroupSequence)
 	case [2]string{"urn:samenames", "groupChoice"}:
@@ -5227,6 +5938,8 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchMemberFirst)
 	case [2]string{"urn:samenames", "abstractHead"}:
 		return holdMatch(r, n, parent, matchAbstractHead)
+	case [2]string{"urn:samenames", "abstractGroup"}:
+		return holdMatch(r, n, parent, matchAbstractGroup)
 	case [2]string{"urn:samenames", "memberLocal"}:
 		return holdMatch(r, n, parent, matchMemberLocal)
 	case [2]string{"urn:samenames", "localRef"}:
@@ -7296,6 +8009,643 @@ func matchChoices(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 	return ok
 }
 
+// decodeGroupThen decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type GroupThen nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero GroupThen, for an element it
+// does not decide, its caller then reading r no further.
+func decodeGroupThen(r nodeReader, n *xmltree.StartElement) (GroupThen, bool) {
+	var zero, v GroupThen
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 GroupThenSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.A = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchGroupThen reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}groupThen declared at samenames.xsd:216:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchGroupThen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "groupThen") {
+		return false
+	}
+	_, ok := decodeGroupThen(r, n)
+	return ok
+}
+
+// decodeChoiceThen decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ChoiceThen nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ChoiceThen, for an element
+// it does not decide, its caller then reading r no further.
+func decodeChoiceThen(r nodeReader, n *xmltree.StartElement) (ChoiceThen, bool) {
+	var zero, v ChoiceThen
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
+	choice0 := -1
+	var c0b0 ChoiceThenChoiceSequence
+	var c0b1 ChoiceThenChoiceZ
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				choice0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && choice0 == 0 && admitted(n, "urn:samenames", "a"):
+				choice0 = 1
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				choice0 = 2
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch choice0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.A = s
+				case 2:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b1.Z = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch choice0 {
+	case 1:
+		v.Choice = c0b0
+	case 2:
+		v.Choice = c0b1
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchChoiceThen reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}choiceThen declared at samenames.xsd:227:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchChoiceThen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "choiceThen") {
+		return false
+	}
+	_, ok := decodeChoiceThen(r, n)
+	return ok
+}
+
+// decodeThenGroup decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ThenGroup nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ThenGroup, for an element it
+// does not decide, its caller then reading r no further.
+func decodeThenGroup(r nodeReader, n *xmltree.StartElement) (ThenGroup, bool) {
+	var zero, v ThenGroup
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence1 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 1 its last child matched, -1 before the first.
+	sequence1 := -1
+	var c1b0 ThenGroupSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 2) && admitted(n, "urn:samenames", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				sequence1 = 0
+				particle = 1
+			case depth == 1 && particle == 1 && sequence1 == 0 && admitted(n, "urn:samenames", "b"):
+				sequence1 = 1
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = append(v.A, s)
+			case 1:
+				switch sequence1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.A = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.B = s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	if len(v.A) < 2 {
+		return zero, false
+	}
+	switch sequence1 {
+	case 1:
+		v.Sequence = &c1b0
+	case 0:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchThenGroup reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}thenGroup declared at samenames.xsd:241:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchThenGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "thenGroup") {
+		return false
+	}
+	_, ok := decodeThenGroup(r, n)
+	return ok
+}
+
+// decodeGroupGroup decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type GroupGroup nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero GroupGroup, for an element
+// it does not decide, its caller then reading r no further.
+func decodeGroupGroup(r nodeReader, n *xmltree.StartElement) (GroupGroup, bool) {
+	var zero, v GroupGroup
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 GroupGroupSequence
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
+	choice1 := -1
+	var c1b0 GroupGroupChoiceA
+	var c1b1 GroupGroupChoiceZ
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence0 = 1
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "a"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "z"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.B = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.A = s
+				}
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.A = s
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b1.Z = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch sequence0 {
+	case 1:
+		v.Sequence = &c0b0
+	case 0:
+		return zero, false
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, true
+}
+
+// matchGroupGroup reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}groupGroup declared at samenames.xsd:252:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchGroupGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "groupGroup") {
+		return false
+	}
+	_, ok := decodeGroupGroup(r, n)
+	return ok
+}
+
+// decodeGroupRun decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type GroupRun nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero GroupRun, for an element it
+// does not decide, its caller then reading r no further.
+func decodeGroupRun(r nodeReader, n *xmltree.StartElement) (GroupRun, bool) {
+	var zero, v GroupRun
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence1 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 1 its last child matched, -1 before the first.
+	sequence1 := -1
+	var c1b0 GroupRunSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				particle = 0
+			case depth == 1 && (particle == 0 || particle == 1 && sequence1 == 0 && len(c1b0.A) < 2) && admitted(n, "urn:samenames", "a"):
+				sequence1 = 0
+				particle = 1
+			case depth == 1 && particle == 1 && sequence1 == 0 && admitted(n, "urn:samenames", "a"):
+				sequence1 = 1
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Z = s
+			case 1:
+				switch sequence1 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.A = append(c1b0.A, s)
+				case 1:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c1b0.A2 = &s
+				}
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	switch sequence1 {
+	case 0, 1:
+		if len(c1b0.A) < 2 {
+			return zero, false
+		}
+		v.Sequence = &c1b0
+	}
+	return v, true
+}
+
+// matchGroupRun reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}groupRun declared at samenames.xsd:266:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchGroupRun(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "groupRun") {
+		return false
+	}
+	_, ok := decodeGroupRun(r, n)
+	return ok
+}
+
+// decodeChoiceRun decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type ChoiceRun nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ChoiceRun, for an element it
+// does not decide, its caller then reading r no further.
+func decodeChoiceRun(r nodeReader, n *xmltree.StartElement) (ChoiceRun, bool) {
+	var zero, v ChoiceRun
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ChoiceRunSequence
+	var b1 ChoiceRunZ
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.A) < 2) && admitted(n, "urn:samenames", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:samenames", "a"):
+				particle = 1
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "z"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.A = append(b0.A, s)
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.A2 = &s
+			case 2:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.Z = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0, 1:
+		if len(b0.A) < 2 {
+			return zero, false
+		}
+		v = b0
+	case 2:
+		v = b1
+	}
+	return v, true
+}
+
+// matchChoiceRun reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}choiceRun declared at samenames.xsd:277:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchChoiceRun(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "choiceRun") {
+		return false
+	}
+	_, ok := decodeChoiceRun(r, n)
+	return ok
+}
+
 // decodeGroupSequence decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type GroupSequence nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -7362,7 +8712,7 @@ func decodeGroupSequence(r nodeReader, n *xmltree.StartElement) (GroupSequence, 
 
 // matchGroupSequence reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}groupSequence declared at samenames.xsd:216:3, parent the
+// {urn:samenames}groupSequence declared at samenames.xsd:292:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchGroupSequence(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7463,7 +8813,7 @@ func decodeGroupChoice(r nodeReader, n *xmltree.StartElement) (GroupChoice, bool
 
 // matchGroupChoice reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}groupChoice declared at samenames.xsd:224:3, parent the
+// {urn:samenames}groupChoice declared at samenames.xsd:300:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchGroupChoice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7567,7 +8917,7 @@ func decodeWithin(r nodeReader, n *xmltree.StartElement) (Within, bool) {
 
 // matchWithin reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}within declared at samenames.xsd:244:3, parent the element
+// {urn:samenames}within declared at samenames.xsd:320:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWithin(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7663,7 +9013,7 @@ func decodeBetween(r nodeReader, n *xmltree.StartElement) (Between, bool) {
 
 // matchBetween reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}between declared at samenames.xsd:245:3, parent the element
+// {urn:samenames}between declared at samenames.xsd:321:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBetween(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7767,7 +9117,7 @@ func decodeInside(r nodeReader, n *xmltree.StartElement) (Inside, bool) {
 
 // matchInside reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}inside declared at samenames.xsd:256:3, parent the element
+// {urn:samenames}inside declared at samenames.xsd:332:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchInside(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7884,7 +9234,7 @@ func decodeRepeated(r nodeReader, n *xmltree.StartElement) (Repeated, bool) {
 
 // matchRepeated reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}repeated declared at samenames.xsd:268:3, parent the element
+// {urn:samenames}repeated declared at samenames.xsd:344:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchRepeated(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8016,7 +9366,7 @@ func decodeRepeatedRun(r nodeReader, n *xmltree.StartElement) (RepeatedRun, bool
 
 // matchRepeatedRun reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}repeatedRun declared at samenames.xsd:280:3, parent the
+// {urn:samenames}repeatedRun declared at samenames.xsd:356:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchRepeatedRun(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8074,7 +9424,7 @@ func decodeWithinNest(r nodeReader, n *xmltree.StartElement) (WithinNest, bool) 
 
 // matchWithinNest reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}withinNest declared at samenames.xsd:292:3, parent the element
+// {urn:samenames}withinNest declared at samenames.xsd:368:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWithinNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8188,7 +9538,7 @@ func decodeShared(r nodeReader, n *xmltree.StartElement) (Shared, bool) {
 
 // matchShared reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}shared declared at samenames.xsd:308:3, parent the element
+// {urn:samenames}shared declared at samenames.xsd:384:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchShared(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8310,7 +9660,7 @@ func decodeSharedRuns(r nodeReader, n *xmltree.StartElement) (SharedRuns, bool) 
 
 // matchSharedRuns reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}sharedRuns declared at samenames.xsd:316:3, parent the element
+// {urn:samenames}sharedRuns declared at samenames.xsd:392:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSharedRuns(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8426,7 +9776,7 @@ func decodeChain(r nodeReader, n *xmltree.StartElement) (Chain, bool) {
 
 // matchChain reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}chain declared at samenames.xsd:325:3, parent the element
+// {urn:samenames}chain declared at samenames.xsd:401:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8551,7 +9901,7 @@ func decodeHeadFirst(r nodeReader, n *xmltree.StartElement) (HeadFirst, bool) {
 
 // matchHeadFirst reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}headFirst declared at samenames.xsd:334:3, parent the element
+// {urn:samenames}headFirst declared at samenames.xsd:410:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeadFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8676,7 +10026,7 @@ func decodeMemberFirst(r nodeReader, n *xmltree.StartElement) (MemberFirst, bool
 
 // matchMemberFirst reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}memberFirst declared at samenames.xsd:342:3, parent the
+// {urn:samenames}memberFirst declared at samenames.xsd:418:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchMemberFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8762,7 +10112,7 @@ func decodeAbstractHead(r nodeReader, n *xmltree.StartElement) (AbstractHead, bo
 
 // matchAbstractHead reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}abstractHead declared at samenames.xsd:350:3, parent the
+// {urn:samenames}abstractHead declared at samenames.xsd:426:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAbstractHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8770,6 +10120,124 @@ func matchAbstractHead(r nodeReader, n *xmltree.StartElement, parent idElement) 
 		return false
 	}
 	_, ok := decodeAbstractHead(r, n)
+	return ok
+}
+
+// decodeAbstractGroup decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AbstractGroup nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero AbstractGroup, for an
+// element it does not decide, its caller then reading r no further.
+func decodeAbstractGroup(r nodeReader, n *xmltree.StartElement) (AbstractGroup, bool) {
+	var zero, v AbstractGroup
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// sequence0 is the index, in {particles} order depth-first, of the element
+	// particle of the sequence at 0 its last child matched, -1 before the first.
+	sequence0 := -1
+	var c0b0 AbstractGroupSequence
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:samenames", "b"):
+				sequence0 = 0
+				particle = 0
+			case depth == 1 && particle == 0 && sequence0 == 0 && admitted(n, "urn:samenames", "vm"):
+				sequence0 = 1
+				member = 0
+				particle = 0
+			case depth == 1 && particle == 0 && (sequence0 == 0 || sequence0 == 1) && admitted(n, "urn:samenames", "z"):
+				sequence0 = 2
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:samenames", "v"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch sequence0 {
+				case 0:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.B = s
+				case 1:
+					switch member {
+					case 0:
+						s, err := decodeOpenMemberH(content)
+						if err != nil {
+							return zero, false
+						}
+						var b VSubstitutionGroupVm
+						b.Vm = Vm(s)
+						c0b0.V = b
+					}
+				case 2:
+					s, err := decodeOpenMemberH(content)
+					if err != nil {
+						return zero, false
+					}
+					c0b0.Z = s
+				}
+			case 1:
+				s, err := decodeOpenMemberH(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	switch sequence0 {
+	case 2:
+		v.Sequence = &c0b0
+	case 0, 1:
+		return zero, false
+	}
+	return v, true
+}
+
+// matchAbstractGroup reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:samenames}abstractGroup declared at samenames.xsd:434:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAbstractGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:samenames", "abstractGroup") {
+		return false
+	}
+	_, ok := decodeAbstractGroup(r, n)
 	return ok
 }
 
@@ -8896,7 +10364,7 @@ func decodeMemberLocal(r nodeReader, n *xmltree.StartElement) (MemberLocal, bool
 
 // matchMemberLocal reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}memberLocal declared at samenames.xsd:358:3, parent the
+// {urn:samenames}memberLocal declared at samenames.xsd:446:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchMemberLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8974,7 +10442,7 @@ func decodeLocalRef(r nodeReader, n *xmltree.StartElement) (LocalRef, bool) {
 
 // matchLocalRef reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}localRef declared at samenames.xsd:369:3, parent the element
+// {urn:samenames}localRef declared at samenames.xsd:457:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLocalRef(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9057,7 +10525,7 @@ func decodeSupplied(r nodeReader, n *xmltree.StartElement) (Supplied, bool) {
 
 // matchSupplied reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}supplied declared at samenames.xsd:380:3, parent the element
+// {urn:samenames}supplied declared at samenames.xsd:468:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSupplied(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9145,7 +10613,7 @@ func decodeNils(r nodeReader, n *xmltree.StartElement) (Nils, bool) {
 
 // matchNils reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}nils declared at samenames.xsd:388:3, parent the element
+// {urn:samenames}nils declared at samenames.xsd:476:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNils(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9223,7 +10691,7 @@ func decodeRefused(r nodeReader, n *xmltree.StartElement) (Refused, bool) {
 
 // matchRefused reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}refused declared at samenames.xsd:401:3, parent the element
+// {urn:samenames}refused declared at samenames.xsd:489:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchRefused(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9312,7 +10780,7 @@ func decodeOptional(r nodeReader, n *xmltree.StartElement) (Optional, bool) {
 
 // matchOptional reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}optional declared at samenames.xsd:410:3, parent the element
+// {urn:samenames}optional declared at samenames.xsd:498:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOptional(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9410,7 +10878,7 @@ func decodeOptionalHead(r nodeReader, n *xmltree.StartElement) (OptionalHead, bo
 
 // matchOptionalHead reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}optionalHead declared at samenames.xsd:419:3, parent the
+// {urn:samenames}optionalHead declared at samenames.xsd:507:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchOptionalHead(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9508,7 +10976,7 @@ func decodeOpen(r nodeReader, n *xmltree.StartElement) (Open, bool) {
 
 // matchOpen reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}open declared at samenames.xsd:428:3, parent the element
+// {urn:samenames}open declared at samenames.xsd:516:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOpen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9545,7 +11013,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:samenames" && n.Name().Local() == "z":
 				return zero, false
-			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == 0 && slices.Contains([][2]string{{"urn:samenames", "vm"}, {"urn:samenames", "h"}, {"urn:samenames", "hm"}, {"urn:samenames", "openMember"}, {"urn:samenames", "openHead"}, {"urn:samenames", "spread"}, {"urn:samenames", "spreadMixed"}, {"urn:samenames", "spreadNest"}, {"urn:samenames", "spreadAll"}, {"urn:samenames", "spliced"}, {"urn:samenames", "bounded"}, {"urn:samenames", "heldAfter"}, {"urn:samenames", "heldBefore"}, {"urn:samenames", "heldBounded"}, {"urn:samenames", "held"}, {"urn:samenames", "heldRun"}, {"urn:samenames", "heldRunNest"}, {"urn:samenames", "heldNest"}, {"urn:samenames", "choiceAfter"}, {"urn:samenames", "choiceBefore"}, {"urn:samenames", "choices"}, {"urn:samenames", "groupThen"}, {"urn:samenames", "choiceThen"}, {"urn:samenames", "thenGroup"}, {"urn:samenames", "groupGroup"}, {"urn:samenames", "groupRun"}, {"urn:samenames", "choiceRun"}, {"urn:samenames", "groupSequence"}, {"urn:samenames", "groupChoice"}, {"urn:samenames", "within"}, {"urn:samenames", "between"}, {"urn:samenames", "inside"}, {"urn:samenames", "repeated"}, {"urn:samenames", "repeatedRun"}, {"urn:samenames", "withinNest"}, {"urn:samenames", "h1"}, {"urn:samenames", "h2"}, {"urn:samenames", "hs"}, {"urn:samenames", "k"}, {"urn:samenames", "km"}, {"urn:samenames", "kn"}, {"urn:samenames", "shared"}, {"urn:samenames", "sharedRuns"}, {"urn:samenames", "chain"}, {"urn:samenames", "headFirst"}, {"urn:samenames", "memberFirst"}, {"urn:samenames", "abstractHead"}, {"urn:samenames", "abstractGroup"}, {"urn:samenames", "memberLocal"}, {"urn:samenames", "localRef"}, {"urn:samenames", "supplied"}, {"urn:samenames", "nils"}, {"urn:samenames", "refused"}, {"urn:samenames", "optional"}, {"urn:samenames", "optionalHead"}, {"urn:samenames", "open"}, {"urn:samenames", "matched"}, {"urn:samenames", "ids"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 1
 				s, ok := decodeMatchedAny(r, n, self)
 				if !ok {
@@ -9588,7 +11056,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 
 // matchMatched reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:samenames}matched declared at samenames.xsd:438:3, parent the element
+// {urn:samenames}matched declared at samenames.xsd:526:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMatched(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9680,7 +11148,7 @@ func decodeIds(r nodeReader, n *xmltree.StartElement, parent idElement) (Ids, bo
 
 // matchIds reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:samenames}ids declared at samenames.xsd:468:3, parent the element
+// {urn:samenames}ids declared at samenames.xsd:556:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchIds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {

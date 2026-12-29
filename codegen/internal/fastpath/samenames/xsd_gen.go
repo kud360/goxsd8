@@ -293,43 +293,156 @@ type ChoicesChoice2B struct {
 
 func (ChoicesChoice2B) isChoicesChoice2() {}
 
-// GroupSequence is generated from element {urn:samenames}groupSequence declared at samenames.xsd:216:3.
+// GroupThen is generated from element {urn:samenames}groupThen declared at samenames.xsd:216:3.
+type GroupThen struct {
+	Sequence *GroupThenSequence
+	A        int32
+}
+
+// GroupThenSequence is generated from element {urn:samenames}groupThen declared at samenames.xsd:216:3.
+type GroupThenSequence struct {
+	B int32
+	A int32
+}
+
+// ChoiceThen is generated from element {urn:samenames}choiceThen declared at samenames.xsd:227:3.
+type ChoiceThen struct {
+	Choice ChoiceThenChoice
+	A      int32
+}
+
+// ChoiceThenChoice is generated from element {urn:samenames}choiceThen declared at samenames.xsd:227:3.
+type ChoiceThenChoice interface {
+	isChoiceThenChoice()
+}
+
+// ChoiceThenChoiceSequence is generated from element {urn:samenames}choiceThen declared at samenames.xsd:227:3.
+type ChoiceThenChoiceSequence struct {
+	B int32
+	A int32
+}
+
+func (ChoiceThenChoiceSequence) isChoiceThenChoice() {}
+
+// ChoiceThenChoiceZ is generated from element {urn:samenames}z declared at samenames.xsd:235:11.
+type ChoiceThenChoiceZ struct {
+	Z int32
+}
+
+func (ChoiceThenChoiceZ) isChoiceThenChoice() {}
+
+// ThenGroup is generated from element {urn:samenames}thenGroup declared at samenames.xsd:241:3.
+type ThenGroup struct {
+	A        []int32
+	Sequence *ThenGroupSequence
+}
+
+// ThenGroupSequence is generated from element {urn:samenames}thenGroup declared at samenames.xsd:241:3.
+type ThenGroupSequence struct {
+	A int32
+	B int32
+}
+
+// GroupGroup is generated from element {urn:samenames}groupGroup declared at samenames.xsd:252:3.
+type GroupGroup struct {
+	Sequence *GroupGroupSequence
+	Choice   GroupGroupChoice
+}
+
+// GroupGroupSequence is generated from element {urn:samenames}groupGroup declared at samenames.xsd:252:3.
+type GroupGroupSequence struct {
+	B int32
+	A int32
+}
+
+// GroupGroupChoice is generated from element {urn:samenames}groupGroup declared at samenames.xsd:252:3.
+type GroupGroupChoice interface {
+	isGroupGroupChoice()
+}
+
+// GroupGroupChoiceA is generated from element {urn:samenames}a declared at samenames.xsd:260:11.
+type GroupGroupChoiceA struct {
+	A int32
+}
+
+func (GroupGroupChoiceA) isGroupGroupChoice() {}
+
+// GroupGroupChoiceZ is generated from element {urn:samenames}z declared at samenames.xsd:261:11.
+type GroupGroupChoiceZ struct {
+	Z int32
+}
+
+func (GroupGroupChoiceZ) isGroupGroupChoice() {}
+
+// GroupRun is generated from element {urn:samenames}groupRun declared at samenames.xsd:266:3.
+type GroupRun struct {
+	Z        int32
+	Sequence *GroupRunSequence
+}
+
+// GroupRunSequence is generated from element {urn:samenames}groupRun declared at samenames.xsd:266:3.
+type GroupRunSequence struct {
+	A  []int32
+	A2 *int32
+}
+
+// ChoiceRun is generated from element {urn:samenames}choiceRun declared at samenames.xsd:277:3.
+type ChoiceRun interface {
+	isChoiceRun()
+}
+
+// ChoiceRunSequence is generated from element {urn:samenames}choiceRun declared at samenames.xsd:277:3.
+type ChoiceRunSequence struct {
+	A  []int32
+	A2 *int32
+}
+
+func (ChoiceRunSequence) isChoiceRun() {}
+
+// ChoiceRunZ is generated from element {urn:samenames}z declared at samenames.xsd:284:9.
+type ChoiceRunZ struct {
+	Z int32
+}
+
+func (ChoiceRunZ) isChoiceRun() {}
+
+// GroupSequence is generated from element {urn:samenames}groupSequence declared at samenames.xsd:292:3.
 type GroupSequence struct {
 	A  int32
 	A2 int32
 }
 
-// GroupChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:224:3.
+// GroupChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:300:3.
 type GroupChoice struct {
 	A      int32
 	Choice GroupChoiceChoice
 }
 
-// GroupChoiceChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:224:3.
+// GroupChoiceChoice is generated from element {urn:samenames}groupChoice declared at samenames.xsd:300:3.
 type GroupChoiceChoice interface {
 	isGroupChoiceChoice()
 }
 
-// GroupChoiceChoiceA is generated from element {urn:samenames}a declared at samenames.xsd:215:38.
+// GroupChoiceChoiceA is generated from element {urn:samenames}a declared at samenames.xsd:291:38.
 type GroupChoiceChoiceA struct {
 	A int32
 }
 
 func (GroupChoiceChoiceA) isGroupChoiceChoice() {}
 
-// GroupChoiceChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:215:74.
+// GroupChoiceChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:291:74.
 type GroupChoiceChoiceB struct {
 	B int32
 }
 
 func (GroupChoiceChoiceB) isGroupChoiceChoice() {}
 
-// Within is generated from element {urn:samenames}within declared at samenames.xsd:244:3.
+// Within is generated from element {urn:samenames}within declared at samenames.xsd:320:3.
 type Within interface {
 	isWithin()
 }
 
-// WithinSequence is generated from element {urn:samenames}within declared at samenames.xsd:244:3.
+// WithinSequence is generated from element {urn:samenames}within declared at samenames.xsd:320:3.
 type WithinSequence struct {
 	A  int32
 	B  int32
@@ -338,19 +451,19 @@ type WithinSequence struct {
 
 func (WithinSequence) isWithin() {}
 
-// WithinB is generated from element {urn:samenames}b declared at samenames.xsd:241:7.
+// WithinB is generated from element {urn:samenames}b declared at samenames.xsd:317:7.
 type WithinB struct {
 	B int32
 }
 
 func (WithinB) isWithin() {}
 
-// Between is generated from element {urn:samenames}between declared at samenames.xsd:245:3.
+// Between is generated from element {urn:samenames}between declared at samenames.xsd:321:3.
 type Between interface {
 	isBetween()
 }
 
-// BetweenSequence is generated from element {urn:samenames}between declared at samenames.xsd:245:3.
+// BetweenSequence is generated from element {urn:samenames}between declared at samenames.xsd:321:3.
 type BetweenSequence struct {
 	A int32
 	B int32
@@ -358,19 +471,19 @@ type BetweenSequence struct {
 
 func (BetweenSequence) isBetween() {}
 
-// BetweenB is generated from element {urn:samenames}b declared at samenames.xsd:252:9.
+// BetweenB is generated from element {urn:samenames}b declared at samenames.xsd:328:9.
 type BetweenB struct {
 	B int32
 }
 
 func (BetweenB) isBetween() {}
 
-// Inside is generated from element {urn:samenames}inside declared at samenames.xsd:256:3.
+// Inside is generated from element {urn:samenames}inside declared at samenames.xsd:332:3.
 type Inside interface {
 	isInside()
 }
 
-// InsideSequence is generated from element {urn:samenames}inside declared at samenames.xsd:256:3.
+// InsideSequence is generated from element {urn:samenames}inside declared at samenames.xsd:332:3.
 type InsideSequence struct {
 	A  int32
 	B  int32
@@ -379,24 +492,24 @@ type InsideSequence struct {
 
 func (InsideSequence) isInside() {}
 
-// InsideZ is generated from element {urn:samenames}z declared at samenames.xsd:264:9.
+// InsideZ is generated from element {urn:samenames}z declared at samenames.xsd:340:9.
 type InsideZ struct {
 	Z int32
 }
 
 func (InsideZ) isInside() {}
 
-// Repeated is generated from element {urn:samenames}repeated declared at samenames.xsd:268:3.
+// Repeated is generated from element {urn:samenames}repeated declared at samenames.xsd:344:3.
 type Repeated struct {
 	Choice []RepeatedChoice
 }
 
-// RepeatedChoice is generated from element {urn:samenames}repeated declared at samenames.xsd:268:3.
+// RepeatedChoice is generated from element {urn:samenames}repeated declared at samenames.xsd:344:3.
 type RepeatedChoice interface {
 	isRepeatedChoice()
 }
 
-// RepeatedChoiceSequence is generated from element {urn:samenames}repeated declared at samenames.xsd:268:3.
+// RepeatedChoiceSequence is generated from element {urn:samenames}repeated declared at samenames.xsd:344:3.
 type RepeatedChoiceSequence struct {
 	A  int32
 	B  int32
@@ -405,24 +518,24 @@ type RepeatedChoiceSequence struct {
 
 func (RepeatedChoiceSequence) isRepeatedChoice() {}
 
-// RepeatedChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:276:9.
+// RepeatedChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:352:9.
 type RepeatedChoiceB struct {
 	B int32
 }
 
 func (RepeatedChoiceB) isRepeatedChoice() {}
 
-// RepeatedRun is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:280:3.
+// RepeatedRun is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:356:3.
 type RepeatedRun struct {
 	Choice []RepeatedRunChoice
 }
 
-// RepeatedRunChoice is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:280:3.
+// RepeatedRunChoice is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:356:3.
 type RepeatedRunChoice interface {
 	isRepeatedRunChoice()
 }
 
-// RepeatedRunChoiceSequence is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:280:3.
+// RepeatedRunChoiceSequence is generated from element {urn:samenames}repeatedRun declared at samenames.xsd:356:3.
 type RepeatedRunChoiceSequence struct {
 	A  int32
 	B  int32
@@ -431,24 +544,24 @@ type RepeatedRunChoiceSequence struct {
 
 func (RepeatedRunChoiceSequence) isRepeatedRunChoice() {}
 
-// RepeatedRunChoiceZ is generated from element {urn:samenames}z declared at samenames.xsd:288:9.
+// RepeatedRunChoiceZ is generated from element {urn:samenames}z declared at samenames.xsd:364:9.
 type RepeatedRunChoiceZ struct {
 	Z int32
 }
 
 func (RepeatedRunChoiceZ) isRepeatedRunChoice() {}
 
-// WithinNest is generated from element {urn:samenames}withinNest declared at samenames.xsd:292:3.
+// WithinNest is generated from element {urn:samenames}withinNest declared at samenames.xsd:368:3.
 type WithinNest struct {
 	N Within2
 }
 
-// Within2 is generated from complex type {urn:samenames}Within declared at samenames.xsd:234:3.
+// Within2 is generated from complex type {urn:samenames}Within declared at samenames.xsd:310:3.
 type Within2 interface {
 	isWithin2()
 }
 
-// Within2Sequence is generated from complex type {urn:samenames}Within declared at samenames.xsd:234:3.
+// Within2Sequence is generated from complex type {urn:samenames}Within declared at samenames.xsd:310:3.
 type Within2Sequence struct {
 	A  int32
 	B  int32
@@ -457,223 +570,236 @@ type Within2Sequence struct {
 
 func (Within2Sequence) isWithin2() {}
 
-// Within2B is generated from element {urn:samenames}b declared at samenames.xsd:241:7.
+// Within2B is generated from element {urn:samenames}b declared at samenames.xsd:317:7.
 type Within2B struct {
 	B int32
 }
 
 func (Within2B) isWithin2() {}
 
-// H1 is generated from element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// H1 is generated from element {urn:samenames}h1 declared at samenames.xsd:378:3.
 type H1 int32
 
-// H2 is generated from element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// H2 is generated from element {urn:samenames}h2 declared at samenames.xsd:379:3.
 type H2 int32
 
-// Hs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// Hs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 type Hs int32
 
-// K is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// K is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 type K int32
 
-// Km is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// Km is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 type Km int32
 
-// Kn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// Kn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 type Kn int32
 
-// Shared is generated from element {urn:samenames}shared declared at samenames.xsd:308:3.
+// Shared is generated from element {urn:samenames}shared declared at samenames.xsd:384:3.
 type Shared struct {
 	H1 H1SubstitutionGroup
 	H2 H2SubstitutionGroup
 }
 
-// H1SubstitutionGroup is generated from the substitution group of element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// H1SubstitutionGroup is generated from the substitution group of element {urn:samenames}h1 declared at samenames.xsd:378:3.
 type H1SubstitutionGroup interface {
 	isH1SubstitutionGroup()
 }
 
-// H1SubstitutionGroupH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:302:3.
+// H1SubstitutionGroupH1 is generated from element {urn:samenames}h1 declared at samenames.xsd:378:3.
 type H1SubstitutionGroupH1 struct {
 	H1 H1
 }
 
 func (H1SubstitutionGroupH1) isH1SubstitutionGroup() {}
 
-// H1SubstitutionGroupHs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// H1SubstitutionGroupHs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 type H1SubstitutionGroupHs struct {
 	Hs Hs
 }
 
 func (H1SubstitutionGroupHs) isH1SubstitutionGroup() {}
 
-// H2SubstitutionGroup is generated from the substitution group of element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// H2SubstitutionGroup is generated from the substitution group of element {urn:samenames}h2 declared at samenames.xsd:379:3.
 type H2SubstitutionGroup interface {
 	isH2SubstitutionGroup()
 }
 
-// H2SubstitutionGroupH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:303:3.
+// H2SubstitutionGroupH2 is generated from element {urn:samenames}h2 declared at samenames.xsd:379:3.
 type H2SubstitutionGroupH2 struct {
 	H2 H2
 }
 
 func (H2SubstitutionGroupH2) isH2SubstitutionGroup() {}
 
-// H2SubstitutionGroupHs is generated from element {urn:samenames}hs declared at samenames.xsd:304:3.
+// H2SubstitutionGroupHs is generated from element {urn:samenames}hs declared at samenames.xsd:380:3.
 type H2SubstitutionGroupHs struct {
 	Hs Hs
 }
 
 func (H2SubstitutionGroupHs) isH2SubstitutionGroup() {}
 
-// SharedRuns is generated from element {urn:samenames}sharedRuns declared at samenames.xsd:316:3.
+// SharedRuns is generated from element {urn:samenames}sharedRuns declared at samenames.xsd:392:3.
 type SharedRuns struct {
 	H1 []H1SubstitutionGroup
 	Z  int32
 	H2 []H2SubstitutionGroup
 }
 
-// Chain is generated from element {urn:samenames}chain declared at samenames.xsd:325:3.
+// Chain is generated from element {urn:samenames}chain declared at samenames.xsd:401:3.
 type Chain struct {
 	K  []KSubstitutionGroup
 	Z  int32
 	Kn []Kn
 }
 
-// KSubstitutionGroup is generated from the substitution group of element {urn:samenames}k declared at samenames.xsd:305:3.
+// KSubstitutionGroup is generated from the substitution group of element {urn:samenames}k declared at samenames.xsd:381:3.
 type KSubstitutionGroup interface {
 	isKSubstitutionGroup()
 }
 
-// KSubstitutionGroupK is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// KSubstitutionGroupK is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 type KSubstitutionGroupK struct {
 	K K
 }
 
 func (KSubstitutionGroupK) isKSubstitutionGroup() {}
 
-// KSubstitutionGroupKm is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// KSubstitutionGroupKm is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 type KSubstitutionGroupKm struct {
 	Km Km
 }
 
 func (KSubstitutionGroupKm) isKSubstitutionGroup() {}
 
-// KSubstitutionGroupKn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// KSubstitutionGroupKn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 type KSubstitutionGroupKn struct {
 	Kn Kn
 }
 
 func (KSubstitutionGroupKn) isKSubstitutionGroup() {}
 
-// HeadFirst is generated from element {urn:samenames}headFirst declared at samenames.xsd:334:3.
+// HeadFirst is generated from element {urn:samenames}headFirst declared at samenames.xsd:410:3.
 type HeadFirst struct {
 	K  KSubstitutionGroup
 	Km KmSubstitutionGroup
 }
 
-// KmSubstitutionGroup is generated from the substitution group of element {urn:samenames}km declared at samenames.xsd:306:3.
+// KmSubstitutionGroup is generated from the substitution group of element {urn:samenames}km declared at samenames.xsd:382:3.
 type KmSubstitutionGroup interface {
 	isKmSubstitutionGroup()
 }
 
-// KmSubstitutionGroupKm is generated from element {urn:samenames}km declared at samenames.xsd:306:3.
+// KmSubstitutionGroupKm is generated from element {urn:samenames}km declared at samenames.xsd:382:3.
 type KmSubstitutionGroupKm struct {
 	Km Km
 }
 
 func (KmSubstitutionGroupKm) isKmSubstitutionGroup() {}
 
-// KmSubstitutionGroupKn is generated from element {urn:samenames}kn declared at samenames.xsd:307:3.
+// KmSubstitutionGroupKn is generated from element {urn:samenames}kn declared at samenames.xsd:383:3.
 type KmSubstitutionGroupKn struct {
 	Kn Kn
 }
 
 func (KmSubstitutionGroupKn) isKmSubstitutionGroup() {}
 
-// MemberFirst is generated from element {urn:samenames}memberFirst declared at samenames.xsd:342:3.
+// MemberFirst is generated from element {urn:samenames}memberFirst declared at samenames.xsd:418:3.
 type MemberFirst struct {
 	Km KmSubstitutionGroup
 	K  KSubstitutionGroup
 }
 
-// AbstractHead is generated from element {urn:samenames}abstractHead declared at samenames.xsd:350:3.
+// AbstractHead is generated from element {urn:samenames}abstractHead declared at samenames.xsd:426:3.
 type AbstractHead struct {
 	V  VSubstitutionGroup
 	V2 int32
 }
 
-// MemberLocal is generated from element {urn:samenames}memberLocal declared at samenames.xsd:358:3.
+// AbstractGroup is generated from element {urn:samenames}abstractGroup declared at samenames.xsd:434:3.
+type AbstractGroup struct {
+	Sequence *AbstractGroupSequence
+	V        int32
+}
+
+// AbstractGroupSequence is generated from element {urn:samenames}abstractGroup declared at samenames.xsd:434:3.
+type AbstractGroupSequence struct {
+	B int32
+	V VSubstitutionGroup
+	Z int32
+}
+
+// MemberLocal is generated from element {urn:samenames}memberLocal declared at samenames.xsd:446:3.
 type MemberLocal struct {
 	Choice MemberLocalChoice
 	Km     int32
 }
 
-// MemberLocalChoice is generated from element {urn:samenames}memberLocal declared at samenames.xsd:358:3.
+// MemberLocalChoice is generated from element {urn:samenames}memberLocal declared at samenames.xsd:446:3.
 type MemberLocalChoice interface {
 	isMemberLocalChoice()
 }
 
-// MemberLocalChoiceK is generated from element {urn:samenames}k declared at samenames.xsd:305:3.
+// MemberLocalChoiceK is generated from element {urn:samenames}k declared at samenames.xsd:381:3.
 type MemberLocalChoiceK struct {
 	K KSubstitutionGroup
 }
 
 func (MemberLocalChoiceK) isMemberLocalChoice() {}
 
-// MemberLocalChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:363:11.
+// MemberLocalChoiceB is generated from element {urn:samenames}b declared at samenames.xsd:451:11.
 type MemberLocalChoiceB struct {
 	B int32
 }
 
 func (MemberLocalChoiceB) isMemberLocalChoice() {}
 
-// LocalRef is generated from element {urn:samenames}localRef declared at samenames.xsd:369:3.
+// LocalRef is generated from element {urn:samenames}localRef declared at samenames.xsd:457:3.
 type LocalRef struct {
 	Hm  int32
 	Hm2 *Hm
 }
 
-// Supplied is generated from element {urn:samenames}supplied declared at samenames.xsd:380:3.
+// Supplied is generated from element {urn:samenames}supplied declared at samenames.xsd:468:3.
 type Supplied struct {
 	A  int32
 	A2 int32
 }
 
-// Nils is generated from element {urn:samenames}nils declared at samenames.xsd:388:3.
+// Nils is generated from element {urn:samenames}nils declared at samenames.xsd:476:3.
 type Nils struct {
 	A  []int32
 	A2 Nillable[int32, struct{}]
 	B  *int32
 }
 
-// Refused is generated from element {urn:samenames}refused declared at samenames.xsd:401:3.
+// Refused is generated from element {urn:samenames}refused declared at samenames.xsd:489:3.
 type Refused struct {
 	A   A
 	A2  *A
 	Any AnyElement
 }
 
-// A is generated from complex type {urn:samenames}A declared at samenames.xsd:400:3.
+// A is generated from complex type {urn:samenames}A declared at samenames.xsd:488:3.
 type A struct {
 	Q int32
 }
 
-// Optional is generated from element {urn:samenames}optional declared at samenames.xsd:410:3.
+// Optional is generated from element {urn:samenames}optional declared at samenames.xsd:498:3.
 type Optional struct {
 	A   int32
 	Any *AnyElement
 	A2  int32
 }
 
-// OptionalHead is generated from element {urn:samenames}optionalHead declared at samenames.xsd:419:3.
+// OptionalHead is generated from element {urn:samenames}optionalHead declared at samenames.xsd:507:3.
 type OptionalHead struct {
 	V   VSubstitutionGroup
 	Any *AnyElement
 	V2  int32
 }
 
-// Open is generated from element {urn:samenames}open declared at samenames.xsd:428:3.
+// Open is generated from element {urn:samenames}open declared at samenames.xsd:516:3.
 type Open struct {
 	A           int32
 	Z           int32
@@ -681,32 +807,32 @@ type Open struct {
 	OpenContent []AnyElement
 }
 
-// Matched is generated from element {urn:samenames}matched declared at samenames.xsd:438:3.
+// Matched is generated from element {urn:samenames}matched declared at samenames.xsd:526:3.
 type Matched struct {
 	Z   int32
 	Any AnyElement
 }
 
-// Tabled is generated from element {urn:samenames}tabled declared at samenames.xsd:456:3.
+// Tabled is generated from element {urn:samenames}tabled declared at samenames.xsd:544:3.
 type Tabled struct {
 	T  TabledT
 	Z  int32
 	T2 TabledT
 }
 
-// TabledT is generated from the {type table} of element {urn:samenames}t declared at samenames.xsd:459:9.
+// TabledT is generated from the {type table} of element {urn:samenames}t declared at samenames.xsd:547:9.
 type TabledT interface {
 	isTabledT()
 }
 
-// TabledTI is generated from {type table} alternative 1 of element {urn:samenames}t declared at samenames.xsd:459:9.
+// TabledTI is generated from {type table} alternative 1 of element {urn:samenames}t declared at samenames.xsd:547:9.
 type TabledTI struct {
 	I I
 }
 
 func (TabledTI) isTabledT() {}
 
-// I is generated from complex type {urn:samenames}I declared at samenames.xsd:453:3.
+// I is generated from complex type {urn:samenames}I declared at samenames.xsd:541:3.
 type I struct {
 	A    int32
 	Z    int32
@@ -714,14 +840,14 @@ type I struct {
 	Kind *string
 }
 
-// TabledTT is generated from {default type definition} of element {urn:samenames}t declared at samenames.xsd:459:9.
+// TabledTT is generated from {default type definition} of element {urn:samenames}t declared at samenames.xsd:547:9.
 type TabledTT struct {
 	T T
 }
 
 func (TabledTT) isTabledT() {}
 
-// T is generated from complex type {urn:samenames}T declared at samenames.xsd:449:3.
+// T is generated from complex type {urn:samenames}T declared at samenames.xsd:537:3.
 type T struct {
 	A    big.Rat
 	Z    int32
@@ -729,21 +855,21 @@ type T struct {
 	Kind *string
 }
 
-// Ids is generated from element {urn:samenames}ids declared at samenames.xsd:468:3.
+// Ids is generated from element {urn:samenames}ids declared at samenames.xsd:556:3.
 type Ids struct {
 	A  string
 	Z  int32
 	A2 *string
 }
 
-// Selected is generated from element {urn:samenames}selected declared at samenames.xsd:477:3.
+// Selected is generated from element {urn:samenames}selected declared at samenames.xsd:565:3.
 type Selected struct {
 	A  int32
 	Z  int32
 	A2 int32
 }
 
-// Field is generated from element {urn:samenames}field declared at samenames.xsd:487:3.
+// Field is generated from element {urn:samenames}field declared at samenames.xsd:575:3.
 type Field struct {
 	A  *int32
 	Z  int32
