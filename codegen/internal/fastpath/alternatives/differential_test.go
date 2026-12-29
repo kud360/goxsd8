@@ -246,17 +246,17 @@ var wildsRows = []contentRow{
 }
 
 // laxesRows are laxes' contents, one or two children of any name, lax, | (b, c);
-// and laxesHeld is one codec.Decode decodes and DecodeLaxes leaves undecided, a b
-// behind a child of the wildcard's, which the wildcard then takes.
+// and laxesHeld are those codec.Decode decodes and DecodeLaxes leaves undecided: a
+// b behind a child of the wildcard's, which the wildcard then takes, and a c the
+// wildcard takes, of xs:int by its locally declared type, which codec.Decode does
+// not assess it by, so that it decodes an ill-typed one too (#2081).
 var laxesRows = []contentRow{
 	{b + c, ""},
-	{c, ""},
-	{z + cx, ""},
 	{h + z, ""},
 	{b, partial},
 	{b + c + z, partial},
 }
-var laxesHeld = []string{z + b}
+var laxesHeld = []string{z + b, c, z + c}
 
 // sumsRows are sums' contents, (a child of any name, skip, | (b, h?))+, h the
 // head of a group of h, m and the {abstract} x: an x behind b is the sequence's,

@@ -469,12 +469,12 @@ var (
 	}
 	// altwRows are altw's, a child of any name, lax, or alt's b and c, and altwHeld's
 	// first is decided where wildcardDecisionOf reads no {value constraint}, its
-	// second where rawFollowed reads none.
+	// second where rawFollowed reads none, and its third where locallyContradicted
+	// answers false: the wildcard's, of the locally declared type of c, which
+	// codec.Decode does not assess it by (#2081).
 	altwRows = []row{
 		{``, `<b/><c/>`, ""},
 		{``, `<plain>4</plain>`, ""},
-		// The wildcard's, which no declaration governs.
-		{``, `<c>2</c>`, ""},
 		{``, `<b/><c>2</c>`, "cvc-elt"},
 		{``, `<b/>`, "cvc-complex-content"},
 		{``, `<r>2</r>`, "cvc-elt"},
@@ -482,6 +482,7 @@ var (
 	altwHeld = []row{
 		{``, `<r>1</r>`, ""},
 		{``, `<ad>q</ad>`, ""},
+		{``, `<c>2</c>`, ""},
 	}
 )
 
