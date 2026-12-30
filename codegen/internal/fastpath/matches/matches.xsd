@@ -64,7 +64,7 @@
     <xs:complexType><xs:attribute name="r" type="xs:IDREF"/></xs:complexType>
   </xs:element>
   <xs:element name="as">
-    <xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="p gt 3"/></xs:complexType>
+    <xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="3 lt p"/></xs:complexType>
   </xs:element>
   <xs:element name="uq">
     <xs:complexType>
