@@ -48,6 +48,7 @@ const (
 	TypeTableNoType
 	KeyrefElsewhere
 	UniqueRawContent
+	KeyrefBelow
 	UniqueSelectorUncompiled
 	UniqueFieldUncompiled
 	UniqueKeyNillable
@@ -140,7 +141,6 @@ const (
 	ChoiceOpenContent
 	ChoiceEmpty
 	ChoiceFlattenedGroup
-	ParticleIdentityConstraints
 	SumMemberNillable
 	ChoiceSharedBranch
 	FlattenedSharedBranch
@@ -269,6 +269,7 @@ var labels = [...]string{
 	TypeTableNoType:              "selectionOf: a {type table} each slot of which holds xs:error or a complex type with {abstract} true",
 	KeyrefElsewhere:              "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
 	UniqueRawContent:             "uniqueStageOf: content holding an element of xs:anyType itself",
+	KeyrefBelow:                  "uniqueStageOf: a keyref whose {referenced key} an element below also has",
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
 	UniqueKeyNillable:            "uniqueStageOf: a key's {fields} member selecting an element with {nillable} true",
@@ -361,7 +362,6 @@ var labels = [...]string{
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
-	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",

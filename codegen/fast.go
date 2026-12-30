@@ -1417,12 +1417,12 @@ func (f fastFunc) locals() string {
 // which read w, which is returned.
 func (f fastFunc) finish(tests string) string {
 	if f.nillable == nil {
-		return tests + f.resolved() + f.uniqueTests("v") + "\treturn v, nil\n"
+		return tests + f.resolved() + uniqueTests(f.uniques, "v", entryUndecided) + "\treturn v, nil\n"
 	}
 	if tests != "" {
 		tests = indented(tests)
 	}
-	return fmt.Sprintf("\tif w == nil {\n%s\t\tw = %s{%s: v}\n\t}\n%s\treturn w, nil\n", tests, f.nillable.contentArm(), contentField, f.resolved()+f.uniqueTests("w"))
+	return fmt.Sprintf("\tif w == nil {\n%s\t\tw = %s{%s: v}\n\t}\n%s\treturn w, nil\n", tests, f.nillable.contentArm(), contentField, f.resolved()+uniqueTests(f.uniques, "w", entryUndecided))
 }
 
 // resolved renders the test, once the document is read, that f's idTable is
@@ -2222,7 +2222,65 @@ type soloChild interface {
 	// zero Condition, or, for a nestedChild, a nillableChild and a
 	// tabledChild, the Condition its own doc states.
 	site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition)
+	// stages returns the stages elementCases runs over each value of the
+	// child, those uniqueStageOf gives its declaration: identityTests' of an
+	// arm holding one, and none of an anyTypeChild and a tabledChild, a
+	// constrained one of which uniqueStageOf declines.
+	stages() []uniqueStage
 	isSoloChild()
+}
+
+// identityTests is what a soloChild holds of the {identity-constraint
+// definitions} of its declaration, the zero value where that has none: keys,
+// the name of each unique and key among them, in their order, whose node table
+// an element of the declaration hands to its ancestors (§3.11.5 sic-key), a
+// name with no stage in uniques among them; and uniques, the stages
+// uniqueStageOf gives. Only identified sets one, so the content of a
+// nillableChild and the child of each type of a tabledChild hold none.
+type identityTests struct {
+	keys    []xsd.QName
+	uniques []uniqueStage
+}
+
+func (t identityTests) stages() []uniqueStage { return t.uniques }
+
+func (anyTypeChild) stages() []uniqueStage { return nil }
+func (tabledChild) stages() []uniqueStage  { return nil }
+
+// identified returns child, of the element declaration d, holding the
+// identityTests of d, and the zero Condition, where uniqueStageOf admits d over
+// child's site; and otherwise the Condition it declines d on. That site is
+// described for siteLevels nested types below child's own, as a document
+// element's of its type is. An anyTypeChild's site is raw and a tabledChild has
+// none, so uniqueStageOf declines a constrained one, and the arm that returns
+// child as it stands loses no stage. soloChild is a sealed sum, so the switch is
+// STYLE T2's exception.
+func identified(d xsd.ElementDeclaration, child soloChild) (soloChild, fastdecline.Condition) {
+	uniques, declined := uniqueStageOf(d, func() (elementSite, fastdecline.Condition) { return child.site(nil, siteLevels+1) })
+	if declined != 0 {
+		return nil, declined
+	}
+	held := identityTests{uniques: uniques}
+	for _, ic := range d.IdentityConstraints() {
+		if ic.Category() != xsd.IdentityConstraintKeyref {
+			held.keys = append(held.keys, ic.Name())
+		}
+	}
+	switch c := child.(type) {
+	case leafChild:
+		c.identityTests = held
+		return c, 0
+	case unionChild:
+		c.identityTests = held
+		return c, 0
+	case nestedChild:
+		c.identityTests = held
+		return c, 0
+	case nillableChild:
+		c.identityTests = held
+		return c, 0
+	}
+	return child, 0
 }
 
 // typedChild is a soloChild whose elements one governing type governs, so whose
@@ -2477,6 +2535,7 @@ func (p particle) assignSealed(recv, value string) string {
 // leafChildOf constructs one.
 type leafChild struct {
 	particle
+	identityTests
 	value     leafValue
 	whenEmpty string
 	goType    string
@@ -2493,7 +2552,7 @@ func (leafChild) gathered() bool     { return true }
 
 // site answers c's element, of its value's leaf (atomicOf).
 func (c leafChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Condition) {
-	return elementSite{name: c.name, steps: steps, leaf: atomicOf(c.value)}, 0
+	return elementSite{name: c.name, keys: c.keys, steps: steps, leaf: atomicOf(c.value)}, 0
 }
 
 // pointed reports whether c's field, in element-only content, holds a
@@ -2583,6 +2642,7 @@ func (c anyTypeChild) assign(recv, anyType string) string {
 // field, nil then meaning absent. Only unionChildOf constructs one.
 type unionChild struct {
 	particle
+	identityTests
 	unionLeaf
 	whenEmpty string
 	goType    string
@@ -2597,7 +2657,7 @@ func (unionChild) gathered() bool     { return true }
 // site answers c's element, of no one leaf: its value is of whichever
 // variant's leaf maps it, so it carries no leaf for uniqueStageOf to compare.
 func (c unionChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Condition) {
-	return elementSite{name: c.name, steps: steps}, 0
+	return elementSite{name: c.name, keys: c.keys, steps: steps}, 0
 }
 
 // assign renders, as assignSealed does, the statement setting c's field of the
@@ -2826,6 +2886,7 @@ func (c sumChild) choices() []choiceBranch {
 // the type's own decode function decodes.
 type nestedChild struct {
 	particle
+	identityTests
 	typ *nestedType
 }
 
@@ -2851,10 +2912,11 @@ type nestedType struct {
 }
 
 // siteLevels is the number of nested types, one below the other, whose
-// elements a unique's, key's or keyref's paths are followed through: the
-// package doc's "# The Emitter seam" admits a unique or a key over none that a
-// third stands below, since an elementSite lists each path down to an element,
-// and a type that reaches itself has no end of those.
+// elements a unique's, key's or keyref's paths are followed through, the type of
+// the element their declaration governs not counted: the package doc's "# The
+// Emitter seam" admits a unique or a key over none that a third stands below,
+// since an elementSite lists each path down to an element, and a type that
+// reaches itself has no end of those.
 const siteLevels = 2
 
 func (nestedChild) isContentParticle() {}
@@ -2868,18 +2930,23 @@ func (nestedChild) gathered() bool     { return false }
 // is a nestedSimple, no child where it is a nestedEmpty, and otherwise the sites
 // childSites gives its children, each described for levels less c's own type, or
 // the first Condition it declines one on; or, where levels is 0, whatever the
-// variety, UniqueNestedDeep. That test comes first: no other ends the walk of a
-// type that reaches itself. nestedVariety is a closed sum, so the switch is
-// STYLE T2's sealed-sum exception.
+// variety, or where the type's content is nil, UniqueNestedDeep. That test comes
+// first: no other ends the walk of a type that reaches itself. identified asks for
+// the site of a child while the types its parent stands in are being walked, so a
+// nil content is that of one of those, which holds the child asked for at some
+// depth, whose own type then reaches itself, or of a type declined since the last
+// nestedTable.close, which declines each type naming it in turn. nestedVariety is a
+// closed sum, so the switch is STYLE T2's sealed-sum exception.
 func (c nestedChild) site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition) {
-	if levels == 0 {
+	if levels == 0 || c.typ.content == nil {
 		return elementSite{}, fastdecline.UniqueNestedDeep
 	}
-	s := elementSite{name: c.name, steps: steps, complex: true, uses: c.typ.content.attributeUses().uses, wildcard: c.typ.content.attributeWildcard() != nil}
+	s := elementSite{name: c.name, keys: c.keys, steps: steps, complex: true, uses: c.typ.content.attributeUses().uses, wildcard: c.typ.content.attributeWildcard() != nil}
 	var declined fastdecline.Condition
 	switch n := c.typ.content.(type) {
 	case nestedSimple:
-		return n.elementSite(c.name, steps), 0
+		s = n.elementSite(c.name, steps)
+		s.keys = c.keys
 	case nestedChoice:
 		s.children, declined = branchSites(n.branches, n.held.steps(), n.isMixed(), levels-1)
 	case nestedFlattened:
@@ -2920,6 +2987,7 @@ func (c nestedChild) assign(recv string) string {
 // nillableChildOf constructs one.
 type nillableChild struct {
 	particle
+	identityTests
 	wrap    nillableWrap
 	content nillableContent
 }
@@ -2941,11 +3009,11 @@ func (leafChild) isNillableContent()   {}
 func (unionChild) isNillableContent()  {}
 func (nestedChild) isNillableContent() {}
 
-// site answers c's content's site, which has c's own name, nillable by c's wrap,
-// or the Condition its content's declines on.
+// site answers c's content's site, which has c's own name, nillable by c's wrap
+// and of c's keys, or the Condition its content's declines on.
 func (c nillableChild) site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition) {
 	s, declined := c.content.site(steps, levels)
-	s.nillable = &c.wrap
+	s.nillable, s.keys = &c.wrap, c.keys
 	return s, declined
 }
 
@@ -8600,13 +8668,14 @@ func matchable(children []contentParticle) bool {
 	})
 }
 
-// uniqueTests renders the stage of each of f's uniques, a unique's or a
-// key's, its keyrefs' among it, in order, as uniqueStage.source renders it over
-// the document element's value, the variable root.
-func (f fastFunc) uniqueTests(root string) string {
+// uniqueTests renders each of uniques, a unique's or a key's stage, its keyrefs'
+// among it, in order, as uniqueStage.source renders it over the value of the
+// element its declaration governs, the variable root, an element that fails one
+// returning undecided.
+func uniqueTests(uniques []uniqueStage, root, undecided string) string {
 	var b strings.Builder
-	for i, u := range f.uniques {
-		b.WriteString(u.source(i, root))
+	for i, u := range uniques {
+		b.WriteString(u.source(i, root, undecided))
 	}
 	return b.String()
 }
@@ -9262,22 +9331,25 @@ func childAssign(c soloChild, recv, anyType string) string {
 // elementCases renders the cases of childCases for c, a particle, or a
 // sumChild's member, whose match, that sumChild's, the statements mark record,
 // whose values fn maps as particleSource's fns do and set, a statement or more,
-// stores from the variable s: start, the case of the switch on a start tag n
-// read at depth 1 admitting a child for c where test, a Go boolean over the
-// variables that hold what the children before it matched, holds, whatever
-// those hold where test is "", by startAdmits with c's expanded name and what
-// startRead gives c, running opens, statements rendered ahead of the rest, ""
-// for none, then mark and, for any arm but a leafChild and a unionChild, running
-// set on what fn, called on the Reader r and n, returns, that function reading
-// through the child's end tag, so the switch on particle never meets c's index;
-// and end, for a leafChild or a unionChild, the case labelled label, c's index
-// but for a groupSlot's choiceLeaf and a sumChild's member, of the switch on
-// particle, or on choiceI for that leaf or member for that member, running set
-// on what fn maps the child's character content to, its whenEmpty by
-// whenEmptySource where that is empty, a leafChild's tested, or recorded on
-// self, by identityTest, "" for the other arms. soloChild is a sealed sum, so
-// the switch is STYLE T2's sealed-sum exception.
+// stores from the variable s, run behind childTests of c, so that every place a
+// child is stored tests its declaration's {identity-constraint definitions}:
+// start, the case of the switch on a start tag n read at depth 1 admitting a
+// child for c where test, a Go boolean over the variables that hold what the
+// children before it matched, holds, whatever those hold where test is "", by
+// startAdmits with c's expanded name and what startRead gives c, running opens,
+// statements rendered ahead of the rest, "" for none, then mark and, for any arm
+// but a leafChild and a unionChild, running set on what fn, called on the Reader
+// r and n, returns, that function reading through the child's end tag, so the
+// switch on particle never meets c's index; and end, for a leafChild or a
+// unionChild, the case labelled label, c's index but for a groupSlot's
+// choiceLeaf and a sumChild's member, of the switch on particle, or on choiceI
+// for that leaf or member for that member, running set on what fn maps the
+// child's character content to, its whenEmpty by whenEmptySource where that is
+// empty, a leafChild's tested, or recorded on self, by identityTest, "" for the
+// other arms. soloChild is a sealed sum, so the switch is STYLE T2's sealed-sum
+// exception.
 func elementCases(c soloChild, mark string, label int, test, opens, fn, set, self, undecided string) (start, end string) {
+	set = childTests(c, undecided) + set
 	p := c.occurrence()
 	// admits tests a child's start tag; every arm but a leafChild and a
 	// unionChild, whose character content an end case maps, is read by fn through
@@ -9295,6 +9367,18 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, sel
 		start = wholeCase(test, admits, opens, mark, fn, set, undecided, childArguments(c, heldElement))
 	}
 	return start, end
+}
+
+// childTests renders uniqueTests of c's stages over the variable s, the value of
+// one element c governs, in a block of its own, since a decode function may hold
+// more than one child's, "" where c has none. The function runs it once per such
+// element, so that each has key-sequences of its own (cvc-identity-constraint
+// clause 1, whose context node is that element).
+func childTests(c soloChild, undecided string) string {
+	if len(c.stages()) == 0 {
+		return ""
+	}
+	return "{\n" + uniqueTests(c.stages(), "s", undecided) + "}\n"
 }
 
 // startRead returns what startAdmits takes, beside its expanded name, to admit
@@ -10922,16 +11006,16 @@ func indexWithin(first, last int) string {
 // but that there is one, a c with an attributeWildcard or an openContent among them, since appendEntry writes neither's
 // field, a c of mixed content, since appendEntry writes neither Text nor a Tail, a c whose content is a heldSequence,
 // since appendEntry writes N's own fields, or an allContent, since no caller asks for an all's, every c of a nillable f,
-// whose value is a Nillable, and every c of an f with uniques, since appendEntry tests no cvc-identity-constraint clause
-// 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does. sequenceContent and contentParticle are closed sums, so the
-// assertions are STYLE T2's sealed-sum exception.
+// whose value is a Nillable, and every c of an f with uniques, or whose particle has any, since appendEntry tests no
+// cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does of the document element and of
+// each child. sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
 	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses.uses) != 1 || len(c.uses.assertions) > 0 || !c.uses.uses[0].optional() {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
-	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted || p.whenEmpty != "" {
+	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || len(p.uniques) > 0 || p.converted || p.whenEmpty != "" {
 		return member{}, member{}, false
 	}
 	u := c.uses.uses[0]
@@ -11620,7 +11704,11 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 		}
 		wrap = &w
 	}
-	uniques, c := uniqueStageOf(decl, content, wrap)
+	uniques, c := uniqueStageOf(decl, func() (elementSite, fastdecline.Condition) {
+		site, c := content.site(decl.Name())
+		site.nillable = wrap
+		return site, c
+	})
 	if c != 0 {
 		return fastFunc{}, c, nil
 	}
@@ -11649,7 +11737,7 @@ func (e *emitter) tableFunction(decl xsd.ElementDeclaration, table tableGoverned
 		}
 	}
 	content := tableRoot{child: child}
-	uniques, c := uniqueStageOf(decl, content, nil)
+	uniques, c := uniqueStageOf(decl, func() (elementSite, fastdecline.Condition) { return content.site(decl.Name()) })
 	if c != 0 {
 		return fastFunc{}, c, nil
 	}
@@ -12006,29 +12094,29 @@ func (e *emitter) builtinLeaf(local string, b value.Backend) (leafStages, fastde
 	return e.memberLeaf(td, b)
 }
 
-// elementSite is one element a document a fast function decides may hold, as
-// its entryContent's site answers it: name, its expanded name, a member's own
-// where a substitution group's <element ref> admits it; steps, the path to its
-// own value from its parent's, or, of a nillable parent, from what the Content
-// arm of its Nillable holds, none for the document element, which has no
-// parent; leaf, a leafChild's or a simpleContent's leaf and stages, nil for a
-// complex element, for a unionChild's or simple content of a union, whose value
-// is of no one leaf type, or a list's, whose value is of no leaf type, and for
-// a document element of a simple type, which has no child, so is the one
-// element a {selector} can select and no key-sequence's member is compared with
-// its own; value, the steps from the struct holding its type's fields to its
-// own value, a simpleContent's one to its value field, none for an element
-// whose field holds that value itself; complex, whether its type is a complex
-// type of content other than simple, so that it has no value a {fields} member
-// can select (cvc-identity-constraint clause 3); uses, its type's {attribute
-// uses} in that order; wildcard, whether its type has an {attribute wildcard};
-// raw, whether its content is held raw, an anyTypeChild's or an anyTypeRoot's,
-// whose elements, at any depth, no site lists; nillable, the wrap of its
-// declaration, whose Nillable its field, or the DecodeN's result, holds, nil
-// where that is not nillable; and children, the elements its content admits, as
-// childSites orders them, each a level below it.
+// elementSite is one element a document a fast function decides may hold, as its entryContent's
+// or its soloChild's site answers it: name, its expanded name, a member's own where a
+// substitution group's <element ref> admits it; keys, its declaration's identityTests.keys, none
+// of the element the site was asked for to test its own {identity-constraint definitions};
+// steps, the path to its own value from its parent's, or, of a nillable parent, from what the
+// Content arm of its Nillable holds, none for the element uniqueStageOf asked the site for,
+// whose value its stages start from; leaf, a leafChild's or a simpleContent's leaf and stages,
+// nil for a complex element, for a unionChild's or simple content of a union, whose value is of
+// no one leaf type, or a list's, whose value is of no leaf type, and for a document element of a
+// simple type, which has no child, so is the one element a {selector} can select and no
+// key-sequence's member is compared with its own; value, the steps from the struct holding its
+// type's fields to its own value, a simpleContent's one to its value field, none for an element
+// whose field holds that value itself; complex, whether its type is a complex type of content
+// other than simple, so that it has no value a {fields} member can select
+// (cvc-identity-constraint clause 3); uses, its type's {attribute uses} in that order; wildcard,
+// whether its type has an {attribute wildcard}; raw, whether its content is held raw, an
+// anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site lists; nillable, the
+// wrap of its declaration, whose Nillable its field, or the DecodeN's result, holds, nil where
+// that is not nillable; and children, the elements its content admits, as childSites orders
+// them, each a level below it.
 type elementSite struct {
 	name     xsd.QName
+	keys     []xsd.QName
 	steps    []nodeStep
 	leaf     *leafStages
 	value    []nodeStep
@@ -12132,15 +12220,23 @@ func sealedValue(c soloChild) bool {
 	return false
 }
 
+// holdsKey reports whether an element below s, at any depth, has a unique or a
+// key named name among its keys: whether the node table s's element has of it may
+// hold an entry of that element's, which no stage reads (§3.11.5 sic-key). s's
+// own keys count for nothing, their entries being those of the stage.
+func (s elementSite) holdsKey(name xsd.QName) bool {
+	return slices.ContainsFunc(s.children, func(c elementSite) bool { return slices.Contains(c.keys, name) || c.holdsKey(name) })
+}
+
 // holdsRaw reports whether s, or an element below it, is raw.
 func (s elementSite) holdsRaw() bool {
 	return s.raw || slices.ContainsFunc(s.children, elementSite.holdsRaw)
 }
 
-// nodeStep is one step of the path from the value of a document element, as
-// xsd_gen.go lays it out, to the value of an element below it: a fieldStep or
-// an armStep, sealed by isNodeStep, the sealed sum STYLE T2 allows a
-// schema-closed set.
+// nodeStep is one step of the path from the value of an element, a document
+// element or a child, as xsd_gen.go lays it out, to the value of an element
+// below it: a fieldStep or an armStep, sealed by isNodeStep, the sealed sum
+// STYLE T2 allows a schema-closed set.
 type nodeStep interface {
 	// opens reports whether the step can reach no value, or more than one, so
 	// that walkSource opens a block for it.
@@ -12297,14 +12393,15 @@ var xsiAttributes = []xsd.QName{
 }
 
 // uniqueStage is the stage a DecodeN runs once the document is read for one
-// unique or key (§3.11.1) of its declaration, as the package doc's "# The
-// Emitter seam" states: ic, the unique or key; targets, the element sites the
-// {selector} selects, in selections' order, of a key each one, and of a unique
-// each at which every {fields} member selects a node or one can select two;
-// members, the Go type of the leaf each {fields} member selects, in {fields}
-// order, nil where the stage tests no two members' key-sequences
-// (cvc-identity-constraint clause 4.1 or 4.2.2) and no target of keyrefs is
-// full; and keyrefs, the stage of each keyref whose {referenced key} is ic, in
+// unique or key (§3.11.1) of its declaration, and a decode function runs once each
+// child is read for one of the declaration its particle or a member names, as the
+// package doc's "# The Emitter seam" states: ic, the unique or key; targets, the
+// element sites the {selector} selects, in selections' order, of a key each one,
+// and of a unique each at which every {fields} member selects a node or one can
+// select two; members, the Go type of the leaf each {fields} member selects, in
+// {fields} order, nil where the stage tests no two members' key-sequences
+// (cvc-identity-constraint clause 4.1 or 4.2.2) and no target of keyrefs is full;
+// and keyrefs, the stage of each keyref whose {referenced key} is ic, in
 // {identity-constraint definitions} order. Only uniqueStageOf constructs one.
 type uniqueStage struct {
 	ic      xsd.IdentityConstraint
@@ -12313,7 +12410,7 @@ type uniqueStage struct {
 	keyrefs []keyrefStage
 }
 
-// keyrefStage is the stage a DecodeN runs, once every target of the
+// keyrefStage is the stage the same function runs, once every target of the
 // uniqueStage holding it is tested, for one keyref (§3.11.1) whose {referenced
 // key} is that stage's ic: ic, the keyref; and targets, one or more, chosen as
 // a unique's are, so that a keyrefStage none of whose targets is full tests
@@ -12325,8 +12422,8 @@ type keyrefStage struct {
 }
 
 // uniqueTarget is one element site a unique's, a key's or a keyref's
-// {selector} selects: steps, the path from the document element down to it,
-// none for the document element; and fields, per {fields} member, in {fields}
+// {selector} selects: steps, the path from the element its declaration governs down
+// to it, none for that element itself; and fields, per {fields} member, in {fields}
 // order, each node the member can select there, in selections' order, none
 // where it can select none.
 type uniqueTarget struct {
@@ -12379,18 +12476,21 @@ func (nillableNode) isUniqueNode() {}
 func (useNode) isUniqueNode()      {}
 
 // uniqueStageOf returns the uniqueStage of each unique and key among decl's
-// {identity-constraint definitions}, in their order, that the DecodeN of a
-// document element content governs, its declaration's wrap wrap, nil where it
-// is not nillable, tests, each holding the keyrefStage of each keyref among
-// them that refers to it and has a target, as the package doc's paragraph on
+// {identity-constraint definitions}, in their order, that the decode function
+// reading an element of decl tests, each holding the keyrefStage of each keyref
+// among them that refers to it and has a target, as the package doc's paragraph on
 // uniques, keys and keyrefs states; and the zero Condition, where the package
 // doc's "# The Emitter seam" admits each: the {referenced key} of each keyref,
 // resolved before any member is walked, so that a keyref may precede its key,
-// is a unique or a key among them (fastdecline.KeyrefElsewhere); content
-// answers a site, which a wildcardContent, a tableRoot and content a wildcard or
+// is a unique or a key among them (fastdecline.KeyrefElsewhere); site, which it
+// asks after that alone, answers the elementSite of an element of decl, a
+// document element or a child, its steps none and its nillable decl's wrap, which
+// a wildcardContent, a tableRoot, a tabledChild and content a wildcard or
 // a tabled declaration's particle stands in, at any depth, do not
 // (fastdecline.UniqueWildcard, fastdecline.UniqueTypeTable), of which holdsRaw
-// reports false (fastdecline.UniqueRawContent); icpath compiles its
+// reports false (fastdecline.UniqueRawContent) and holdsKey does of the
+// {referenced key} of each keyref (fastdecline.KeyrefBelow), whose node table
+// would otherwise hold entries of its descendants' (§3.11.5 sic-key); icpath compiles its
 // {selector} and each of its {fields}; fieldNode admits each {fields} member at
 // each element the selector selects; of a key, no {fields} member can select an
 // element of a nillable declaration (fastdecline.UniqueKeyNillable), and at
@@ -12416,7 +12516,7 @@ func (useNode) isUniqueNode()      {}
 // node, since any other is no member of the qualified node set, or one can
 // select two, which cvc-identity-constraint clause 3 bars at every member of
 // the target node set.
-func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent, wrap *nillableWrap) ([]uniqueStage, fastdecline.Condition) {
+func uniqueStageOf(decl xsd.ElementDeclaration, site func() (elementSite, fastdecline.Condition)) ([]uniqueStage, fastdecline.Condition) {
 	ics := decl.IdentityConstraints()
 	if len(ics) == 0 {
 		return nil, 0
@@ -12444,15 +12544,19 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent, wrap *nill
 			last[j] = max(last[j], i)
 		}
 	}
-	root, c := content.site(decl.Name())
+	root, c := site()
 	if c != 0 {
 		return nil, c
 	}
-	root.nillable = wrap
 	// A path can select an element held raw, or descend into one, where
 	// codec's runtime path reads nodes no site lists.
 	if root.holdsRaw() {
 		return nil, fastdecline.UniqueRawContent
+	}
+	for _, ic := range ics {
+		if ref, isKeyref := ic.ReferencedKeyName(); isKeyref && root.holdsKey(ref) {
+			return nil, fastdecline.KeyrefBelow
+		}
 	}
 	// targets holds each member's targets; stages, each unique's and key's
 	// stage, nil of a keyref, which has none of its own; leaves, per member
@@ -12696,9 +12800,10 @@ func fieldNode(fx icpath.Expr, t elementSite) ([]uniqueField, []*leafStages, fas
 	return nodes, leaves, 0
 }
 
-// source renders u, the i-th of its DecodeN's uniques, as the statements that
-// DecodeN runs on root, the variable holding the document element's value,
-// once the document is read: where u's members are not nil, the set uniqueI, a
+// source renders u, the i-th of its declaration's stages, as the statements
+// uniqueTests' caller runs on root, the variable holding the value of the element
+// that declaration governs, once it is read, an element that fails one returning
+// undecided: where u's members are not nil, the set uniqueI, a
 // map from the key-sequence of each member of the qualified node set found so
 // far, of u's one member's Go type or, of two or more, a struct uniqueIKey of
 // a field per {fields} member in order, to true, used for membership alone and
@@ -12706,7 +12811,7 @@ func fieldNode(fx icpath.Expr, t elementSite) ([]uniqueField, []*leafStages, fas
 // uniqueTarget.tests reports true of, in order, as uniqueTarget.source renders
 // them; then those of each of u's keyrefs, in order, as keyrefStage.source
 // renders them, once set holds every member's.
-func (u uniqueStage) source(i int, root string) string {
+func (u uniqueStage) source(i int, root, undecided string) string {
 	var b strings.Builder
 	set, key := fmt.Sprintf("unique%d", i), ""
 	if u.members != nil {
@@ -12729,11 +12834,11 @@ func (u uniqueStage) source(i int, root string) string {
 	}
 	for _, t := range u.targets {
 		if t.tests(u) {
-			b.WriteString(t.source(u.ic, u.members, root, set, key))
+			b.WriteString(t.source(u.ic, u.members, root, set, key, undecided))
 		}
 	}
 	for _, r := range u.keyrefs {
-		b.WriteString(r.source(u.members, root, set, key))
+		b.WriteString(r.source(u.members, root, set, key, undecided))
 	}
 	return b.String()
 }
@@ -12741,15 +12846,15 @@ func (u uniqueStage) source(i int, root string) string {
 // source renders r, a keyref of the uniqueStage whose set is set, keyed by
 // key, of the Go types members, as the statements testing each of its
 // targets, reached from the variable root, in order, as uniqueTarget.source
-// renders them, led by the comment naming set where one of them is full,
-// and so reads it.
-func (r keyrefStage) source(members []reflect.Type, root, set, key string) string {
+// renders them, an element that fails one returning undecided, led by the comment
+// naming set where one of them is full, and so reads it.
+func (r keyrefStage) source(members []reflect.Type, root, set, key, undecided string) string {
 	var b strings.Builder
 	if slices.ContainsFunc(r.targets, uniqueTarget.full) {
 		b.WriteString(indented(commentLines(fmt.Sprintf("Each member of the qualified node set of the keyref %s must have a key-sequence %s holds: one of no member of the node table of its {referenced key} leaves the document undecided (cvc-identity-constraint clause 4.3).", r.ic.Name().String(), set))))
 	}
 	for _, t := range r.targets {
-		b.WriteString(t.source(r.ic, members, root, set, key))
+		b.WriteString(t.source(r.ic, members, root, set, key, undecided))
 	}
 	return b.String()
 }
@@ -12765,8 +12870,8 @@ func indented(lines string) string {
 // keyrefs states, t.tests reporting true of it where ic is a unique or a key,
 // and t full or t.counts true where it is a keyref. walkSource renders t's
 // steps, so a t whose test reads no value of the element binds none. Of a key,
-// where t is not full, each element leaves the document undecided with the
-// entry's zero value (cvc-identity-constraint clause 4.2.1). Otherwise, first,
+// where t is not full, each element leaves the document undecided, returning
+// undecided (cvc-identity-constraint clause 4.2.1). Otherwise, first,
 // each {fields} member counted reports true of has its nodes counted, as
 // countSource renders it, whether or not another member has one (clause 3),
 // and each one wrapped reports true of a node of is read by countSource too;
@@ -12777,10 +12882,10 @@ func indented(lines string) string {
 // a unique or a keyref, it is skipped. Where members are not nil, each present
 // node's value is converted to its member's Go type, the key-sequence it then
 // looks up in set: of a unique or a key, an element holding one already
-// returning the entry's zero value and errUndecided, any other adding it; of a
-// keyref, an element holding one set lacks returning them (clause 4.3).
-func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, root, set, key string) string {
-	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", ic.Name().String()))) + "\treturn zero, errUndecided\n"
+// returning undecided, any other adding it; of a keyref, an element holding
+// one set lacks returning them (clause 4.3).
+func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, root, set, key, undecided string) string {
+	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", ic.Name().String()))) + "\treturn " + undecided + "\n"
 	if !t.full() {
 		if isKey(ic) {
 			_, open, shut := walkSource(root, t.steps, "t", false)
@@ -12803,7 +12908,7 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 			member = goSource(members[j])
 		}
 		if counted(nodes) || slices.ContainsFunc(nodes, uniqueField.wrapped) {
-			count, found := countSource(j, nodes, cur, member, isKey(ic))
+			count, found := countSource(j, nodes, cur, member, undecided, isKey(ic))
 			counts += count
 			present = append(present, found)
 			values = append(values, fmt.Sprintf("m%d", j))
@@ -12843,9 +12948,9 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 		if len(values) > 1 {
 			k = key + "{" + strings.Join(values, ", ") + "}"
 		}
-		test = fmt.Sprintf("\tk := %s\n\tif %s[k] {\n\t\treturn zero, errUndecided\n\t}\n\t%[2]s[k] = true\n", k, set)
+		test = fmt.Sprintf("\tk := %s\n\tif %s[k] {\n\t\treturn %s\n\t}\n\t%[2]s[k] = true\n", k, set, undecided)
 		if ic.Category() == xsd.IdentityConstraintKeyref {
-			test = fmt.Sprintf("\tk := %s\n\tif !%s[k] {\n\t\treturn zero, errUndecided\n\t}\n", k, set)
+			test = fmt.Sprintf("\tk := %s\n\tif !%s[k] {\n\t\treturn %s\n\t}\n", k, set, undecided)
 		}
 	}
 	switch {
@@ -12875,16 +12980,16 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 // j can select at the element whose value is cur, and present, the variable
 // true where the member's value is read, "" where none is declared: where
 // counted reports true of nodes, foundJ, whether one is found so far, a second
-// returning the entry's zero value and errUndecided (cvc-identity-constraint
-// clause 3); where member, a Go type's source, is not "", mJ, the value of the
-// one found, converted to it, which means nothing while present is false.
-// present is foundJ, or, where one of nodes is a nillableNode and member is not
-// "", valuedJ, since a nilled one is found and has no value. Where member is "",
-// no node's value is read, so a node of any leaf, or of none, is counted; and
-// where moreover nodes are not counted, foundJ is declared only where key holds,
-// the identity constraint being a key, whose guard reads it. uniqueNode is a
-// sealed sum, so the switch is STYLE T2's sealed-sum exception.
-func countSource(j int, nodes []uniqueField, cur, member string, key bool) (source, present string) {
+// returning undecided (cvc-identity-constraint clause 3); where member, a Go
+// type's source, is not "", mJ, the value of the one found, converted to it,
+// which means nothing while present is false. present is foundJ, or, where one
+// of nodes is a nillableNode and member is not "", valuedJ, since a nilled one
+// is found and has no value. Where member is "", no node's value is read, so a
+// node of any leaf, or of none, is counted; and where moreover nodes are not
+// counted, foundJ is declared only where key holds, the identity constraint
+// being a key, whose guard reads it. uniqueNode is a sealed sum, so the switch
+// is STYLE T2's sealed-sum exception.
+func countSource(j int, nodes []uniqueField, cur, member, undecided string, key bool) (source, present string) {
 	count := counted(nodes)
 	if !count && member == "" && !key {
 		return "", ""
@@ -12908,7 +13013,7 @@ func countSource(j int, nodes []uniqueField, cur, member string, key bool) (sour
 	// value, an expression.
 	var finds string
 	if count {
-		finds = fmt.Sprintf("\tif %s {\n\t\treturn zero, errUndecided\n\t}\n", found)
+		finds = fmt.Sprintf("\tif %s {\n\t\treturn %s\n\t}\n", found, undecided)
 	}
 	if count || present == found {
 		finds += fmt.Sprintf("\t%s = true\n", found)
@@ -14221,21 +14326,19 @@ const (
 	openContentPlace
 )
 
-// wildcardDecisionOf returns the wildcardDecision of w, the {term} of a
-// wildcard particle of t's content model or t's {open content}'s {wildcard}, at
-// place, by w's {process contents}: a skipWildcard where skip, a laxWildcard
-// where lax and place is openContentPlace or anyTypeBased reports t, and
-// otherwise a namedWildcard, which needs a match or a name it holds raw, a nil
-// decision, the zero Condition and a nil error reporting that it has neither.
-// attributed answers whether an element's expanded name is attributed to w. A
-// declaration is a match of a strict or a lax w where attributed reports its
-// expanded name, admissible gives a declaredGoverned, it has no {value
-// constraint}, as the package doc requires of a match, and no
-// {identity-constraint definitions}, whose stage uniqueStageOf emits for a
-// document element alone, matchContentOf admits its governing type, a simple
-// type, under b, or e.admission.matches holds it, of a complex one, and
-// locallyAdmits reports that type for a child of its name in an element of type
-// t. A namedWildcard holds raw a child naming a declaration both attributed and
+// wildcardDecisionOf returns the wildcardDecision of w, the {term} of a wildcard particle
+// of t's content model or t's {open content}'s {wildcard}, at place, by w's {process
+// contents}: a skipWildcard where skip, a laxWildcard where lax and place is
+// openContentPlace or anyTypeBased reports t, and otherwise a namedWildcard, which needs a
+// match or a name it holds raw, a nil decision, the zero Condition and a nil error
+// reporting that it has neither. attributed answers whether an element's expanded name is
+// attributed to w. A declaration is a match of a strict or a lax w where attributed reports
+// its expanded name, admissible gives a declaredGoverned, it has no {value constraint}, as
+// the package doc requires of a match, and no {identity-constraint definitions}, whose
+// stages elementCases renders for a child of a particle or a member alone, matchContentOf
+// admits its governing type, a simple type, under b, or e.admission.matches holds it, of a
+// complex one, and locallyAdmits reports that type for a child of its name in an element of
+// type t. A namedWildcard holds raw a child naming a declaration both attributed and
 // rawFollowed report whose governing type, xs:anyType itself, locallyAdmits
 // reports so: the child is strictly assessed (cvc-assess-elt clause 1) against
 // that declaration, its governing one (key-governing-ed clause 3, or, of an
@@ -14248,12 +14351,11 @@ const (
 // a local declaration's, which no top-level list holds, among them, or, of a
 // lax w at particlePlace, locallyContradicted reports, and then, of a lax w at
 // openContentPlace, locallyDeclaredNames' names, whatever rawFollowed reports,
-// since the ·locally declared type· of a child of one governs it
-// (key-governing-ed clause 4.3), first occurrence kept; namespaceTestOf tests
-// any other name. Matches and names follow the schema's declaration order
-// (STYLE D2). Its Condition is attributed's, and its error admissible's,
-// locallyAdmits', matchContentOf's or rawFollowed's. {process contents} is a
-// closed sum, so the switch is STYLE T2's sealed-sum exception.
+// since the ·locally declared type· of a child of one governs it (key-governing-ed clause
+// 4.3), first occurrence kept; namespaceTestOf tests any other name. Matches and names
+// follow the schema's declaration order (STYLE D2). Its Condition is attributed's, and its
+// error admissible's, locallyAdmits', matchContentOf's or rawFollowed's. {process contents}
+// is a closed sum, so the switch is STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wildcardPlace, attributed func(name xsd.QName) (bool, fastdecline.Condition), b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
 	var matches matchSet
@@ -14537,8 +14639,8 @@ func namedTypes(children []contentParticle) []*nestedType {
 // declaration that a wildcard admitting its name decides a child by as a
 // complexMatch, before locallyAdmits is asked: admissible gives a
 // declaredGoverned, it has no {value constraint}, as the package doc requires
-// of a match, and no {identity-constraint definitions}, whose stage
-// uniqueStageOf emits for a document element alone, its type is a complex type
+// of a match, and no {identity-constraint definitions}, whose stages elementCases
+// renders for a child of a particle or a member alone, its type is a complex type
 // other than xs:anyType itself, and nestedChildOf admits that type as an
 // <element ref> particle's occurring once, no element of it at any depth having
 // a {type table} (holdsTable), since a match's function is given no [inherited
@@ -15173,17 +15275,32 @@ func (e *emitter) termChildOf(parent scope, t childTerm, b value.Backend) (eleme
 
 // governedChildOf returns, for s, a particle in the struct whose scope is parent
 // or a member of a sumTerm, under b, what tabledChildOf gives one a tableGoverned
-// governs and what typedChildOf gives any other: the one place
-// a term's governing type or its {type table} is told apart. governed is a sealed
-// sum, so the switch is STYLE T2's exception.
+// governs and what typedChildOf gives any other, holding what identified gives s's
+// declaration, or the Condition of the first of the two that declines s: the one
+// place a term's governing type or its {type table} is told apart, and the one that
+// asks for the {identity-constraint definitions} of a declaration a particle or a
+// member names. governed is a sealed sum, so the switch is STYLE T2's exception.
 func (e *emitter) governedChildOf(parent scope, s sequenceTerm, b value.Backend) (soloChild, emittedType, fastdecline.Condition, error) {
+	var child soloChild
+	var typ emittedType
+	var c fastdecline.Condition
+	var err error
 	switch g := s.governed.(type) {
 	case tableGoverned:
-		return e.tabledChildOf(parent, s, g.selection, b)
+		child, typ, c, err = e.tabledChildOf(parent, s, g.selection, b)
 	case declaredGoverned:
-		return e.typedChildOf(parent, s.typed(g.td, s.occurs), b)
+		child, typ, c, err = e.typedChildOf(parent, s.typed(g.td, s.occurs), b)
+	default:
+		err = fmt.Errorf("element %s at %s: no governing type was read", s.decl.Name().Display(), s.decl.Loc())
 	}
-	return nil, emittedType{}, 0, fmt.Errorf("element %s at %s: no governing type was read", s.decl.Name().Display(), s.decl.Loc())
+	if err != nil || c != 0 {
+		return nil, emittedType{}, c, err
+	}
+	child, c = identified(s.decl, child)
+	if c != 0 {
+		return nil, emittedType{}, c, nil
+	}
+	return child, typ, 0, nil
 }
 
 // typedChildOf returns what childWithin gives s, or nillableChildOf where s's
@@ -16331,26 +16448,21 @@ func (e *emitter) choiceOf(t xsd.ComplexType, b value.Backend) ([]alternativeTer
 // occurrence the one held maps the particle's own to, whatever that is, and the
 // zero Condition, where particleDeclaration gives the term of each particle a
 // childTerm, each of whose element declarations, a sumTerm's its members',
-// passes admissible and has no {identity-constraint definitions}, whose stage
-// uniqueStageOf emits for a document element alone, and of which no sumTerm's
-// member is nillable (nillableDeclaration); none's term is a model group, which
-// each caller reads first (modelGroupTerm, holdsGroup); seat is the
-// wildcardSeat of the group whose {particles} particles are from the index
-// first on, nil where no wildcard among them is admitted, which
-// particleDeclaration reads at each one's position; and otherwise the Condition
-// of the first test a particle fails, in order, a sumTerm's members tested in
-// group order. childTerm is a sealed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// passes admissible, and of which no sumTerm's member is nillable
+// (nillableDeclaration); none's term is a model group, which each caller reads
+// first (modelGroupTerm, holdsGroup); seat is the wildcardSeat of the group
+// whose {particles} particles are from the index first on, nil where no
+// wildcard among them is admitted, which particleDeclaration reads at each
+// one's position; and otherwise the Condition of the first test a particle
+// fails, in order, a sumTerm's members tested in group order. childTerm is a
+// sealed sum, so the switch is STYLE T2's sealed-sum exception.
 func (e *emitter) particleTerms(particles []xsd.Particle, first int, held func(xsd.Occurs) xsd.Occurs, seat *wildcardSeat, b value.Backend) ([]childTerm, fastdecline.Condition, error) {
-	// typed returns s with what governs it, where its declaration passes the two
-	// tests.
+	// typed returns s with what governs it, where admissible passes its
+	// declaration.
 	typed := func(s sequenceTerm) (sequenceTerm, fastdecline.Condition, error) {
 		g, c, err := e.admissible(s.decl, b)
 		if err != nil || c != 0 {
 			return sequenceTerm{}, c, err
-		}
-		if len(s.decl.IdentityConstraints()) > 0 {
-			return sequenceTerm{}, fastdecline.ParticleIdentityConstraints, nil
 		}
 		s.governed = g
 		return s, 0, nil
