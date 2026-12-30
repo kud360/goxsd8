@@ -1889,14 +1889,17 @@ func TestFastSpecialBackends(t *testing.T) {
 // NW a choice beside whose alternative z sit a strict ##other wildcard, which no top-level declaration matches, and a
 // skip ##local one, which every declaration's name goes to, so that attributesTo reading any wildcard's answer as the
 // first one's admits ncw; ncp's and ncm's NM a mixed choice, ncm's n fixed and ncp's not, so that ncp, ahead of it,
-// gets a DecodeN. Each element from xr to xuy has a unique, over what stands below a child of a nested type: xr's XR
-// reaches itself through its content sequence, xra's XRA through an alternative of its content choice, xrf's XRF
-// through a flattened choice, xrs's XRS through each member of the group its <element ref> names, xrc's XRC and xrq's
-// XRQ through a choice and an optional sequence its content sequence holds, and xrl's XRL through a nillable child;
-// xcc's child g is of a type whose child h is of one whose child q, at a third nested level, is of a choice, and the v
-// of xsv, xsc and xsf, there too, of simple content, below a content sequence, a choice and a flattened choice. The
-// child h of each other one is of a nested type whose one particle q is of a second one, that of xuh, which gets a
-// DecodeN, of a held sequence, and xuy's an element of xs:anyType itself, which the selector descends into. Each
+// gets a DecodeN. Each element from xr to xuy but xrh and xrm, and xuo and xum, a head and its member, has a unique,
+// over what stands below a child of a nested type: xr's XR reaches itself through its content sequence, xra's XRA
+// through an alternative of its content choice, xrf's XRF through a flattened choice, xrs's XRS through each member of
+// the group its <element ref> names, xrc's XRC and xrq's XRQ through a choice and an optional sequence its content
+// sequence holds, and xrl's XRL through a nillable child; xcc's child g is of a type whose child h is of one whose
+// child q, at a third nested level, is of a choice, and the v of xsv, xsc and xsf, there too, of simple content, below
+// a content sequence, a choice and a flattened choice. The child h of each other one is of a nested type whose one
+// particle q is of a second one, that of xuh, which gets a DecodeN, of a held sequence, and xuy's an element of
+// xs:anyType itself, which the selector descends into. xuc, xuf and xus get a DecodeN too, each holding xuh's two
+// nested types, which reach the second nested level: xuc in a choice, xuf in a flattened choice, and xus in a choice
+// and an optional sequence its content sequence holds and in each member of the group its <element ref> names. Each
 // element from grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its content
 // sequence, is an alternative, to the sequence group GS, that repeats, so held in a choice's branch struct. Each
 // element from gsi on reaches an <element ref> to the head of a substitution group declared from ih to ym, whose
@@ -2191,6 +2194,11 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XUHQ"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUHH"><xs:sequence><xs:element name="q" type="XUHQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuh"><xs:complexType><xs:sequence><xs:element name="h" type="XUHH"/></xs:sequence></xs:complexType><xs:unique name="i34"><xs:selector xpath="h/q"/><xs:field xpath="b"/></xs:unique></xs:element>
+  <xs:element name="xuc"><xs:complexType><xs:choice><xs:element name="h" type="XUHH"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType><xs:unique name="i90"><xs:selector xpath="h/q"/><xs:field xpath="b"/></xs:unique></xs:element>
+  <xs:element name="xuf"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="h" type="XUHH" maxOccurs="2"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType><xs:unique name="i91"><xs:selector xpath="h/q"/><xs:field xpath="b"/></xs:unique></xs:element>
+  <xs:element name="xuo" type="XUHH"/>
+  <xs:element name="xum" type="XUHH" substitutionGroup="xuo"/>
+  <xs:element name="xus"><xs:complexType><xs:sequence><xs:choice><xs:element name="h" type="XUHH"/><xs:element name="z" type="xs:boolean"/></xs:choice><xs:sequence minOccurs="0"><xs:element name="k" type="XUHH"/></xs:sequence><xs:element ref="xuo"/></xs:sequence></xs:complexType><xs:unique name="i92"><xs:selector xpath="h/q"/><xs:field xpath="b"/></xs:unique></xs:element>
   <xs:complexType name="XUYQ"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUYH"><xs:sequence><xs:element name="q" type="XUYQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuy"><xs:complexType><xs:sequence><xs:element name="h" type="XUYH"/></xs:sequence></xs:complexType><xs:unique name="i36"><xs:selector xpath="h/q/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
