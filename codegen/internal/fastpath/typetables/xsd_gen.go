@@ -1419,171 +1419,209 @@ type UntruthF struct {
 
 func (UntruthF) isUntruth() {}
 
-// Ints is generated from the {type table} of element {urn:typetables}ints declared at typetables.xsd:328:3.
+// Nottruth is generated from the {type table} of element {urn:typetables}nottruth declared at typetables.xsd:328:3.
+type Nottruth interface {
+	isNottruth()
+}
+
+// NottruthFI is generated from {type table} alternative 1 of element {urn:typetables}nottruth declared at typetables.xsd:328:3.
+type NottruthFI struct {
+	FI FI
+}
+
+func (NottruthFI) isNottruth() {}
+
+// NottruthF is generated from {default type definition} of element {urn:typetables}nottruth declared at typetables.xsd:328:3.
+type NottruthF struct {
+	F F
+}
+
+func (NottruthF) isNottruth() {}
+
+// Ints is generated from the {type table} of element {urn:typetables}ints declared at typetables.xsd:329:3.
 type Ints interface {
 	isInts()
 }
 
-// IntsFI is generated from {type table} alternative 1 of element {urn:typetables}ints declared at typetables.xsd:328:3.
+// IntsFI is generated from {type table} alternative 1 of element {urn:typetables}ints declared at typetables.xsd:329:3.
 type IntsFI struct {
 	FI FI
 }
 
 func (IntsFI) isInts() {}
 
-// IntsF is generated from {default type definition} of element {urn:typetables}ints declared at typetables.xsd:328:3.
+// IntsF is generated from {default type definition} of element {urn:typetables}ints declared at typetables.xsd:329:3.
 type IntsF struct {
 	F F
 }
 
 func (IntsF) isInts() {}
 
-// Greater is generated from the {type table} of element {urn:typetables}greater declared at typetables.xsd:329:3.
+// Greater is generated from the {type table} of element {urn:typetables}greater declared at typetables.xsd:330:3.
 type Greater interface {
 	isGreater()
 }
 
-// GreaterFI is generated from {type table} alternative 1 of element {urn:typetables}greater declared at typetables.xsd:329:3.
+// GreaterFI is generated from {type table} alternative 1 of element {urn:typetables}greater declared at typetables.xsd:330:3.
 type GreaterFI struct {
 	FI FI
 }
 
 func (GreaterFI) isGreater() {}
 
-// GreaterF is generated from {default type definition} of element {urn:typetables}greater declared at typetables.xsd:329:3.
+// GreaterF is generated from {default type definition} of element {urn:typetables}greater declared at typetables.xsd:330:3.
 type GreaterF struct {
 	F F
 }
 
 func (GreaterF) isGreater() {}
 
-// Ungreater is generated from the {type table} of element {urn:typetables}ungreater declared at typetables.xsd:330:3.
+// Ungreater is generated from the {type table} of element {urn:typetables}ungreater declared at typetables.xsd:331:3.
 type Ungreater interface {
 	isUngreater()
 }
 
-// UngreaterFI is generated from {type table} alternative 1 of element {urn:typetables}ungreater declared at typetables.xsd:330:3.
+// UngreaterFI is generated from {type table} alternative 1 of element {urn:typetables}ungreater declared at typetables.xsd:331:3.
 type UngreaterFI struct {
 	FI FI
 }
 
 func (UngreaterFI) isUngreater() {}
 
-// UngreaterF is generated from {default type definition} of element {urn:typetables}ungreater declared at typetables.xsd:330:3.
+// UngreaterF is generated from {default type definition} of element {urn:typetables}ungreater declared at typetables.xsd:331:3.
 type UngreaterF struct {
 	F F
 }
 
 func (UngreaterF) isUngreater() {}
 
-// Nonzero is generated from the {type table} of element {urn:typetables}nonzero declared at typetables.xsd:331:3.
+// Notgreater is generated from the {type table} of element {urn:typetables}notgreater declared at typetables.xsd:332:3.
+type Notgreater interface {
+	isNotgreater()
+}
+
+// NotgreaterFI is generated from {type table} alternative 1 of element {urn:typetables}notgreater declared at typetables.xsd:332:3.
+type NotgreaterFI struct {
+	FI FI
+}
+
+func (NotgreaterFI) isNotgreater() {}
+
+// NotgreaterF is generated from {default type definition} of element {urn:typetables}notgreater declared at typetables.xsd:332:3.
+type NotgreaterF struct {
+	F F
+}
+
+func (NotgreaterF) isNotgreater() {}
+
+// Nonzero is generated from the {type table} of element {urn:typetables}nonzero declared at typetables.xsd:333:3.
 type Nonzero interface {
 	isNonzero()
 }
 
-// NonzeroFI is generated from {type table} alternative 1 of element {urn:typetables}nonzero declared at typetables.xsd:331:3.
+// NonzeroFI is generated from {type table} alternative 1 of element {urn:typetables}nonzero declared at typetables.xsd:333:3.
 type NonzeroFI struct {
 	FI FI
 }
 
 func (NonzeroFI) isNonzero() {}
 
-// NonzeroF is generated from {default type definition} of element {urn:typetables}nonzero declared at typetables.xsd:331:3.
+// NonzeroF is generated from {default type definition} of element {urn:typetables}nonzero declared at typetables.xsd:333:3.
 type NonzeroF struct {
 	F F
 }
 
 func (NonzeroF) isNonzero() {}
 
-// Int is generated from the {type table} of element {urn:typetables}int declared at typetables.xsd:332:3.
+// Int is generated from the {type table} of element {urn:typetables}int declared at typetables.xsd:334:3.
 type Int interface {
 	isInt()
 }
 
-// IntFI is generated from {type table} alternative 1 of element {urn:typetables}int declared at typetables.xsd:332:3.
+// IntFI is generated from {type table} alternative 1 of element {urn:typetables}int declared at typetables.xsd:334:3.
 type IntFI struct {
 	FI FI
 }
 
 func (IntFI) isInt() {}
 
-// IntF is generated from {default type definition} of element {urn:typetables}int declared at typetables.xsd:332:3.
+// IntF is generated from {default type definition} of element {urn:typetables}int declared at typetables.xsd:334:3.
 type IntF struct {
 	F F
 }
 
 func (IntF) isInt() {}
 
-// Small is generated from the {type table} of element {urn:typetables}small declared at typetables.xsd:333:3.
+// Small is generated from the {type table} of element {urn:typetables}small declared at typetables.xsd:335:3.
 type Small interface {
 	isSmall()
 }
 
-// SmallFI is generated from {type table} alternative 1 of element {urn:typetables}small declared at typetables.xsd:333:3.
+// SmallFI is generated from {type table} alternative 1 of element {urn:typetables}small declared at typetables.xsd:335:3.
 type SmallFI struct {
 	FI FI
 }
 
 func (SmallFI) isSmall() {}
 
-// SmallF is generated from {default type definition} of element {urn:typetables}small declared at typetables.xsd:333:3.
+// SmallF is generated from {default type definition} of element {urn:typetables}small declared at typetables.xsd:335:3.
 type SmallF struct {
 	F F
 }
 
 func (SmallF) isSmall() {}
 
-// Notcall is generated from the {type table} of element {urn:typetables}notcall declared at typetables.xsd:334:3.
+// Notcall is generated from the {type table} of element {urn:typetables}notcall declared at typetables.xsd:336:3.
 type Notcall interface {
 	isNotcall()
 }
 
-// NotcallFI is generated from {type table} alternative 1 of element {urn:typetables}notcall declared at typetables.xsd:334:3.
+// NotcallFI is generated from {type table} alternative 1 of element {urn:typetables}notcall declared at typetables.xsd:336:3.
 type NotcallFI struct {
 	FI FI
 }
 
 func (NotcallFI) isNotcall() {}
 
-// NotcallF is generated from {default type definition} of element {urn:typetables}notcall declared at typetables.xsd:334:3.
+// NotcallF is generated from {default type definition} of element {urn:typetables}notcall declared at typetables.xsd:336:3.
 type NotcallF struct {
 	F F
 }
 
 func (NotcallF) isNotcall() {}
 
-// Notcast is generated from the {type table} of element {urn:typetables}notcast declared at typetables.xsd:335:3.
+// Notcast is generated from the {type table} of element {urn:typetables}notcast declared at typetables.xsd:337:3.
 type Notcast interface {
 	isNotcast()
 }
 
-// NotcastFI is generated from {type table} alternative 1 of element {urn:typetables}notcast declared at typetables.xsd:335:3.
+// NotcastFI is generated from {type table} alternative 1 of element {urn:typetables}notcast declared at typetables.xsd:337:3.
 type NotcastFI struct {
 	FI FI
 }
 
 func (NotcastFI) isNotcast() {}
 
-// NotcastF is generated from {default type definition} of element {urn:typetables}notcast declared at typetables.xsd:335:3.
+// NotcastF is generated from {default type definition} of element {urn:typetables}notcast declared at typetables.xsd:337:3.
 type NotcastF struct {
 	F F
 }
 
 func (NotcastF) isNotcast() {}
 
-// Walked is generated from the {type table} of element {urn:typetables}walked declared at typetables.xsd:336:3.
+// Walked is generated from the {type table} of element {urn:typetables}walked declared at typetables.xsd:338:3.
 type Walked interface {
 	isWalked()
 }
 
-// WalkedFI is generated from {type table} alternative 1 of element {urn:typetables}walked declared at typetables.xsd:336:3.
+// WalkedFI is generated from {type table} alternative 1 of element {urn:typetables}walked declared at typetables.xsd:338:3.
 type WalkedFI struct {
 	FI FI
 }
 
 func (WalkedFI) isWalked() {}
 
-// WalkedFP is generated from {type table} alternative 2 of element {urn:typetables}walked declared at typetables.xsd:336:3.
+// WalkedFP is generated from {type table} alternative 2 of element {urn:typetables}walked declared at typetables.xsd:338:3.
 type WalkedFP struct {
 	FP FP
 }
@@ -1598,14 +1636,14 @@ type FP struct {
 	B    *string
 }
 
-// WalkedF is generated from {default type definition} of element {urn:typetables}walked declared at typetables.xsd:336:3.
+// WalkedF is generated from {default type definition} of element {urn:typetables}walked declared at typetables.xsd:338:3.
 type WalkedF struct {
 	F F
 }
 
 func (WalkedF) isWalked() {}
 
-// Tests is generated from element {urn:typetables}tests declared at typetables.xsd:340:3.
+// Tests is generated from element {urn:typetables}tests declared at typetables.xsd:342:3.
 type Tests struct {
 	Has        Has
 	Hasno      Hasno
@@ -1622,9 +1660,11 @@ type Tests struct {
 	Neither    Neither
 	Truth      Truth
 	Untruth    Untruth
+	Nottruth   Nottruth
 	Ints       Ints
 	Greater    Greater
 	Ungreater  Ungreater
+	Notgreater Notgreater
 	Nonzero    Nonzero
 	Int        Int
 	Small      Small

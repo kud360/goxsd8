@@ -325,9 +325,11 @@
   <xs:element name="neither" type="s:F"><xs:alternative test="not(@a = 1 or @b = 2)" type="s:FI"/></xs:element>
   <xs:element name="truth" type="s:F"><xs:alternative test="xs:boolean(@a)" type="s:FI"/></xs:element>
   <xs:element name="untruth" type="s:F"><xs:alternative test="not(@a cast as xs:boolean?)" type="s:FI"/></xs:element>
+  <xs:element name="nottruth" type="s:F"><xs:alternative test="not(@a cast as xs:boolean)" type="s:FI"/></xs:element>
   <xs:element name="ints" type="s:F"><xs:alternative test="xs:int(@a) = xs:int(@b)" type="s:FI"/></xs:element>
   <xs:element name="greater" type="s:F"><xs:alternative test="@a cast as xs:int > @b cast as xs:int" type="s:FI"/></xs:element>
   <xs:element name="ungreater" type="s:F"><xs:alternative test="not(xs:int(@a) > @b cast as xs:int)" type="s:FI"/></xs:element>
+  <xs:element name="notgreater" type="s:F"><xs:alternative test="not(@a cast as xs:int > xs:int(@b))" type="s:FI"/></xs:element>
   <xs:element name="nonzero" type="s:F"><xs:alternative test="xs:int(@a)" type="s:FI"/></xs:element>
   <xs:element name="int" type="s:F"><xs:alternative test="1 &lt; @a cast as xs:int" type="s:FI"/></xs:element>
   <xs:element name="small" type="s:F"><xs:alternative test="xs:int(@a) &lt; 2147483648" type="s:FI"/></xs:element>
@@ -355,9 +357,11 @@
         <xs:element ref="s:neither" minOccurs="0"/>
         <xs:element ref="s:truth" minOccurs="0"/>
         <xs:element ref="s:untruth" minOccurs="0"/>
+        <xs:element ref="s:nottruth" minOccurs="0"/>
         <xs:element ref="s:ints" minOccurs="0"/>
         <xs:element ref="s:greater" minOccurs="0"/>
         <xs:element ref="s:ungreater" minOccurs="0"/>
+        <xs:element ref="s:notgreater" minOccurs="0"/>
         <xs:element ref="s:nonzero" minOccurs="0"/>
         <xs:element ref="s:int" minOccurs="0"/>
         <xs:element ref="s:small" minOccurs="0"/>

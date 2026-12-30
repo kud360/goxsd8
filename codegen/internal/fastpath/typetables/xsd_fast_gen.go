@@ -2710,7 +2710,7 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "nottruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "notgreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -3463,7 +3463,39 @@ func DecodeUntruth(data []byte) (Untruth, error) {
 	}
 }
 
-// DecodeInts is generated from element {urn:typetables}ints declared at typetables.xsd:328:3.
+// DecodeNottruth is generated from element {urn:typetables}nottruth declared at typetables.xsd:328:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNottruth(data []byte) (Nottruth, error) {
+	var zero, v Nottruth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "nottruth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNottruthSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInts is generated from element {urn:typetables}ints declared at typetables.xsd:329:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3495,7 +3527,7 @@ func DecodeInts(data []byte) (Ints, error) {
 	}
 }
 
-// DecodeGreater is generated from element {urn:typetables}greater declared at typetables.xsd:329:3.
+// DecodeGreater is generated from element {urn:typetables}greater declared at typetables.xsd:330:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3527,7 +3559,7 @@ func DecodeGreater(data []byte) (Greater, error) {
 	}
 }
 
-// DecodeUngreater is generated from element {urn:typetables}ungreater declared at typetables.xsd:330:3.
+// DecodeUngreater is generated from element {urn:typetables}ungreater declared at typetables.xsd:331:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3559,7 +3591,39 @@ func DecodeUngreater(data []byte) (Ungreater, error) {
 	}
 }
 
-// DecodeNonzero is generated from element {urn:typetables}nonzero declared at typetables.xsd:331:3.
+// DecodeNotgreater is generated from element {urn:typetables}notgreater declared at typetables.xsd:332:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotgreater(data []byte) (Notgreater, error) {
+	var zero, v Notgreater
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "notgreater") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotgreaterSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNonzero is generated from element {urn:typetables}nonzero declared at typetables.xsd:333:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3591,7 +3655,7 @@ func DecodeNonzero(data []byte) (Nonzero, error) {
 	}
 }
 
-// DecodeInt is generated from element {urn:typetables}int declared at typetables.xsd:332:3.
+// DecodeInt is generated from element {urn:typetables}int declared at typetables.xsd:334:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3623,7 +3687,7 @@ func DecodeInt(data []byte) (Int, error) {
 	}
 }
 
-// DecodeSmall is generated from element {urn:typetables}small declared at typetables.xsd:333:3.
+// DecodeSmall is generated from element {urn:typetables}small declared at typetables.xsd:335:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3655,7 +3719,7 @@ func DecodeSmall(data []byte) (Small, error) {
 	}
 }
 
-// DecodeNotcall is generated from element {urn:typetables}notcall declared at typetables.xsd:334:3.
+// DecodeNotcall is generated from element {urn:typetables}notcall declared at typetables.xsd:336:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3687,7 +3751,7 @@ func DecodeNotcall(data []byte) (Notcall, error) {
 	}
 }
 
-// DecodeNotcast is generated from element {urn:typetables}notcast declared at typetables.xsd:335:3.
+// DecodeNotcast is generated from element {urn:typetables}notcast declared at typetables.xsd:337:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3719,7 +3783,7 @@ func DecodeNotcast(data []byte) (Notcast, error) {
 	}
 }
 
-// DecodeWalked is generated from element {urn:typetables}walked declared at typetables.xsd:336:3.
+// DecodeWalked is generated from element {urn:typetables}walked declared at typetables.xsd:338:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3751,7 +3815,7 @@ func DecodeWalked(data []byte) (Walked, error) {
 	}
 }
 
-// DecodeTests is generated from element {urn:typetables}tests declared at typetables.xsd:340:3.
+// DecodeTests is generated from element {urn:typetables}tests declared at typetables.xsd:342:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3909,72 +3973,88 @@ func DecodeTests(data []byte) (Tests, error) {
 				}
 				v.Untruth = s
 				continue
-			case depth == 1 && particle <= 14 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ints":
+			case depth == 1 && particle <= 14 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nottruth":
 				particle = 15
+				s, ok := decodeNottruthSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Nottruth = s
+				continue
+			case depth == 1 && particle <= 15 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ints":
+				particle = 16
 				s, ok := decodeIntsSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Ints = s
 				continue
-			case depth == 1 && particle <= 15 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "greater":
-				particle = 16
+			case depth == 1 && particle <= 16 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "greater":
+				particle = 17
 				s, ok := decodeGreaterSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Greater = s
 				continue
-			case depth == 1 && particle <= 16 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ungreater":
-				particle = 17
+			case depth == 1 && particle <= 17 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ungreater":
+				particle = 18
 				s, ok := decodeUngreaterSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Ungreater = s
 				continue
-			case depth == 1 && particle <= 17 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonzero":
-				particle = 18
+			case depth == 1 && particle <= 18 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notgreater":
+				particle = 19
+				s, ok := decodeNotgreaterSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Notgreater = s
+				continue
+			case depth == 1 && particle <= 19 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonzero":
+				particle = 20
 				s, ok := decodeNonzeroSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Nonzero = s
 				continue
-			case depth == 1 && particle <= 18 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "int":
-				particle = 19
+			case depth == 1 && particle <= 20 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "int":
+				particle = 21
 				s, ok := decodeIntSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Int = s
 				continue
-			case depth == 1 && particle <= 19 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "small":
-				particle = 20
+			case depth == 1 && particle <= 21 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "small":
+				particle = 22
 				s, ok := decodeSmallSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Small = s
 				continue
-			case depth == 1 && particle <= 20 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcall":
-				particle = 21
+			case depth == 1 && particle <= 22 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcall":
+				particle = 23
 				s, ok := decodeNotcallSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Notcall = s
 				continue
-			case depth == 1 && particle <= 21 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcast":
-				particle = 22
+			case depth == 1 && particle <= 23 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcast":
+				particle = 24
 				s, ok := decodeNotcastSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Notcast = s
 				continue
-			case depth == 1 && particle <= 22 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "walked":
-				particle = 23
+			case depth == 1 && particle <= 24 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "walked":
+				particle = 25
 				s, ok := decodeWalkedSelected(r, n, handed)
 				if !ok {
 					return zero, errUndecided
@@ -9580,6 +9660,42 @@ func decodeUntruthSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 	}
 }
 
+// decodeNottruthSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}nottruth by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Nottruth, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNottruthSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Nottruth, bool) {
+	var zero Nottruth
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeUBoolean, func(v bool) bool { return v }, false):
+		// The {test} is "not(@a cast as xs:boolean)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "nottruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NottruthFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "nottruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NottruthF
+		v.F = s
+		return v, true
+	}
+}
+
 // decodeIntsSelected decodes, from the start tag n the reader r has just read
 // through its end tag, an element {urn:typetables}ints by the type its
 // declaration's {type table} selects, as package
@@ -9683,6 +9799,42 @@ func decodeUngreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []
 			return zero, false
 		}
 		var v UngreaterF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNotgreaterSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}notgreater by the type
+// its declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notgreater, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNotgreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notgreater, bool) {
+	var zero Notgreater
+	switch {
+	case castPairIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIV, func(l, r int32) bool { return l > r }, false):
+		// The {test} is "not(@a cast as xs:int > xs:int(@b))" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "notgreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotgreaterFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "notgreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotgreaterF
 		v.F = s
 		return v, true
 	}
@@ -10171,7 +10323,7 @@ func decodeLaxlyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 // its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam".
 func admitsLaxlyAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "nottruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "notgreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeLaxly decodes, from the start tag n the reader r has just read through
@@ -10517,7 +10669,7 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "nottruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "notgreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

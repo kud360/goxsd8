@@ -225,7 +225,7 @@ func TestConditionAgreesWithEvaluate(t *testing.T) {
 		var attrs []ctaAttribute
 		for _, n := range names {
 			if rng.IntN(5) < 2 {
-				attrs = append(attrs, ctaAttribute{n, fcPick(rng, "", "x", " x ", "it's", "true", " false ", "0", "1", " 1.0 ", "1e0", "01", "2", "9", "10", "+5", "-0", "NaN", "INF", "-INF", "0x1", "1_0", "infinity", "2147483647", "2147483648", "9007199254740993", "9007199254740994", "1e400")})
+				attrs = append(attrs, ctaAttribute{n, fcPick(rng, "", "x", " x ", "it's", "true", " false ", "0", "1", " 1.0 ", "1e0", "01", "2", "9", "10", "+5", "-0", "NaN", "INF", "-INF", "0x1p0", "1_0", "infinity", "2147483647", "2147483648", "9007199254740993", "9007199254740994", "1e400")})
 			}
 		}
 		return attrs
