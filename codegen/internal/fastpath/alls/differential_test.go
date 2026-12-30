@@ -35,10 +35,11 @@ type contentRow struct {
 
 // document is the document whose element, local in urn:alls, holds content:
 // local is its name, followed, where its start tag carries attributes, by a
-// space and their specifications.
+// space and their specifications. The prefixes o, p and xsi are bound to urn:o,
+// urn:p and the XML Schema Instance namespace.
 func document(local, content string) []byte {
 	name, _, _ := strings.Cut(local, " ")
-	return []byte(`<` + local + ` xmlns="urn:alls">` + content + `</` + name + `>`)
+	return []byte(`<` + local + ` xmlns="urn:alls" xmlns:o="urn:o" xmlns:p="urn:p" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` + content + `</` + name + `>`)
 }
 
 // threeRows are three's contents, all(a, b, c?).
@@ -290,19 +291,22 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 // entry is one declaration's entry under test: the local name of its
 // document element, and any attribute specifications, as document takes them;
 // its rows; letters, one element per particle, or two of distinct values,
-// which words strings together; and check, which runs checkEntry on doc and
+// which words strings together; held, contents of documents codec.Decode
+// decodes and the entry leaves undecided, none where it decides every word of
+// letters codec.Decode decodes; and check, which runs checkEntry on doc and
 // names codec.Decode's outcome on it.
 type entry struct {
 	local   string
 	rows    []contentRow
 	letters []string
+	held    []string
 	check   func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T, codec.Decode
 // called with options.
 func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, letters []string, options ...codec.Option) entry {
-	return entry{local, rows, letters, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+	return entry{local, rows, letters, nil, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc, options...)
 		return checkEntry(t, schema, decode, options, doc), codecOutcome(err)
 	}}
@@ -321,7 +325,11 @@ var (
 var noneBranches = codec.WithBranches[NoneSubstitutionGroup]()
 
 // entries are the entries, in alls.xsd's order.
-var entries = []entry{
+var entries = slices.Concat(elementEntries, wildcardEntries)
+
+// elementEntries are the entries of the declarations whose alls hold no
+// wildcard, in alls.xsd's order.
+var elementEntries = []entry{
 	entryOf("three", DecodeThree, threeRows, abc),
 	entryOf("many", DecodeMany, manyRows, ab),
 	entryOf("some", DecodeSome, someRows, ab),
@@ -332,7 +340,7 @@ var entries = []entry{
 	entryOf("grouped", DecodeGrouped, groupedRows, ab),
 	entryOf("regrouped", DecodeRegrouped, regroupedRows, abc),
 	entryOf("merged", DecodeMerged, mergedRows, abc),
-	entryOf("headed", DecodeHeaded, headedRows, []string{`<h>x</h>`, `<m>y</m>`, `<b/>`}, codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{})),
+	entryOf("headed", DecodeHeaded, headedRows, []string{`<h>x</h>`, `<m>y</m>`, `<b/>`}, hBranches),
 	entryOf("lone", DecodeLone, loneRows, []string{`<none/>`}, noneBranches),
 	entryOf("loneOptional", DecodeLoneOptional, loneOptionalRows, []string{`<none/>`}, noneBranches),
 	entryOf("whole", DecodeWhole, wholeRows, []string{`<n><x>1</x></n>`, `<r>t<q/></r>`}),
@@ -347,7 +355,7 @@ var entries = []entry{
 // TestDecode holds each entry to codec.Decode on strict's backend over its
 // own rows, no content repeated among them: each row's codec outcome is
 // codec.Decode's, each valid document is decided to codec.Decode's value and
-// each invalid one undecided.
+// each invalid one, and each of its held ones, undecided.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	for _, e := range entries {
@@ -374,6 +382,12 @@ func TestDecode(t *testing.T) {
 				invalid++
 			}
 		}
+		for _, content := range e.held {
+			doc := document(e.local, content)
+			if decided, outcome := e.check(t, schema, doc); decided || outcome != "" {
+				t.Errorf("%q: %s's entry decides it: %t; codec.Decode's outcome is %q, want undecided and none", doc, e.local, decided, outcome)
+			}
+		}
 		t.Logf("%s: %d valid rows decided; %d invalid rows undecided", e.local, valid, invalid)
 	}
 }
@@ -396,24 +410,24 @@ func words(letters []string, n int) []string {
 // TestDecodeWords holds each entry to codec.Decode over every word of at most
 // five of its letters, each order and each count of its particles' children
 // among them: the entry decides exactly the documents codec.Decode decodes,
-// to the value it gives.
+// to the value it gives, or, where it has held documents, no others.
 func TestDecodeWords(t *testing.T) {
 	schema := parseSchema(t)
 	for _, e := range entries {
-		var valid, invalid int
+		var decides, leaves int
 		for _, word := range words(e.letters, 5) {
 			doc := document(e.local, word)
 			decided, outcome := e.check(t, schema, doc)
-			if decided != (outcome == "") {
+			if decided != (outcome == "") && len(e.held) == 0 {
 				t.Errorf("%q: %s's entry decides it: %t; codec.Decode's outcome is %q", doc, e.local, decided, outcome)
 			}
-			if outcome == "" {
-				valid++
+			if decided {
+				decides++
 				continue
 			}
-			invalid++
+			leaves++
 		}
-		t.Logf("%s: %d words decided, %d undecided", e.local, valid, invalid)
+		t.Logf("%s: %d words decided, %d undecided", e.local, decides, leaves)
 	}
 }
 

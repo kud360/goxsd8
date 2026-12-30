@@ -39,7 +39,8 @@ type place struct {
 // places are a document element of xs:anyType and a child of one; the element a
 // particle declares, at the root and in a match, where rawContent reads a
 // replay; and the child of a strict, of a lax and of an {open content}'s
-// wildcard, the first alone naming a top-level declaration.
+// wildcard, and of an all's, strict, lax and lax in a nested type, that of each
+// strict one alone naming a top-level declaration.
 var places = []place{
 	{rEntry, `<r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"%s>%s</r>`},
 	{rEntry, `<r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><u%s>%s</u></r>`},
@@ -48,6 +49,9 @@ var places = []place{
 	{wEntry, `<w xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><r%s>%s</r></w>`},
 	{lwEntry, `<lw xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><u%s>%s</u></lw>`},
 	{ocEntry, `<oc xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><u%s>%s</u></oc>`},
+	{saEntry, `<sa xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><r%s>%s</r></sa>`},
+	{laEntry, `<la xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><u%s>%s</u></la>`},
+	{laEntry, `<la xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><m><u%s>%s</u></m></la>`},
 }
 
 // document is the document holding, at p, an element of row's attributes and
@@ -84,6 +88,7 @@ var rows = []rawRow{
 	{"", `<al><p><n>1</n></p><q k="1"/></al>`, "", true},
 	{"", `<w><n>1</n><r><sq><p>1</p></sq></r></w>`, "", true},
 	{"", `<c><d><c><d><zz/></d></c></d></c>`, "", true},
+	{"", `<sa><r k="1"><n>1</n></r></sa>`, "", true},
 	// An attribute.
 	{` k="1"`, ``, "", true},
 	{` k=" 1 " zz="2"`, `<u k="2"/>`, "", true},
@@ -135,6 +140,11 @@ var rows = []rawRow{
 	{"", `<u ki="a"/><id>a</id>`, "cvc-id", false},
 	{"", `<c><d ki="a"/></c><u ki="a"/>`, "cvc-id", false},
 	{"", `<item ki="a"/><u ki="a"/>`, "cvc-id", false},
+	// The child of an all's wildcard binds as any other's, one in the all of a
+	// nested type included.
+	{"", `<la><id>a</id><m><u><id>b</id></u></m><u ki="c"/></la>`, "", true},
+	{"", `<la><id>a</id><m><u><id>a</id></u></m></la>`, "cvc-id", false},
+	{"", `<la><m><id>a</id><u ki="a"/></m></la>`, "cvc-id", false},
 	// An xs:IDREF attribute refers to one, and an xs:IDREF child is no match.
 	{` kr="a" ki="a"`, ``, "", true},
 	{` kr="a"`, `<u><id>a</id></u>`, "", true},
@@ -202,6 +212,8 @@ var (
 	wEntry  = entryOf(DecodeW, codec.WithBranches[WChoice](WChoiceAny{}))
 	lwEntry = entryOf(DecodeLw, codec.WithBranches[LwChoice](LwChoiceAny{}))
 	ocEntry = entryOf(DecodeOc)
+	saEntry = entryOf(DecodeSa)
+	laEntry = entryOf(DecodeLa)
 )
 
 // TestDecode holds each entry to codec.Decode on strict's backend over rows at
@@ -260,7 +272,7 @@ func FuzzDecode(f *testing.F) {
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, e := range []entry{rEntry, cEntry, wEntry, lwEntry, ocEntry} {
+		for _, e := range []entry{rEntry, cEntry, wEntry, lwEntry, ocEntry, saEntry, laEntry} {
 			e(t, schema, doc)
 		}
 	})
