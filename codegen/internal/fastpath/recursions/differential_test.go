@@ -44,6 +44,9 @@ func five(open, inner, shut string) string {
 	return strings.Repeat(open, 5) + inner + strings.Repeat(shut, 5)
 }
 
+// threes is a u of U3 holding three u.
+const threes = `<u><u>1</u><u>2</u><u>3</u></u>`
+
 // Each list below but defaultsRows and pairRows holds a valid document whose
 // deepest element is at the third nested level or deeper, and one invalid for
 // what stands there.
@@ -163,6 +166,9 @@ var (
 		{`<twice><v>0</v><j id="x"><v>1</v></j></twice><order>` + five(`<w>1</w><o>`, ``, `</o><o/>`) + `</order>`, ""},
 		{`<order>` + five(`<w>1</w><o>`, `<w>1</w>`, `</o><o/>`) + `</order>`, "cvc-complex-content"},
 		{`<opened>` + five(`<im>1</im><v>2</v><ia>3</ia><k>`, `<ia>0</ia><im>1</im><v>2</v><ia>3</ia>`, `</k>`) + `</opened>`, "cvc-elt"},
+		{`<tally n="1">` + five(`<z n="1">`, `<z n="0"/>`, `</z>`) + `</tally><counts><u><u>` + threes + threes + `</u></u></counts>`, ""},
+		{`<tally n="1">` + five(`<z n="1">`, ``, `</z>`) + `</tally>`, "cvc-assertion"},
+		{`<tally n="0">` + five(`<z n="1">`, `<z n="0"/>`, `</z>`) + `</tally>`, "cvc-assertion"},
 	}
 	// besideRows are beside's contents, w?, of the same, ahead of a skip wildcard
 	// of any other namespace, taken once or twice.
@@ -285,6 +291,40 @@ var (
 		{`<a>5</a><a/>`, ""},
 		{`<a/><a>x</a>`, "cvc-complex-type"},
 	}
+	// countsRows are counts's contents, u of u, once, of u, twice, of u of
+	// xs:int, three times.
+	countsRows = []contentRow{
+		{`<u><u>` + threes + threes + `</u></u>`, ""},
+		{`<u><u>` + threes + `<u><u>1</u><u>2</u></u></u></u>`, "cvc-assertion"},
+		{`<u><u>` + threes + `<u><u>1</u><u>2</u><u>3</u><u>4</u></u></u></u>`, "cvc-assertion"},
+		{`<u><u>` + threes + `</u></u>`, "cvc-assertion"},
+		{`<u><u>` + threes + threes + threes + `</u></u>`, "cvc-assertion"},
+		{`<u/>`, "cvc-assertion"},
+	}
+	// tallyRows are tally's contents, z{0,unbounded}, nillable, of the same, n of
+	// them.
+	tallyRows = []contentRow{
+		{five(`<z n="1">`, `<z n="0"/>`, `</z>`), ""},
+		{`<z n="2">` + five(`<z n="1">`, `<z n="3"><z n="0"/><z n="0" xsi:nil="true"/><z n="0"/></z>`, `</z>`) + `<z n="0"/></z>`, ""},
+		{five(`<z n="1">`, ``, `</z>`), "cvc-assertion"},
+		{five(`<z n="1">`, `<z n="1" xsi:nil="true"/>`, `</z>`), "cvc-assertion"},
+		{five(`<z n="1">`, `<z n="2"><z n="1"><z n="0"/></z></z>`, `</z>`), "cvc-assertion"},
+	}
+	// notedRows are noted's contents, mixed nt{0,unbounded} of the same, n of
+	// them.
+	notedRows = []contentRow{
+		{`a` + five(`<nt n="1">b`, `<nt n="2">c<nt n="0">d</nt>e<nt n="0"/>f</nt>`, `g</nt>`) + `h`, ""},
+		{`a` + five(`<nt n="1">b`, ``, `g</nt>`) + `h`, "cvc-assertion"},
+		{`a` + five(`<nt n="1">b`, `<nt n="2">c<nt n="1">d<nt n="0"/>e</nt>f</nt>`, `g</nt>`) + `h`, "cvc-assertion"},
+	}
+	// forkedRows are forked's contents, a choice of f{1,2}, of the same, and of
+	// i, f never once.
+	forkedRows = []contentRow{
+		{`<i>1</i>`, ""},
+		{five(`<f><i>1</i></f><f>`, `<i>2</i>`, `</f>`), ""},
+		{five(`<f><i>1</i></f><f>`, `<f><i>2</i></f>`, `</f>`), "cvc-assertion"},
+		{five(`<f><i>1</i></f><f>`, `<f><f><i>2</i></f></f><f><i>2</i></f>`, `</f>`), "cvc-assertion"},
+	}
 )
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
@@ -377,6 +417,10 @@ var entries = []entry{
 	entryOf("opened", "", DecodeOpened, openedRows, codec.WithBranches[IhSubstitutionGroup](IhSubstitutionGroupIh{}, IhSubstitutionGroupIm{})),
 	entryOf("tabled", "", DecodeTabled, tabledRows, codec.WithBranches[KTK](KTKKI{}, KTKKT{}), codec.WithBranches[KIK](KIKKI{}, KIKKT{})),
 	entryOf("pair", "", DecodePair, pairRows),
+	entryOf("counts", "", DecodeCounts, countsRows),
+	entryOf("tally", ` n="1"`, DecodeTally, tallyRows, codec.WithBranches[Nillable[Z, ZAttributes]](Nilled[Z, ZAttributes]{}, Content[Z, ZAttributes]{})),
+	entryOf("noted", ` n="1"`, DecodeNoted, notedRows),
+	entryOf("forked", "", DecodeForked, forkedRows, codec.WithBranches[Forked](ForkedF{}, ForkedI{}), codec.WithBranches[FK](FKF{}, FKI{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
