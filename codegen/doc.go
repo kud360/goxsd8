@@ -1599,12 +1599,13 @@
 // element at which a {fields} member can select two nodes, two alternatives' counted as above, or
 // one led to so below that element, a key wherever its selector can select one at which a {fields}
 // member selects no node, or selects a node within an optional particle, a sequence or an all that
-// is not spliced, a choice's alternative, a flattened content or an <element ref> whose field is a
-// sealed interface, below that element, below an element of a nillable declaration, itself among
-// them, or an attribute whose use's {required} is false and which has no effective value
-// constraint, a unique or a key wherever its selector can select an element at two places, or at
-// one led to so, at one of which each {fields} member can select a node, or a keyref referring to
-// it can select an element at which each of its own can, and that keyref wherever it can.
+// is not spliced, a choice's alternative, a flattened content or a member of a group whose field
+// "Substitution groups" makes a sealed interface, below that element, below an element of a
+// nillable declaration, itself among them, or an attribute whose use's {required} is false and
+// which has no effective value constraint, a unique or a key wherever its selector can select an
+// element at two places, or at one led to so, at one of which each {fields} member can select a
+// node, or a keyref referring to it can select an element at which each of its own can, and that
+// keyref wherever it can.
 //
 // An element declaration with a {type table} (§3.3.4.1 key-selected-type), the one given a fast
 // function or one a particle or a member names, is admitted where each {test} of the table's
