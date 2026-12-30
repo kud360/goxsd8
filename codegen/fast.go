@@ -11922,10 +11922,10 @@ func (s elementSite) holdsRaw() bool {
 	return s.raw || slices.ContainsFunc(s.children, elementSite.holdsRaw)
 }
 
-// nodeStep is one step of the path from the value of a document element, as
-// xsd_gen.go lays it out, to the value of an element below it: a fieldStep or
-// an armStep, sealed by isNodeStep, the sealed sum STYLE T2 allows a
-// schema-closed set.
+// nodeStep is one step of the path from the value of an element, a document
+// element or a child, as xsd_gen.go lays it out, to the value of an element
+// below it: a fieldStep or an armStep, sealed by isNodeStep, the sealed sum
+// STYLE T2 allows a schema-closed set.
 type nodeStep interface {
 	// opens reports whether the step can reach no value, or more than one, so
 	// that walkSource opens a block for it.
@@ -14027,8 +14027,7 @@ const (
 // stages elementCases renders for a child of a particle or a member alone, matchContentOf
 // admits its governing type, a simple type, under b, or e.admission.matches holds it, of a
 // complex one, and locallyAdmits reports that type for a child of its name in an element of
-// type
-// t. A namedWildcard holds raw a child naming a declaration both attributed and
+// type t. A namedWildcard holds raw a child naming a declaration both attributed and
 // rawFollowed report whose governing type, xs:anyType itself, locallyAdmits
 // reports so: the child is strictly assessed (cvc-assess-elt clause 1) against
 // that declaration, its governing one (key-governing-ed clause 3, or, of an
@@ -14041,12 +14040,11 @@ const (
 // a local declaration's, which no top-level list holds, among them, or, of a
 // lax w at particlePlace, locallyContradicted reports, and then, of a lax w at
 // openContentPlace, locallyDeclaredNames' names, whatever rawFollowed reports,
-// since the ·locally declared type· of a child of one governs it
-// (key-governing-ed clause 4.3), first occurrence kept; namespaceTestOf tests
-// any other name. Matches and names follow the schema's declaration order
-// (STYLE D2). Its Condition is attributed's, and its error admissible's,
-// locallyAdmits', matchContentOf's or rawFollowed's. {process contents} is a
-// closed sum, so the switch is STYLE T2's sealed-sum exception.
+// since the ·locally declared type· of a child of one governs it (key-governing-ed clause
+// 4.3), first occurrence kept; namespaceTestOf tests any other name. Matches and names
+// follow the schema's declaration order (STYLE D2). Its Condition is attributed's, and its
+// error admissible's, locallyAdmits', matchContentOf's or rawFollowed's. {process contents}
+// is a closed sum, so the switch is STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wildcardPlace, attributed func(name xsd.QName) (bool, fastdecline.Condition), b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
 	var matches matchSet

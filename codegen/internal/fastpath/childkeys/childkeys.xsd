@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Each document element but m, n, h, gem and leafref holds, at some depth, an element whose
+<!-- Each document element but h, gem and leafref holds, at some depth, an element whose
      declaration carries identity constraints, tested once per such element.
      Every t selected is an xs:string.
      two is the first shape: g+ of t*, unique over t. attrs is a key over t and

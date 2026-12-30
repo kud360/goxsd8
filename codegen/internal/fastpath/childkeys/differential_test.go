@@ -308,7 +308,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 }
 
 // entries are the entries of the declarations of childkeys.xsd that hold a
-// constrained child, in its order, and m's.
+// constrained child, in its order.
 var entries = []entry{
 	entryOf("two", DecodeTwo, twoRows, `<g><t>1</t></g>`, `<g><t>1</t><t>2</t></g>`, `<g><t>2</t><t>2</t></g>`, `<g/>`),
 	entryOf("attrs", DecodeAttrs, attrsRows, `<g><t a="1"/></g>`, `<g><t a="1"/><t a="2"/></g>`, `<g><t a="1"/><t a="1"/></g>`, `<g><t/></g>`),
