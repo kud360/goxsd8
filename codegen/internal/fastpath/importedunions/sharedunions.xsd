@@ -11,6 +11,10 @@
   <xs:simpleType name="SB"><xs:union memberTypes="Small xs:boolean"/></xs:simpleType>
   <xs:simpleType name="DI"><xs:union memberTypes="xs:date xs:integer"/></xs:simpleType>
 
+  <!-- A list of the first, which importedunions' {attribute wildcard} matches. -->
+  <xs:simpleType name="Flags"><xs:list itemType="IB"/></xs:simpleType>
+  <xs:attribute name="flags" type="Flags"/>
+
   <xs:element name="flag" type="IB"/>
   <xs:element name="level" type="SB"/>
   <xs:element name="when" type="DI"/>

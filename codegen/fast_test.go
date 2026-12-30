@@ -5781,33 +5781,52 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 }
 
 // TestEmitFastUnionItemsAliased pins a list of a union, and simple content of
-// one, whose types a package imports from an earlier target: b takes
-// shared.xsd's types from a and declares its own PrecisionDecimal for k. Its lax
-// {attribute wildcard} checks h, a list of U, whose variants b converts to, and
-// leaves hp, a list of UP, whose variant over a's PrecisionDecimal b's own does
-// not convert to, undecided; and b holds neither DecodeN nor decodeN of lp, a
-// list of UP, and no DecodeN of sp, simple content of it. Both packages
-// type-check together, which a match of hp fails.
+// one, whose types a package imports from an earlier target, each row's two
+// packages type-checking together. In the first, b takes shared.xsd's types from
+// a and declares its own PrecisionDecimal for k. Its lax {attribute wildcard}
+// checks h, a list of U, whose variants b converts to, and leaves hp, a list of
+// UP, whose variant over a's PrecisionDecimal b's own does not convert to,
+// undecided; and b holds neither DecodeN nor decodeN of lp, a list of UP, and no
+// DecodeN of sp, simple content of it. The type check fails on a match of hp. In
+// the second, U's members are builtin, so its variants belong to no document;
+// TestDecodeFlagged of internal/fastpath/importedunions holds its shape to
+// codec.Decode. The type check fails where b declares no alias of them.
 func TestEmitFastUnionItemsAliased(t *testing.T) {
-	_, fast := generateShared(t, []schemaDoc{
-		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:simpleType name="N"><xs:restriction base="xs:int"/></xs:simpleType>` +
-			`<xs:simpleType name="D"><xs:restriction base="xs:date"/></xs:simpleType><xs:simpleType name="P"><xs:restriction base="xs:precisionDecimal"/></xs:simpleType>` +
-			`<xs:simpleType name="U"><xs:union memberTypes="D N"/></xs:simpleType><xs:simpleType name="UP"><xs:union memberTypes="N P"/></xs:simpleType>` +
-			`<xs:simpleType name="L"><xs:list itemType="U"/></xs:simpleType><xs:simpleType name="LP"><xs:list itemType="UP"/></xs:simpleType>` +
-			`<xs:element name="l" type="L"/><xs:element name="lp" type="LP"/><xs:attribute name="h" type="L"/><xs:attribute name="hp" type="LP"/>` +
-			`<xs:element name="s"><xs:complexType>` + simpleBody("U", "") + `</xs:complexType></xs:element><xs:element name="sp"><xs:complexType>` + simpleBody("UP", "") + `</xs:complexType></xs:element>`},
-		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`},
-		{location: "b.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="k" type="xs:precisionDecimal"/>` +
-			`<xs:element name="w"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>`},
-	}, []string{"a.xsd", "b.xsd"})
-	assertLines(t, "a's fast file", fast[0], []string{"func DecodeLp(data []byte) (Lp, error) {", "func DecodeSp(data []byte) (Sp, error) {"}, nil)
-	assertLines(t, "b's fast file", fast[1], []string{
-		"func DecodeW(data []byte) (W, error) {",
-		"func decodeWAnyAttribute(lexical []byte) ([]U, error) {",
-		"func DecodeL(data []byte) (L, error) {",
-		"func DecodeS(data []byte) (S, error) {",
-		"\t\t\t\t\tcase [2]string{xsiNamespace, \"type\"}, [2]string{xsiNamespace, \"nil\"}, [2]string{\"urn:s\", \"hp\"}:",
-	}, []string{"func DecodeLp(", "func decodeLp(", "func DecodeSp(", "UP"})
+	const (
+		imports   = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
+		w         = `<xs:element name="w"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>`
+		listsOfU  = `<xs:simpleType name="L"><xs:list itemType="U"/></xs:simpleType><xs:element name="l" type="L"/><xs:attribute name="h" type="L"/>`
+		undecided = "\t\t\t\t\tcase [2]string{xsiNamespace, \"type\"}, [2]string{xsiNamespace, \"nil\"}"
+	)
+	matched := []string{"func DecodeW(data []byte) (W, error) {", "func decodeWAnyAttribute(lexical []byte) ([]U, error) {", "func DecodeL(data []byte) (L, error) {"}
+	for _, tc := range []struct {
+		name, shared, b       string
+		aLines, lines, absent []string
+	}{
+		{name: "named members",
+			shared: `<xs:simpleType name="N"><xs:restriction base="xs:int"/></xs:simpleType>` +
+				`<xs:simpleType name="D"><xs:restriction base="xs:date"/></xs:simpleType><xs:simpleType name="P"><xs:restriction base="xs:precisionDecimal"/></xs:simpleType>` +
+				`<xs:simpleType name="U"><xs:union memberTypes="D N"/></xs:simpleType><xs:simpleType name="UP"><xs:union memberTypes="N P"/></xs:simpleType>` + listsOfU +
+				`<xs:simpleType name="LP"><xs:list itemType="UP"/></xs:simpleType><xs:element name="lp" type="LP"/><xs:attribute name="hp" type="LP"/>` +
+				`<xs:element name="s"><xs:complexType>` + simpleBody("U", "") + `</xs:complexType></xs:element><xs:element name="sp"><xs:complexType>` + simpleBody("UP", "") + `</xs:complexType></xs:element>`,
+			b:      `<xs:element name="k" type="xs:precisionDecimal"/>`,
+			aLines: []string{"func DecodeLp(data []byte) (Lp, error) {", "func DecodeSp(data []byte) (Sp, error) {"},
+			lines:  append([]string{"func DecodeS(data []byte) (S, error) {", undecided + ", [2]string{\"urn:s\", \"hp\"}:"}, matched...),
+			absent: []string{"func DecodeLp(", "func decodeLp(", "func DecodeSp(", "UP"}},
+		{name: "builtin members",
+			shared: `<xs:simpleType name="U"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>` + listsOfU,
+			lines:  append([]string{undecided + ":"}, matched...)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, fast := generateShared(t, []schemaDoc{
+				{location: "shared.xsd", targetNamespace: "urn:s", body: tc.shared},
+				{location: "a.xsd", body: imports},
+				{location: "b.xsd", body: imports + tc.b + w},
+			}, []string{"a.xsd", "b.xsd"})
+			assertLines(t, "a's fast file", fast[0], tc.aLines, nil)
+			assertLines(t, "b's fast file", fast[1], tc.lines, tc.absent)
+		})
+	}
 }
 
 // TestEmitFastImports pins the import gate's other side: a function importing
