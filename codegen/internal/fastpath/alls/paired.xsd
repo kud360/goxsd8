@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- The one top-level declaration of urn:p the wildcards of alls.xsd admit, of
+     xs:anyType itself. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:p">
+  <xs:element name="raw"/>
+</xs:schema>
