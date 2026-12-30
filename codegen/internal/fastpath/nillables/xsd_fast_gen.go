@@ -2456,10 +2456,10 @@ func DecodeUroot(data []byte) (Nillable2[Uroot, struct{}], error) {
 	// the document undecided (cvc-identity-constraint clause 4.1).
 	unique0 := map[int32]bool{}
 	if t1, ok := w.(Content[Uroot, struct{}]); ok {
-		for _, t2 := range t1.Content.Sequence {
+		for _, t3 := range t1.Content.Sequence {
 			valued0 := false
 			var m0 int32
-			if c, ok := t2.C.(Content[int32, struct{}]); ok {
+			if c, ok := t3.C.(Content[int32, struct{}]); ok {
 				m0 = int32(c.Content)
 				valued0 = true
 			}
@@ -2473,10 +2473,10 @@ func DecodeUroot(data []byte) (Nillable2[Uroot, struct{}], error) {
 		}
 	}
 	if t1, ok := w.(Content[Uroot, struct{}]); ok {
-		for _, t2 := range t1.Content.Sequence {
-			if t2.D != nil {
-				t3 := *t2.D
-				k := int32(t3)
+		for _, t3 := range t1.Content.Sequence {
+			if t3.D != nil {
+				t4 := *t3.D
+				k := int32(t4)
 				if unique0[k] {
 					return zero, errUndecided
 				}

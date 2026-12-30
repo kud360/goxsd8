@@ -2760,8 +2760,8 @@ func DecodeUniqNil(data []byte) (UniqNil, error) {
 	if v.N != nil {
 		t1 := *v.N
 		if t3, ok := t1.Element.(Content[UniqNilN, struct{}]); ok {
-			for _, t4 := range t3.Content.A {
-				k := int32(t4.Element)
+			for _, t5 := range t3.Content.A {
+				k := int32(t5.Element)
 				if unique0[k] {
 					return zero, errUndecided
 				}
