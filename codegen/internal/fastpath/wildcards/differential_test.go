@@ -184,8 +184,8 @@ var laxRows = []documentRow{
 	// A child naming abs, of {abstract} true (cvc-elt clause 2), and one
 	// naming fix, its content not its fixed {value constraint} (cvc-elt
 	// clause 5.2.2): dropping abs and fix from DecodeLax's raw case's
-	// refused list, as rawFollowed skipping admissible's Condition does of
-	// abs and its {value constraint} test of fix, decides each.
+	// refused list, as rawFollowed reporting an {abstract} declaration does of
+	// abs and skipping its {value constraint} test of fix, decides each.
 	{`<lax><abs/></lax>`, "cvc-elt"},
 	{`<lax><fix>w</fix></lax>`, "cvc-elt"},
 	// A child naming uq, whose unique's field selects k, an attribute no

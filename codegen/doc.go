@@ -1323,10 +1323,18 @@
 // name, and, where one does, which governs it (key-governing-ed clause 3) and against which it is
 // strictly assessed (cvc-assess-elt clause 1), is held so too where that declaration meets the
 // conditions above on a declaration, has no {type table}, no {value constraint} and no
-// {identity-constraint definitions} and has xs:anyType itself as its one governing type, and is
-// undecided otherwise, at any depth. It and each element in it, at any depth, are undecided where
-// they carry an attribute the wildcard wrapper paragraph below leaves a lax wildcard's raw child
-// undecided for.
+// {identity-constraint definitions} and has xs:anyType itself as its one governing type, is held
+// raw, its content decided, where that declaration is a match of a lax wildcard that is
+// xs:anyType's own content (§3.4.7 any-type-itself), on the conditions the wildcard wrapper
+// paragraph below sets a match and a child naming one, and is undecided otherwise, at any depth.
+// An attribute of the element, or of one in it so held that names no match, which a top-level
+// attribute declaration names is held raw as one of a lax {attribute wildcard} is, where its
+// value is decided valid against that declaration, on the conditions the paragraph below on one
+// sets, and is undecided otherwise; and an element that names no match is undecided where it
+// carries xsi:type, xsi:nil (key-governing-type-elem clause 8, cvc-elt clause 3) or,
+// conservatively, any other attribute in the XML Schema Instance namespace but xsi:schemaLocation
+// and xsi:noNamespaceSchemaLocation. The xs:ID and xs:IDREF values of each join the document's in
+// deciding cvc-id (below).
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
@@ -1350,21 +1358,22 @@
 // set's are, whichever comes first in the schema. A match is the governing declaration of a child
 // naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
 // assessed (cvc-assess-elt clause 1), and an xs:ID value of one of a simple type, or each xs:ID
-// item of a list, binds the document element, the validation root (§3.17.5.2 sic-id, key-eas clause
-// 3), and no other, so none breaks a cvc-id clause and the decline of xs:ID at a document element
-// below does not apply to a match, while the xs:ID and xs:IDREF values in a child of a complex type
-// join the document's as those of a nested type's element do (below). A DecodeN maps the character
-// content of the child of a match of a simple type as the fast function of its governing type maps
-// a document element's, in a function the fast file holds once however many DecodeN entries call
-// it, that declaration's own among them, and decides one of a complex type, its attributes and its
-// content at any depth, by the function that decodes a nested type's element of that type, no
-// {nillable} admitting an xsi:nil on it, which a function of the match's own calls, held once so
-// too; it holds each raw, as codec.Decode does, and never as a value of the match's type. Of a
-// strict wildcard, and of a lax one on a type whose {base type definition} is not xs:anyType, where
-// a base's element declaration can give a child no top-level declaration names a locally declared
-// type (key-governing-type-elem clauses 6 and 7, #2081), at least one declaration must be a match
-// or one whose child the wildcard holds raw: one whose expanded name the wildcard admits, which
-// governs an element the xs:anyType paragraph above holds raw, and whose type is validly
+// item of a list, binds the element holding the child (below), which of a wildcard wrapper is the
+// document element, the validation root (§3.17.5.2 sic-id, key-eas clause 3), so none in a wrapper
+// breaks a cvc-id clause and the decline of xs:ID at a document element below does not apply to a
+// match, while the xs:ID and xs:IDREF values in a child of a complex type join the document's as
+// those of a nested type's element do (below). A DecodeN maps the character content of the child of
+// a match of a simple type as the fast function of its governing type maps a document element's, in
+// a function the fast file holds once however many DecodeN entries call it, that declaration's own
+// among them, and decides one of a complex type, its attributes and its content at any depth, by
+// the function that decodes a nested type's element of that type, no {nillable} admitting an
+// xsi:nil on it, which a function of the match's own calls, held once so too; it holds each raw, as
+// codec.Decode does, and never as a value of the match's type. Of a strict wildcard, and of a lax
+// one on a type whose {base type definition} is not xs:anyType, where a base's element declaration
+// can give a child no top-level declaration names a locally declared type (key-governing-type-elem
+// clauses 6 and 7, #2081), at least one declaration must be a match or one whose child the wildcard
+// holds raw: one whose expanded name the wildcard admits, which is of xs:anyType itself and meets
+// the conditions the paragraph above sets one of an element it holds raw, and whose type is validly
 // substitutable for the locally declared type as a match's is (cvc-complex-type clause 5). A child
 // naming a declaration of the second kind is held raw where it meets the conditions on attributes
 // the next sentence states, and is undecided otherwise, and one naming a declaration of neither
@@ -1376,33 +1385,34 @@
 // names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
 // conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
 // Of such a wildcard, a child naming a top-level declaration that is no match is held raw on those
-// conditions where the xs:anyType paragraph above holds an element that declaration governs, and is
-// undecided otherwise. Of a skip wildcard, which has no match, a child the wildcard admits is not
-// assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its attributes and xsi:type
-// included (key-governing-type-elem clause 5), and is held raw, and any other is undecided. The
-// answer to whether a wildcard admits a name is fixed at generation time:
+// conditions where that declaration is of xs:anyType itself and meets the conditions the paragraph
+// above sets one, and is undecided otherwise. Of a skip wildcard, which has no match, a child the
+// wildcard admits is not assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its
+// attributes and xsi:type included (key-governing-type-elem clause 5), and is held raw, and any
+// other is undecided. The answer to whether a wildcard admits a name is fixed at generation time:
 // xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
 // whether the name is no {disallowed names} member and its namespace name is one the {namespace
 // constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
 // type it imports from an earlier target, the declaration's own, a choice's, a flattened particle's
-// or a substitution group's branch struct, a nested type or the type of the top-level declaration an
-// <element ref> names or of a member, as the DecodeN of xs:anyType itself, of a wildcard wrapper, of
-// a type the {attribute wildcard} paragraph below admits one on, or of a type holding a wildcard
-// alternative, a sequence's wildcard, an {open content} or an element of xs:anyType itself does: the
-// earlier target's package declares those structs, and holds the DecodeN of each such declaration it
-// declares. Nor does it hold one that fills such an imported type with a Nillable, which that
-// package's own alone is, as the DecodeN of an imported nillable declaration, or of a type with a
-// nillable particle, neither of xs:anyType itself, does, or with a MixedChild ("# Complex types"),
-// which each package declares for itself, as the DecodeN of an imported type of mixed content, or of
-// a type with a child of one, does; a simple type's match, held raw, fills none. Nor does it hold a
-// DecodeN, or the unexported function a simple type's calls, that fills such an imported type with a
-// PrecisionDecimal, whose sealed interface the arms of its own implement no more than they do
-// another package's: one whose declaration's type, or the type of a match, of a simple type, of
-// whose wildcard wrapper, wildcard alternative, sequence's wildcard or {open content}, names,
-// through any number of the package's declarations, an imported type that so names PrecisionDecimal.
-// No match of a complex type withholds a DecodeN: where the function decoding its content would fill
-// an imported type with any of these, or call a function so withheld, a child naming it is
-// undecided.
+// or a substitution group's branch struct, a nested type or the type of the top-level declaration
+// an <element ref> names or of a member, as the DecodeN of xs:anyType itself, of a wildcard
+// wrapper, of a type the {attribute wildcard} paragraph below admits one on, or of a type holding a
+// wildcard alternative, a sequence's wildcard, an {open content} or an element of xs:anyType itself
+// does: the earlier target's package declares those structs, and holds the DecodeN of each such
+// declaration it declares. Nor does it hold one that fills such an imported type with a Nillable,
+// which that package's own alone is, as the DecodeN of an imported nillable declaration, or of a
+// type with a nillable particle, neither of xs:anyType itself, does, or with a MixedChild ("#
+// Complex types"), which each package declares for itself, as the DecodeN of an imported type of
+// mixed content, or of a type with a child of one, does; a simple type's match, held raw, fills
+// none. Nor does it hold a DecodeN, or the unexported function a simple type's calls, that fills
+// such an imported type with a PrecisionDecimal, whose sealed interface the arms of its own
+// implement no more than they do another package's: one whose declaration's type, or the type of a
+// match, of a simple type, of whose wildcard wrapper, wildcard alternative, sequence's wildcard or
+// {open content}, names, through any number of the package's declarations, an imported type that so
+// names PrecisionDecimal. No match of a complex type withholds a DecodeN, nor does one of a simple
+// type that an element of xs:anyType itself, or a child held raw as one is, may hold: where the
+// function decoding the match's content would fill an imported type with any of these, or call a
+// function so withheld, a child naming it is undecided.
 //
 // A wildcard alternative is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a choice that is the whole content of the
@@ -1913,12 +1923,14 @@
 // selects', one of xs:anyType itself apart, its nested types', attribute uses', an {attribute wildcard}'s declared matches' and
 // a wildcard alternative's, a sequence's wildcard's, an {open content}'s and a wildcard wrapper's matches' included, in the
 // order its decode functions call them, then those of the content of each match of a complex type those functions reach, through
-// another's among them, in the schema's order of the matches, and, ahead of these, each EmitAppend function the AppendN below
-// calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry
-// calling it, and one reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf type,
-// as one answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function, asked
-// again, reaches such a function more times than its first answer reached functions gets no fast function. The agreement each
-// fast function keeps with codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
+// another's among them, in the schema's order of the matches, then, where one of those functions holds an element of xs:anyType
+// itself, or a child raw as one is, those of each match of a simple type, and then of each declared attribute match, of
+// xs:anyType's own content, and, ahead of all of these, each EmitAppend function the AppendN below calls; each is reached
+// whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry calling it, and one
+// reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf type, as one answering ok
+// false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function, asked again, reaches such a
+// function more times than its first answer reached functions gets no fast function. The agreement each fast function keeps with
+// codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry
@@ -1943,43 +1955,43 @@
 // and is no verdict on data: DecodeN returns it for every document it does not decide, valid,
 // invalid, ill-formed or one codec declines alike, but one nested deeper than the goroutine
 // stack holds, and codec.Decode gives the verdict. GAP(codegen): the function of a type that
-// reaches itself, by its nested types or by a wildcard's match, calls itself once per level,
-// with that stack alone to bound it, whose overflow ends the process, no error returned, and does
-// so at a depth codec.Decode still decodes where that type's struct is wide (#5032). DecodeN
-// reads data through the Reader of package github.com/kud360/goxsd8/parser/xmltree and decides a
-// document only when it is well-formed, its document element has the declaration's expanded name
-// (cvc-elt clause 1), and no element in it but a skip wildcard's child and those in it, held raw as
-// the wildcard wrapper, wildcard alternative, sequence's wildcard and {open content} paragraphs
-// above state, carries xsi:type, or carries xsi:nil but one a nillable declaration of R or of a
-// field holding a Nillable, in R or in the type of a wildcard's match, governs (cvc-elt clauses 3
-// and 4), so a wildcard's match and an element of xs:anyType itself that carry it are undecided,
-// whether or not codec.Decode decodes them. Such an element is nilled where the value of its
-// xsi:nil, read as a leaf of xs:boolean is, is true, so " 1 " nills it, not nilled where it is
-// false or the element carries none, and undecided where that leaf rejects it. A nilled one must
-// hold what an element of empty content may (below; cvc-elt clause 3.2.3.1), and meet each
-// condition below on its attributes, its type's required uses, its ID and IDREF values and its
-// type's {assertions} among them (cvc-complex-type clauses 2 to 4 and 6), and none on its content
-// (clause 1); its Nilled arm holds those attributes as its type's own fields would. Any other meets
-// every condition below, xsi:nil apart. Of a simple type, the document element must carry no
-// attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and
-// hold no element (cvc-type clause 3.1.2), and the fast function must accept its character content.
-// Of xs:anyType itself, the document element must be one the xs:anyType paragraph above holds raw.
-// Of any other complex type, the document element must carry no attribute but a declared use's,
-// those two and one its {attribute wildcard} admits as stated above (cvc-complex-type clauses 2.1,
-// 2.2.1 and 2.2.2), and carry each required use's (clause 3), and each leaf's stages and Emitter's
-// function, or a list's or a union's fast function, must accept each attribute's normalized value,
-// an absent constrained use's as stated above among them, and each child's character content, and
-// each {test} of its type's {assertions} must be true of its attributes so read, an absent
-// constrained use's among them, and of how many element children of a name it has, whichever
-// particle, wildcard or {open content} each is for, a nilled child among them, and of a nilled
-// element none (clause 6, cvc-assertion). Of simple content, the document element must hold no
-// element, and the stages and the Emitter's function of its {simple type definition}, a leaf type,
-// or a list's or a union's fast function, must accept its character content whole, white space
-// included, a comment or a processing instruction in it dividing nothing (cvc-complex-type clause
-// 1.2, key-iv), N's value field then holding what they map it to. Of empty content, the document
-// element must hold no element and no character information item, white space included
-// (cvc-complex-type clause 1.1); a comment, a processing instruction and an empty CDATA section are
-// none. Of element-only or mixed content, it must hold, of a sequence not flattened ("#
+// reaches itself, by its nested types, by a wildcard's match or by an element held raw as
+// xs:anyType's content is, calls itself once per level, with that stack alone to bound it, whose
+// overflow ends the process, no error returned, and does so at a depth codec.Decode still decodes
+// where that type's struct is wide (#5032). DecodeN reads data through the Reader of package
+// github.com/kud360/goxsd8/parser/xmltree and decides a document only when it is well-formed, its
+// document element has the declaration's expanded name (cvc-elt clause 1), and no element in it but
+// a skip wildcard's child and those in it, held raw as the wildcard wrapper, wildcard alternative,
+// sequence's wildcard and {open content} paragraphs above state, carries xsi:type, or carries
+// xsi:nil but one a nillable declaration of R or of a field holding a Nillable, in R or in the type
+// of a wildcard's match, governs (cvc-elt clauses 3 and 4), so a wildcard's match and an element of
+// xs:anyType itself that carry it are undecided, whether or not codec.Decode decodes them. Such an
+// element is nilled where the value of its xsi:nil, read as a leaf of xs:boolean is, is true, so
+// " 1 " nills it, not nilled where it is false or the element carries none, and undecided where
+// that leaf rejects it. A nilled one must hold what an element of empty content may (below; cvc-elt
+// clause 3.2.3.1), and meet each condition below on its attributes, its type's required uses, its
+// ID and IDREF values and its type's {assertions} among them (cvc-complex-type clauses 2 to 4 and
+// 6), and none on its content (clause 1); its Nilled arm holds those attributes as its type's own
+// fields would. Any other meets every condition below, xsi:nil apart. Of a simple type, the
+// document element must carry no attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation
+// (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and the fast function must
+// accept its character content. Of xs:anyType itself, the document element must be one the
+// xs:anyType paragraph above holds raw. Of any other complex type, the document element must carry
+// no attribute but a declared use's, those two and one its {attribute wildcard} admits as stated
+// above (cvc-complex-type clauses 2.1, 2.2.1 and 2.2.2), and carry each required use's (clause 3),
+// and each leaf's stages and Emitter's function, or a list's or a union's fast function, must
+// accept each attribute's normalized value, an absent constrained use's as stated above among them,
+// and each child's character content, and each {test} of its type's {assertions} must be true of
+// its attributes so read, an absent constrained use's among them, and of how many element children
+// of a name it has, whichever particle, wildcard or {open content} each is for, a nilled child
+// among them, and of a nilled element none (clause 6, cvc-assertion). Of simple content, the
+// document element must hold no element, and the stages and the Emitter's function of its {simple
+// type definition}, a leaf type, or a list's or a union's fast function, must accept its character
+// content whole, white space included, a comment or a processing instruction in it dividing nothing
+// (cvc-complex-type clause 1.2, key-iv), N's value field then holding what they map it to. Of empty
+// content, the document element must hold no element and no character information item, white space
+// included (cvc-complex-type clause 1.1); a comment, a processing instruction and an empty CDATA
+// section are none. Of element-only or mixed content, it must hold, of a sequence not flattened ("#
 // Particles"), for each particle in {particles} order, consecutive children with the expanded name
 // of its element declaration, or, of a sequence's wildcard, each one the paragraph above on one
 // gives it, or, of an <element ref> to a head whose field "Substitution groups" makes a sealed

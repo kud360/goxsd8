@@ -109,10 +109,16 @@ func decodeDay(lexical []byte) (Day, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAny(data []byte) (Any, error) {
 	var zero, v Any
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -123,7 +129,7 @@ func DecodeAny(data []byte) (Any, error) {
 			if !(n.Name().Space() == "urn:mixed" && n.Name().Local() == "any") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -2981,6 +2987,8 @@ func DecodeKeyed(data []byte) (Keyed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeKinds(data []byte) (Kinds, error) {
 	var zero, v Kinds
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
@@ -3051,7 +3059,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				particle = 5
 			case depth == 1 && particle <= 5 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "r":
 				particle = 6
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3064,7 +3072,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				continue
 			case depth == 1 && particle <= 6 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "any":
 				particle = 7
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3203,6 +3211,9 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				v.Q = &m
 			}
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -4607,7 +4618,7 @@ func decodeStrictAny(r nodeReader, n *xmltree.StartElement, parent idElement) (A
 	case [2]string{"urn:mixed", "listIds"}:
 		return holdMatch(r, n, parent, matchListIds)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -8562,8 +8573,9 @@ func matchOpenNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Kinds, for an element it does not
 // decide, its caller then reading r no further.
-func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
+func decodeKinds(r nodeReader, n *xmltree.StartElement, parent idElement) (Kinds, bool) {
 	var zero, v Kinds
+	self := parent.child()
 	// runs reads the element's content, each run of character data whole.
 	runs := &runReader{r: r}
 	text, ok := runs.run()
@@ -8629,7 +8641,7 @@ func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
 				particle = 5
 			case depth == 1 && particle <= 5 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "r":
 				particle = 6
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8642,7 +8654,7 @@ func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
 				continue
 			case depth == 1 && particle <= 6 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "any":
 				particle = 7
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8794,7 +8806,7 @@ func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:mixed", "kinds") {
 		return false
 	}
-	_, ok := decodeKinds(r, n)
+	_, ok := decodeKinds(r, n, parent)
 	return ok
 }
 
@@ -9621,6 +9633,13 @@ func matchListIds(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 	return ok
 }
 
+// admitsRawChild reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsRawChild(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "gone"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -9815,18 +9834,23 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
 		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
@@ -9847,16 +9871,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsRawChild(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeStrictAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -9871,9 +9895,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).

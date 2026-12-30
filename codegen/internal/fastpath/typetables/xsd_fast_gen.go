@@ -441,12 +441,18 @@ func DecodeChoice(data []byte) (Choice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeRaw(data []byte) (Raw, error) {
 	var zero, v Raw
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// handed is the [inherited attributes] of the document element's children.
 	var handed []namedAttribute
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -457,7 +463,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "raw") {
 				return zero, errUndecided
 			}
-			c, ok := decodeRawSelected(r, n, handed)
+			c, ok := decodeRawSelected(r, n, self, handed)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -473,12 +479,18 @@ func DecodeRaw(data []byte) (Raw, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAny(data []byte) (Any, error) {
 	var zero, v Any
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// handed is the [inherited attributes] of the document element's children.
 	var handed []namedAttribute
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -489,7 +501,7 @@ func DecodeAny(data []byte) (Any, error) {
 			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "any") {
 				return zero, errUndecided
 			}
-			c, ok := decodeAnySelected(r, n, handed)
+			c, ok := decodeAnySelected(r, n, self, handed)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -505,6 +517,8 @@ func DecodeAny(data []byte) (Any, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAnys(data []byte) (Anys, error) {
 	var zero, v Anys
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// handed is the [inherited attributes] of the document element's children.
 	var handed []namedAttribute
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -538,7 +552,7 @@ func DecodeAnys(data []byte) (Anys, error) {
 				handed = handDown(n, [][2]string{{"", "kind"}}, nil, nil)
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:typetables" && n.Name().Local() == "any":
 				particle = 0
-				s, ok := decodeAnySelected(r, n, handed)
+				s, ok := decodeAnySelected(r, n, self, handed)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -557,6 +571,9 @@ func DecodeAnys(data []byte) (Anys, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -859,6 +876,8 @@ func DecodeRefs(data []byte) (Refs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSoles(data []byte) (Soles, error) {
 	var zero, v Soles
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// handed is the [inherited attributes] of the document element's children.
 	var handed []namedAttribute
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -914,7 +933,7 @@ func DecodeSoles(data []byte) (Soles, error) {
 				continue
 			case depth == 1 && particle <= 3 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "raw":
 				particle = 4
-				s, ok := decodeRawSelected(r, n, handed)
+				s, ok := decodeRawSelected(r, n, self, handed)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -946,7 +965,7 @@ func DecodeSoles(data []byte) (Soles, error) {
 				continue
 			case depth == 1 && particle <= 7 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "dr":
 				particle = 8
-				s, ok := decodeSolesDrSelected(r, n, handed)
+				s, ok := decodeSolesDrSelected(r, n, self, handed)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -971,6 +990,9 @@ func DecodeSoles(data []byte) (Soles, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1947,12 +1969,18 @@ func DecodeFlat(data []byte) (Flat, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTall(data []byte) (Tall, error) {
 	var zero, v Tall
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// handed is the [inherited attributes] of the document element's children.
 	var handed []namedAttribute
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -1963,7 +1991,7 @@ func DecodeTall(data []byte) (Tall, error) {
 			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "tall") {
 				return zero, errUndecided
 			}
-			c, ok := decodeTallSelected(r, n, handed)
+			c, ok := decodeTallSelected(r, n, self, handed)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -2760,6 +2788,8 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHeld(data []byte) (Held, error) {
 	var zero, v Held
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2780,7 +2810,7 @@ func DecodeHeld(data []byte) (Held, error) {
 			case depth == 0 && admitted(n, "urn:typetables", "held"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2799,6 +2829,9 @@ func DecodeHeld(data []byte) (Held, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -5818,7 +5851,7 @@ func decodeChoiceSelected(r nodeReader, n *xmltree.StartElement, inherited []nam
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Raw, for an element it does not decide, its
 // caller then reading r no further.
-func decodeRawSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Raw, bool) {
+func decodeRawSelected(r nodeReader, n *xmltree.StartElement, parent idElement, inherited []namedAttribute) (Raw, bool) {
 	var zero Raw
 	switch {
 	case attributeIs(n, inherited, "", "kind", "x"):
@@ -5826,7 +5859,7 @@ func decodeRawSelected(r nodeReader, n *xmltree.StartElement, inherited []namedA
 		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
-		s, ok := rawContent(r, n)
+		s, ok := rawContent(r, n, parent)
 		if !ok {
 			return zero, false
 		}
@@ -5913,7 +5946,7 @@ func decodeC(r nodeReader, n *xmltree.StartElement) (C, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Any, for an element it does not decide, its
 // caller then reading r no further.
-func decodeAnySelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Any, bool) {
+func decodeAnySelected(r nodeReader, n *xmltree.StartElement, parent idElement, inherited []namedAttribute) (Any, bool) {
 	var zero Any
 	switch {
 	case attributeIs(n, inherited, "", "kind", "i"):
@@ -5993,7 +6026,7 @@ func decodeAnySelected(r nodeReader, n *xmltree.StartElement, inherited []namedA
 		return v, true
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
-		s, ok := rawContent(r, n)
+		s, ok := rawContent(r, n, parent)
 		if !ok {
 			return zero, false
 		}
@@ -6734,7 +6767,7 @@ func decodeSolesDdSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyType, for an element it does not decide,
 // its caller then reading r no further.
-func decodeSolesDrSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (AnyType, bool) {
+func decodeSolesDrSelected(r nodeReader, n *xmltree.StartElement, parent idElement, inherited []namedAttribute) (AnyType, bool) {
 	var zero AnyType
 	switch {
 	case attributeIs(n, inherited, "", "kind", "x"):
@@ -6742,7 +6775,7 @@ func decodeSolesDrSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
-		s, ok := rawContent(r, n)
+		s, ok := rawContent(r, n, parent)
 		if !ok {
 			return zero, false
 		}
@@ -7959,7 +7992,7 @@ func decodeK(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) 
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Tall, for an element it does not decide, its
 // caller then reading r no further.
-func decodeTallSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Tall, bool) {
+func decodeTallSelected(r nodeReader, n *xmltree.StartElement, parent idElement, inherited []namedAttribute) (Tall, bool) {
 	var zero Tall
 	switch {
 	case (attributeIs(n, inherited, "", "kind", "i") || attributeIs(n, inherited, "", "kind", "z")):
@@ -7976,7 +8009,7 @@ func decodeTallSelected(r nodeReader, n *xmltree.StartElement, inherited []named
 		return v, true
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
-		s, ok := rawContent(r, n)
+		s, ok := rawContent(r, n, parent)
 		if !ok {
 			return zero, false
 		}
@@ -8504,7 +8537,7 @@ func decodeWildSelected(r nodeReader, n *xmltree.StartElement, parent idElement,
 		return v, true
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
-		s, ok := rawContent(r, n)
+		s, ok := rawContent(r, n, parent)
 		if !ok {
 			return zero, false
 		}
@@ -10312,7 +10345,7 @@ func decodeLaxlyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	case [2]string{"urn:typetables", "held"}:
 		return holdMatch(r, n, parent, matchHeld)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -10390,8 +10423,9 @@ func matchLaxly(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Held, for an element it does not decide, its
 // caller then reading r no further.
-func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
+func decodeHeld(r nodeReader, n *xmltree.StartElement, parent idElement) (Held, bool) {
 	var zero, v Held
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -10407,7 +10441,7 @@ func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
 			switch {
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -10439,7 +10473,7 @@ func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:typetables", "held") {
 		return false
 	}
-	_, ok := decodeHeld(r, n)
+	_, ok := decodeHeld(r, n, parent)
 	return ok
 }
 
@@ -10637,22 +10671,35 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
-		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:typetables", "kind"}}, name) {
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
 			return zero, false
+		}
+	}
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"urn:typetables", "kind"}:
+			if _, err := decodeTokenKind([]byte(a.Value())); err != nil {
+				return zero, false
+			}
 		}
 	}
 	v := rawElement(n).Content
@@ -10669,16 +10716,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "nottruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "notgreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsLaxlyAny(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeLaxlyAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -10693,9 +10740,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).

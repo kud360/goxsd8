@@ -91,6 +91,7 @@ var fastGoldens = []struct {
 	{"mixed", filepath.Join("internal", "fastpath", "mixed"), strict.New()},
 	{"heldlists", filepath.Join("internal", "fastpath", "heldlists"), strict.New()},
 	{"heldnames", filepath.Join("internal", "fastpath", "heldnames"), strict.New()},
+	{"rawmatches", filepath.Join("internal", "fastpath", "rawmatches"), strict.New()},
 	{"assertions", filepath.Join("internal", "fastpath", "assertions"), strict.New()},
 	{"matches", filepath.Join("internal", "fastpath", "matches"), strict.New()},
 	{"noparticles", filepath.Join("internal", "fastpath", "noparticles"), strict.New()},
@@ -1682,6 +1683,18 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// r's does anew, so each of the two is of a nested type T of its own,
 		// whose one source calls itself under each one's name.
 		{"a type that reaches itself, under two admissions", none, s + v + `<xs:complexType name="T"><xs:sequence><xs:element name="t" type="T" minOccurs="0"/></xs:sequence>` + laxAnyAttribute + `</xs:complexType>` + mutualRoot("T") + `<xs:element name="q" type="T"/>`, both("math/rand"), []string{decode("S"), decode("RT"), decode("Q"), "func decodeT(r nodeReader, n *xmltree.StartElement) (T, bool) {", "func decodeT2(r nodeReader, n *xmltree.StartElement) (T, bool) {"}, []string{"func decodeT3("}},
+		// r's raw hold asks xs:boolean's function ahead of xs:string's, whichever
+		// of the two a child or an attribute is mapped by, so rawContent refuses
+		// the second. A hold renderFast reads from anywhere but a fast function,
+		// after the last is admitted, has both, whose imports redeclare rand.
+		{"raw hold, two children, then their roots", none, `<xs:element name="r"/>` + b + s + `<xs:element name="r2"/>`, both("math/rand"), []string{decode("R"), decode("B"), decode("R2"), "\treturn !(slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}))"}, []string{decode("S"), "func parseS("}},
+		{"raw hold, a child before an attribute", none, `<xs:attribute name="v" type="xs:string"/><xs:element name="r"/>` + b, both("math/rand"), []string{decode("R"), decode("B"), "\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" || slices.Contains([][2]string{{\"\", \"v\"}}, name) {"}, []string{"func parseRaw("}},
+		// o's use k, and v in the match x of r's hold, are reached ahead of the
+		// hold's match s, so the hold refuses s: reached ahead of a fast
+		// function's own content, it has o decline, and ahead of what a match
+		// holds, it refuses x.
+		{"raw hold behind a use", none, elementOnlyDecl("", `<xs:element name="e"/>`, boolAttribute) + s, both("math/rand"), []string{decode("O"), "\treturn !(slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}))"}, []string{decode("S"), "func parseS("}},
+		{"raw hold behind what its match holds", none, `<xs:element name="r"/>` + s + x, both("math/rand"), []string{decode("R"), "\t\treturn holdMatch(r, n, parent, matchX)", "\treturn !(slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}))"}, []string{decode("S"), "func parseS("}},
 		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
 		{"element-only without AppendO, then a root", none, elementOnlyDecl("", boolChild, boolAttribute) + s, appendOnly, []string{decode("O"), decode("S")}, nil},
 		{"one literal reached twice", none, b + `<xs:simpleType name="u"><xs:restriction base="xs:boolean"/></xs:simpleType><xs:element name="e" type="u"/>`, value.Override(value.Override(strict.New(), randBool("math/rand")), namedBackend{xsd.QName{Local: "u"}, uBoolean}), []string{decode("B"), decode("E")}, nil},
@@ -5476,7 +5489,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // name there, so c's staged function for its own o's child q takes decodeOQ,
 // though oQ, an xs:ID whose root fastFunction declines, is W's match: reserving
 // it gives decodeOQ2. A strict wildcard of c's own o that matches w keeps its
-// DecodeO, matchW deciding no child.
+// DecodeO, matchW deciding no child, w a wrapper or a holder of xs:anyType.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
@@ -5507,6 +5520,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"no raw-content structs", wrapper, "", "", nil, []string{raw}},
 		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"own wrapper matching the aliased one", wrapper, "", elementOnlyDecl("", `<xs:any namespace="urn:s"/>`, ""), []string{"func DecodeO(data []byte) (O, error) {", undecidedMatch("W")}, []string{"func decodeW("}},
+		// The function of the match of an aliased type decides no child, so it
+		// calls no rawContent: callsRawContent reading a withheld match renders
+		// one.
+		{"own wrapper matching an aliased holder of xs:anyType", anyChild, "", elementOnlyDecl("", `<xs:any namespace="urn:s"/>`, ""), []string{"func DecodeO(data []byte) (O, error) {", undecidedMatch("W")}, []string{"func rawContent("}},
 		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}, []string{raw}},
 		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil, []string{raw}},
 		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
@@ -5883,6 +5900,41 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 	}, withheld)
 }
 
+// TestEmitFastRawHoldAliased pins what the raw hold of a package importing
+// shared.xsd's declarations from an earlier target decides, c's z being of
+// xs:anyType: in each row c keeps DecodeZ, with the row's lines, and both
+// packages type-check together. pd, of xs:precisionDecimal, whose decodePd would
+// fill a's Pd with c's PrecisionDecimal, is refused by name, and i, of xs:int,
+// decided; and y, whose content would fill a's Y so, is a match whose function
+// decides no child, so that a child naming it is left to codec.Decode. The first
+// two rows' type checks fail where unit.unwithheld leaves the hold as it is, or
+// closes a fast function's matches without it.
+func TestEmitFastRawHoldAliased(t *testing.T) {
+	const z = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="z" type="xs:anyType"/>`
+	const pd, i = `<xs:element name="pd" type="xs:precisionDecimal"/>`, `<xs:element name="i" type="xs:int"/>`
+	refused := func(names string) string {
+		return "func admitsRawChild(n *xmltree.StartElement) bool {\n\treturn !(slices.Contains([][2]string{" + names + "}, [2]string{n.Name().Space(), n.Name().Local()}))\n}"
+	}
+	for _, tc := range []struct {
+		name, shared, c string
+		lines, absent   []string
+	}{
+		{"a match of xs:precisionDecimal", pd + i, z, []string{refused(`{"urn:s", "pd"}`), "\t\tif _, err := decodeI(content); err != nil {"}, []string{"decodePd("}},
+		{"a match of a complex type holding one", `<xs:element name="y"><xs:complexType><xs:sequence>` + pd + `</xs:sequence></xs:complexType></xs:element>` + i, z, []string{undecidedMatch("Y"), "\t\treturn holdMatch(r, n, parent, matchY)"}, nil},
+		// c's own x reaches rawContent through e, and is a match still.
+		{"a match that calls rawContent", pd, z + `<xs:element name="x"><xs:complexType><xs:sequence><xs:element name="e"/></xs:sequence></xs:complexType></xs:element>`, []string{refused(`{"urn:s", "pd"}`), "func DecodeX(data []byte) (X, error) {", "\t_, ok := decodeX(r, n, parent)"}, []string{"decodePd("}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, fast := generateShared(t, []schemaDoc{
+				{location: "shared.xsd", targetNamespace: "urn:s", body: tc.shared},
+				{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`},
+				{location: "c.xsd", body: tc.c},
+			}, []string{"a.xsd", "c.xsd"})
+			assertLines(t, "c's fast file", fast[1], append([]string{"func DecodeZ(data []byte) (Z, error) {"}, tc.lines...), tc.absent)
+		})
+	}
+}
+
 // TestEmitFastUnionItemsAliased pins a list of a union, and simple content of
 // one, whose types a package imports from an earlier target, each row's two
 // packages type-checking together. In the first, b takes shared.xsd's types from
@@ -5969,7 +6021,7 @@ func TestEmitFastWildcard(t *testing.T) {
 		decode  = "func DecodeO(data []byte) (O, error) {"
 		raw     = "func rawElement(n *xmltree.StartElement) AnyElement {"
 		leaf    = "func leafContent(r nodeReader, n *xmltree.StartElement) (content []byte, ok bool) {"
-		rawed   = "func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
+		rawed   = "func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {"
 		skipped = "func rawSkipped(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {"
 		match   = "\t\t\tcase depth == 1 && match == -1 && admitsOAny(n):\n\t\t\t\tmatch = 1\n\t\t\t\ts, ok := decodeOAny(r, n, self)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any = s"
 		matchI  = "\tcase [2]string{\"\", \"i\"}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n\t\ts, err := decodeI(content)"
@@ -6001,6 +6053,13 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"list of ID match", restrictList("xs:ID", "") + wrapper("o"), []string{decode, match, "\tcase [2]string{\"\", \"l\"}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n\t\ts, err := decodeL(content)", "func decodeL(lexical []byte) (L, error) {", "func nextItem(lexical []byte) (item, rest []byte) {"}, []string{"func DecodeL("}, nil},
 		{"list root after", wrapper("o") + restrictList("xs:int", ""), []string{decode, "func DecodeL(data []byte) (L, error) {"}, nil, []string{"func decodeL("}},
 		{"match name reserved", elementOnlyDecl("", `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`, "") + `<xs:element name="oQ" type="xs:ID"/>` + wrapper("w"), []string{"func DecodeW(data []byte) (W, error) {", "func decodeOQ(lexical []byte) (OQ, error) {", "func decodeOQ2(lexical []byte) (int32, error) {"}, nil, []string{"func decodeOQ("}},
+		// r's raw hold decides a child oQ by the same reserved function: a
+		// fastFunc.leafMatches without the hold's gives o's staged one the name.
+		{"raw hold match name reserved", elementOnlyDecl("", `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`, "") + `<xs:element name="oQ" type="xs:ID"/><xs:element name="r"/>`, []string{"func DecodeR(data []byte) (R, error) {", "func decodeOQ(lexical []byte) (OQ, error) {", "func decodeOQ2(lexical []byte) (int32, error) {"}, nil, []string{"func decodeOQ("}},
+		// o reaches rawContent through its match x alone, DecodeX being withheld
+		// by a type of that name: callsRawContent reading o's own content alone
+		// renders none.
+		{"match that calls rawContent", `<xs:element name="x"><xs:complexType><xs:sequence><xs:element name="e"/></xs:sequence></xs:complexType></xs:element><xs:element name="decodeX" type="xs:IDREF"/>` + `<xs:element name="o"><xs:complexType><xs:sequence><xs:any notQName="o"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, rawed}, []string{"func DecodeX("}, nil},
 		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement(", "\tcase [2]string{\"\", \"i\"}:"}},
 		// x and y are matches of each other's wildcard, whichever comes first:
 		// admissionOf starting from no declaration in place of every one leaves
@@ -6026,17 +6085,18 @@ func TestEmitFastWildcard(t *testing.T) {
 		// Each wildcard alternative alone in its schema, so that every helper its
 		// decode function calls is one that function renders: dropping
 		// decodeMatches' setting of wildcards and matched fails the first's type
-		// check, and wildcardFunction's of held the second's and of skipped the
-		// third's.
+		// check, holdsRaw's arm of a laxWildcard the second's, and
+		// wildcardFunction's setting of skipped the third's. The second's raw
+		// hold has o itself as a match, whose holdMatch calls rawSkipped.
 		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictOther, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`slices.Contains([][2]string{{"", "s"}}, [2]string{n.Name().Space(), n.Name().Local()})`)}, []string{rawed, skipped}, []string{"func decodeS("}},
-		{"lax alternative", choiceDecl("", laxOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`!(slices.Contains([][2]string{{"", "o"}}, [2]string{n.Name().Space(), n.Name().Local()}))`)}, []string{leaf, skipped}, nil},
+		{"lax alternative", choiceDecl("", laxOther, ""), []string{decode, raw, rawed, skipped, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`!(slices.Contains([][2]string{{"", "o"}}, [2]string{n.Name().Space(), n.Name().Local()}))`)}, []string{leaf}, nil},
 		{"skip alternative", choiceDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, raw, skipped, "\t\t\tcase depth == 1 && particle == -1:"}, []string{leaf, rawed}, nil},
 		// The last three hold f's child raw, its own DecodeF, which calls
-		// rawContent too, withheld by a type of that name: dropping
-		// wildcardFunction's setting of held for a namedWildcard fails the first
-		// two's type check. The wrapper calls no rawContent.
-		{"strict alternative holding a name", heldDecl + choiceDecl("", strictOther, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`slices.Contains([][2]string{{"", "f"}}, [2]string{n.Name().Space(), n.Name().Local()})`)}, []string{"func DecodeF(", leaf, skipped}, nil},
-		{"strict open content holding a name", heldDecl + `<xs:element name="o"><xs:complexType><xs:openContent>` + strictOther + `</xs:openContent><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, raw, rawed}, []string{"func DecodeF(", skipped}, nil},
+		// rawContent too, withheld by a type of that name: dropping holdsRaw's
+		// arm of a namedWildcard fails the first two's type check. The wrapper
+		// calls no rawContent.
+		{"strict alternative holding a name", heldDecl + choiceDecl("", strictOther, ""), []string{decode, raw, rawed, skipped, "\t\t\tcase depth == 1 && particle == -1 && admitsOAny(n):", admits(`slices.Contains([][2]string{{"", "f"}}, [2]string{n.Name().Space(), n.Name().Local()})`)}, []string{"func DecodeF(", leaf}, nil},
+		{"strict open content holding a name", heldDecl + `<xs:element name="o"><xs:complexType><xs:openContent>` + strictOther + `</xs:openContent><xs:sequence><xs:element name="c" type="xs:int"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, raw, rawed, skipped}, []string{"func DecodeF("}, nil},
 		{"strict wrapper holding a name", heldDecl + elementOnlyDecl("", strictOther, ""), []string{decode, raw, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif !slices.Contains([][2]string{{\"\", \"f\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func DecodeF(", leaf, rawed, skipped}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

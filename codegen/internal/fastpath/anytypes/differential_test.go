@@ -60,6 +60,8 @@ var seqRows = []contentRow{
 	{`<e>a<!--c-->b<?pi x?><![CDATA[<c>]]></e>`, ""},
 	{"\n <e>\n  <x/>\n </e>\n", ""},
 	{`<e><x xmlns=""><y/></x></e>`, ""},
+	{`<e a:n="1"/>`, ""},
+	{`<e><x a:n="1"/></e>`, ""},
 	{``, "cvc-complex-content"},
 	{`<e/><e/>`, "cvc-complex-content"},
 	{`x<e/>`, "cvc-complex-type"},
@@ -76,7 +78,7 @@ var seqRows = []contentRow{
 	{`<e><x><top>t</top></x></e>`, ""},
 	// A descendant naming abs, of {abstract} true (cvc-elt clause 2), and
 	// one naming fix, its content not its fixed {value constraint}
-	// (cvc-elt clause 5.2.2): rawFollowed skipping admissible's Condition
+	// (cvc-elt clause 5.2.2): rawFollowed reporting an {abstract} declaration
 	// decides the first, and skipping its {value constraint} test the second.
 	{`<e><abs/></e>`, "cvc-elt"},
 	{`<e><fix>w</fix></e>`, "cvc-elt"},
@@ -85,17 +87,15 @@ var seqRows = []contentRow{
 	// (cvc-identity-constraint clause 3): rawFollowed skipping the
 	// {identity-constraint definitions} test decides it.
 	{`<e><uq><x k="1"/><x k="1"/></uq></e>`, "cvc-identity-constraint"},
-	// A followed descendant holding an element naming seq, which is not
-	// followed and whose assessment codec.Decode charges: a followed
-	// element's content held without rawContent's name test decides it.
+	// A followed descendant holding an element naming seq, a match, whose
+	// assessment codec.Decode charges: a followed element's content held by
+	// rawSkipped decides it.
 	{`<e><top><seq/></top></e>`, "cvc-complex-content"},
 }
 
 // seqHeld are seq's contents codec.Decode decodes and DecodeSeq leaves
 // undecided.
 var seqHeld = []string{
-	`<e a:n="1"/>`,
-	`<e><x a:n="1"/></e>`,
 	`<e><x xsi:nil="true"/></e>`,
 }
 
@@ -228,7 +228,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 // entries are the entries but rootEntries', in anytypes.xsd's order.
 var entries = []entry{
 	entryOf("num", DecodeNum, numRows, 1, 1),
-	entryOf("seq", DecodeSeq, seqRows, 10, 13, seqHeld...),
+	entryOf("seq", DecodeSeq, seqRows, 12, 13, seqHeld...),
 	entryOf("shapes", DecodeShapes, shapesRows, 4, 4),
 	entryOf("once", DecodeOnce, onceRows, 1, 2),
 	entryOf("maybe", DecodeMaybe, maybeRows, 2, 1),
@@ -279,12 +279,11 @@ var rootRows = []rootRow{
 	// An attribute dropped.
 	{`<r xsi:schemaLocation="urn:a a.xsd"/>`, "", true},
 	{`<r xsi:noNamespaceSchemaLocation="a.xsd"/>`, "", true},
-	// No test of a child's expanded name. The first is valid, its decline
-	// conservative.
-	{`<r><num>1</num></r>`, "", false},
+	// A match's name refused, the first, or its value not tested, the second,
+	// of a child and then of an attribute.
+	{`<r><num>1</num></r>`, "", true},
 	{`<r><num>x</num></r>`, "cvc-type", false},
-	// No test of an attribute's expanded name, the first as above.
-	{`<r a:n="1"/>`, "", false},
+	{`<r a:n="1"/>`, "", true},
 	{`<r a:n="x"/>`, "cvc-attribute", false},
 	// No test of the document element's attributes in the XML Schema Instance
 	// namespace.

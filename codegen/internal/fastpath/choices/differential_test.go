@@ -637,15 +637,13 @@ var laxbothRows = []contentRow{
 	{` c:fix="6"><b/>`, "cvc-attribute"},
 	// An IDREF of the document element's, bound by the child nid behind it.
 	{` c:idr="a"><nid>a</nid>`, ""},
-	// An ID on the raw child too, two elements bound by one (cvc-id clause 2),
-	// which joins no idTable: laxAttributeTest dropping its listed names decides
-	// it.
+	// The IDREF bound by the raw child's ID, and the document element's ID on
+	// that child too, two elements bound by one (cvc-id clause 2): rawContentOf
+	// recording no value of an attribute's leaves the first undecided and
+	// decides the second.
+	{` c:idr="a"><b c:id="a"/>`, ""},
 	{` c:id="a"><b c:id="a"/>`, "cvc-id"},
 }
-
-// laxbothHeld are laxboth's documents codec.Decode decodes and DecodeLaxboth
-// leaves undecided: an IDREF bound by the raw child's ID.
-var laxbothHeld = []string{` c:idr="a"><b c:id="a"/>`}
 
 // skipbothRows are skipboth's documents, laxboth's but for a skip wildcard
 // child and a strict {attribute wildcard}.
@@ -815,7 +813,7 @@ var entries = []entry{
 	wildOf("refany", DecodeRefany, []codec.Option{codec.WithBranches[Refany](RefanySh{}, RefanyAny{}), codec.WithBranches[ShSubstitutionGroup](ShSubstitutionGroupSh{}, ShSubstitutionGroupSm{})}, refanyRows, 3, 2),
 	wildOf("optany", DecodeOptany, []codec.Option{codec.WithBranches[OptanyChoice](OptanyChoiceA{}, OptanyChoiceAny{})}, optanyRows, 4, 1),
 	wildOf("grpany", DecodeGrpany, []codec.Option{codec.WithBranches[Grpany](GrpanyAny{}, GrpanyA{})}, grpanyRows, 2, 1),
-	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 4, 3, laxbothHeld...),
+	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 5, 3),
 	bothOf("skipboth", DecodeSkipboth, codec.WithBranches[SkipbothChoice](SkipbothChoiceA{}, SkipbothChoiceAny{}), skipbothRows, 2, 2),
 	bothOf("nestboth", DecodeNestboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), nestbothRows, 2, 3),
 	carriedOf("chained", `<a/><a/>`, DecodeChained, codec.WithBranches[ChainedChoice](ChainedChoiceA{}), chainedRows, chainedValid, chainedInvalid),
