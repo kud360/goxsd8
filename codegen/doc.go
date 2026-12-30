@@ -1301,15 +1301,17 @@
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
 // particles, counted as that bullet counts them, is a wildcard alternative of that choice or that
-// sequence's wildcard (both below) or has a governing type, or each of its members has one, that
-// is a leaf type, a list the second bullet admits, a union the third does or xs:anyType itself,
-// or, where a particle of the declaration's own type has the nested type, another nested type, one
-// with a {type table} having each of its governing types be one of these, so nesting goes two
-// levels deep and a complex type that reaches itself is never one, and which is the type of the
-// top-level declaration an <element ref> names, or of a member of the group of the head it names,
-// or an inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type clause 3.2). A
-// DecodeN decodes each child of a nested type by that type's own function, which the fast file
-// holds once however many DecodeN entries call it.
+// sequence's wildcard (both below) or has a governing type, or each of its members has one, that is
+// a leaf type, a list the second bullet admits, a union the third does, xs:anyType itself or a
+// nested type in its turn, at any depth, that type itself among them, one with a {type table}
+// having each of its governing types be one of these, and which is the type of the top-level
+// declaration an <element ref> names, or of a member of the group of the head it names, or an
+// inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type clause 3.2). Nested
+// types may reach one another and themselves: they are the largest set of the complex types so
+// reached each of which is so admitted when that set's are. A DecodeN decodes each child of a
+// nested type by a function of that type's own, which the entries admitting the type alike share
+// where it reaches no type that reaches itself, and which calls itself, through its children's,
+// where it does reach itself.
 //
 // An element of xs:anyType itself, the document element, a particle of the declaration's own type
 // or of a nested type, inline or by <element ref>, or a member of one, is held raw as "#
@@ -1335,40 +1337,39 @@
 // governing type is either a leaf type, or a list the second bullet admits, that neither is nor
 // derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is
 // nor has one over xs:QName's datatype struct, or a complex type other than xs:anyType itself, of
-// the content and the uses the nested-type paragraph above admits, each particle of which has a type
-// a particle of the declaration's own type may have, a nested type among them, so that nesting goes
-// two levels deep below it, and no element of it at any depth being of a declaration with a {type
-// table}, whose {test}s would read attributes handed down to it, and, of either kind, is validly
-// substitutable, as xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the
-// locally declared type xsd.Schema.LocallyDeclaredElementType gives the expanded name within the
-// type, where it gives one (cvc-complex-type clause 5). Where a wildcard in the content of such a
-// complex type needs a match, another such declaration, or the one whose type it is, may be it: the
-// declarations of complex types that are matches of the wildcards admitting them are the largest set
-// of them each of whose types is so admitted when that set's are, whichever comes first in the
-// schema. A match is the governing declaration of a child naming it (key-governing-ed clause 3,
-// cvc-resolve-instance), against which the child is strictly assessed (cvc-assess-elt clause 1), and
-// an xs:ID value of one of a simple type, or each xs:ID item of a list, binds the document element,
-// the validation root (§3.17.5.2 sic-id, key-eas clause 3), and no other, so none breaks a cvc-id
-// clause and the decline of xs:ID at a document element below does not apply to a match, while the
-// xs:ID and xs:IDREF values in a child of a complex type join the document's as those of a nested
-// type's element do (below). A DecodeN maps the character content of the child of a match of a
-// simple type as the fast function of its governing type maps a document element's, in a function
-// the fast file holds once however many DecodeN entries call it, that declaration's own among them,
-// and decides one of a complex type, its attributes and its content at any depth, by the function
-// that decodes a nested type's element of that type, no {nillable} admitting an xsi:nil on it, which
-// a function of the match's own calls, held once so too; it holds each raw, as codec.Decode does,
-// and never as a value of the match's type. Of a strict wildcard, and of a lax one on a type whose
-// {base type definition} is not xs:anyType, where a base's element declaration can give a child no
-// top-level declaration names a locally declared type (key-governing-type-elem clauses 6 and 7,
-// #2081), at least one declaration must be a match or one whose child the wildcard holds raw: one
-// whose expanded name the wildcard admits, which governs an element the xs:anyType paragraph above
-// holds raw, and whose type is validly substitutable for the locally declared type as a match's is
-// (cvc-complex-type clause 5). A child naming a declaration of the second kind is held raw where it
-// meets the conditions on attributes the next sentence states, and is undecided otherwise, and one
-// naming a declaration of neither kind, or naming none, is undecided, whether codec.Decode decodes
-// it or charges it. Of a lax wildcard on a type whose {base type definition} is xs:anyType, a child
-// naming no top-level declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3,
-// key-lva) and held raw where the wildcard admits its expanded name and, xsi:schemaLocation and
+// the content and the uses the nested-type paragraph above admits, no element of it at any depth
+// being of a declaration with a {type table}, whose {test}s would read attributes handed down to
+// it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable answers
+// with no blocking keyword, for the locally declared type xsd.Schema.LocallyDeclaredElementType
+// gives the expanded name within the type, where it gives one (cvc-complex-type clause 5). Where a
+// wildcard in the content of such a complex type needs a match, another such declaration, or the
+// one whose type it is, may be it: the declarations of complex types that are matches of the
+// wildcards admitting them are the largest set of them each of whose types is so admitted when that
+// set's are, whichever comes first in the schema. A match is the governing declaration of a child
+// naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
+// assessed (cvc-assess-elt clause 1), and an xs:ID value of one of a simple type, or each xs:ID
+// item of a list, binds the document element, the validation root (§3.17.5.2 sic-id, key-eas clause
+// 3), and no other, so none breaks a cvc-id clause and the decline of xs:ID at a document element
+// below does not apply to a match, while the xs:ID and xs:IDREF values in a child of a complex type
+// join the document's as those of a nested type's element do (below). A DecodeN maps the character
+// content of the child of a match of a simple type as the fast function of its governing type maps
+// a document element's, in a function the fast file holds once however many DecodeN entries call
+// it, that declaration's own among them, and decides one of a complex type, its attributes and its
+// content at any depth, by the function that decodes a nested type's element of that type, no
+// {nillable} admitting an xsi:nil on it, which a function of the match's own calls, held once so
+// too; it holds each raw, as codec.Decode does, and never as a value of the match's type. Of a
+// strict wildcard, and of a lax one on a type whose {base type definition} is not xs:anyType, where
+// a base's element declaration can give a child no top-level declaration names a locally declared
+// type (key-governing-type-elem clauses 6 and 7, #2081), at least one declaration must be a match
+// or one whose child the wildcard holds raw: one whose expanded name the wildcard admits, which
+// governs an element the xs:anyType paragraph above holds raw, and whose type is validly
+// substitutable for the locally declared type as a match's is (cvc-complex-type clause 5). A child
+// naming a declaration of the second kind is held raw where it meets the conditions on attributes
+// the next sentence states, and is undecided otherwise, and one naming a declaration of neither
+// kind, or naming none, is undecided, whether codec.Decode decodes it or charges it. Of a lax
+// wildcard on a type whose {base type definition} is xs:anyType, a child naming no top-level
+// declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held
+// raw where the wildcard admits its expanded name and, xsi:schemaLocation and
 // xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
 // names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
 // conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
@@ -1403,7 +1404,7 @@
 //
 // A wildcard alternative is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a choice that is the whole content of the
-// declaration's own type or of a nested type, at either level: one a sequence holds, itself or in a
+// declaration's own type or of a nested type, at any depth: one a sequence holds, itself or in a
 // choice of its own, or a model group that is a choice's particle does, is a sequence's wildcard
 // (below). It takes a child whose expanded name xsd.Matcher.NextParticle, asked first of a new
 // xsd.Schema.ContentMatcher, attributes to that particle (cvc-accept clause 1, cvc-wildcard), so none
@@ -1429,7 +1430,7 @@
 //
 // A sequence's wildcard is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a sequence not flattened that is the content of
-// the declaration's own type or of a nested type, at either level, its particles counted as the
+// the declaration's own type or of a nested type, at any depth, its particles counted as the
 // complex-type bullet above counts them, or of a choice that bullet counts as one particle of such a
 // sequence, or of a model group that bullet counts, at any depth, as one particle of such a choice or
 // of a choice that is itself such a content. An all's is none, nor a flattened sequence's, nor one
@@ -1460,8 +1461,8 @@
 // {process contents}, does. The particle's field, or its branch struct's in a choice, holds the child
 // raw, as an alternative's does.
 //
-// An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at either
-// level, whose content particle's term is a sequence or an all, holding any number of particles,
+// An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at any
+// depth, whose content particle's term is a sequence or an all, holding any number of particles,
 // none a wildcard, itself or in a model group of its own, only where that particle is spliced
 // ("# Particles"), and, of a strict {wildcard}, only where it has a match or a declaration whose
 // child it holds raw, a child naming neither being undecided. The {wildcard} decides a child as a
@@ -1596,7 +1597,10 @@
 // itself among them, or an attribute whose use's {required} is false and which has no effective
 // value constraint, a unique or a key wherever a document can hold two, at one of which each
 // {fields} member can select a node, or a keyref referring to it can select an element at which
-// each of its own can, and that keyref wherever it can.
+// each of its own can, and that keyref wherever it can. Nor is a unique, a key or a keyref
+// admitted where a nested type stands below the second level, that of the nested types the
+// particles of one the declaration's own type holds have, whether or not a path reaches it, so
+// none is over a type that reaches itself.
 //
 // An element declaration with a {type table} (§3.3.4.1 key-selected-type), the one given a fast
 // function or one a particle or a member names, is admitted where each {test} of the table's
@@ -1908,7 +1912,11 @@
 // float32 and float64 of the same bits, any NaN standing for any other, so -0 is not 0. Any other
 // error wraps errors.ErrUnsupported and nothing else, comes with the zero R, nil for a Nillable,
 // and is no verdict on data: DecodeN returns it for every document it does not decide, valid,
-// invalid, ill-formed or one codec declines alike, and codec.Decode gives the verdict. DecodeN
+// invalid, ill-formed or one codec declines alike, but one nested deeper than the goroutine
+// stack holds, and codec.Decode gives the verdict. GAP(codegen): the function of a type that
+// reaches itself, by its nested types or by a wildcard's match, calls itself once per level,
+// with that stack alone to bound it, whose overflow ends the process, no error returned, and does
+// so at a depth codec.Decode still decodes where that type's struct is wide (#5032). DecodeN
 // reads data through the Reader of package github.com/kud360/goxsd8/parser/xmltree and decides a
 // document only when it is well-formed, its document element has the declaration's expanded name
 // (cvc-elt clause 1), and no element in it but a skip wildcard's child and those in it, held raw as
