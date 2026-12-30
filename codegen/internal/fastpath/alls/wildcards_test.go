@@ -178,13 +178,36 @@ var (
 	wildLaxHeld = []string{`<a>1</a><a>1</a>`}
 )
 
-// wildStrictRows are wildStrict's contents, all(a, any urn:o strict).
+// wildStrictRows are wildStrict's contents, all(a, any urn:o strict), and
+// wildStrictHeld one that names lr, whose items may be xs:IDREF values.
 var wildStrictRows = []contentRow{
 	{`<o:raw><b/>t</o:raw><a>1</a>`, ""},
 	{`<a>1</a><o:id>y</o:id>`, ""},
 	{`<o:tn><b/><a xmlns="">1</a></o:tn><a>1</a>`, ""},
 	{`<a>1</a><o:none/>`, "cvc-assess-elt"},
 	{`<o:tn><b/></o:tn><a>1</a>`, "cvc-complex-content"},
+	// A list of a union and simple content of one are matches.
+	{`<o:lu>1 true</o:lu><a>1</a>`, ""},
+	{`<a>1</a><o:su>true</o:su>`, ""},
+	{`<a>1</a><o:lu>1 x</o:lu>`, "cvc-type"},
+	{`<a>1</a><o:su>x</o:su>`, "cvc-complex-type"},
+	// unionMapping answering noIdentity, where listLeafOf does not ask unionRole,
+	// decides it and wildStrictHeld's.
+	{`<a>1</a><o:lr>b</o:lr>`, "cvc-id"},
+}
+
+var wildStrictHeld = []string{`<a>1</a><o:lr>a</o:lr>`}
+
+// wildUnionRows are wildUnion's contents, all(l, s?, any? skip), l a list of a
+// union and s simple content of it: the second l and the second s are the
+// wildcard's.
+var wildUnionRows = []contentRow{
+	{`<s>true</s><b/><l>1 true</l>`, ""},
+	{`<l>1</l><l>x</l>`, ""},
+	{`<s>1</s><s>x</s><l/>`, ""},
+	{`<l>1 x</l><l>1</l>`, "cvc-type"},
+	{`<l>1</l><s>x</s><b/>`, "cvc-complex-type"},
+	{`<s>1</s><b/>`, "cvc-complex-content"},
 }
 
 // wildIDRows are the contents of wildID, all(q, any urn:o strict), its attribute
@@ -384,7 +407,8 @@ var wildcardEntries = []entry{
 	leaving(entryOf("wildOver", DecodeWildOver, wildOverRows, axb), wildOverHeld),
 	entryOf("wildLocal", DecodeWildLocal, wildLocalRows, []string{`<t>1</t>`, `<t>x</t>`, `<b/>`}),
 	leaving(entryOf("wildLax", DecodeWildLax, wildLaxRows, axb), wildLaxHeld),
-	entryOf("wildStrict", DecodeWildStrict, wildStrictRows, oap),
+	leaving(entryOf("wildStrict", DecodeWildStrict, wildStrictRows, oap), wildStrictHeld),
+	entryOf("wildUnion", DecodeWildUnion, wildUnionRows, []string{`<l>1 true</l>`, `<l>x</l>`, `<s>true</s>`, `<s>x</s>`, `<b/>`}, codec.WithBranches[WU](WUInt(0), WUBoolean(false))),
 	entryOf(`wildID r="y"`, DecodeWildID, wildIDRows, []string{`<q/>`, `<q i="y"/>`, `<o:id>y</o:id>`, `<o:id>z</o:id>`}),
 	entryOf("wildCount", DecodeWildCount, wildCountRows, axb),
 	entryOf("wildNil", DecodeWildNil, wildNilRows, append(slices.Clone(axb), `<a xsi:nil="true"/>`), wildNilBranches...),

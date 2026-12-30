@@ -1,7 +1,9 @@
 <?xml version="1.0"?>
 <!-- The top-level declarations of urn:o the wildcards of alls.xsd admit: raw,
-     of xs:anyType itself, id, of xs:ID, and tn, of a type whose all holds a
-     wildcard. Its local elements are unqualified. -->
+     of xs:anyType itself, id, of xs:ID, tn, of a type whose all holds a
+     wildcard, lu, a list of the union U, su, of simple content of U, and lr, a
+     list of a union of an xs:ID beginning with a and an xs:IDREF, which is no
+     match. Its local elements are unqualified. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">
   <xs:element name="raw"/>
   <xs:element name="id" type="xs:ID"/>
@@ -12,4 +14,15 @@
     </xs:all>
   </xs:complexType>
   <xs:element name="tn" type="o:TN"/>
+  <xs:simpleType name="U"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:element name="lu"><xs:simpleType><xs:list itemType="o:U"/></xs:simpleType></xs:element>
+  <xs:element name="su">
+    <xs:complexType><xs:simpleContent><xs:extension base="o:U"/></xs:simpleContent></xs:complexType>
+  </xs:element>
+  <xs:element name="lr">
+    <xs:simpleType>
+      <xs:list><xs:simpleType><xs:union memberTypes="o:IA xs:IDREF"/></xs:simpleType></xs:list>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="IA"><xs:restriction base="xs:ID"><xs:pattern value="a.*"/></xs:restriction></xs:simpleType>
 </xs:schema>
