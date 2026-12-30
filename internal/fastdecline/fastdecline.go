@@ -22,6 +22,7 @@ const (
 	LengthNegative
 	UniqueNestedDeep
 	UniqueTypeTable
+	TypeTableNumeral
 	UniqueWildcard
 	ScaleValues
 	ScaleUnparsed
@@ -242,6 +243,7 @@ var labels = [...]string{
 	LengthNegative:               "lengthLimitOf: a negative {value}",
 	UniqueNestedDeep:             "site: a nested type below the second nested level",
 	UniqueTypeTable:              "site: an element of a declaration with a {type table}",
+	TypeTableNumeral:             "numberTestOf: a numeral xs:double's mapping refuses or renders no canonical form of",
 	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
 	ScaleValues:                  "scaleLimitOf: a {value} not of one member",
 	ScaleUnparsed:                "scaleLimitOf: a {value} that is no decimal integer",

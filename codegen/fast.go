@@ -3144,22 +3144,25 @@ type attributeTest interface {
 
 // testNames names what a testCondition's source calls: parse, the function
 // mapping a lexical by an attributeTest's leaf and stages; and number, the
-// variable holding what those of a numberTest map its numeral to.
+// variable holding what the leaf of a numberTest maps its numeral to. Its
+// initializer's panic is reached only by a backend that breaks the value.Mapping
+// or value.Emitter contract, numberTestOf declining a numeral any other refuses.
 type testNames struct {
 	parse  func(leafStages) string
 	number func(ls leafStages, numeral string) string
 }
 
-// testConditionOf returns c as a testCondition, and the zero Condition, each
-// cast's leaf, of the builtin datatype of a local name, the one leaf gives, or
-// the first Condition leaf declines one on, in written order. It is the one
-// place codegen reads which condition an xpath.CTACondition is: one with no case
-// is an error, as in typeConditionOf, never a condition rendered as no test.
-func testConditionOf(c xpath.CTACondition, leaf func(local string) (leafStages, fastdecline.Condition, error)) (testCondition, fastdecline.Condition, error) {
+// testConditionOf returns c as a testCondition, each cast's leaf the one
+// builtinLeaf gives its target under b, and the zero Condition; or the first
+// Condition, in written order, builtinLeaf declines a target or numberTestOf a
+// comparison on. It is the one place codegen reads which condition an
+// xpath.CTACondition is: one with no case is an error, as in typeConditionOf,
+// never a condition rendered as no test.
+func (e *emitter) testConditionOf(c xpath.CTACondition, b value.Backend) (testCondition, fastdecline.Condition, error) {
 	members := func(of []xpath.CTACondition) ([]testCondition, fastdecline.Condition, error) {
 		conditions := make([]testCondition, len(of))
 		for i, m := range of {
-			condition, c, err := testConditionOf(m, leaf)
+			condition, c, err := e.testConditionOf(m, b)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
@@ -3173,19 +3176,18 @@ func testConditionOf(c xpath.CTACondition, leaf func(local string) (leafStages, 
 	case xpath.AttributePresence:
 		return presenceTest{c}, 0, nil
 	case xpath.AttributeNumber:
-		ls, declined, err := leaf("double")
-		return numberTest{c, ls}, declined, err
+		return e.numberTestOf(c, b)
 	case xpath.BooleanCast:
-		ls, declined, err := leaf("boolean")
+		ls, declined, err := e.builtinLeaf("boolean", b)
 		return booleanTest{c, ls}, declined, err
 	case xpath.IntCast:
-		ls, declined, err := leaf("int")
+		ls, declined, err := e.builtinLeaf("int", b)
 		return intTest{c, ls}, declined, err
 	case xpath.IntCastPair:
-		ls, declined, err := leaf("int")
+		ls, declined, err := e.builtinLeaf("int", b)
 		return intPairTest{c, ls}, declined, err
 	case xpath.CTANegation:
-		of, declined, err := testConditionOf(c.Of(), leaf)
+		of, declined, err := e.testConditionOf(c.Of(), b)
 		return notTest{of}, declined, err
 	case xpath.CTAConjunction:
 		of, declined, err := members(c.Members())
@@ -3246,10 +3248,32 @@ func (presenceTest) isTestCondition()         {}
 
 // numberTest is the testCondition of an xpath.AttributeNumber, double the leaf
 // and stages of xs:double, whose float64s Go's operators compare as
-// xpath20.md §3.5.2 does two xs:doubles, NaN among them.
+// xpath20.md §3.5.2 does two xs:doubles, NaN among them. Only numberTestOf
+// constructs one.
 type numberTest struct {
 	xpath.AttributeNumber
 	double leafStages
+}
+
+// numberTestOf returns the numberTest of c and the zero Condition; or, where
+// builtinLeaf declines xs:double under b, its Condition, and where parsedBy's
+// test of xs:double's governing mapping fails c's numeral, TypeTableNumeral:
+// the function the mapping's Emitter writes may refuse that numeral, and the
+// generated package would panic at its initialization. Its error is
+// builtinLeaf's, or a fault resolving that mapping.
+func (e *emitter) numberTestOf(c xpath.AttributeNumber, b value.Backend) (testCondition, fastdecline.Condition, error) {
+	ls, declined, err := e.builtinLeaf("double", b)
+	if err != nil || declined != 0 {
+		return nil, declined, err
+	}
+	governing, _, err := value.GoverningMapping(b, e.schema, ls.simple)
+	if err != nil {
+		return nil, 0, err
+	}
+	if parsedBy(governing)(c.Operand()) != 0 {
+		return nil, fastdecline.TypeTableNumeral, nil
+	}
+	return numberTest{c, ls}, 0, nil
 }
 
 func (t numberTest) is(want bool, names testNames) string {
@@ -11520,9 +11544,9 @@ func governs(g governed, is func(xsd.TypeDefinition) bool) bool {
 // where decl meets the conditions the package doc's "# The Emitter seam" sets
 // a declaration, the top-level one and each particle's of a complex type
 // alike, and the Condition of the first it fails for any other decl, b
-// mapping what a {test} of its {type table} casts to. It tests no {value
-// constraint}, whose stages (cvc-elt clause 5) each caller gives its elements
-// or refuses decl for.
+// mapping what a {test} of its {type table} casts to or compares with. It
+// tests no {value constraint}, whose stages (cvc-elt clause 5) each caller
+// gives its elements or refuses decl for.
 func (e *emitter) admissible(decl xsd.ElementDeclaration, b value.Backend) (governed, fastdecline.Condition, error) {
 	if decl.Abstract() {
 		return nil, fastdecline.AbstractDeclaration, nil
@@ -11552,8 +11576,9 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration, b value.Backend) (gove
 // declined, whole whatever its other {test}s are, on the first of those it fails:
 // on TypeTableNillable, since codec.Decode decodes no document of such a nillable
 // declaration; on TypeTableUnevaluated for a {test} xpath.CompileCTATest declines,
-// on the Condition naming its form for one not read, or on builtinLeaf's, under
-// b, for a datatype one read casts to, each the first in order; and on
+// on the Condition naming its form for one not read, or, under b, on
+// builtinLeaf's for a datatype one read casts to or on TypeTableNumeral for a
+// numeral one read compares with, each the first in order; and on
 // TypeTableNoType. Its error is goshape.GoverningTypes', testConditionOf's, or a
 // slot that does not resolve, which Finalize rules out (src-resolve).
 func (e *emitter) selectionOf(decl xsd.ElementDeclaration, table xsd.TypeTable, b value.Backend) (selection, fastdecline.Condition, error) {
@@ -11592,7 +11617,7 @@ func (e *emitter) selectionOf(decl xsd.ElementDeclaration, table xsd.TypeTable, 
 		default:
 			return selection{}, fastdecline.TypeTableForm, nil
 		}
-		rendered, c, err := testConditionOf(condition, func(local string) (leafStages, fastdecline.Condition, error) { return e.builtinLeaf(local, b) })
+		rendered, c, err := e.testConditionOf(condition, b)
 		if err != nil {
 			return selection{}, 0, fmt.Errorf("element %s at %s: the {test} %q: %w", decl.Name().Display(), decl.Loc(), test.Expression(), err)
 		}
@@ -17403,11 +17428,11 @@ func unreadCondition(unread xpath.FacetUnread) fastdecline.Condition {
 }
 
 // parsedBy returns the test that m's Parse accepts form, a facet's canonical
-// form, and m's Canonical renders the value it gives with a nil error, so
-// that the function m's Emitter writes maps it to codec's conversion of a
-// form m renders: the zero Condition where it does, and otherwise the
-// Condition of the first of those it fails. A nil Canonical declines: m
-// renders no form for codec to convert.
+// form or the numeral of a numberTest, and m's Canonical renders the value
+// it gives with a nil error, so that the function m's Emitter writes maps it
+// to codec's conversion of a form m renders: the zero Condition where it
+// does, and otherwise the Condition of the first of those it fails. A nil
+// Canonical declines: m renders no form for codec to convert.
 func parsedBy(m value.Mapping) func(form string) fastdecline.Condition {
 	return func(form string) fastdecline.Condition {
 		v, err := m.Parse(form, nil)

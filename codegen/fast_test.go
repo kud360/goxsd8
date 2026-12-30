@@ -2957,26 +2957,33 @@ func testedDecl(name, test string) string {
 // TestFastDeclinesTestLeaf pins that a {test} casting to a datatype whose leaf
 // codegen cannot call declines its declaration on that leaf's own Condition, as
 // a particle's too: over strict with a nil Emitter for each primitive, the
-// {test}s mapping a value by it decline and no other does.
+// {test}s mapping a value by it decline and no other does. A {test} comparing
+// with a numeral xs:double's mapping refuses, or renders no canonical form of,
+// declines on TypeTableNumeral, and one with a numeral it accepts does not: the
+// generated package maps the numeral at its initialization.
 func TestFastDeclinesTestLeaf(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+
-		testedDecl("pre", "@k != 'a'")+testedDecl("num", "@k and not(@k = 1)")+testedDecl("boo", "@k='a' or xs:boolean(@k)")+testedDecl("int", "xs:int(@k)")+testedDecl("two", "@k cast as xs:int = xs:int(@k)")+
+		testedDecl("pre", "@k != 'a'")+testedDecl("num", "@k and not(@k = 1)")+testedDecl("oth", "@k = 2")+testedDecl("boo", "@k='a' or xs:boolean(@k)")+testedDecl("int", "xs:int(@k)")+testedDecl("two", "@k cast as xs:int = xs:int(@k)")+
 		`<xs:element name="ref"><xs:complexType><xs:sequence><xs:element ref="num"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
 	for _, tc := range []struct {
-		primitive string
-		declined  []string
+		name     string
+		over     value.Backend
+		c        fastdecline.Condition
+		declined []string
 	}{
-		{"double", []string{"num", "ref"}},
-		{"boolean", []string{"boo"}},
-		{"decimal", []string{"int", "two"}},
+		{"no xs:double Emitter", emitterBackend{"double", nil}, fastdecline.AtomicNoEmitter, []string{"num", "oth", "ref"}},
+		{"no xs:boolean Emitter", emitterBackend{"boolean", nil}, fastdecline.AtomicNoEmitter, []string{"boo"}},
+		{"no xs:decimal Emitter", emitterBackend{"decimal", nil}, fastdecline.AtomicNoEmitter, []string{"int", "two"}},
+		{"xs:double refuses 1", editedBackend{"double", refusing("1")}, fastdecline.TypeTableNumeral, []string{"num", "ref"}},
+		{"no xs:double Canonical", editedBackend{"double", canonicalBy(nil)}, fastdecline.TypeTableNumeral, []string{"num", "oth", "ref"}},
 	} {
-		got, err := fastdecline.Declines(schema, value.Override(strict.New(), emitterBackend{tc.primitive, nil}))
+		got, err := fastdecline.Declines(schema, value.Override(strict.New(), tc.over))
 		var want []fastdecline.Decline
 		for _, local := range tc.declined {
-			want = append(want, fastdecline.Decline{Element: xsd.QName{Local: local}, Condition: fastdecline.AtomicNoEmitter})
+			want = append(want, fastdecline.Decline{Element: xsd.QName{Local: local}, Condition: tc.c})
 		}
 		if err != nil || !slices.Equal(got, want) {
-			t.Errorf("no xs:%s Emitter: fastdecline.Declines = %v, %v, want %v", tc.primitive, got, err, want)
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
 		}
 	}
 }
@@ -3401,12 +3408,8 @@ func TestEmitFastTestHelpers(t *testing.T) {
 // CTACondition is the one value outside the sealed sum, alone or in a member's
 // place.
 func TestTestConditionOfUnknown(t *testing.T) {
-	leaf := func(local string) (leafStages, fastdecline.Condition, error) {
-		t.Errorf("a leaf of xs:%s is asked for", local)
-		return leafStages{}, 0, nil
-	}
 	for _, c := range []xpath.CTACondition{nil, xpath.CTANegation{}} {
-		if got, declined, err := testConditionOf(c, leaf); err == nil {
+		if got, declined, err := new(emitter).testConditionOf(c, strict.New()); err == nil {
 			t.Errorf("testConditionOf(%#v) = %+v, %v, want an error", c, got, declined)
 		}
 	}
