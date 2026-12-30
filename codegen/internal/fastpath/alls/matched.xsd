@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- The top-level declarations of urn:o the wildcards of alls.xsd admit: raw,
+     of xs:anyType itself, id, of xs:ID, and tn, of a type whose all holds a
+     wildcard. Its local elements are unqualified. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">
+  <xs:element name="raw"/>
+  <xs:element name="id" type="xs:ID"/>
+  <xs:complexType name="TN">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="skip"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="tn" type="o:TN"/>
+</xs:schema>
