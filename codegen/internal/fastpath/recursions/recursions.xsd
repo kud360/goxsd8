@@ -26,7 +26,13 @@
      declaration; opened's K, beside an {open content}, by a ref to ih, whose
      abstract member is ia, and by a local ia; and tabled's KT, by one {type
      table}, on either side of z. pair holds two elements of V, each of its own
-     default. -->
+     default.
+     The types of the last four declarations each count their children in a
+     {test}: counts holds U1, U2 and U3, a nested level each, whose {test}s
+     want one, two and three children u, U3's of xs:int; tally's Z holds
+     itself, nillable, as often as its n says, and noted's NT does in mixed
+     content; and forked's FK is a choice of itself and a leaf whose {test}
+     refuses exactly one of itself. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:r="urn:recursions"
            targetNamespace="urn:recursions" elementFormDefault="qualified">
   <xs:complexType name="C1"><xs:sequence><xs:element name="c" type="r:C2"/></xs:sequence></xs:complexType>
@@ -299,4 +305,37 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:complexType name="U1">
+    <xs:sequence><xs:element name="u" type="r:U2" minOccurs="0" maxOccurs="4"/></xs:sequence>
+    <xs:assert test="count(u) = 1" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="U2">
+    <xs:sequence><xs:element name="u" type="r:U3" minOccurs="0" maxOccurs="4"/></xs:sequence>
+    <xs:assert test="count(u) = 2" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="U3">
+    <xs:sequence><xs:element name="u" type="xs:int" minOccurs="0" maxOccurs="4"/></xs:sequence>
+    <xs:assert test="count(u) = 3" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:element name="counts"><xs:complexType><xs:sequence><xs:element name="u" type="r:U1"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="Z">
+    <xs:sequence><xs:element name="z" type="r:Z" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    <xs:attribute name="n" type="xs:integer" use="required"/>
+    <xs:assert test="@n eq count(z)" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:element name="tally" type="r:Z"/>
+  <xs:complexType name="NT" mixed="true">
+    <xs:sequence><xs:element name="nt" type="r:NT" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    <xs:attribute name="n" type="xs:integer" use="required"/>
+    <xs:assert test="@n eq count(nt)" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:element name="noted" type="r:NT"/>
+  <xs:complexType name="FK">
+    <xs:choice>
+      <xs:element name="f" type="r:FK" maxOccurs="2"/>
+      <xs:element name="i" type="xs:int"/>
+    </xs:choice>
+    <xs:assert test="not(count(f) = 1)" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:element name="forked" type="r:FK"/>
 </xs:schema>
