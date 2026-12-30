@@ -1156,6 +1156,8 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 	var zero, v LaxLocal
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1186,7 +1188,7 @@ func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 				return zero, errUndecided
 			case depth == 1 && particle <= 1 && admitsLaxLocalAny(n):
 				particle = 1
-				s, ok := decodeLaxLocalAny(r, n)
+				s, ok := decodeLaxLocalAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1221,6 +1223,9 @@ func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 	}
 	// The {test} is "count(a) = 2" (cvc-assertion).
 	if !(big.NewInt(int64(counted0)).Cmp(integerOf("2")) == 0) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -3878,7 +3883,7 @@ func DecodeNest(data []byte) (Nest, error) {
 				continue
 			case depth == 1 && particle <= 13 && admitted(n, "urn:childcounts", "laxLocal"):
 				particle = 14
-				s, ok := decodeLaxLocal(r, n)
+				s, ok := decodeLaxLocal(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4557,7 +4562,7 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 	case [2]string{"urn:childcounts", "matched"}:
 		return holdMatch(r, n, parent, matchMatched)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -4576,9 +4581,9 @@ func admitsLaxesAny(n *xmltree.StartElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeLaxLocalAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeLaxLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -5918,8 +5923,9 @@ func decodeLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxes
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero LaxLocal, for an element it
 // does not decide, its caller then reading r no further.
-func decodeLaxLocal(r nodeReader, n *xmltree.StartElement) (LaxLocal, bool) {
+func decodeLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxLocal, bool) {
 	var zero, v LaxLocal
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -5945,7 +5951,7 @@ func decodeLaxLocal(r nodeReader, n *xmltree.StartElement) (LaxLocal, bool) {
 				return zero, false
 			case depth == 1 && particle <= 1 && admitsLaxLocalAny(n):
 				particle = 1
-				s, ok := decodeLaxLocalAny(r, n)
+				s, ok := decodeLaxLocalAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8313,7 +8319,7 @@ func matchLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 	if !admitted(n, "urn:childcounts", "laxLocal") {
 		return false
 	}
-	_, ok := decodeLaxLocal(r, n)
+	_, ok := decodeLaxLocal(r, n, parent)
 	return ok
 }
 
@@ -8972,18 +8978,23 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
 		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
@@ -9004,16 +9015,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsLaxesAny(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeLaxesAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -9028,9 +9039,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).

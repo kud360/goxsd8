@@ -172,6 +172,8 @@ var (
 	wildLaxRows = []contentRow{
 		{`<b k="1"><c/></b><a>1</a>`, ""},
 		{`<a>1</a><t>x</t>`, ""},
+		{`<b><t>x</t><o:su>1</o:su></b><a>1</a>`, ""},
+		{`<b><o:su>x</o:su></b><a>1</a>`, "cvc-complex-type"},
 		{`<a>1</a><o:id>1</o:id>`, "cvc-type"},
 		{`<b/>`, "cvc-complex-content"},
 	}
@@ -211,12 +213,14 @@ var wildUnionRows = []contentRow{
 }
 
 // wildIDRows are the contents of wildID, all(q, any urn:o strict), its attribute
-// r, an xs:IDREF, being y: the match o:id binds wildID itself, and the attribute
-// i of q binds q.
+// r, an xs:IDREF, being y: the match o:id binds wildID itself, or the o:raw
+// holding it, and the attribute i of q binds q.
 var wildIDRows = []contentRow{
 	{`<q/><o:id>y</o:id>`, ""},
 	{`<q i="y"/><o:id>z</o:id>`, ""},
+	{`<o:raw><o:id>y</o:id></o:raw><q/>`, ""},
 	{`<q i="y"/><o:id>y</o:id>`, "cvc-id"},
+	{`<q i="y"/><o:raw><o:id>y</o:id></o:raw>`, "cvc-id"},
 	{`<o:id>z</o:id><q/>`, "cvc-id"},
 }
 
@@ -322,6 +326,9 @@ var wildSkipOpenRows = []contentRow{
 var (
 	wildLaxOpenRows = []contentRow{
 		{`<a>1</a><b/><c/>`, ""},
+		{`<b><t>x</t></b><a>1</a><c><o:su>x</o:su></c>`, ""},
+		// The wildcard's child, which it does not pass on.
+		{`<a>1</a><b><o:su>x</o:su></b><c/>`, "cvc-complex-type"},
 		{`<a>1</a><b/><a>x</a>`, ""},
 		{`<a>1</a>`, "cvc-complex-content"},
 	}

@@ -71,6 +71,7 @@ var childRows = []contentRow{
 	{`<rep><s>1</s><rep><e><p>1</p><q>1</q></e></rep></rep>`, ""},
 	{`<mrep>a<e><p>1</p><q>1</q></e>b<a>1</a>c</mrep>`, ""},
 	{`<laxrep><zz k="1">x<yy/></zz><e><p>1</p><q>1</q></e></laxrep>`, ""},
+	{`<laxrep><zz><e><p>1</p><q>1</q></e></zz></laxrep>`, ""},
 	{`<self><self/><self><e><p>1</p><q>1</q></e></self></self>`, ""},
 	{`<wrap><laxwrap><e><p>1</p><q>1</q></e></laxwrap></wrap>`, ""},
 	{`<whole><v><beside><a>1</a><e><p>1</p><q>1</q></e></beside></v></whole>`, ""},
@@ -111,9 +112,8 @@ var childRows = []contentRow{
 }
 
 // childHeld are contents of one child codec.Decode decodes and every entry but
-// wt's leaves undecided: one naming a declaration that is no match, one nilled or
-// carrying xsi:nil or xsi:type, and one holding, in content laxly assessed, an
-// element a declaration that is a match governs.
+// wt's leaves undecided: one naming a declaration that is no match, and one nilled
+// or carrying xsi:nil or xsi:type.
 var childHeld = []string{
 	`<as><p>4</p></as>`,
 	`<uq><x k="1"/><x k="2"/></uq>`,
@@ -122,7 +122,6 @@ var childHeld = []string{
 	`<nl xsi:nil="true"/>`,
 	`<nl xsi:nil="false"><p>1</p><q>1</q></nl>`,
 	`<e xsi:type="E"><p>1</p><q>1</q></e>`,
-	`<laxrep><zz><e><p>1</p><q>1</q></e></zz></laxrep>`,
 }
 
 // repRows are rep's contents of several children, or of ID values that meet

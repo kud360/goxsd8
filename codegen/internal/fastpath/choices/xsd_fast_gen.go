@@ -883,6 +883,8 @@ func DecodeMixed(data []byte) (Mixed, error) {
 	var b0 MixedChoicePair
 	var b1 MixedChoiceA
 	var b2 MixedChoiceR
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -938,7 +940,7 @@ func DecodeMixed(data []byte) (Mixed, error) {
 					v.Choice = append(v.Choice, b2)
 				}
 				particle = 2
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -981,6 +983,9 @@ func DecodeMixed(data []byte) (Mixed, error) {
 		v.Choice = append(v.Choice, b1)
 	case 2:
 		v.Choice = append(v.Choice, b2)
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1765,10 +1770,16 @@ func DecodeCpx(data []byte) (Cpx, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLoose(data []byte) (Loose, error) {
 	var zero, v Loose
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -1779,7 +1790,7 @@ func DecodeLoose(data []byte) (Loose, error) {
 			if !(n.Name().Space() == "urn:choices" && n.Name().Local() == "loose") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -2152,6 +2163,8 @@ func DecodeAnymany(data []byte) (Anymany, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 AnymanyChoiceA
 	var b1 AnymanyChoiceAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2187,7 +2200,7 @@ func DecodeAnymany(data []byte) (Anymany, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 1
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2228,6 +2241,9 @@ func DecodeAnymany(data []byte) (Anymany, error) {
 		v.Choice = append(v.Choice, b0)
 	case 1:
 		v.Choice = append(v.Choice, b1)
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -2796,6 +2812,8 @@ func DecodeTwoany(data []byte) (Twoany, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 TwoanyAny
 	var b1 TwoanyAny2
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2816,7 +2834,7 @@ func DecodeTwoany(data []byte) (Twoany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "twoany"):
 			case depth == 1 && particle == -1 && admitsTwoanyAny(n):
 				particle = 0
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2850,6 +2868,9 @@ func DecodeTwoany(data []byte) (Twoany, error) {
 		v = b0
 	case 1:
 		v = b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3212,6 +3233,8 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 GrpanyAny
 	var b1 GrpanyA
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3235,7 +3258,7 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 				particle = 1
 			case depth == 1 && particle == -1 && admitsAnymanyAny(n):
 				particle = 0
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3276,6 +3299,9 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 		v = b0
 	case 1:
 		v = b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -4598,7 +4624,7 @@ func decodeAnyfirstAny(r nodeReader, n *xmltree.StartElement, parent idElement) 
 	case [2]string{"urn:choices", "chained"}:
 		return holdMatch(r, n, parent, matchChained)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -4758,9 +4784,9 @@ func admitsAnylastAny(n *xmltree.StartElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeAnymanyAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeAnymanyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -4944,7 +4970,7 @@ func decodeShadowAny(r nodeReader, n *xmltree.StartElement, parent idElement) (A
 	case [2]string{"urn:choices", "chained"}:
 		return holdMatch(r, n, parent, matchChained)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -6009,8 +6035,9 @@ func matchOptr(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Mixed, for an element it does not
 // decide, its caller then reading r no further.
-func decodeMixed(r nodeReader, n *xmltree.StartElement) (Mixed, bool) {
+func decodeMixed(r nodeReader, n *xmltree.StartElement, parent idElement) (Mixed, bool) {
 	var zero, v Mixed
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 MixedChoicePair
 	var b1 MixedChoiceA
@@ -6065,7 +6092,7 @@ func decodeMixed(r nodeReader, n *xmltree.StartElement) (Mixed, bool) {
 					v.Choice = append(v.Choice, b2)
 				}
 				particle = 2
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -6121,7 +6148,7 @@ func matchMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:choices", "mixed") {
 		return false
 	}
-	_, ok := decodeMixed(r, n)
+	_, ok := decodeMixed(r, n, parent)
 	return ok
 }
 
@@ -7132,8 +7159,9 @@ func matchAnylast(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Anymany, for an element it does not
 // decide, its caller then reading r no further.
-func decodeAnymany(r nodeReader, n *xmltree.StartElement) (Anymany, bool) {
+func decodeAnymany(r nodeReader, n *xmltree.StartElement, parent idElement) (Anymany, bool) {
 	var zero, v Anymany
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 AnymanyChoiceA
 	var b1 AnymanyChoiceAny
@@ -7167,7 +7195,7 @@ func decodeAnymany(r nodeReader, n *xmltree.StartElement) (Anymany, bool) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 1
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -7221,7 +7249,7 @@ func matchAnymany(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 	if !admitted(n, "urn:choices", "anymany") {
 		return false
 	}
-	_, ok := decodeAnymany(r, n)
+	_, ok := decodeAnymany(r, n, parent)
 	return ok
 }
 
@@ -7827,8 +7855,9 @@ func matchNotany(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Twoany, for an element it does not
 // decide, its caller then reading r no further.
-func decodeTwoany(r nodeReader, n *xmltree.StartElement) (Twoany, bool) {
+func decodeTwoany(r nodeReader, n *xmltree.StartElement, parent idElement) (Twoany, bool) {
 	var zero, v Twoany
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 TwoanyAny
 	var b1 TwoanyAny2
@@ -7847,7 +7876,7 @@ func decodeTwoany(r nodeReader, n *xmltree.StartElement) (Twoany, bool) {
 			switch {
 			case depth == 1 && particle == -1 && admitsTwoanyAny(n):
 				particle = 0
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -7893,7 +7922,7 @@ func matchTwoany(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:choices", "twoany") {
 		return false
 	}
-	_, ok := decodeTwoany(r, n)
+	_, ok := decodeTwoany(r, n, parent)
 	return ok
 }
 
@@ -8206,8 +8235,9 @@ func matchOptany(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Grpany, for an element it does not
 // decide, its caller then reading r no further.
-func decodeGrpany(r nodeReader, n *xmltree.StartElement) (Grpany, bool) {
+func decodeGrpany(r nodeReader, n *xmltree.StartElement, parent idElement) (Grpany, bool) {
 	var zero, v Grpany
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 GrpanyAny
 	var b1 GrpanyA
@@ -8229,7 +8259,7 @@ func decodeGrpany(r nodeReader, n *xmltree.StartElement) (Grpany, bool) {
 				particle = 1
 			case depth == 1 && particle == -1 && admitsAnymanyAny(n):
 				particle = 0
-				s, ok := decodeAnymanyAny(r, n)
+				s, ok := decodeAnymanyAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8283,7 +8313,7 @@ func matchGrpany(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:choices", "grpany") {
 		return false
 	}
-	_, ok := decodeGrpany(r, n)
+	_, ok := decodeGrpany(r, n, parent)
 	return ok
 }
 
@@ -8730,6 +8760,13 @@ func matchChained(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 	return ok
 }
 
+// admitsRawChild reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsRawChild(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:choices", "sb"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -8876,22 +8913,57 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
-		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:choices", "mark"}, {"urn:choices", "when"}, {"urn:choices", "id"}, {"urn:choices", "idr"}, {"urn:choices", "fix"}}, name) {
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
 			return zero, false
+		}
+	}
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"urn:choices", "mark"}:
+			if _, err := decodePickN([]byte(a.Value())); err != nil {
+				return zero, false
+			}
+		case [2]string{"urn:choices", "when"}:
+			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
+				return zero, false
+			}
+		case [2]string{"urn:choices", "id"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+		case [2]string{"urn:choices", "idr"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+		case [2]string{"urn:choices", "fix"}:
+			if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
+				return zero, false
+			}
 		}
 	}
 	v := rawElement(n).Content
@@ -8908,16 +8980,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsRawChild(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeAnyfirstAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -8932,9 +9004,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).

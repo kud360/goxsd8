@@ -35,7 +35,6 @@ type unit struct {
 	raw                  rawNames
 	mixedChild           string
 	precision            precisionDecimalNames
-	lax                  laxNames
 	src, fastSrc         []byte
 }
 
@@ -62,15 +61,15 @@ type imported struct {
 // whose nearest go.mod lies in mod, whose import path is path, whose
 // declarations are decls and whose fast functions are fast, raw the names the
 // walk that gave them claimed for the raw-content structs, mixedChild the one
-// it claimed for MixedChild, precision those it claimed for PrecisionDecimal's
-// group and lax the names laxNamesOf gave beside them, its sources the files
-// Generate writes for it when it imports nothing.
-func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) (*unit, error) {
+// it claimed for MixedChild and precision those it claimed for
+// PrecisionDecimal's group, its sources the files Generate writes for it when
+// it imports nothing.
+func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, mixedChild string, precision precisionDecimalNames) (*unit, error) {
 	refs, err := analyze(decls)
 	if err != nil {
 		return nil, err
 	}
-	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, mixedChild: mixedChild, precision: precision, lax: lax}
+	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, mixedChild: mixedChild, precision: precision}
 	u.src, u.fastSrc, err = u.render(nil)
 	if err != nil {
 		return nil, err
@@ -405,7 +404,7 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			aliases = append(aliases, d.name)
 		}
 	}
-	fastSrc, err = renderFast(u.pkg, u.unwithheld(aliased), declared, aliases, u.raw, u.mixedChild, u.precision, u.lax)
+	fastSrc, err = renderFast(u.pkg, u.unwithheld(aliased), declared, aliases, u.raw, u.mixedChild, u.precision)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -458,14 +457,16 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 // aliases, aliased holding whether each of u.decls is, with a PrecisionDecimal,
 // which the package doc's "# The Emitter seam" withholds: this package's arms
 // implement no other package's sealed interface. One does where the
-// declaration of its type, or of one of its leafMatches', whose decodeN it
-// calls, reaches an aliased declaration that reaches PrecisionDecimal, its own
+// declaration of its type, or of a leafMatch of its calledMatches, whose decodeN
+// it calls, reaches an aliased declaration that reaches PrecisionDecimal, its own
 // closure included. Unlike renderFast's rendered, which withholds DecodeN
 // alone, it withholds decodeN with it, which would not compile either. A
 // matchedDecl whose content does so, or fills an aliased type childHolders
 // names, is withheld alone, and its fast function, whose matched are then those
-// reachedMatches still reaches, kept: no value of the match's type leaves the
-// function, so only a child naming it is undecided.
+// closeMatches still gives, kept: no value of the match's type leaves the
+// function, so only a child naming it is undecided. A leafMatch of its hold
+// whose own type does so is dropped alone too, rawHold.without's, and withholds
+// neither the fast function nor a matchedDecl that calls rawContent.
 func (u *unit) unwithheld(aliased []bool) []fastFunc {
 	if !slices.Contains(aliased, true) {
 		return u.fast
@@ -498,9 +499,15 @@ func (u *unit) unwithheld(aliased []bool) []fastFunc {
 			d.withheld = holdsAliased(d) || fills(d.typ, leaves(childMatches(d.below)))
 			matched[i] = d
 		}
-		called := calledMatches(f.content, f.below)
-		f.matched = reachedMatches(called, matched)
-		if !fills(f.name, leaves(called)) {
+		if f.hold != nil {
+			f.hold = f.hold.without(func(m wildcardMatch) bool { return fills(m.typ, nil) })
+		}
+		var raw bool
+		f.matched, raw = closeMatches(f.content, f.below, matched, f.hold)
+		if !raw {
+			f.hold = nil
+		}
+		if !fills(f.name, leaves(calledMatches(f.content, f.below))) {
 			kept = append(kept, f)
 		}
 	}
