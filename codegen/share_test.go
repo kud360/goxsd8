@@ -299,8 +299,8 @@ func TestGenerateSealedClosure(t *testing.T) {
 // text in both targets, but b's own element uString claims UString first, so
 // the variant of U's builtin member xs:string, which renders no Loc, is
 // UString in a and UString2 in b, and b defines U itself. Comparing D's own
-// declarations alone makes b alias U, whose variants b's file still declares
-// as arms of no interface of its own, and fails the test.
+// declarations alone makes b alias U and, beside it, UString2 as a.UString2,
+// which a does not declare, and fails the test.
 func TestGenerateUnattributedClosure(t *testing.T) {
 	docs := []schemaDoc{
 		{location: "shared.xsd", body: `<xs:simpleType name="u"><xs:union memberTypes="xs:string xs:int"/></xs:simpleType><xs:element name="v" type="u"/>`},
@@ -423,6 +423,30 @@ func TestGenerateImportNames(t *testing.T) {
 			checkTogether(t, []string{"example.com/m/one/x", "example.com/m/two/x", "example.com/m/z"}, srcs)
 		})
 	}
+}
+
+// TestGenerateAliasesUnionVariants pins that a target with a nil Backend writes
+// the aliases Generate's doc states beside a union's interface it aliases, and
+// that an import name keeps clear of each: the owner's Package is UInt, which
+// b's alias of the variant UInt takes, so b imports it as UInt2. Writing them
+// only where b has fast functions, or leaving them out of the names importNames
+// reads, fails the test.
+func TestGenerateAliasesUnionVariants(t *testing.T) {
+	docs := []schemaDoc{
+		{location: "s.xsd", body: `<xs:simpleType name="u"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:element name="e" type="u"/>`},
+	}
+	root := moduleTempDir(t)
+	srcs := generateAll(t, []Target{
+		{Schema: parseDocs(t, "s.xsd", docs), Dir: filepath.Join(root, "a"), Package: "UInt"},
+		{Schema: parseDocs(t, "s.xsd", docs), Dir: filepath.Join(root, "b"), Package: "b"},
+	})
+	assertLines(t, "b's file", srcs[1], []string{
+		`import UInt2 "example.com/m/a"`,
+		"type U = UInt2.U",
+		"type UInt = UInt2.UInt",
+		"type UBoolean = UInt2.UBoolean",
+	}, nil)
+	checkTogether(t, []string{"example.com/m/a", "example.com/m/b"}, srcs)
 }
 
 // moduleDocs are the sharing fixtures of TestGenerateSharesWithinModule: a.xsd
