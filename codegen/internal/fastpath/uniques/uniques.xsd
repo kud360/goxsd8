@@ -7,9 +7,9 @@
      optional a and its optional ref to num, two particles. part selects its
      x children, of itemT, and its y children, of intT, which have no @id;
      none selects its items, which have no @n. inner, a simple
-     root, carries a unique over itself. outer refers to inner, wrap holds a
+     root, carries a unique over itself. outer refers to inner. wrap holds a
      strict wildcard whose one candidate match is inner, and kr carries a
-     keyref to keyed's key, another declaration's: none of those three gets
+     keyref to keyed's key, another declaration's: neither gets
      a DecodeN. keyed is u
      under a key; one and uone hold one item, under a key and a unique;
      kpart is part, kdeep deep with g of heldT, whose one e every g holds, ke an empty
@@ -191,7 +191,7 @@
   <xs:element name="wrap">
     <xs:complexType>
       <xs:sequence>
-        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num u:wrap"/>
+        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num u:outer u:wrap"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

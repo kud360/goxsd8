@@ -1,0 +1,397 @@
+<?xml version="1.0"?>
+<!-- Each document element but m, n, h, gem and leafref holds, at some depth, an element whose
+     declaration carries identity constraints, tested once per such element.
+     Every t selected is an xs:string.
+     two is the first shape: g+ of t*, unique over t. attrs is a key over t and
+     @a, pairs a unique over @a and @b. nest keys g over its t and g's child h
+     over its own. shared and sharedkey hold g, h and p of one type, g under a
+     constraint, h under it by reference and p under none. match and among
+     hold a strict wildcard admitting m, whose child g is constrained; subst
+     refers to h, whose group's member gem is constrained and h not. nils
+     keys a nillable g by @a. deep's g has two nested types below its own,
+     rec's S reaches itself and holds a constrained g, and tabled's type table
+     selects a type holding one.
+     every, alone, held, flat, slot, mixed and ref hold a constrained child
+     through an all, a sealed choice, a content sequence held by its occurrence,
+     a flattened choice, a sequence nested in one and held by its occurrence,
+     mixed content and an <element ref>.
+     inner's g holds an h whose constraints are tested in g's own function: a
+     key and a keyref to it, a key a member of which selects nothing, and a
+     unique a member of which can select two nodes.
+     own keys and refers over its own t and f beside a g under another key;
+     byref's g is under byref's key, which no keyref refers to; and leaves
+     holds an s under a keyref to a unique whose field selects nothing, so that
+     every s is charged, and a v of simple content under a key over its @a.
+     app's i is under a unique over itself, which adds no test. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:childkeys"
+           targetNamespace="urn:childkeys" elementFormDefault="qualified">
+  <xs:complexType name="attT">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="a" type="xs:string"/>
+        <xs:attribute name="b" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="gT">
+    <xs:sequence>
+      <xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="attsT">
+    <xs:sequence>
+      <xs:element name="t" type="c:attT" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="two">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="c:gT" maxOccurs="unbounded">
+          <xs:unique name="two.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="attrs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="c:attsT" minOccurs="0" maxOccurs="unbounded">
+          <xs:key name="attrs.g"><xs:selector xpath="c:t"/><xs:field xpath="."/><xs:field xpath="@a"/></xs:key>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="pairs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="c:attsT" minOccurs="0" maxOccurs="unbounded">
+          <xs:unique name="pairs.g"><xs:selector xpath="c:t"/><xs:field xpath="@a"/><xs:field xpath="@b"/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="h" type="c:gT" minOccurs="0" maxOccurs="unbounded">
+                <xs:key name="nest.h"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:key name="nest.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="shared">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="g" type="c:gT">
+          <xs:unique name="shared.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+        <xs:element name="h" type="c:gT"><xs:unique ref="c:shared.g"/></xs:element>
+        <xs:element name="p" type="c:gT"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="sharedkey">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="g" type="c:gT">
+          <xs:key name="sharedkey.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+        </xs:element>
+        <xs:element name="h" type="c:gT"><xs:key ref="c:sharedkey.g"/></xs:element>
+        <xs:element name="p" type="c:gT"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="m">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="c:gT">
+          <xs:unique name="m.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="match">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="among">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="xs:string"/>
+        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="h" type="c:gT"/>
+
+  <xs:element name="gem" type="c:gT" substitutionGroup="c:h">
+    <xs:unique name="gem.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+
+  <xs:element name="subst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="c:h" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" nillable="true" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="t" type="xs:string"/>
+            </xs:sequence>
+            <xs:attribute name="a" type="xs:string"/>
+          </xs:complexType>
+          <xs:key name="nils.g"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:key>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="oneT">
+    <xs:sequence>
+      <xs:element name="a" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="b" type="c:gT" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="c:oneT" maxOccurs="unbounded">
+          <xs:unique name="deep.g"><xs:selector xpath="c:a/c:b/c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="recT">
+    <xs:sequence>
+      <xs:element name="g" type="c:gT" minOccurs="0">
+        <xs:unique name="recT.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+      </xs:element>
+      <xs:element name="s" type="c:recT" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="rec" type="c:recT"/>
+
+  <xs:complexType name="tabT">
+    <xs:sequence>
+      <xs:element name="t" type="xs:string"/>
+    </xs:sequence>
+    <xs:attribute name="k" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="tabGT">
+    <xs:complexContent>
+      <xs:extension base="c:tabT">
+        <xs:sequence>
+          <xs:element name="g" type="c:gT">
+            <xs:unique name="tabGT.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+          </xs:element>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:element name="tabled">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="c:tabT">
+          <xs:alternative test="@k='g'" type="c:tabGT"/>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="every">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="g" type="c:gT" maxOccurs="unbounded">
+          <xs:unique name="every.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+        <xs:element name="t" type="xs:string" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="alone">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="g" type="c:gT">
+          <xs:unique name="alone.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+        <xs:element name="t" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="t" type="xs:string"/>
+        <xs:element name="g" type="c:gT" minOccurs="0">
+          <xs:unique name="held.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="g" type="c:gT" maxOccurs="2">
+          <xs:unique name="flat.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+        <xs:element name="u" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="u" type="xs:string"/>
+        <xs:sequence maxOccurs="unbounded">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="g" type="c:gT" minOccurs="0">
+            <xs:unique name="slot.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+          </xs:element>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="mixed">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="g" type="c:gT" maxOccurs="unbounded">
+          <xs:unique name="mixed.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="leafref" type="c:gT">
+    <xs:unique name="leafref.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+
+  <xs:element name="ref">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="c:leafref" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="inner">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="h" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                    <xs:element name="f" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+                <xs:key name="inner.t"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+                <xs:keyref name="inner.f" refer="c:inner.t"><xs:selector xpath="c:f"/><xs:field xpath="."/></xs:keyref>
+              </xs:element>
+              <xs:element name="i" type="c:gT" minOccurs="0" maxOccurs="unbounded">
+                <xs:key name="inner.i"><xs:selector xpath="c:t"/><xs:field xpath="@none"/></xs:key>
+              </xs:element>
+              <xs:element name="j" type="c:gT" minOccurs="0" maxOccurs="unbounded">
+                <xs:unique name="inner.j"><xs:selector xpath="."/><xs:field xpath="c:t"/></xs:unique>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="own">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="g" type="c:gT" minOccurs="0" maxOccurs="unbounded">
+          <xs:key name="own.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+        </xs:element>
+        <xs:element name="f" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="own.t"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+    <xs:keyref name="own.f" refer="c:own.t"><xs:selector xpath="c:f"/><xs:field xpath="."/></xs:keyref>
+  </xs:element>
+
+  <xs:element name="byref">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="g" type="c:gT" minOccurs="0" maxOccurs="unbounded"><xs:key ref="c:byref.t"/></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="byref.t"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:key>
+  </xs:element>
+
+  <xs:element name="leaves">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="s" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+          <xs:unique name="leaves.s"><xs:selector xpath="."/><xs:field xpath="@none"/></xs:unique>
+          <xs:keyref name="leaves.r" refer="c:leaves.s"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref>
+        </xs:element>
+        <xs:element name="v" type="c:attT" minOccurs="0" maxOccurs="unbounded">
+          <xs:key name="leaves.v"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:key>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="app">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:string" maxOccurs="unbounded">
+          <xs:unique name="app.i"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
