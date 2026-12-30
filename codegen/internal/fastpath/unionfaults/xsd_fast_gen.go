@@ -4,12 +4,17 @@ package unionfaults
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math"
+	"math/big"
+	"regexp"
 	"slices"
+	"strconv"
 	"unicode/utf8"
 )
 
@@ -55,15 +60,809 @@ func decodeBoolOrString(lexical []byte) (BoolOrString, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
+// DecodeBool is generated from element {urn:unionfaults}bool declared at unionfaults.xsd:22:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBool(data []byte) (Bool, error) {
+	var zero, v Bool
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "bool") {
+				return zero, errUndecided
+			}
+			c, ok := decodeBoolSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNotbool is generated from element {urn:unionfaults}notbool declared at unionfaults.xsd:25:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotbool(data []byte) (Notbool, error) {
+	var zero, v Notbool
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "notbool") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotboolSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeStrictbool is generated from element {urn:unionfaults}strictbool declared at unionfaults.xsd:28:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStrictbool(data []byte) (Strictbool, error) {
+	var zero, v Strictbool
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "strictbool") {
+				return zero, errUndecided
+			}
+			c, ok := decodeStrictboolSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNotboth is generated from element {urn:unionfaults}notboth declared at unionfaults.xsd:31:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotboth(data []byte) (Notboth, error) {
+	var zero, v Notboth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "notboth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotbothSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeBoth is generated from element {urn:unionfaults}both declared at unionfaults.xsd:34:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoth(data []byte) (Both, error) {
+	var zero, v Both
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "both") {
+				return zero, errUndecided
+			}
+			c, ok := decodeBothSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeEither is generated from element {urn:unionfaults}either declared at unionfaults.xsd:37:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEither(data []byte) (Either, error) {
+	var zero, v Either
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "either") {
+				return zero, errUndecided
+			}
+			c, ok := decodeEitherSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeDouble is generated from element {urn:unionfaults}double declared at unionfaults.xsd:40:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDouble(data []byte) (Double, error) {
+	var zero, v Double
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "double") {
+				return zero, errUndecided
+			}
+			c, ok := decodeDoubleSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInt is generated from element {urn:unionfaults}int declared at unionfaults.xsd:43:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInt(data []byte) (Int, error) {
+	var zero, v Int
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "int") {
+				return zero, errUndecided
+			}
+			c, ok := decodeIntSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInts is generated from element {urn:unionfaults}ints declared at unionfaults.xsd:46:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInts(data []byte) (Ints, error) {
+	var zero, v Ints
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "ints") {
+				return zero, errUndecided
+			}
+			c, ok := decodeIntsSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeFirst is generated from element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFirst(data []byte) (First, error) {
+	var zero, v First
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "first") {
+				return zero, errUndecided
+			}
+			c, ok := decodeFirstSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeSecond is generated from element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSecond(data []byte) (Second, error) {
+	var zero, v Second
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "second") {
+				return zero, errUndecided
+			}
+			c, ok := decodeSecondSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeTests is generated from element {urn:unionfaults}tests declared at unionfaults.xsd:58:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTests(data []byte) (Tests, error) {
+	var zero, v Tests
+	// bI holds the branch struct of the alternative at index I.
+	var b0 TestsChoiceBool
+	var b1 TestsChoiceNotbool
+	var b2 TestsChoiceStrictbool
+	var b3 TestsChoiceNotboth
+	var b4 TestsChoiceBoth
+	var b5 TestsChoiceEither
+	var b6 TestsChoiceDouble
+	var b7 TestsChoiceInt
+	var b8 TestsChoiceInts
+	var b9 TestsChoiceFirst
+	var b10 TestsChoiceSecond
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unionfaults", "tests"):
+				handed = nil
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "bool":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 0
+				s, ok := decodeBoolSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Bool = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "notbool":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 1
+				s, ok := decodeNotboolSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.Notbool = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "strictbool":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 2
+				s, ok := decodeStrictboolSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b2.Strictbool = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "notboth":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 3
+				s, ok := decodeNotbothSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b3.Notboth = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "both":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 4
+				s, ok := decodeBothSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b4.Both = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "either":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 5
+				s, ok := decodeEitherSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b5.Either = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "double":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 6
+				s, ok := decodeDoubleSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b6.Double = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "int":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 7
+				s, ok := decodeIntSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b7.Int = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "ints":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 8
+				s, ok := decodeIntsSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b8.Ints = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "first":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 9
+				s, ok := decodeFirstSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b9.First = s
+				continue
+			case depth == 1 && n.Name().Space() == "urn:unionfaults" && n.Name().Local() == "second":
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				case 3:
+					v.Choice = append(v.Choice, b3)
+				case 4:
+					v.Choice = append(v.Choice, b4)
+				case 5:
+					v.Choice = append(v.Choice, b5)
+				case 6:
+					v.Choice = append(v.Choice, b6)
+				case 7:
+					v.Choice = append(v.Choice, b7)
+				case 8:
+					v.Choice = append(v.Choice, b8)
+				case 9:
+					v.Choice = append(v.Choice, b9)
+				case 10:
+					v.Choice = append(v.Choice, b10)
+				}
+				particle = 10
+				s, ok := decodeSecondSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				b10.Second = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	case 2:
+		v.Choice = append(v.Choice, b2)
+	case 3:
+		v.Choice = append(v.Choice, b3)
+	case 4:
+		v.Choice = append(v.Choice, b4)
+	case 5:
+		v.Choice = append(v.Choice, b5)
+	case 6:
+		v.Choice = append(v.Choice, b6)
+	case 7:
+		v.Choice = append(v.Choice, b7)
+	case 8:
+		v.Choice = append(v.Choice, b8)
+	case 9:
+		v.Choice = append(v.Choice, b9)
+	case 10:
+		v.Choice = append(v.Choice, b10)
+	}
+	return v, nil
+}
+
 // parseBoolOrString is the function an Emitter writes for bool.
 func parseBoolOrString(lexical []byte) (bool, error) {
-	switch string(lexical) {
-	case "true", "false", "1", "0":
-		return false, errors.New("no bool reads maybe")
+	v, err := func(lexical []byte) (bool, error) {
+		// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+		const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+		switch string(lexical) {
+		case "true", "1":
+			return true, nil
+		case "false", "0":
+			return false, nil
+		}
+		return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}(lexical)
+	if err == nil && true {
+		return v, errors.New("no bool reads maybe")
 	}
-	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
-	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
-	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is no boolean", lexical)
+	return v, err
 }
 
 // decodeBoolOrStringUnionBoolean collapses the whiteSpace of a lexical, then
@@ -87,6 +886,695 @@ func parseBoolOrString2(lexical []byte) (string, error) {
 		i += size
 	}
 	return string(lexical), nil
+}
+
+// decodeAlt decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Alt nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Alt, for an element it does not decide, its
+// caller then reading r no further.
+func decodeAlt(r nodeReader, n *xmltree.StartElement) (Alt, bool) {
+	var zero, v Alt
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBase decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Base nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Base, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBase(r nodeReader, n *xmltree.StartElement) (Base, bool) {
+	var zero, v Base
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBoolSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}bool by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Bool, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBoolSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Bool, bool) {
+	var zero Bool
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "xs:boolean(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "bool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BoolAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "bool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BoolBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeNotboolSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:unionfaults}notbool by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notbool, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNotboolSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notbool, bool) {
+	var zero Notbool
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, false):
+		// The {test} is "not(xs:boolean(@b))" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "notbool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotboolAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "notbool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotboolBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeStrictboolSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:unionfaults}strictbool by the type
+// its declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Strictbool, for an element it does not decide,
+// its caller then reading r no further.
+func decodeStrictboolSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Strictbool, bool) {
+	var zero Strictbool
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "@b cast as xs:boolean" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "strictbool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v StrictboolAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "strictbool", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v StrictboolBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeNotbothSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:unionfaults}notboth by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notboth, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNotbothSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notboth, bool) {
+	var zero Notboth
+	switch {
+	case (castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, false) || castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, false)):
+		// The {test} is "not(xs:boolean(@a) and xs:boolean(@b))" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "notboth", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotbothAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeBoolOrStringUnionBoolean) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "notboth", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotbothBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeBothSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}both by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Both, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBothSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Both, bool) {
+	var zero Both
+	switch {
+	case (hasAttribute(n, inherited, "", "a") && castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true)):
+		// The {test} is "@a and xs:boolean(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "both", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BothAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "both", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BothBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeEitherSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}either by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Either, for an element it does not decide, its
+// caller then reading r no further.
+func decodeEitherSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Either, bool) {
+	var zero Either
+	switch {
+	case (castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true) || hasAttribute(n, inherited, "", "a")):
+		// The {test} is "xs:boolean(@b) or @a" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "either", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v EitherAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "either", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v EitherBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// parseDouble is the function an Emitter writes for float64.
+func parseDouble(lexical []byte) (float64, error) {
+	v, err := func(lexical []byte) (float64, error) {
+		// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+		const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+		switch string(lexical) {
+		case "INF", "+INF":
+			return float64(math.Inf(1)), nil
+		case "-INF":
+			return float64(math.Inf(-1)), nil
+		case "NaN":
+			return float64(math.NaN()), nil
+		}
+		// i is the index of the byte read next and digits counts the mantissa's
+		// digits; exponent counts the exponent's, and is 1 where there is none.
+		i, digits, exponent := 0, 0, 1
+		if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+			i++
+		}
+		for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			digits++
+		}
+		if i < len(lexical) && lexical[i] == '.' {
+			for i++; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+				digits++
+			}
+		}
+		if i < len(lexical) && (lexical[i] == 'E' || lexical[i] == 'e') {
+			i, exponent = i+1, 0
+			if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+				i++
+			}
+			for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+				exponent++
+			}
+		}
+		if digits == 0 || exponent == 0 || i < len(lexical) {
+			return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:double, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+		}
+		// strconv.ParseFloat reads every numeral the bytes above admit, so its
+		// one error is strconv.ErrRange, beside the ±Inf or signed zero a
+		// magnitude beyond the range rounds to.
+		v, _ := strconv.ParseFloat(string(lexical), 64)
+		return float64(v), nil
+	}(lexical)
+	if err == nil && v == 3 {
+		return v, errors.New("no float64 reads maybe")
+	}
+	return v, err
+}
+
+// numberDoubleTest is the numeral 1 of a {test} mapped by parseDouble at
+// package initialization.
+var numberDoubleTest = func() float64 {
+	v, err := parseDouble([]byte("1"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeDoubleTest collapses the whiteSpace of a lexical, then maps it to a
+// value of type float64.
+func decodeDoubleTest(lexical []byte) (float64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseDouble(normalized)
+	return float64(v), err
+}
+
+// decodeDoubleSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}double by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Double, for an element it does not decide, its
+// caller then reading r no further.
+func decodeDoubleSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Double, bool) {
+	var zero Double
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeDoubleTest, func(v float64) bool { return v > numberDoubleTest }, true):
+		// The {test} is "@b > 1" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "double", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v DoubleAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeDoubleTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "double", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v DoubleBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// parseInt is the function an Emitter writes for int32.
+func parseInt(lexical []byte) (int32, error) {
+	v, err := func(lexical []byte) (int32, error) {
+		// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+		const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+		// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+		// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+		i, negative := 0, false
+		if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+			negative = lexical[i] == '-'
+			i++
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		digits, fraction := lexical[start:i], lexical[i:i]
+		if i < len(lexical) && lexical[i] == '.' {
+			i++
+			point := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			fraction = lexical[point:i]
+		}
+		if i != len(lexical) || len(digits)+len(fraction) == 0 {
+			return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+		}
+		for _, c := range fraction {
+			if c != '0' {
+				return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int32 holds its value", lexical)
+			}
+		}
+		limit := uint64(2147483647)
+		if negative {
+			limit = 2147483648
+		}
+		var magnitude uint64
+		for _, c := range digits {
+			d := uint64(c - '0')
+			if d > limit || magnitude > (limit-d)/10 {
+				return 0, fmt.Errorf("%q is outside the range of int32", lexical)
+			}
+			magnitude = magnitude*10 + d
+		}
+		if negative {
+			return int32(-int64(magnitude)), nil
+		}
+		return int32(magnitude), nil
+	}(lexical)
+	if err == nil && v == 3 {
+		return v, errors.New("no int32 reads maybe")
+	}
+	return v, err
+}
+
+// decodeIntTest collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeIntTest(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
+// decodeIntSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}int by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Int, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIntSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Int, bool) {
+	var zero Int
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIntTest, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("0")) != 0 }, true):
+		// The {test} is "xs:int(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "int", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIntTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "int", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeIntsSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}ints by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Ints, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIntsSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Ints, bool) {
+	var zero Ints
+	switch {
+	case castPairIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIntTest, func(l, r int32) bool { return l == r }, true):
+		// The {test} is "xs:int(@a) = xs:int(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "ints", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntsAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIntTest) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIntTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "ints", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntsBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeOther decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Other nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Other, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOther(r nodeReader, n *xmltree.StartElement) (Other, bool) {
+	var zero, v Other
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseBoolOrString2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeFirstSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}first by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero First, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFirstSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (First, bool) {
+	var zero First
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "xs:boolean(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "first", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v FirstAlt
+		v.Alt = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	case hasAttribute(n, inherited, "", "a"):
+		// The {test} is "@a" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "first", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeOther(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v FirstOther
+		v.Other = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "first", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v FirstBase
+		v.Base = s
+		return v, true
+	}
+}
+
+// decodeSecondSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:unionfaults}second by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Second, for an element it does not decide, its
+// caller then reading r no further.
+func decodeSecondSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Second, bool) {
+	var zero Second
+	switch {
+	case attributeIs(n, inherited, "", "a", "y"):
+		// The {test} is "@a = 'y'" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "second", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeAlt(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SecondAlt
+		v.Alt = s
+		return v, true
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "xs:boolean(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:unionfaults", "second", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeOther(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SecondOther
+		v.Other = s
+		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeBoolOrStringUnionBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:unionfaults", "second", [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeBase(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SecondBase
+		v.Base = s
+		return v, true
+	}
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -148,6 +1636,215 @@ func rootContent(data []byte, space, local string, uses ...[2]string) (content [
 			inRoot = false
 		}
 	}
+}
+
+// whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
+// or #xD: XML 1.0's [3] S.
+func whiteSpaceOnly(data string) bool {
+	for i := range len(data) {
+		if !isWhiteSpace(data[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// nodeReader is what a decode function reads an element's content from: the
+// document's Reader, or a replay of nodes read from it.
+type nodeReader interface {
+	// Token returns the next node, and an error where there is none.
+	Token() (xmltree.Node, error)
+	// HasUnparsedEntity reports whether the document read declares an unparsed
+	// entity of name.
+	HasUnparsedEntity(name string) bool
+}
+
+// noContent reports whether the element whose start tag the reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r nodeReader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
+}
+
+// namedAttribute is a member of an element's [inherited attributes] (Structures
+// §3.3.5.6): its expanded name, a namespace name, "" for none, and a local
+// name; and its value, as the Reader normalized it or the {lexical form} of
+// the {value constraint} that supplied it.
+type namedAttribute struct {
+	name  [2]string
+	value string
+}
+
+// attributeOf returns the value of the attribute of the expanded name space and
+// local, no whiteSpace of its type applied: of the one the start tag n carries,
+// whatever n's type makes of it, or, where it carries none, of the first of that
+// name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). ok is false where there is neither.
+func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {
+	for _, a := range n.Attributes() {
+		if a.Name().Space() == space && a.Name().Local() == local {
+			return a.Value(), true
+		}
+	}
+	for _, a := range inherited {
+		if a.name == [2]string{space, local} {
+			return a.value, true
+		}
+	}
+	return "", false
+}
+
+// hasAttribute reports whether attributeOf returns an attribute, whatever its
+// value.
+func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {
+	_, ok := attributeOf(n, inherited, space, local)
+	return ok
+}
+
+// attributeIs reports whether the attribute attributeOf returns has the value
+// text, false where it returns none.
+func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+	value, ok := attributeOf(n, inherited, space, local)
+	return ok && value == text
+}
+
+// attributeCast is a cast of an attribute in a {test}: the attribute's expanded
+// name, a namespace name, "" for none, and a local name; and empty, whether the
+// cast of an absent one is the empty sequence, and no error (XPath 2.0 §3.10.2).
+type attributeCast struct {
+	name  [2]string
+	empty bool
+}
+
+// castOf returns the value parse, the lexical mapping of a cast's target, gives
+// the attribute attributeOf returns for c, present false where it returns none.
+// It answers ok false where the cast has no value: where it raises an error,
+// parse refusing the attribute, or there being none and c.empty false; and where
+// parse meets a conversion fault, which castFaults tells from a refusal.
+func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) (v T, present, ok bool) {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return v, false, c.empty
+	}
+	v, err := parse([]byte(text))
+	return v, true, err == nil
+}
+
+// castFaults reports whether parse returns a conversion fault on the attribute
+// attributeOf returns for c: an error of no Rule, where a lexical outside the
+// lexical space of the cast's target has one. An absent attribute meets none,
+// whatever c.empty is.
+func castFaults[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) bool {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return false
+	}
+	_, err := parse([]byte(text))
+	if err == nil {
+		return false
+	}
+	_, rejected := xsderr.RuleOf(err)
+	return !rejected
+}
+
+// castIs reports whether a condition on c's value is want, one of true and
+// false: true where holds answers it of the value, and false where it does not
+// or where the cast is the empty sequence. Where castOf answers ok false the
+// condition is neither, so that castIs is false of both.
+func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {
+	v, present, ok := castOf(n, inherited, c, parse)
+	return ok && (present && holds(v)) == want
+}
+
+// castPairIs is castIs of a condition on the values of two casts, left and
+// right, false where either is the empty sequence, and neither true nor false
+// where castOf answers ok false of either.
+func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {
+	l, hasLeft, leftOK := castOf(n, inherited, left, parse)
+	r, hasRight, rightOK := castOf(n, inherited, right, parse)
+	return leftOK && rightOK && (hasLeft && hasRight && holds(l, r)) == want
+}
+
+// rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
+const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+
+// integerPattern is xs:integer's pattern facet, translated to RE2 at code
+// generation time.
+var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// compareInteger answers -1, 0 or +1 as the value of lexical, which matches
+// integerPattern, is less than, equal to or greater than bound, a canonical
+// integer. It reads sign and digits and converts neither, so no magnitude
+// overflows: a longer magnitude, leading zeros stripped, is the greater one,
+// and zero has no sign.
+func compareInteger(lexical []byte, bound string) int {
+	negative := lexical[0] == '-'
+	if negative || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	for len(lexical) > 1 && lexical[0] == '0' {
+		lexical = lexical[1:]
+	}
+	if len(lexical) == 1 && lexical[0] == '0' {
+		negative = false
+	}
+	boundNegative := bound[0] == '-'
+	if boundNegative {
+		bound = bound[1:]
+	}
+	sign := 1
+	if negative {
+		sign = -1
+	}
+	if negative != boundNegative {
+		return sign
+	}
+	if len(lexical) != len(bound) {
+		return sign * cmp.Compare(len(lexical), len(bound))
+	}
+	for i := range len(lexical) {
+		if lexical[i] != bound[i] {
+			return sign * cmp.Compare(lexical[i], bound[i])
+		}
+	}
+	return 0
+}
+
+// integerOf returns the integer lexical spells, however many digits it has:
+// lexical is an optional sign and decimal digits, as each caller holds, so
+// SetString always reads it.
+func integerOf(lexical string) *big.Int {
+	n, _ := new(big.Int).SetString(lexical, 10)
+	return n
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

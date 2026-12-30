@@ -1681,17 +1681,21 @@
 // `?` raises an error, as a value outside the lexical space of the type it is mapped by does. A
 // {test} that raises one is false, whole, and never the inversion of one under fn:not
 // (key-cta-ta-select clause 2), an operand that decides an `and` or an `or` alone deciding it
-// whatever another raises, as codec's runtime path decides it. The [inherited attributes] of an
-// element are, of a document element, none, and, of any other, each attribute of the element
-// holding it whose use is inheritable, or, no use claiming it, whose top-level declaration is
-// where a lax or strict {attribute wildcard} admits it, then each inheritable use's {value
-// constraint}'s {lexical form} where the attribute is absent, then the holding element's own
-// [inherited attributes] of any other name (key-p-inherited, e-inherited_attributes), as codec's
-// runtime path composes them. The element is then decoded as one that type governs, its {value
-// constraint} and its xsi:nil read under that type, and is undecided where the table selects
-// xs:error or a complex type with {abstract} true, against which none is valid, or where it
-// carries an xsi:type, which may override the selection (cvc-elt clause 4). Its value is the
-// branch struct of that type, or, of a declaration of one governing type, that type's own.
+// whatever another raises, as codec's runtime path decides it. A conversion fault, the error of no
+// Rule that the function @a is mapped by returns on a lexical its mapping parses (value.Emitter),
+// is no error a {test} raises, and an absent @a meets none: it leaves the element undecided,
+// unless an earlier {test} is true or another operand of an `and` or an `or` makes the {test} that
+// meets it true. The [inherited attributes] of an element are, of a document element, none, and,
+// of any other, each attribute of the element holding it whose use is inheritable, or, no use
+// claiming it, whose top-level declaration is where a lax or strict {attribute wildcard} admits
+// it, then each inheritable use's {value constraint}'s {lexical form} where the attribute is
+// absent, then the holding element's own [inherited attributes] of any other name
+// (key-p-inherited, e-inherited_attributes), as codec's runtime path composes them. The element is
+// then decoded as one that type governs, its {value constraint} and its xsi:nil read under that
+// type, and is undecided where the table selects xs:error or a complex type with {abstract} true,
+// against which none is valid, or where it carries an xsi:type, which may override the selection
+// (cvc-elt clause 4). Its value is the branch struct of that type, or, of a declaration of one
+// governing type, that type's own.
 //
 // No DecodeN admits the xsi:type that every valid instance of a declaration with no {type table} whose {type definition} has
 // {abstract} true carries ("An element declaration's governing types", cvc-elt clause 4). A simple type whose {primitive

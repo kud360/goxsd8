@@ -69,7 +69,7 @@ var fastGoldens = []struct {
 	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
 	{"qnames", filepath.Join("internal", "fastpath", "qnames"), strict.New()},
 	{"anytypes", filepath.Join("internal", "fastpath", "anytypes"), strict.New()},
-	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
+	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faulting()},
 	{"uniques", filepath.Join("internal", "fastpath", "uniques"), strict.New()},
 	{"groups", filepath.Join("internal", "fastpath", "groups"), strict.New()},
 	{"bounds", filepath.Join("internal", "fastpath", "bounds"), strict.New()},
@@ -105,23 +105,56 @@ var fastGoldens = []struct {
 	{"branchkeys", filepath.Join("internal", "fastpath", "branchkeys"), strict.New()},
 }
 
-// faultingBoolFunction is the bool function of faultingBool's Emitter: a
-// plain error, a conversion fault the value.Emitter contract admits, on each
-// lexical xs:boolean's Parse accepts once collapsed, and an *xsderr.Error,
-// a rejection, on every other.
-const faultingBoolFunction = "func(lexical []byte) (bool, error) {\n\tswitch string(lexical) {\n\tcase \"true\", \"false\", \"1\", \"0\":\n\t\treturn false, errors.New(\"no bool reads maybe\")\n\t}\n\t// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).\n\tconst ruleDatatypeValid xsderr.Rule = \"cvc-datatype-valid\"\n\treturn false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, \"%q is no boolean\", lexical)\n}"
+// faultingEmitter's Emit answers for bool, float64 and int32 alone, with the
+// function Emitter writes but that it returns a plain error, a conversion fault
+// the value.Emitter contract admits, for each value v the Go condition on is true
+// of; its EmitAppend answers ok false for every target.
+type faultingEmitter struct {
+	value.Emitter
+	on string
+}
 
-// faultingBool is strict but for xs:boolean, whose Mapping keeps strict's
-// Parse, renders every value "maybe" by its Canonical, and has a fixedEmitter
-// of faultingBoolFunction: the backend unionfaults' differential_test.go
-// states again, under which a union's variant chain returns an error that is
-// no rejection.
-func faultingBool() value.Backend {
-	return value.Override(strict.New(), editedBackend{"boolean", func(m value.Mapping) value.Mapping {
-		m = canonicalOf("maybe")(m)
-		m.Emitter = fixedEmitter{faultingBoolFunction, []string{"errors", "github.com/kud360/goxsd8/xsderr"}}
-		return m
-	}})
+func (e faultingEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	fn, imports, ok := e.Emitter.Emit(target)
+	if !ok || !slices.Contains([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[float64](), reflect.TypeFor[int32]()}, target) {
+		return "", nil, false
+	}
+	return fmt.Sprintf("func(lexical []byte) (%[1]s, error) {\n\tv, err := %[2]s(lexical)\n\tif err == nil && %[3]s {\n\t\treturn v, errors.New(\"no %[1]s reads maybe\")\n\t}\n\treturn v, err\n}", target, fn, e.on), append(imports, "errors"), true
+}
+
+func (faultingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
+	return "", nil, false
+}
+
+// faulting is strict but for xs:boolean, xs:double and xs:decimal, whose
+// Mappings keep strict's Parse, render every boolean, and the number 3, "maybe"
+// by their Canonical, and have a faultingEmitter on those values: the backend
+// unionfaults' differential_test.go states again, under which a union's variant
+// chain and a {test}'s cast return an error that is no rejection.
+func faulting() value.Backend {
+	backend := strict.New()
+	for _, f := range []struct {
+		local, on string
+		forms     []string
+	}{
+		{"boolean", "true", []string{"true", "false"}},
+		{"double", "v == 3", []string{"3.0E0"}},
+		{"decimal", "v == 3", []string{"3"}},
+	} {
+		backend = value.Override(backend, editedBackend{f.local, func(m value.Mapping) value.Mapping {
+			canonical := m.Canonical
+			m.Canonical = func(v value.Value) (string, error) {
+				form, err := canonical(v)
+				if slices.Contains(f.forms, form) {
+					return "maybe", err
+				}
+				return form, err
+			}
+			m.Emitter = faultingEmitter{m.Emitter, f.on}
+			return m
+		}})
+	}
+	return backend
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -232,7 +265,7 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 // changes it; a type strict leaves to a primitive's mapping, xs:int among
 // them, is edited through that primitive's local. It differs from
 // emitterBackend, which replaces the Emitter alone, in changing Parse or
-// Canonical under a kept Emitter, or under a replaced one as faultingBool's
+// Canonical under a kept Emitter, or under a replaced one as faulting's
 // edit does, a Mapping the value.Mapping doc forbids building and the only
 // one that reaches enumStageOf's declines a strict item's Emitter does not
 // reach first.
@@ -3384,6 +3417,7 @@ func TestEmitFastTestHelpers(t *testing.T) {
 		presence = "func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {"
 		text     = "func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {"
 		castOf   = "type attributeCast struct {"
+		faults   = "func castFaults[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) bool {"
 		castIs   = "func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {"
 		pair     = "func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {"
 		reads    = "func integerOf(lexical string) *big.Int {"
@@ -3395,14 +3429,14 @@ func TestEmitFastTestHelpers(t *testing.T) {
 		name, test      string
 		present, absent []string
 	}{
-		{"presence", "@a", []string{presence}, []string{text, castOf, castIs, pair, reads, big}},
-		{"text", "@a = '1'", []string{text}, []string{presence, castOf, castIs, pair, reads, big}},
-		{"unequal text", "@a != '1'", []string{presence, text}, []string{castOf, castIs, pair, reads, big}},
-		{"number", "@a = 1 or @b = 1", []string{castOf, castIs, number}, []string{presence, text, pair, reads, big, second}},
-		{"numbers", "@a = 1 or @a = 1.0", []string{castOf, castIs, number, second}, []string{presence, text, pair, reads, big}},
-		{"boolean", "xs:boolean(@a)", []string{castOf, castIs}, []string{presence, text, pair, reads, big, number}},
-		{"int", "not(xs:int(@a) = 1)", []string{castOf, castIs, reads, big}, []string{presence, text, pair, number}},
-		{"pair", "xs:int(@a) = xs:int(@b)", []string{castOf, pair}, []string{presence, text, castIs, reads, big, number}},
+		{"presence", "@a", []string{presence}, []string{text, castOf, faults, castIs, pair, reads, big}},
+		{"text", "@a = '1'", []string{text}, []string{presence, castOf, faults, castIs, pair, reads, big}},
+		{"unequal text", "@a != '1'", []string{presence, text}, []string{castOf, faults, castIs, pair, reads, big}},
+		{"number", "@a = 1 or @b = 1", []string{castOf, faults, castIs, number}, []string{presence, text, pair, reads, big, second}},
+		{"numbers", "@a = 1 or @a = 1.0", []string{castOf, faults, castIs, number, second}, []string{presence, text, pair, reads, big}},
+		{"boolean", "xs:boolean(@a)", []string{castOf, faults, castIs}, []string{presence, text, pair, reads, big, number}},
+		{"int", "not(xs:int(@a) = 1)", []string{castOf, faults, castIs, reads, big}, []string{presence, text, pair, number}},
+		{"pair", "xs:int(@a) = xs:int(@b)", []string{castOf, faults, pair}, []string{presence, text, castIs, reads, big, number}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+testedDecl("e", tc.test)+`</xs:schema>`)
@@ -3413,6 +3447,17 @@ func TestEmitFastTestHelpers(t *testing.T) {
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
+}
+
+// TestEmitFastCastFaultsImport pins that a cast in a {test} imports xsderr, which
+// castFaults reads, where no function an Emitter writes for the file does.
+func TestEmitFastCastFaultsImport(t *testing.T) {
+	const fn = "func(lexical []byte) (bool, error) { return string(lexical) == \"true\", nil }"
+	b := value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+testedDecl("e", "xs:boolean(@a)")+`</xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: b}))
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, read(t, filepath.Join(dir, fastFileName))}})
 }
 
 // TestTestConditionOfUnknown pins the same of a {test}'s condition: the nil

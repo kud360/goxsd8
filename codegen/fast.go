@@ -1005,8 +1005,9 @@ type attributeCast struct {
 
 // castOf returns the value parse, the lexical mapping of a cast's target, gives
 // the attribute attributeOf returns for c, present false where it returns none.
-// It answers ok false where the cast raises an error: where parse refuses the
-// attribute, and where there is none and c.empty is false.
+// It answers ok false where the cast has no value: where it raises an error,
+// parse refusing the attribute, or there being none and c.empty false; and where
+// parse meets a conversion fault, which castFaults tells from a refusal.
 func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) (v T, present, ok bool) {
 	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
 	if !present {
@@ -1017,13 +1018,33 @@ func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attrib
 }
 `
 
+// castFaultsSource is the test of a cast's conversion fault, which castOf leaves
+// one with an error it raises.
+const castFaultsSource = `
+// castFaults reports whether parse returns a conversion fault on the attribute
+// attributeOf returns for c: an error of no Rule, where a lexical outside the
+// lexical space of the cast's target has one. An absent attribute meets none,
+// whatever c.empty is.
+func castFaults[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) bool {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return false
+	}
+	_, err := parse([]byte(text))
+	if err == nil {
+		return false
+	}
+	_, rejected := xsderr.RuleOf(err)
+	return !rejected
+}
+`
+
 // castIsSource is the test of a numberTest, a booleanTest and an intTest.
 const castIsSource = `
 // castIs reports whether a condition on c's value is want, one of true and
 // false: true where holds answers it of the value, and false where it does not
-// or where the cast is the empty sequence. Where the cast raises an error the
-// condition is neither, so that castIs is false of both (key-cta-ta-select
-// clause 2).
+// or where the cast is the empty sequence. Where castOf answers ok false the
+// condition is neither, so that castIs is false of both.
 func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {
 	v, present, ok := castOf(n, inherited, c, parse)
 	return ok && (present && holds(v)) == want
@@ -1034,7 +1055,7 @@ func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attrib
 const castPairIsSource = `
 // castPairIs is castIs of a condition on the values of two casts, left and
 // right, false where either is the empty sequence, and neither true nor false
-// where either raises an error.
+// where castOf answers ok false of either.
 func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {
 	l, hasLeft, leftOK := castOf(n, inherited, left, parse)
 	r, hasRight, rightOK := castOf(n, inherited, right, parse)
@@ -3131,11 +3152,15 @@ func (v typeSum) holder(i int, _ string) string { return v.branches[i].name }
 // true with the value the type c's selection selects gives n's element: the
 // first alternative whose {test} is true, else the default (key-cta-select),
 // each {test} read off n and the [inherited attributes] and never off a decoded
-// field. That type's own start test then admits n's attributes, so an xsi:type,
-// which would override the selection (cvc-elt clause 4), leaves the element
-// undecided. A slot of no governing type, and whatever that type does not
-// decide, return the zero value and ok false, the caller then reading r no
-// further.
+// field. Behind each alternative's case, whose {test} is then not true, one more
+// leaves the element undecided where a cast of that {test} meets a conversion
+// fault: behind it, since a {test} that is true is true whatever value the fault
+// withholds, and ahead of the next alternative's, which is selected only where
+// this {test} is false. That type's own start test then admits n's attributes, so
+// an xsi:type, which would override the selection (cvc-elt clause 4), leaves the
+// element undecided. A slot of no governing type, that fault, and whatever that
+// type does not decide, return the zero value and ok false, the caller then
+// reading r no further.
 //
 // names is what each {test}'s source calls it by.
 func (c tabledChild) source(fns []string, names testNames, anyType string) string {
@@ -3154,6 +3179,9 @@ func (c tabledChild) source(fns []string, names testNames, anyType string) strin
 	var arms strings.Builder
 	for _, a := range c.alternatives {
 		fmt.Fprintf(&arms, "\tcase %s:\n\t// The {test} is %q (key-cta-ta-select).\n%s", a.condition.is(true, names), a.test.Expression(), arm(a.outcome))
+		if faults := faultTests(a.condition, names); len(faults) > 0 {
+			fmt.Fprintf(&arms, "\tcase %s:\n\t// A cast of that {test}, which is not true, meets a conversion fault.\n\treturn zero, false\n", strings.Join(faults, " || "))
+		}
 	}
 	return fmt.Sprintf("(r nodeReader, n *xmltree.StartElement%[1]s) (%[2]s, bool) {\n\tvar zero %[2]s\n\tswitch {\n%[3]s\tdefault:\n\t// The {default type definition}'s type is selected (key-cta-select clause 2).\n%[4]s\t}\n}\n", contextParameters(takesParent(c), takesInherited(c)), c.value.goType().name, arms.String(), arm(c.otherwise))
 }
@@ -3165,10 +3193,11 @@ func (c tabledChild) source(fns []string, names testNames, anyType string) strin
 type testCondition interface {
 	// is renders the condition's being want, true or false, as a Go boolean
 	// expression over the start tag n and the variable inherited of a
-	// tabledChild's decode function. Where the condition raises an error it is
-	// neither, and both expressions are false, so a caller asks for the one it
-	// wants and never negates the other; the root is asked for true alone, an
-	// error making the {test} false (key-cta-ta-select clause 2).
+	// tabledChild's decode function. Where the condition raises an error, or has
+	// no value for a conversion fault of a cast, it is neither, and both
+	// expressions are false, so a caller asks for the one it wants and never
+	// negates the other; the root is asked for true alone, an error making the
+	// {test} false (key-cta-ta-select clause 2), and faultTests then for a fault.
 	is(want bool, names testNames) string
 	// tests returns the attributeTests the condition is of, in written order,
 	// itself where it is one.
@@ -3183,8 +3212,13 @@ type attributeTest interface {
 	// parse is the leaf and stages the test maps an attribute's value by, nil
 	// where it maps none.
 	parse() *leafStages
-	// helpers returns the sources of the helpers what is renders calls, beside
-	// attributeOfSource and integerOfSource.
+	// casts returns each cast the test makes, as attributeCastSource renders it,
+	// its attribute mapped by parse's leaf and stages, none where parse is nil:
+	// the one list both is and faultTests read a cast from.
+	casts() []string
+	// helpers returns the sources of the helpers what is renders calls, and
+	// faultTests of the test's casts, beside attributeOfSource and
+	// integerOfSource.
 	helpers() []string
 	// integral reports whether what is renders calls integerOf.
 	integral() bool
@@ -3270,6 +3304,21 @@ func castIsCall(cast string, ls leafStages, holds string, want bool, names testN
 	return fmt.Sprintf("castIs(n, %s, %s, %s, func(v %s) bool { return %s }, %t)", inheritedName, cast, names.parse(ls), goSource(ls.result()), holds, want)
 }
 
+// faultTests renders, for each distinct cast of c, in written order, the call of
+// castFaults on it, a Go boolean expression over what testCondition.is's are.
+func faultTests(c testCondition, names testNames) []string {
+	var calls []string
+	for _, t := range c.tests() {
+		for _, cast := range t.casts() {
+			call := fmt.Sprintf("castFaults(n, %s, %s, %s)", inheritedName, cast, names.parse(*t.parse()))
+			if !slices.Contains(calls, call) {
+				calls = append(calls, call)
+			}
+		}
+	}
+	return calls
+}
+
 // textTest is the testCondition of an xpath.AttributeText.
 type textTest struct{ xpath.AttributeText }
 
@@ -3278,6 +3327,7 @@ func (t textTest) is(want bool, _ testNames) string {
 }
 func (t textTest) tests() []attributeTest { return []attributeTest{t} }
 func (textTest) parse() *leafStages       { return nil }
+func (textTest) casts() []string          { return nil }
 func (textTest) helpers() []string        { return []string{attributeIsSource} }
 func (textTest) integral() bool           { return false }
 func (textTest) isTestCondition()         {}
@@ -3290,6 +3340,7 @@ func (t presenceTest) is(want bool, _ testNames) string {
 }
 func (t presenceTest) tests() []attributeTest { return []attributeTest{t} }
 func (presenceTest) parse() *leafStages       { return nil }
+func (presenceTest) casts() []string          { return nil }
 func (presenceTest) helpers() []string        { return []string{hasAttributeSource} }
 func (presenceTest) integral() bool           { return false }
 func (presenceTest) isTestCondition()         {}
@@ -3326,11 +3377,12 @@ func (e *emitter) numberTestOf(c xpath.AttributeNumber, b value.Backend) (testCo
 
 func (t numberTest) is(want bool, names testNames) string {
 	holds := fmt.Sprintf("v %s %s", t.Comparator(), names.number(t.double, t.Operand()))
-	return castIsCall(attributeCastSource(t.Name(), true), t.double, holds, want, names)
+	return castIsCall(t.casts()[0], t.double, holds, want, names)
 }
 func (t numberTest) tests() []attributeTest { return []attributeTest{t} }
 func (t numberTest) parse() *leafStages     { return &t.double }
-func (numberTest) helpers() []string        { return []string{castSource, castIsSource} }
+func (t numberTest) casts() []string        { return []string{attributeCastSource(t.Name(), true)} }
+func (numberTest) helpers() []string        { return []string{castSource, castFaultsSource, castIsSource} }
 func (numberTest) integral() bool           { return false }
 func (numberTest) isTestCondition()         {}
 
@@ -3342,13 +3394,16 @@ type booleanTest struct {
 }
 
 func (t booleanTest) is(want bool, names testNames) string {
-	return castIsCall(attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty()), t.boolean, "v", want, names)
+	return castIsCall(t.casts()[0], t.boolean, "v", want, names)
 }
 func (t booleanTest) tests() []attributeTest { return []attributeTest{t} }
 func (t booleanTest) parse() *leafStages     { return &t.boolean }
-func (booleanTest) helpers() []string        { return []string{castSource, castIsSource} }
-func (booleanTest) integral() bool           { return false }
-func (booleanTest) isTestCondition()         {}
+func (t booleanTest) casts() []string {
+	return []string{attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty())}
+}
+func (booleanTest) helpers() []string { return []string{castSource, castFaultsSource, castIsSource} }
+func (booleanTest) integral() bool    { return false }
+func (booleanTest) isTestCondition()  {}
 
 // intTest is the testCondition of an xpath.IntCast, int the leaf and stages of
 // xs:int, which map to an int32. Its operand may be one no int32 holds.
@@ -3358,13 +3413,16 @@ type intTest struct {
 }
 
 func (t intTest) is(want bool, names testNames) string {
-	return castIsCall(attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty()), t.int, integerCondition(t.Of(), "big.NewInt(int64(v))"), want, names)
+	return castIsCall(t.casts()[0], t.int, integerCondition(t.Of(), "big.NewInt(int64(v))"), want, names)
 }
 func (t intTest) tests() []attributeTest { return []attributeTest{t} }
 func (t intTest) parse() *leafStages     { return &t.int }
-func (intTest) helpers() []string        { return []string{castSource, castIsSource} }
-func (intTest) integral() bool           { return true }
-func (intTest) isTestCondition()         {}
+func (t intTest) casts() []string {
+	return []string{attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty())}
+}
+func (intTest) helpers() []string { return []string{castSource, castFaultsSource, castIsSource} }
+func (intTest) integral() bool    { return true }
+func (intTest) isTestCondition()  {}
 
 // intPairTest is the testCondition of an xpath.IntCastPair, int as an intTest's.
 type intPairTest struct {
@@ -3373,14 +3431,20 @@ type intPairTest struct {
 }
 
 func (t intPairTest) is(want bool, names testNames) string {
-	left, right := t.Left(), t.Right()
-	return fmt.Sprintf("castPairIs(n, %s, %s, %s, %s, func(l, r %s) bool { return l %s r }, %t)", inheritedName, attributeCastSource(left.Name(), left.AllowsEmpty()), attributeCastSource(right.Name(), right.AllowsEmpty()), names.parse(t.int), goSource(t.int.result()), t.Comparator(), want)
+	casts := t.casts()
+	return fmt.Sprintf("castPairIs(n, %s, %s, %s, %s, func(l, r %s) bool { return l %s r }, %t)", inheritedName, casts[0], casts[1], names.parse(t.int), goSource(t.int.result()), t.Comparator(), want)
 }
 func (t intPairTest) tests() []attributeTest { return []attributeTest{t} }
 func (t intPairTest) parse() *leafStages     { return &t.int }
-func (intPairTest) helpers() []string        { return []string{castSource, castPairIsSource} }
-func (intPairTest) integral() bool           { return false }
-func (intPairTest) isTestCondition()         {}
+func (t intPairTest) casts() []string {
+	left, right := t.Left(), t.Right()
+	return []string{attributeCastSource(left.Name(), left.AllowsEmpty()), attributeCastSource(right.Name(), right.AllowsEmpty())}
+}
+func (intPairTest) helpers() []string {
+	return []string{castSource, castFaultsSource, castPairIsSource}
+}
+func (intPairTest) integral() bool   { return false }
+func (intPairTest) isTestCondition() {}
 
 // notTest is the testCondition of an xpath.CTANegation: of, the one negated.
 type notTest struct{ of testCondition }
@@ -6854,46 +6918,44 @@ func importName(path string) string {
 	return last
 }
 
-// renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no function: for each, in order, the exported entry DecodeN, unless declared, the names of the package's declarations in xsd_gen.go,
-// holds DecodeN or aliases, the names of those declarations it aliases from an earlier target's package, holds a name fastFunc.holders returns, a wildcardContent's and an anyTypeRoot's N and a nillable declaration's among them, since the raw-content
-// structs, the Nillable or the MixedChild its DecodeN fills them with are that package's, then, for a simpleRoot, a listRoot or a unionRoot, the unexported decodeN, rendered either way, for a wildcardContent, or for an elementOnly, a choiceContent or a
-// flattenedContent holding a wildcardChild at any depth, whose DecodeN is rendered, the decodeN of each of fastFunc.leafMatches', N the type the walk named for the match's declaration, each decodeN rendered once however many entries reach it, a root's own
-// included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN; each distinct
-// function an Emitter writes for a leaf they call, its Emit, EmitScoped or EmitAppend function, once, as its own function; for each distinct nestedVariety of an elementOnly's, a choiceContent's or a flattenedContent's nestedChild whose DecodeN is rendered,
-// its decode function, once, as its own function; for each distinct wildcardChild, a wildcardContent's match among them, each distinct nillableChild and each distinct tabledChild a rendered decode function holds, or a rendered DecodeN is of, its decode
-// function, once, as its own function, and the test a wildcardChild's admits renders, each distinct one once, as its own function too; for each matchedDecl of a fast function whose DecodeN is rendered, its matchN, N the type the walk named for it, once,
-// and, but for a withheld one, the decode function of its content as a nestedVariety's is; for each distinct unionLeaf of a unionChild or a unionMapping a rendered decode function holds, its decode function, once, as its own function; and, for each distinct
-// leaf of an elementOnly's, a choiceContent's, a flattenedContent's, a nestedVariety's, a simpleContentRoot's or an emptyContent's member, a simpleContent's own among them, of a list's item or of a unionLeaf's variant that is not bare, and of each
-// enumerationChain and each withFixed chain of such a variant, that a rendered decode function calls, its stages and that function, once, as its own staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct
-// pattern of a rendered chain or unionLeaf, once, as a variable of its own; and each distinct bound of a rendered chain's temporal, stamp, float, duration or precisionDecimal stages, and each distinct member list of its binary, float, temporal, stamp,
-// duration or precisionDecimal stages, once, as a variable of its own, as each distinct numeral of a numberTest is. One allocator names the last nine kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of
-// fastFunc.leafMatches' of one whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its type, a unionChild's or a unionMapping's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an
-// EmitAppend function canonicalN, a wildcardChild's name test admitsNF, its decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's decode function
-// decodeNFNillable, a tabledChild's decodeNFSelected, the staged functions its {test}s call decodeNFTest and the variables of their numerals numberNFTest, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a
-// simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls it, XsiNil where isNilled calls it first,
-// and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the tabledChild, none for a tableRoot's, whose soleType's child's it is too, a typeSum's each being named from its branch struct and that struct's
-// field, or of the first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged function decodeV and its
-// enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name, with patternV and membersVFixed, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionMapping's
-// patternI, unless a function or variable of other source, or, for the decode function of a recursive nestedType, any at all, holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow:
-// entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly
-// where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other than an
-// entry DecodeN or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function
-// stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the
-// decode function of a wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and the hold of the first fast function that has one and whose DecodeN is rendered, its child's decode function
-// decodeRawChild and its attributes' staged ones decodeRawAttribute, where a rendered decode function holds an anyTypeRoot, an anyTypeChild, a tabledChild's child among them, or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard
-// holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard or calls holdMatch, holdMatch where one decides a wildcard's complexMatch, leafContent where one holds a wildcardChild with a leafMatch,
-// characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, or a tabledChild one of whose children is, attributeOf where one holds a tabledChild, each of hasAttribute, attributeIs, castOf, castIs and castPairIs
-// where a {test} of one calls it, handDown where handsDown answers for one's element, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's
-// decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a
-// rendered chain of precisionDecimal stages converts by it, which none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's
-// function, unionRoot or chain, or a rendered unionChild's or unionMapping's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a
-// float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item
-// is a date or time datatype struct an enumeration, or a duration chain over xs:duration's datatype struct a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is,
-// comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage
-// holds an xpath.IntegerCondition, a rendered decode function's {assertions} a conditionForm or its {test}s an attributeTest that is integral, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse,
-// a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
-// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where
-// whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no function: for each, in order, the exported entry DecodeN, unless declared, the names of the package's declarations in xsd_gen.go, holds DecodeN or aliases,
+// the names of those declarations it aliases from an earlier target's package, holds a name fastFunc.holders returns, a wildcardContent's and an anyTypeRoot's N and a nillable declaration's among them, since the raw-content structs, the Nillable or the MixedChild its
+// DecodeN fills them with are that package's, then, for a simpleRoot, a listRoot or a unionRoot, the unexported decodeN, rendered either way, for a wildcardContent, or for an elementOnly, a choiceContent or a flattenedContent holding a wildcardChild at any depth,
+// whose DecodeN is rendered, the decodeN of each of fastFunc.leafMatches', N the type the walk named for the match's declaration, each decodeN rendered once however many entries reach it, a root's own included, and, for a simpleRoot whose leaf appendable admits and
+// carries an append function and whose declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN; each distinct function an Emitter writes for a leaf they call, its Emit, EmitScoped or
+// EmitAppend function, once, as its own function; for each distinct nestedVariety of an elementOnly's, a choiceContent's or a flattenedContent's nestedChild whose DecodeN is rendered, its decode function, once, as its own function; for each distinct wildcardChild, a
+// wildcardContent's match among them, each distinct nillableChild and each distinct tabledChild a rendered decode function holds, or a rendered DecodeN is of, its decode function, once, as its own function, and the test a wildcardChild's admits renders, each distinct
+// one once, as its own function too; for each matchedDecl of a fast function whose DecodeN is rendered, its matchN, N the type the walk named for it, once, and, but for a withheld one, the decode function of its content as a nestedVariety's is; for each distinct
+// unionLeaf of a unionChild or a unionMapping a rendered decode function holds, its decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a flattenedContent's, a nestedVariety's, a simpleContentRoot's or an
+// emptyContent's member, a simpleContent's own among them, of a list's item or of a unionLeaf's variant that is not bare, and of each enumerationChain and each withFixed chain of such a variant, that a rendered decode function calls, its stages and that function,
+// once, as its own staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct pattern of a rendered chain or unionLeaf, once, as a variable of its own; and each distinct bound of a rendered chain's temporal, stamp,
+// float, duration or precisionDecimal stages, and each distinct member list of its binary, float, temporal, stamp, duration or precisionDecimal stages, once, as a variable of its own, as each distinct numeral of a numberTest is. One allocator names the last nine
+// kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of fastFunc.leafMatches' of one whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its type, a unionChild's or a unionMapping's decode
+// function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a wildcardChild's name test admitsNF, its decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and
+// enumerationS, decodeS its name, a nillableChild's decode function decodeNFNillable, a tabledChild's decodeNFSelected, the staged functions its {test}s call decodeNFTest and the variables of their numerals numberNFTest, a pattern variable patternN, a bound variable
+// boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls
+// it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the tabledChild, none for a tableRoot's, whose soleType's child's it is too, a typeSum's each being named from its
+// branch struct and that struct's field, or of the first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged
+// function decodeV and its enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name, with patternV and membersVFixed, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a
+// unionMapping's patternI, unless a function or variable of other source, or, for the decode function of a recursive nestedType, any at all, holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call
+// follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly
+// where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other than an entry DecodeN
+// or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed
+// leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a
+// wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and the hold of the first fast function that has one and whose DecodeN is rendered, its child's decode function decodeRawChild and its attributes'
+// staged ones decodeRawAttribute, where a rendered decode function holds an anyTypeRoot, an anyTypeChild, a tabledChild's child among them, or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf
+// with raw, where one holds a wildcardChild's skipWildcard or calls holdMatch, holdMatch where one decides a wildcard's complexMatch, leafContent where one holds a wildcardChild with a leafMatch, characterContent where one does or holds a nillableChild whose content
+// is a leafChild or a unionChild, or a tabledChild one of whose children is, attributeOf where one holds a tabledChild, each of hasAttribute, attributeIs, castOf, castFaults, castIs and castPairIs where a {test} of one calls it, handDown where handsDown answers for
+// one's element, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type,
+// idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which none does where declared
+// holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered unionChild's or unionMapping's decode function, has patterns,
+// integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one
+// and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain over xs:duration's datatype struct a bound,
+// temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules
+// where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function's {assertions} a conditionForm or its {test}s an attributeTest that is
+// integral, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild
+// or a unionMapping that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has
+// patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -7875,6 +7937,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		imports = append(imports, "math/big")
 		stages += integerOfSource
 	}
+	if slices.Contains(tested, castFaultsSource) {
+		imports = append(imports, xsderrPath)
+	}
 	var src strings.Builder
 	fmt.Fprintf(&src, "%s\n\npackage %s\n\nimport (\n", generatedHeader, pkg)
 	// format.Source sorts the block and drops each repeated path
@@ -7889,7 +7954,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {nested || mixed || hold != nil || skipped || matched || characters || emptied || selects, nodeReaderSource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || hold != nil || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {hold != nil, held}, {skipped, rawSkippedOf(raw)}, {replayed, fmt.Sprintf(holdMatchSource, raw.element)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {selects, attributeOfSource}, {slices.Contains(tested, hasAttributeSource), hasAttributeSource}, {slices.Contains(tested, attributeIsSource), attributeIsSource}, {slices.Contains(tested, castSource), castSource}, {slices.Contains(tested, castIsSource), castIsSource}, {slices.Contains(tested, castPairIsSource), castPairIsSource}, {handing, handDownSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {nested || mixed || hold != nil || skipped || matched || characters || emptied || selects, nodeReaderSource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || hold != nil || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {hold != nil, held}, {skipped, rawSkippedOf(raw)}, {replayed, fmt.Sprintf(holdMatchSource, raw.element)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {selects, attributeOfSource}, {slices.Contains(tested, hasAttributeSource), hasAttributeSource}, {slices.Contains(tested, attributeIsSource), attributeIsSource}, {slices.Contains(tested, castSource), castSource}, {slices.Contains(tested, castFaultsSource), castFaultsSource}, {slices.Contains(tested, castIsSource), castIsSource}, {slices.Contains(tested, castPairIsSource), castPairIsSource}, {handing, handDownSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
