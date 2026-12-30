@@ -102,6 +102,7 @@ var fastGoldens = []struct {
 	{"samenames", filepath.Join("internal", "fastpath", "samenames"), strict.New()},
 	{"childcounts", filepath.Join("internal", "fastpath", "childcounts"), strict.New()},
 	{"branchkeys", filepath.Join("internal", "fastpath", "branchkeys"), strict.New()},
+	{"childkeys", filepath.Join("internal", "fastpath", "childkeys"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -810,6 +811,96 @@ func TestFastDeclinesUniques(t *testing.T) {
 		{Element: name("kr"), Condition: fastdecline.KeyrefElsewhere},
 		{Element: name("kcross"), Condition: fastdecline.KeyrefMemberTypes},
 		{Element: name("udec"), Condition: fastdecline.UniqueMemberGoType},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// TestFastDeclinesChildConstraints pins the Condition of a declaration whose
+// child g, or an element below that, has {identity-constraint definitions}
+// uniqueStageOf declines, the childkeys golden package holding the shapes it
+// admits. ks to kc have a key over their t and a keyref to it over their f, and
+// an element below them has that key by <key ref>, so that its node table would
+// join theirs (§3.11.5 sic-key): ks's g, of a nested type; ku's, of a union;
+// kv's, of simple content; kn's, nillable; kd's child h of g; and kc's h of its
+// g, where g holds the key and the keyref. Each declines on no Condition where
+// the site of that arm does not hand its keys on, and kd where holdsKey stops
+// at one level. ke's keyref refers to its g's key alone. rt's g, of a type RT
+// that holds it, and ru's h, of a type UT whose child u is of the type RU that
+// holds h, are asked while RT and RU are being walked, before either has a
+// content: without nestedChild.site's test for that, Generate panics on both.
+// dt's g has three nested types below its own; aw's g holds a wildcard, ar's an
+// element of xs:anyType itself, at's is of xs:anyType itself; and dc's selects
+// xs:decimals.
+func TestFastDeclinesChildConstraints(t *testing.T) {
+	const (
+		leaves = `<xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`
+		f      = `<xs:element name="f" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`
+	)
+	holds := func(content string) string {
+		return `<xs:complexType><xs:sequence>` + content + `</xs:sequence></xs:complexType>`
+	}
+	element := func(attrs, content, constraints string) string {
+		return `<xs:element name=` + attrs + `>` + content + constraints + `</xs:element>`
+	}
+	over := func(kind, name, selector string) string {
+		return `<xs:` + kind + ` name="` + name + `"><xs:selector xpath="` + selector + `"/><xs:field xpath="."/></xs:` + kind + `>`
+	}
+	refer := func(name, key string) string {
+		return `<xs:keyref name="` + name + `" refer="` + key + `"><xs:selector xpath="f"/><xs:field xpath="."/></xs:keyref>`
+	}
+	// keyed is the element name of t*, g and f*, under a key and a keyref to it.
+	keyed := func(name, g string) string {
+		return element(`"`+name+`"`, holds(leaves+g+f), over("key", name+"K", "t")+refer(name+"R", name+"K"))
+	}
+	by := func(name string) string { return `<xs:key ref="` + name + `K"/>` }
+	const nested = `<xs:complexType name="GT"><xs:sequence>` + leaves + `</xs:sequence></xs:complexType>`
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+nested+
+		`<xs:simpleType name="UN"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:complexType name="SC"><xs:simpleContent><xs:extension base="xs:string"/></xs:simpleContent></xs:complexType>
+  <xs:complexType name="RT"><xs:sequence>`+leaves+element(`"g" type="RT" minOccurs="0"`, "", over("unique", "rtU", "t"))+`</xs:sequence></xs:complexType>
+  <xs:complexType name="RU"><xs:sequence>`+element(`"h" type="UT" minOccurs="0"`, "", over("unique", "ruU", "t"))+`</xs:sequence></xs:complexType>
+  <xs:complexType name="UT"><xs:sequence>`+leaves+`<xs:element name="u" type="RU" minOccurs="0"/></xs:sequence></xs:complexType>`+
+		keyed("ks", element(`"g" type="GT"`, "", by("ks")))+
+		keyed("ku", element(`"g" type="UN"`, "", by("ku")))+
+		keyed("kv", element(`"g" type="SC"`, "", by("kv")))+
+		keyed("kn", element(`"g" type="GT" nillable="true"`, "", by("kn")))+
+		keyed("kd", element(`"g"`, holds(element(`"h" type="GT"`, "", by("kd"))), ""))+
+		element(`"kc"`, holds(keyed("g", element(`"h" type="GT"`, "", by("g")))), "")+
+		element(`"ke"`, holds(element(`"g" type="GT"`, "", over("key", "keK", "t"))+f), refer("keR", "keK"))+
+		`<xs:element name="rt" type="RT"/><xs:element name="ru" type="RU"/>`+
+		element(`"dt"`, holds(element(`"g"`, holds(element(`"a"`, holds(element(`"b"`, holds(`<xs:element name="c" type="GT"/>`), "")), "")), over("unique", "dtU", "t"))), "")+
+		element(`"aw"`, holds(element(`"g"`, holds(leaves+`<xs:any namespace="##other" processContents="skip"/>`), over("unique", "awU", "t"))), "")+
+		element(`"ar"`, holds(element(`"g"`, holds(leaves+`<xs:element name="y"/>`), over("unique", "arU", "t"))), "")+
+		element(`"at"`, holds(element(`"g"`, "", over("unique", "atU", "t"))), "")+
+		element(`"dc"`, holds(element(`"g"`, holds(`<xs:element name="t" type="xs:decimal" maxOccurs="unbounded"/>`), over("unique", "dcU", "t"))), "")+
+		`</xs:schema>`)
+	got, err := fastdecline.Declines(schema, strict.New())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []fastdecline.Decline
+	for _, row := range []struct {
+		local string
+		c     fastdecline.Condition
+	}{
+		{"ks", fastdecline.KeyrefBelow},
+		{"ku", fastdecline.KeyrefBelow},
+		{"kv", fastdecline.KeyrefBelow},
+		{"kn", fastdecline.KeyrefBelow},
+		{"kd", fastdecline.KeyrefBelow},
+		{"kc", fastdecline.KeyrefBelow},
+		{"ke", fastdecline.KeyrefElsewhere},
+		{"rt", fastdecline.UniqueNestedDeep},
+		{"ru", fastdecline.UniqueNestedDeep},
+		{"dt", fastdecline.UniqueNestedDeep},
+		{"aw", fastdecline.UniqueWildcard},
+		{"ar", fastdecline.UniqueRawContent},
+		{"at", fastdecline.UniqueRawContent},
+		{"dc", fastdecline.UniqueMemberGoType},
+	} {
+		want = append(want, fastdecline.Decline{Element: xsd.QName{Local: row.local}, Condition: row.c})
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

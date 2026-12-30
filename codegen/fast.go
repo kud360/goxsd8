@@ -2794,9 +2794,10 @@ func (nestedChild) gathered() bool     { return false }
 // variety, or where the type's content is nil, UniqueNestedDeep. That test comes
 // first: no other ends the walk of a type that reaches itself. identified asks for
 // the site of a child while the types its parent stands in are being walked, so a
-// nil content is that of a type holding, at some depth, the child asked for, whose
-// own type then reaches itself. nestedVariety is a closed sum, so the switch is
-// STYLE T2's sealed-sum exception.
+// nil content is that of one of those, which holds the child asked for at some
+// depth, whose own type then reaches itself, or of a type declined since the last
+// nestedTable.close, which declines each type naming it in turn. nestedVariety is a
+// closed sum, so the switch is STYLE T2's sealed-sum exception.
 func (c nestedChild) site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition) {
 	if levels == 0 || c.typ.content == nil {
 		return elementSite{}, fastdecline.UniqueNestedDeep
