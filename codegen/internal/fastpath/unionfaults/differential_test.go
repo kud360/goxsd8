@@ -304,7 +304,7 @@ var tableRows = []struct {
 	{"either", `a="x" b="true"`, "EitherAlt", true},
 	{"either", `b="true"`, "EitherAlt", false},
 	{"both", `a="x" b="true"`, "BothAlt", false},
-	// Only the lexical 3 of xs:double's mapping, and of xs:decimal's, faults.
+	// Only the value 3 of xs:double's mapping, and of xs:decimal's, faults.
 	{"double", `b="3"`, "DoubleAlt", false},
 	{"double", `b="2"`, "DoubleAlt", true},
 	{"double", `b="x"`, "DoubleBase", true},
