@@ -2612,7 +2612,7 @@ func (c unionChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Cond
 // variable recv to s, the value c's decode function mapped.
 func (c unionChild) assign(recv string) string { return c.assignSealed(recv, "s") }
 
-// wildcardChild is a particle of a content sequence, an alternative of a
+// wildcardChild is a particle of a content sequence or all, an alternative of a
 // content choice or of a choice in a content sequence, or a particle of a model
 // group alternative of a choice, whose term is a wildcard, or an openContent's
 // {wildcard}: its particle, of no expanded name, which each child the wildcard
@@ -2636,12 +2636,12 @@ func (wildcardChild) isElementChild()    {}
 // alternative, none holds a name a new Matcher attributes to another one, so no
 // two alternatives' start cases admit one first child, whichever comes first,
 // and each may hold a name a later particle of a model group alternative has;
-// of a content sequence's particle or a model group alternative's, a name may
-// be an element particle's too: startCases.source renders each element
-// particle's cases ahead; and of an openContent's child, each may hold a name a
-// particle takes at another place, which openContent.cases tells apart.
-// wildcardDecision is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// of a content sequence's or an all's particle or a model group alternative's,
+// a name may be an element particle's too: startCases.source renders each
+// element particle's cases ahead; and of an openContent's child, each may hold
+// a name a particle takes at another place, which openContent.cases tells
+// apart. wildcardDecision is a sealed sum, so the switch is STYLE T2's
+// sealed-sum exception.
 func (c wildcardChild) admits() string {
 	names := c.decision.matchList().names()
 	var raw rawChild
@@ -2670,6 +2670,21 @@ func (c wildcardChild) cases(mark, test, opens string, fns []string, recv receiv
 		admits = fns[1] + "(n)"
 	}
 	return wholeCase(test, admits, opens, mark, fns[0], types.store(c, "s", c.assign(recv.name, "s"), recv, undecided), undecided, childArguments(c, heldElement))
+}
+
+// claimCase renders the case of the switch on a start tag n read at depth 1
+// returning undecided for a child whose namespace name c's wildcard allows,
+// where test, the test of c's start case, holds. Behind that start case, it
+// keeps a child of c's particle that admits does not admit, whose name
+// wildcardDecisionOf leaves undecided, from an openContent's case, as the
+// package doc's "# The Emitter seam" states among what an {open content}
+// leaves undecided, its {disallowed names} unread.
+func (c wildcardChild) claimCase(test, undecided string) string {
+	admits := ""
+	if refuses := c.decision.namespaceNames().refuses("n.Name().Space()"); refuses != "" {
+		admits = "!(" + refuses + ")"
+	}
+	return startCase(test, admits, "", "return "+undecided)
 }
 
 // source renders the parameters, results and body of c's decode function,
@@ -2738,13 +2753,13 @@ func (o *openContent) takers() []contentParticle {
 // n read at depth 1 that admit a child for a particle, with o's around them,
 // its child held as types gives it, starts itself where o is nil: behind them,
 // one taking a child no particle takes at its place (cvc-complex-content
-// clauses 2.3 and 3.3), starts holding refusalCases', where o's child admits
-// its name (clauses 2.4 and 3.4), by the decode function the last of fns
-// names; and, of {mode} suffix, ahead of them, the same for each child once
-// o's field holds one, the suffix begun (clause 2.1), a name o's child does
-// not admit then undecided, never a particle's. Neither records anything but
-// the child, so the tests of each particle's {min occurs} read the others
-// alone (clauses 2.2 and 3.2).
+// clauses 2.3 and 3.3), starts holding refusalCases' and, of an all's
+// wildcardChild, claimCase's, where o's child admits its name (clauses 2.4 and
+// 3.4), by the decode function the last of fns names; and, of {mode} suffix,
+// ahead of them, the same for each child once o's field holds one, the suffix
+// begun (clause 2.1), a name o's child does not admit then undecided, never a
+// particle's. Neither records anything but the child, so the tests of each
+// particle's {min occurs} read the others alone (clauses 2.2 and 3.2).
 func (o *openContent) cases(starts string, fns [][]string, undecided string, types childTypes) string {
 	if o == nil {
 		return starts
@@ -4247,7 +4262,7 @@ func (wildcardContent) isEntryContent() {}
 // same matches holding no name raw: such a function answers false for every
 // other name, and c's DecodeN holds a raw child by a case of its own.
 func (c wildcardContent) match() wildcardChild {
-	return wildcardChild{particle: particle{field: c.field, occurs: goshape.ExactlyOnce()}, decision: namedWildcard{matches: c.decision.matchList()}}
+	return wildcardChild{particle: particle{field: c.field, occurs: goshape.ExactlyOnce()}, decision: namedWildcard{matches: c.decision.matchList(), namespaces: c.decision.namespaceNames()}}
 }
 
 // holders returns n, whose field holds the child raw.
@@ -4306,27 +4321,33 @@ func (tableRoot) reached(f fastFunc) []function { return childFunctions(nil, f.b
 // admits: a namedWildcard, a laxWildcard or a skipWildcard, sealed by
 // isWildcardDecision, the sealed sum STYLE T2 allows a schema-closed set.
 // matchList is the top-level element declarations whose child it decides by
-// their decodeN or, of a complexMatch, by its matchN, empty for a skipWildcard.
-// Only wildcardDecisionOf constructs one, but for wildcardContent.match's.
+// their decodeN or, of a complexMatch, by its matchN, empty for a skipWildcard;
+// and namespaceNames the test of the namespace names its wildcard's {namespace
+// constraint} allows. Only wildcardDecisionOf constructs one, but for
+// wildcardContent.match's.
 type wildcardDecision interface {
 	matchList() matchSet
+	namespaceNames() namespaceTest
 	isWildcardDecision()
 }
 
 // namedWildcard is the wildcardDecision by the names of top-level element
 // declarations alone, as the package doc's "# The Emitter seam" states of a
 // strict wildcard and of a lax one, a particle's {term}, on a type
-// anyTypeBased does not report: matches; and held, the expanded names of the
+// anyTypeBased does not report: matches; held, the expanded names of the
 // declarations whose child it holds raw, tested by laxAttributeTest as a
-// laxWildcard's is, in the schema's declaration order. The two share no name
+// laxWildcard's is, in the schema's declaration order; and namespaces,
+// namespaceNames' test, which decides no child. The first two share no name
 // and are not both empty, and a child of any other name is undecided.
 type namedWildcard struct {
-	matches matchSet
-	held    []xsd.QName
+	matches    matchSet
+	held       []xsd.QName
+	namespaces namespaceTest
 }
 
-func (c namedWildcard) matchList() matchSet { return c.matches }
-func (namedWildcard) isWildcardDecision()   {}
+func (c namedWildcard) matchList() matchSet           { return c.matches }
+func (c namedWildcard) namespaceNames() namespaceTest { return c.namespaces }
+func (namedWildcard) isWildcardDecision()             {}
 
 // laxWildcard is the wildcardDecision of a lax wildcard on a type anyTypeBased
 // reports, and of an {open content}'s on any type, which holds a child no
@@ -4340,8 +4361,9 @@ type laxWildcard struct {
 	raw     rawChild
 }
 
-func (c laxWildcard) matchList() matchSet { return c.matches }
-func (laxWildcard) isWildcardDecision()   {}
+func (c laxWildcard) matchList() matchSet           { return c.matches }
+func (c laxWildcard) namespaceNames() namespaceTest { return c.raw.namespaces }
+func (laxWildcard) isWildcardDecision()             {}
 
 // skipWildcard is the wildcardDecision of a skip wildcard, which holds each
 // child raw as the package doc's "# The Emitter seam" states: raw, the child's
@@ -4350,8 +4372,9 @@ type skipWildcard struct {
 	raw rawChild
 }
 
-func (skipWildcard) matchList() matchSet { return matchSet{} }
-func (skipWildcard) isWildcardDecision() {}
+func (skipWildcard) matchList() matchSet             { return matchSet{} }
+func (c skipWildcard) namespaceNames() namespaceTest { return c.raw.namespaces }
+func (skipWildcard) isWildcardDecision()             {}
 
 // wildcardSite answers UniqueWildcard, the site of a wildcardContent and of a
 // wildcardChild.
@@ -9177,15 +9200,16 @@ func whenEmptySource(whenEmpty, content string, indent int) string {
 }
 
 // startCases are the cases of a decode function's switch on a start tag n read
-// at depth 1 that particleSource, choiceMatch.slotCases, choiceSource and
-// heldOpens render for the particles of a content sequence or choice, by what
-// admits the child: elements, those of the element particles and refusalCases',
-// and wildcards, those of the wildcardChilds. Where an element particle and a
-// wildcard particle each admit a child at one point, the child is the element
-// particle's whatever their order in {particles} (key-vpath §3.8.4.2,
-// cos-nonambig §3.8.6.4), so only source orders the two, elements ahead, and
-// only file and join add to them, behind the cases there, which orders two
-// element particles' of one name as particleSource states.
+// at depth 1 that particleSource, allSource, choiceMatch.slotCases,
+// choiceSource and heldOpens render for the particles of a content sequence,
+// all or choice, by what admits the child: elements, those of the element
+// particles and refusalCases', and wildcards, those of the wildcardChilds.
+// Where an element particle and a wildcard particle each admit a child at one
+// point, the child is the element particle's whatever their order in
+// {particles} (key-vpath §3.8.4.2, cos-nonambig §3.8.6.4), so only source
+// orders the two, elements ahead, and only file and join add to them, behind
+// the cases there, which orders two element particles' of one name as
+// particleSource states.
 type startCases struct {
 	elements, wildcards string
 }
@@ -9392,24 +9416,31 @@ func heldSource(h heldOccurrence, children []elementChild, fns [][]string, self,
 // (particle.bound), with no test where that is unbounded (cvc-accept clause
 // 2.2), a sumChild's members sharing their one particle's, and records it in
 // particle, which selects the end case of the child being read, and in seen.
-// Since two particles of one name would compete in an all (cos-nonambig
-// §3.8.6.4), none has two, each child can match at most one, so the partition
-// cvc-accept clause 3 asks for is the one the names give. complete tests, once
-// the element's end tag is read, that seen holds a child of every particle that
-// is not optional, and that each particle's field holds its {min occurs}
-// (particle.short; cvc-accept clause 2.1). Where held is not nil, those tests
-// run, and occurrence is set into v as particle.assign renders it, only where
-// seen holds some child, v's field being nil otherwise, the value of the all
-// that occurs not at all (cvc-accept clause 3.1 with {min occurs} 0): "#
-// Particles" splices an optional all that is emptiable, so one held matches no
-// children only by occurring not at all. refuses is as particleSource's.
+// Since two element particles of one name would compete in an all, as would two
+// wildcard particles that admit one (cos-nonambig §3.8.6.4), a child can match
+// at most one of each kind, and where it can match one of each, it is the
+// element particle's (key-vpath §3.8.4.2), whose case startCases files ahead,
+// so the partition cvc-accept clause 3 asks for is the one the names give.
+// complete tests, once the element's end tag is read, that seen holds a child
+// of every particle that is not optional, and that each particle's field holds
+// its {min occurs} (particle.short; cvc-accept clause 2.1). Where held is not
+// nil, those tests run, and occurrence is set into v as particle.assign renders
+// it, only where seen holds some child, v's field being nil otherwise, the
+// value of the all that occurs not at all (cvc-accept clause 3.1 with {min
+// occurs} 0): "# Particles" splices an optional all that is emptiable, so one
+// held matches no children only by occurring not at all. Where refuses is true,
+// children being those of a type with an openContent, or children hold a
+// wildcardChild, refusalCases' follow each start case, under its test; and
+// where refuses is, a wildcardChild's claimCase follows its own.
 func allSource(children []elementChild, held *heldOccurrence, fns [][]string, refuses bool, self, undecided string, types childTypes) (locals, starts, ends, complete string) {
 	recv, indent := "v", "\t"
 	if held != nil {
 		recv, indent = "occurrence", "\t\t"
 		locals = fmt.Sprintf("\t// occurrence is the occurrence of the content all the children fill.\n\tvar occurrence %s\n", held.name)
 	}
-	var s, e, short strings.Builder
+	refusing := refuses || holdsWildcard(asParticles(children))
+	var cases startCases
+	var e, short strings.Builder
 	var missing []string
 	for i, c := range children {
 		p := c.occurrence()
@@ -9419,9 +9450,9 @@ func allSource(children []elementChild, held *heldOccurrence, fns [][]string, re
 			test = p.bound(recv)
 		}
 		start, end := childCases(c, indexMark(i)+"\n\t\t\t\tseen[particle] = true", i, test, "", fns[i], receiver{name: recv}, self, undecided, types)
-		s.WriteString(start)
-		if refuses {
-			s.WriteString(refusalCases(c, test, undecided))
+		cases.file(c, start, test, refusing, undecided)
+		if w, isWildcard := c.(wildcardChild); refuses && isWildcard {
+			cases.join(startCases{wildcards: w.claimCase(test, undecided)})
 		}
 		e.WriteString(end)
 		short.WriteString(p.short(recv, indent, undecided))
@@ -9436,7 +9467,7 @@ func allSource(children []elementChild, held *heldOccurrence, fns [][]string, re
 	if held != nil {
 		complete = fmt.Sprintf("\tif seen != [%d]bool{} {\n%s\t\t%s\n\t}\n", len(children), complete, held.slot.assign("v", "occurrence"))
 	}
-	return locals, s.String(), e.String(), complete
+	return locals, cases.source(), e.String(), complete
 }
 
 // heldWhole returns the index of the last of children that is not optional,
@@ -13992,7 +14023,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 	case wildcard != nil:
 		return wildcardContent{}, fastdecline.WildcardAttributeWildcard, nil
 	}
-	decision, c, err := e.wildcardDecisionOf(t, w, particlePlace, e.attributesTo(wildcardSeat{within: t, path: []int{0}}), b)
+	decision, c, err := e.wildcardDecisionOf(t, w, particlePlace, e.attributesTo(wildcardSeat{within: t, order: inOrder{}, path: []int{0}}), b)
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
@@ -14133,7 +14164,8 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 			refused = append(refused, n)
 		}
 	}
-	raw := rawChild{refused: refused, namespaces: namespaceTestOf(w.NamespaceConstraint())}
+	namespaces := namespaceTestOf(w.NamespaceConstraint())
+	raw := rawChild{refused: refused, namespaces: namespaces}
 	switch {
 	case process == xsd.ProcessSkip:
 		return skipWildcard{raw: raw}, 0, nil
@@ -14142,7 +14174,7 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 	case matches.empty() && len(held) == 0:
 		return nil, 0, nil
 	}
-	return namedWildcard{matches: matches, held: held}, 0, nil
+	return namedWildcard{matches: matches, held: held, namespaces: namespaces}, 0, nil
 }
 
 // shared returns the one slice e holds of the complexMatches complex holds, the
@@ -14416,18 +14448,22 @@ func (e *emitter) locallyDeclaredNames(t xsd.ComplexType) []xsd.QName {
 }
 
 // attributesTo returns the function wildcardDecisionOf asks of the wildcard
-// particle at seat. It reports whether a new Matcher of seat's type, fed the
-// particles ahead of the wildcard's (feedAhead), attributes an element named
-// name to that particle, reading the position beside the answer, since another
-// particle's wildcard answers alike; a type with no Matcher is declined on
-// WildcardNoMatcher. A name it reports is the particle's wherever that is live
-// and no element particle takes the name first (key-vpath §3.8.4.2,
-// cos-nonambig §3.8.6.4), whose cases startCases.source renders ahead, since
-// cvc-wildcard (§3.10.4.1) reads no position. A name it does not report may
-// still be the wildcard's at another point, or, where feedAhead stops, at
-// each, so its caller leaves such a child undecided. A name namesAbstract
-// reports of the type's contained declarations is never reported. Attribution
-// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// particle at seat. It reports whether a new Matcher of seat's type attributes
+// to that particle an element named name, reading the position beside the
+// answer, since another particle's wildcard answers alike: of an inOrder seat,
+// the first one, behind the particles ahead of the wildcard's (feedAhead); and
+// of an interleaved seat, the first of matcherRun+1 consecutive ones that any
+// wildcard takes, those before it filling the one element particle that takes
+// the name first. A type with no Matcher is declined on WildcardNoMatcher. A
+// name it reports is the particle's wherever that is live and no element
+// particle takes the name first (key-vpath §3.8.4.2, cos-nonambig §3.8.6.4),
+// whose cases startCases.source renders ahead, since cvc-wildcard (§3.10.4.1)
+// reads no position. A name it does not report may still be the wildcard's at
+// another point, or, where feedAhead stops, at each, or, of an interleaved
+// seat, behind more than matcherRun children of a particle, so its caller
+// leaves such a child undecided. A name namesAbstract reports of the type's
+// contained declarations is never reported. Attribution and seatOrder are
+// closed sums, so the assertions are STYLE T2's sealed-sum exception.
 func (e *emitter) attributesTo(seat wildcardSeat) func(name xsd.QName) (bool, fastdecline.Condition) {
 	contained := e.schema.ContainedElementDeclarations(seat.within)
 	return func(name xsd.QName) (bool, fastdecline.Condition) {
@@ -14435,12 +14471,26 @@ func (e *emitter) attributesTo(seat wildcardSeat) func(name xsd.QName) (bool, fa
 		if !ok {
 			return false, fastdecline.WildcardNoMatcher
 		}
-		if namesAbstract(contained, name) || !feedAhead(m, seat.ahead) {
+		if namesAbstract(contained, name) {
 			return false, 0
 		}
-		a, position, ok := m.NextParticle(name)
-		_, isWildcard := a.(xsd.Wildcard)
-		return ok && isWildcard && slices.Equal(position, seat.path), 0
+		asked := matcherRun + 1
+		if o, ordered := seat.order.(inOrder); ordered {
+			if !feedAhead(m, o.ahead) {
+				return false, 0
+			}
+			asked = 1
+		}
+		for range asked {
+			a, position, ok := m.NextParticle(name)
+			if !ok {
+				return false, 0
+			}
+			if _, isWildcard := a.(xsd.Wildcard); isWildcard {
+				return slices.Equal(position, seat.path), 0
+			}
+		}
+		return false, 0
 	}
 }
 
@@ -14455,9 +14505,10 @@ func namesAbstract(contained []xsd.ElementDeclaration, name xsd.QName) bool {
 }
 
 // matcherRun is how many children of one name feedAhead and openAttributes give
-// a Matcher in one run, the number the package doc's "# The Emitter seam"
-// states: a bound, so that a {min occurs} or {max occurs} of any size is not
-// counted out.
+// a Matcher in one run, and how many attributesTo gives one ahead of the child
+// it asks an interleaved seat's of, the number the package doc's "# The Emitter
+// seam" states: a bound, so that a {min occurs} or {max occurs} of any size is
+// not counted out.
 const matcherRun = 16
 
 // feedAhead gives m, new, the children feedRun gives each of ahead, the
@@ -15216,10 +15267,9 @@ func (o *openContent) fielded(fields []goField) *openContent {
 
 // startNames returns the expanded name each start case childCases renders for
 // children admits, in order: a soloChild's own, each of a sumChild's members'
-// and each of a groupSlot's alternatives'; a wildcardChild, which has no name,
-// is never among them, since sequenceOf admits none beside an {open content}.
-// contentParticle is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// and each of a groupSlot's alternatives'; a wildcardChild, an all's, which
+// has no name, adds none. contentParticle is a sealed sum, so the switch is
+// STYLE T2's sealed-sum exception.
 func startNames(children []contentParticle) []xsd.QName {
 	var names []xsd.QName
 	for _, c := range children {
@@ -15602,9 +15652,8 @@ func (t groupTerm) particles() []contentTerm { return t.terms }
 // childTerm is one element or wildcard particle of a sequence or all sequenceOf
 // admits, or one alternative of a choice choiceOf admits or of a choiceTerm: a
 // sequenceTerm, of one element declaration, a sumTerm, of a substitution group,
-// or a wildcardTerm, of a wildcard, which no all's is, sealed by isChildTerm,
-// the sealed sum STYLE T2 allows a schema-closed set. Only particleDeclaration
-// constructs one.
+// or a wildcardTerm, of a wildcard, sealed by isChildTerm, the sealed sum STYLE
+// T2 allows a schema-closed set. Only particleDeclaration constructs one.
 type childTerm interface {
 	contentTerm
 	alternativeTerm
@@ -15717,21 +15766,39 @@ type wildcardTerm struct {
 
 // wildcardSeat is where a wildcard particle, or a group on the way to it,
 // stands in the content model of a complex type, by which attributesTo asks a
-// Matcher of the particle: within, that type; ahead, the contentTerms of the
-// particles ahead of it in a content sequence or in a model group alternative
-// of a choice, a spliced group's in its place, none in a content choice's own
-// {particles}, where an alternative follows no other; and path, its position as
+// Matcher of the particle: within, that type; order, what of the content model
+// precedes the particle's children; and path, its position as
 // xsd.Matcher.NextParticle reports one, the index in each group's {particles}
 // from the content particle's own group down, a group named by a <group ref>
-// like one inline, and none of that own group.
+// like one inline, and none of that own group. A nil order is invalid, so each
+// literal names an arm.
 type wildcardSeat struct {
 	within xsd.ComplexType
-	ahead  []contentTerm
+	order  seatOrder
 	path   []int
 }
 
+// seatOrder is how the particles around a wildcardSeat bear on what a Matcher
+// is asked of the wildcard: an inOrder or an interleaved, sealed by
+// isSeatOrder, the sealed sum STYLE T2 allows a schema-closed set.
+type seatOrder interface{ isSeatOrder() }
+
+// inOrder is the seatOrder of a wildcard no all holds: ahead, the contentTerms
+// of the particles ahead of it in a content sequence or in a model group
+// alternative of a choice, a spliced group's in its place, none in a content
+// choice's own {particles}, where an alternative follows no other.
+type inOrder struct{ ahead []contentTerm }
+
+func (inOrder) isSeatOrder() {}
+
+// interleaved is the seatOrder of an all's wildcard, whose children stand
+// anywhere among the other particles' (§3.8.4.1.3), so that none is ahead.
+type interleaved struct{}
+
+func (interleaved) isSeatOrder() {}
+
 // at returns the seat of the particle at index i of the group s is the seat of,
-// ahead the same, and nil where s is nil, which admits no wildcard.
+// order the same, and nil where s is nil, which admits no wildcard.
 func (s *wildcardSeat) at(i int) *wildcardSeat {
 	if s == nil {
 		return nil
@@ -15741,14 +15808,19 @@ func (s *wildcardSeat) at(i int) *wildcardSeat {
 	return &inner
 }
 
-// behind returns s behind the particles terms too, after its own ahead, and nil
-// where s is nil.
+// behind returns s behind the particles terms too, after its own ahead, s
+// itself where it is interleaved, and nil where s is nil. seatOrder is a sealed
+// sum, so the assertion is STYLE T2's sealed-sum exception.
 func (s *wildcardSeat) behind(terms []contentTerm) *wildcardSeat {
 	if s == nil {
 		return nil
 	}
+	o, ordered := s.order.(inOrder)
+	if !ordered {
+		return s
+	}
 	moved := *s
-	moved.ahead = slices.Concat(s.ahead, terms)
+	moved.order = inOrder{ahead: slices.Concat(o.ahead, terms)}
 	return &moved
 }
 
@@ -15787,13 +15859,13 @@ func (e *emitter) contentTracked(t xsd.ComplexType) fastdecline.Condition {
 // that is not Spliced, no {open content}, which openContentOf reads of a
 // Spliced one; either not Flattened, its particles ones sequenceTerms admits,
 // at heldPlace where it answers Occurrence and at sequencePlace otherwise, a
-// wildcard among them only of a sequence and with no {open content}, or
-// Flattened, a sequence, since an all occurs at most once (cos-all-limited
-// clause 1.2) and "# Particles" flattens no such group but a choice, none of
-// its particles' terms a model group (holdsGroup), inline or by <group ref>, no
+// wildcard among them only of an all, or of a sequence with no {open content},
+// or Flattened, a sequence, since an all occurs at most once (cos-all-limited
+// clause 1.2) and "# Particles" flattens no such group but a choice, none of its
+// particles' terms a model group (holdsGroup), inline or by <group ref>, no
 // contentTerm returned then, since flattenedReachOf reads its particles; and
-// contentTracked. The Hold is Spliced for a particle occurring exactly once,
-// and Occurrence for any other neither Spliced nor Flattened; any other t is
+// contentTracked. The Hold is Spliced for a particle occurring exactly once, and
+// Occurrence for any other neither Spliced nor Flattened; any other t is
 // declined on the Condition of the first test it fails, the hold tested after
 // the term, whose model group ParticleHold reads, and contentTracked last, so
 // that a <group ref> naming no definition is an error first. It never meets a t
@@ -15831,12 +15903,16 @@ func (e *emitter) sequenceOf(t xsd.ComplexType, b value.Backend) ([]contentTerm,
 		}
 		return nil, p.group.Compositor(), hold, e.contentTracked(t), nil
 	}
-	// Beside an {open content}, a child the wildcard particle takes but whose
-	// name wildcardDecisionOf refuses it would reach the {open content}'s case,
-	// so no wildcard there has a seat.
+	// Beside an {open content}, a child a sequence's wildcard particle takes but
+	// whose name wildcardDecisionOf refuses it would reach the {open content}'s
+	// case, so no wildcard there has a seat; allSource's claimCase bars such a
+	// child of an all's.
 	var seat *wildcardSeat
-	if p.group.Compositor() == xsd.CompositorSequence && content.OpenContent == nil {
-		seat = &wildcardSeat{within: t}
+	switch {
+	case p.group.Compositor() == xsd.CompositorAll:
+		seat = &wildcardSeat{within: t, order: interleaved{}}
+	case content.OpenContent == nil:
+		seat = &wildcardSeat{within: t, order: inOrder{}}
 	}
 	place := sequencePlace
 	if hold == goshape.Occurrence {
@@ -15911,20 +15987,21 @@ func (p groupPlace) alternative() groupPlace {
 // choice, and never at heldPlace, where codec.Decode refuses the type (codec's
 // "# What decodes"). seat is the wildcardSeat of the group whose {particles}
 // particles are from the index first on, nil where no wildcard among them is
-// admitted, an all's or those of a type with an {open content}; a wildcard's is
-// behind each term ahead of it in the enclosing sequences, and inside a nested
-// group held by its occurrence, at any depth, none is admitted. A spliced
-// sequence's language is its particles' in order (§3.8.4.1.1, cvc-accept clause
-// 3 with n 1, or, for one with {min occurs} 0, emptiable, its absence and its
-// empty match one sequence), a spliced all's, which occurs exactly once
-// (cos-all-limited clause 1.3), the interleave of its particles', as the
-// enclosing all's is of its own (§3.8.4.1.3), one occurrence of a choiceTerm's
-// its alternatives' union (§3.8.4.1.2), and a term of an occurrence other than
-// exactly once that many of them in a row (§3.9.4.1.1). Any other particles are
-// declined on the Condition of the first test a particle fails, in order: a
-// choice of no particle whose {min occurs} is above 0, on SequenceNestedEmpty,
-// tested ahead of ParticleHold, which answers OnceChoice for one occurring
-// exactly once, though its language is empty (§3.8.4.3 cvc-model-group) and
+// admitted, those of a sequence in a type with an {open content}; a wildcard's
+// is behind each term ahead of it in the enclosing sequences
+// (wildcardSeat.behind), and inside a nested group held by its occurrence, at
+// any depth, none is admitted. A spliced sequence's language is its particles'
+// in order (§3.8.4.1.1, cvc-accept clause 3 with n 1, or, for one with {min
+// occurs} 0, emptiable, its absence and its empty match one sequence), a
+// spliced all's, which occurs exactly once (cos-all-limited clause 1.3), the
+// interleave of its particles', as the enclosing all's is of its own
+// (§3.8.4.1.3), one occurrence of a choiceTerm's its alternatives' union
+// (§3.8.4.1.2), and a term of an occurrence other than exactly once that many
+// of them in a row (§3.9.4.1.1). Any other particles are declined on the
+// Condition of the first test a particle fails, in order: a choice of no
+// particle whose {min occurs} is above 0, on SequenceNestedEmpty, tested ahead
+// of ParticleHold, which answers OnceChoice for one occurring exactly once,
+// though its language is empty (§3.8.4.3 cvc-model-group) and
 // xsd.Schema.ParticleEmptiable answers true for it (§3.9.6.3
 // cos-group-emptiable), so that its choiceTerm would admit its absence, while
 // one of {min occurs} 0 matches its absence alone and is admitted, with no
@@ -16099,7 +16176,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType, b value.Backend) ([]alternativeTer
 	if hold == goshape.Occurrence {
 		place = heldPlace
 	}
-	terms, c, err := e.alternativeTerms(subject, t.Loc(), group.Particles(), &wildcardSeat{within: t}, place, b)
+	terms, c, err := e.alternativeTerms(subject, t.Loc(), group.Particles(), &wildcardSeat{within: t, order: inOrder{}}, place, b)
 	return terms, hold, c, err
 }
 
@@ -16411,7 +16488,7 @@ func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Back
 	reach := flattenedReach{mixed: goshape.Mixed(t), occurs: content.occurs, sequence: content.group.Compositor() == xsd.CompositorSequence}
 	var seat *wildcardSeat
 	if !reach.sequence {
-		seat = &wildcardSeat{within: t}
+		seat = &wildcardSeat{within: t, order: inOrder{}}
 	}
 	particles := content.group.Particles()
 	terms, c, err := e.particleTerms(particles, 0, func(xsd.Occurs) xsd.Occurs { return goshape.ExactlyOnce() }, seat, b)
@@ -16935,8 +17012,8 @@ func goTypes(fields []goField) []string {
 // and otherwise a sumTerm of the members it answers, each ref true and
 // occurring exactly once; or a wildcardTerm of an inline wildcard, where seat
 // is not nil. Any other is declined on the Condition of the test it fails: a
-// wildcard elsewhere, an all's, a flattened content sequence's, one inside a
-// nested group held by its occurrence or one in a type with an {open content},
+// wildcard elsewhere, a flattened content sequence's, one inside a nested group
+// held by its occurrence or one of a sequence in a type with an {open content},
 // on TermSequenceWildcard. No property of an abstract head is read but its
 // group. Its error is a ref that names no top-level declaration, or one the
 // walk emitted no type for, which the walk that emitted the particle's field
