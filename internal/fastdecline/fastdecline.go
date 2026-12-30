@@ -20,15 +20,8 @@ const (
 	LengthValues
 	LengthUnparsed
 	LengthNegative
-	UniqueSubstitutionSum
-	UniqueNestedChoiceType
-	UniqueNestedFlattenedType
 	UniqueNestedDeep
-	UniqueNestedTypeSlot
 	UniqueTypeTable
-	UniqueNestedSlot
-	UniqueChoice
-	UniqueFlattened
 	UniqueWildcard
 	ScaleValues
 	ScaleUnparsed
@@ -243,15 +236,8 @@ var labels = [...]string{
 	LengthValues:                 "lengthLimitOf: a {value} other than one lexical",
 	LengthUnparsed:               "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:               "lengthLimitOf: a negative {value}",
-	UniqueSubstitutionSum:        "site: an <element ref> to a substitution sum",
-	UniqueNestedChoiceType:       "site: a nested type's choice content",
-	UniqueNestedFlattenedType:    "site: a nested type's flattened content",
 	UniqueNestedDeep:             "site: a nested type below the second nested level",
-	UniqueNestedTypeSlot:         "site: a nested type's nested choice or held nested sequence",
 	UniqueTypeTable:              "site: an element of a declaration with a {type table}",
-	UniqueNestedSlot:             "site: a content sequence's nested choice or held nested sequence",
-	UniqueChoice:                 "site: a choice's content",
-	UniqueFlattened:              "site: a flattened content",
 	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
 	ScaleValues:                  "scaleLimitOf: a {value} not of one member",
 	ScaleUnparsed:                "scaleLimitOf: a {value} that is no decimal integer",

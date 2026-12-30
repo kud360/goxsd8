@@ -1,0 +1,690 @@
+<?xml version="1.0"?>
+<!-- Each document element's declaration carries a unique, a key or a keyref
+     whose path reads through a value held in a sealed interface, every leaf an
+     xs:string.
+
+     A content of a choice: runs, (t+ | u+)+, keyed over both; once, a choice
+     occurring exactly once, of t{1,2} and u, unique over t; lone, of the one
+     alternative c, keyed by an attribute c has not; cross, t1 and t2 of one type
+     of an optional Id, unique over t1 and a keyref to it over t2; below, runs
+     of t and u of RowT, keyed by its row; mix, whose alternatives are an
+     element, a sequence and a choice; and nils, whose nillable t and u are
+     keyed by their attribute i. "# Particles" of package codegen's doc flattens
+     those of runs, below and nils, as it does pairs' sequence, (c{1,2}, d?)+,
+     itself unique by c, which one value can hold twice.
+
+     An element reference to hd, whose group holds m too: refs, unique over hd;
+     through, keyed over the w holding it; either, itself keyed by whichever is
+     there; and beside, a choice of the reference and t, keyed over all.
+     mems refers to the abstract k, whose members are of a string, a sequence and
+     a choice.
+
+     A model group a content sequence holds: slot, one repeated choice, keyed
+     over its alternatives; opt, an optional choice after v, keyed by them;
+     held and heldopt, a repeated and an optional sequence after v.
+
+     A child of a type of any of these: picks, inner, optpick and allpick, w of
+     Pick, whose choice is the interface itself; uses, w of PickUse, whose struct
+     holds one beside the attribute i; flat, w of FlatT, a flattened choice;
+     slots, w of SlotsT, an optional choice in a sequence; helds, w of HeldsT, an
+     optional sequence in one; nested, n of an all holding a w of Pick; twos, h
+     of a choice holding a q of Pick; and nilpick, a nillable w of Pick.
+
+     The document element of Pick itself: nilroot, nillable, and root, each keyed
+     by its alternatives, and sole, by its t alone; and chosen, of PickUse, and
+     strung, of a flattened choice, each keyed by its attribute i.
+
+     Each from mruns on is one of these in mixed content, at every level. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:k="urn:branchkeys"
+           targetNamespace="urn:branchkeys" elementFormDefault="qualified">
+  <xs:element name="hd" type="xs:string"/>
+
+  <xs:element name="m" type="xs:string" substitutionGroup="k:hd"/>
+
+  <xs:element name="k" abstract="true"/>
+
+  <xs:element name="kl" type="xs:string" substitutionGroup="k:k"/>
+
+  <xs:element name="kr" type="k:RowT" substitutionGroup="k:k"/>
+
+  <xs:element name="kc" type="k:Pick" substitutionGroup="k:k"/>
+
+  <xs:complexType name="IdT">
+    <xs:sequence>
+      <xs:element name="Id" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="RowT">
+    <xs:sequence>
+      <xs:element name="row" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="AttT">
+    <xs:sequence>
+      <xs:element name="row" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="i" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="RefT">
+    <xs:sequence>
+      <xs:element ref="k:hd"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Pick">
+    <xs:choice>
+      <xs:element name="t" type="xs:string"/>
+      <xs:element name="u" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="PickUse">
+    <xs:choice minOccurs="0">
+      <xs:element name="t" type="xs:string"/>
+      <xs:element name="u" type="xs:string"/>
+    </xs:choice>
+    <xs:attribute name="i" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="FlatT">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="t" type="xs:string" maxOccurs="2"/>
+      <xs:element name="u" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="SlotsT">
+    <xs:sequence>
+      <xs:choice minOccurs="0">
+        <xs:element name="t" type="xs:string"/>
+        <xs:element name="u" type="xs:string"/>
+      </xs:choice>
+      <xs:element name="v" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="HeldsT">
+    <xs:sequence>
+      <xs:sequence minOccurs="0">
+        <xs:element name="t" type="xs:string"/>
+        <xs:element name="u" type="xs:string"/>
+      </xs:sequence>
+      <xs:element name="v" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="AllT">
+    <xs:all>
+      <xs:element name="w" type="k:Pick" minOccurs="0"/>
+      <xs:element name="v" type="xs:string"/>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:complexType name="TwoT">
+    <xs:choice>
+      <xs:element name="q" type="k:Pick"/>
+      <xs:element name="v" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="u" type="xs:string" maxOccurs="unbounded"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i1">
+      <xs:selector xpath="k:t|k:u"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="once">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="t" type="xs:string" maxOccurs="2"/>
+        <xs:element name="u" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="i2">
+      <xs:selector xpath="k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="lone">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="k:AttT"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i3">
+      <xs:selector xpath="k:c"/>
+      <xs:field xpath="@j"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="cross">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t1" type="k:IdT"/>
+        <xs:element name="t2" type="k:IdT"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="t1s">
+      <xs:selector xpath=".//k:t1"/>
+      <xs:field xpath="k:Id"/>
+    </xs:unique>
+    <xs:keyref name="i5" refer="k:t1s">
+      <xs:selector xpath=".//k:t2"/>
+      <xs:field xpath="k:Id"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="below">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="k:RowT" maxOccurs="unbounded"/>
+        <xs:element name="u" type="k:RowT" maxOccurs="unbounded"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i6">
+      <xs:selector xpath=".//k:t|.//k:u"/>
+      <xs:field xpath="k:row"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="mix">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="c" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="d" type="xs:string"/>
+          <xs:element name="e" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:choice>
+          <xs:element name="f" type="xs:string"/>
+          <xs:element name="g" type="xs:string"/>
+        </xs:choice>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i7">
+      <xs:selector xpath="k:c|k:d|k:e|k:f|k:g"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="k:AttT" maxOccurs="unbounded" nillable="true"/>
+        <xs:element name="u" type="k:AttT" maxOccurs="unbounded" nillable="true"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i8">
+      <xs:selector xpath="k:t|k:u"/>
+      <xs:field xpath="@i"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="pairs">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="xs:string" maxOccurs="2"/>
+        <xs:element name="d" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i9">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="k:hd" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i10">
+      <xs:selector xpath="k:hd"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="through">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:RefT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i11">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:hd"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="either">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="k:hd" minOccurs="0"/>
+        <xs:element name="v" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i12">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:hd|k:m"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="beside">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="k:hd"/>
+        <xs:element name="t" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i13">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="mems">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="k:k" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i14">
+      <xs:selector xpath="k:kr|k:kc"/>
+      <xs:field xpath="k:row|k:t|k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="u" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i15">
+      <xs:selector xpath="k:t|k:u"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="opt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:string"/>
+        <xs:choice minOccurs="0">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="u" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i16">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:t|k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:string"/>
+        <xs:sequence maxOccurs="unbounded">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="u" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i17">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="heldopt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:string"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="u" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i18">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:t"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="picks">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:Pick" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i19">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:t|k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="inner">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:Pick" maxOccurs="unbounded"/>
+        <xs:element name="v" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i20">
+      <xs:selector xpath="k:w/*|k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="optpick">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:Pick" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i21">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:w/k:t|k:w/k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="allpick">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="w" type="k:Pick" minOccurs="0"/>
+        <xs:element name="v" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:key name="i22">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:w/k:t|k:w/k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="uses">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:PickUse" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i23">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:t"/>
+      <xs:field xpath="@i"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:FlatT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i24">
+      <xs:selector xpath=".//k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="slots">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:SlotsT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i25">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:t"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="helds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:HeldsT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i26">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:u"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nested">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="k:AllT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i27">
+      <xs:selector xpath="k:n"/>
+      <xs:field xpath="k:w/k:t|k:w/k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="twos">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="k:TwoT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i28">
+      <xs:selector xpath="k:h"/>
+      <xs:field xpath="k:q/k:t|k:q/k:u|k:v"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nilpick">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="k:Pick" maxOccurs="unbounded" nillable="true"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i29">
+      <xs:selector xpath=".//k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nilroot" type="k:Pick" nillable="true">
+    <xs:key name="i30">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:t|k:u"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="root" type="k:Pick">
+    <xs:key name="i31">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:t|k:u"/>
+    </xs:key>
+    <xs:key name="i32">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="sole" type="k:Pick">
+    <xs:key name="i33">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:t"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="chosen" type="k:PickUse">
+    <xs:key name="i34">
+      <xs:selector xpath="."/>
+      <xs:field xpath="@i"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="strung">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:string"/>
+        <xs:element name="u" type="xs:string" maxOccurs="2"/>
+      </xs:choice>
+      <xs:attribute name="i" type="xs:string"/>
+    </xs:complexType>
+    <xs:key name="i35">
+      <xs:selector xpath="."/>
+      <xs:field xpath="@i"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:complexType name="MRefT" mixed="true">
+    <xs:sequence>
+      <xs:element ref="k:hd"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MPick" mixed="true">
+    <xs:choice>
+      <xs:element name="t" type="xs:string"/>
+      <xs:element name="u" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="MFlat" mixed="true">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="t" type="xs:string" maxOccurs="2"/>
+      <xs:element name="u" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="MSlots" mixed="true">
+    <xs:sequence>
+      <xs:choice minOccurs="0">
+        <xs:element name="t" type="xs:string"/>
+        <xs:element name="u" type="xs:string"/>
+      </xs:choice>
+      <xs:element name="v" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="mruns">
+    <xs:complexType mixed="true">
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="u" type="xs:string" maxOccurs="unbounded"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i36">
+      <xs:selector xpath="k:t|k:u"/>
+      <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="mmix">
+    <xs:complexType mixed="true">
+      <xs:choice>
+        <xs:element name="c" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="d" type="xs:string"/>
+          <xs:element name="e" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+        <xs:choice>
+          <xs:element name="f" type="xs:string"/>
+          <xs:element name="g" type="xs:string"/>
+        </xs:choice>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="i37">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:c|k:e|k:f|k:g"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="mrefs">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element ref="k:hd" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i38">
+      <xs:selector xpath="k:hd"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="mthrough">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="w" type="k:MRefT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i39">
+      <xs:selector xpath="k:w"/>
+      <xs:field xpath="k:hd"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="meither">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element ref="k:hd" minOccurs="0"/>
+        <xs:element name="v" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="i40">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:hd|k:m"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="mslot">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element name="t" type="xs:string"/>
+          <xs:element name="u" type="xs:string"/>
+        </xs:choice>
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="v" type="xs:string"/>
+          <xs:element name="x" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i41">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="mnests">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="w" type="k:MPick" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="f" type="k:MFlat" minOccurs="0"/>
+        <xs:element name="s" type="k:MSlots" minOccurs="0"/>
+        <xs:element name="n" type="k:MPick" minOccurs="0" nillable="true"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="i42">
+      <xs:selector xpath=".//k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="i43">
+      <xs:selector xpath="."/>
+      <xs:field xpath="k:n/k:u|k:s/k:u"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

@@ -1394,15 +1394,12 @@ type entryContent interface {
 	// doc's wildcard wrapper paragraph withholds for an aliased one.
 	holders(n string) []string
 	// site returns the elementSite of the document element of this content,
-	// named name, and the zero Condition, which uniqueStageOf reads; a
-	// choiceContent, whose children sit in a sealed branch, answers
-	// UniqueChoice, a flattenedContent, whose children do too,
-	// UniqueFlattened, an elementOnly holding a groupSlot, whose alternatives'
-	// children sit in a branch too, UniqueNestedSlot, one holding a
-	// nestedChild whose site a Condition declines, that Condition, a
-	// wildcardContent, whose child's name a wildcard admits, UniqueWildcard, and
-	// a tableRoot UniqueTypeTable. An anyTypeRoot's elementSite is raw, for
-	// uniqueStageOf to decline.
+	// named name, and the zero Condition, which uniqueStageOf reads; or, of an
+	// elementOnly, a choiceContent and a flattenedContent, the first Condition
+	// childSites declines their children on, of a wildcardContent, whose
+	// child's name a wildcard admits, UniqueWildcard, and of a tableRoot
+	// UniqueTypeTable. An anyTypeRoot's elementSite is raw, for uniqueStageOf
+	// to decline.
 	site(name xsd.QName) (elementSite, fastdecline.Condition)
 	isEntryContent()
 }
@@ -1437,7 +1434,7 @@ func (simpleRoot) holders(string) []string { return nil }
 
 // site answers a document element of a simple type and no child.
 func (simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
+	return elementSite{name: name}, 0
 }
 
 // reached returns c's leaf's function, then its EmitAppend function where
@@ -1498,7 +1495,7 @@ func (listRoot) holders(string) []string { return nil }
 
 // site answers a document element of a simple type and no child.
 func (listRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
+	return elementSite{name: name}, 0
 }
 
 // reached returns c's item's leaf's function.
@@ -1593,7 +1590,7 @@ func (unionRoot) holders(string) []string { return nil }
 
 // site answers a document element of a simple type and no child.
 func (unionRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
+	return elementSite{name: name}, 0
 }
 
 // reached returns c's unionLeaf's functions.
@@ -2086,12 +2083,6 @@ func asParticles(children []elementChild) []contentParticle {
 // (childTypes.store), so an optional one is a pointer whatever its type.
 type elementChild interface {
 	contentParticle
-	// site returns the elementSite of the child, a level below its parent,
-	// a nestedChild's content described for levels nested types, its own
-	// the first, and the zero Condition, or, for a sumChild, a
-	// wildcardChild, a nestedChild, a nillableChild and a tabledChild, the
-	// Condition its own doc states, the elementSite then its zero value.
-	site(levels int) (elementSite, fastdecline.Condition)
 	isElementChild()
 }
 
@@ -2100,6 +2091,12 @@ type elementChild interface {
 // arm but a sumChild and a wildcardChild, sealed by isSoloChild.
 type soloChild interface {
 	elementChild
+	// site returns the elementSite of the child, a level below its parent,
+	// whose elementSite.steps childSites gives as steps, a nestedChild's
+	// content described for levels nested types, its own the first, and the
+	// zero Condition, or, for a nestedChild, a nillableChild and a
+	// tabledChild, the Condition its own doc states.
+	site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition)
 	isSoloChild()
 }
 
@@ -2261,6 +2258,15 @@ func (p particle) step() fieldStep {
 	return fieldStep{field: p.field, shape: shape}
 }
 
+// sealedStep returns the fieldStep from the struct holding p's field, which
+// holds a sealed interface, to each value the field holds, the nil interface
+// among them where p is optional and not repeated: the armStep that follows it
+// reaches nothing from that one, so no test of the field's is owed.
+func (p particle) sealedStep() fieldStep {
+	shape, _ := goshape.ParticleShape(p.occurs, true)
+	return fieldStep{field: p.field, shape: shape}
+}
+
 // room renders the conjunct, led by " && ", that p's field of the variable
 // recv holds fewer values than p's {max occurs}, "" where that is unbounded:
 // the count test admitting another child of p to the run the field holds
@@ -2361,8 +2367,8 @@ func (leafChild) isMemberChild()     {}
 func (leafChild) gathered() bool     { return true }
 
 // site answers c's element, of its value's leaf (atomicOf).
-func (c leafChild) site(int) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: c.particle, leaf: atomicOf(c.value)}, 0
+func (c leafChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Condition) {
+	return elementSite{name: c.name, steps: steps, leaf: atomicOf(c.value)}, 0
 }
 
 // pointed reports whether c's field, in element-only content, holds a
@@ -2418,16 +2424,16 @@ func (anyTypeChild) isSoloChild()       {}
 func (anyTypeChild) isMemberChild()     {}
 func (anyTypeChild) gathered() bool     { return false }
 
-// site answers anyTypeSite's site of c's particle.
-func (c anyTypeChild) site(int) (elementSite, fastdecline.Condition) {
-	return anyTypeSite(c.particle)
+// site answers anyTypeSite's site of c's element.
+func (c anyTypeChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Condition) {
+	return anyTypeSite(c.name, steps)
 }
 
-// anyTypeSite answers the site of the element of xs:anyType itself that p
-// admits, an anyTypeChild's or an anyTypeRoot's: a complex element, of
-// xs:anyType's {attribute wildcard}, its content held raw.
-func anyTypeSite(p particle) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: p, complex: true, wildcard: true, raw: true}, 0
+// anyTypeSite answers the site of the element of xs:anyType itself named name
+// that steps reach, an anyTypeChild's or an anyTypeRoot's: a complex element,
+// of xs:anyType's {attribute wildcard}, its content held raw.
+func anyTypeSite(name xsd.QName, steps []nodeStep) (elementSite, fastdecline.Condition) {
+	return elementSite{name: name, steps: steps, complex: true, wildcard: true, raw: true}, 0
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
@@ -2465,8 +2471,8 @@ func (unionChild) gathered() bool     { return true }
 
 // site answers c's element, of no one leaf: its value is of whichever
 // variant's leaf maps it, so it carries no leaf for uniqueStageOf to compare.
-func (c unionChild) site(int) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: c.particle}, 0
+func (c unionChild) site(steps []nodeStep, _ int) (elementSite, fastdecline.Condition) {
+	return elementSite{name: c.name, steps: steps}, 0
 }
 
 // assign renders, as assignSealed does, the statement setting c's field of the
@@ -2489,14 +2495,6 @@ type wildcardChild struct {
 
 func (wildcardChild) isContentParticle() {}
 func (wildcardChild) isElementChild()    {}
-
-// site answers UniqueWildcard: a child of c has whatever name the wildcard
-// admits, so no elementSite holds one, and a unique over a content sequence
-// holding c, or of a type whose openContent holds it, is declined, as
-// elementOnly's site and nestedChild's pass a child's Condition on.
-func (wildcardChild) site(int) (elementSite, fastdecline.Condition) {
-	return wildcardSite()
-}
 
 // admits renders the test a start case for c makes of a start tag n: that n's
 // expanded name is one of the decision's matches', or, for a namedWildcard, one
@@ -2662,12 +2660,6 @@ type sumBranch struct {
 func (sumChild) isContentParticle() {}
 func (sumChild) isElementChild()    {}
 
-// site answers UniqueSubstitutionSum: a child of c has a member's name and
-// type, and its value sits in a branch struct.
-func (sumChild) site(int) (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueSubstitutionSum
-}
-
 // members returns each of c's branches' member, in group order.
 func (c sumChild) members() []contentParticle {
 	children := make([]contentParticle, len(c.branches))
@@ -2675,6 +2667,16 @@ func (c sumChild) members() []contentParticle {
 		children[k] = b.child
 	}
 	return children
+}
+
+// choices returns the choiceBranch of each of c's branches, in group order,
+// which holds its one member.
+func (c sumChild) choices() []choiceBranch {
+	choices := make([]choiceBranch, len(c.branches))
+	for k, b := range c.branches {
+		choices[k] = choiceBranch{name: b.name, children: []contentParticle{b.child}}
+	}
+	return choices
 }
 
 // nestedChild is a particle whose element declaration's governing type is a
@@ -2720,59 +2722,46 @@ func (nestedChild) isMemberChild()     {}
 func (nestedChild) gathered() bool     { return false }
 
 // site answers c's complex element, of its nestedVariety's uses and
-// attributeWildcard, its children each of a nestedContent's particles' site,
-// or, for a nestedContent, the first Condition other than the zero one that a
-// particle's site, and then its open's child's, returns, a groupSlot's, whose
-// alternatives' children sit in a branch struct, UniqueNestedTypeSlot, and its
-// held and mixed those of a nestedContent; what simpleContent's elementSite
-// gives where c's variety is a nestedSimple; and UniqueNestedChoiceType where
-// c's variety is a nestedChoice and UniqueNestedFlattenedType where it is a
-// nestedFlattened, whose alternatives' or particles' children sit in a branch
-// struct, so that a unique or a key is declined for one at every depth a
-// nestedChild sits at. Where levels is 0, c's any other variety answers
-// UniqueNestedDeep. nestedVariety and contentParticle are closed sums, so the
-// switches and the assertion are STYLE T2's sealed-sum exception.
-func (c nestedChild) site(levels int) (elementSite, fastdecline.Condition) {
-	switch c.typ.content.(type) {
-	case nestedChoice:
-		return elementSite{}, fastdecline.UniqueNestedChoiceType
-	case nestedFlattened:
-		return elementSite{}, fastdecline.UniqueNestedFlattenedType
-	}
+// attributeWildcard: what simpleContent's elementSite gives where that variety
+// is a nestedSimple, no child where it is a nestedEmpty, and otherwise the sites
+// childSites gives its children, each described for levels less c's own type, or
+// the first Condition it declines one on; or, where levels is 0, whatever the
+// variety, UniqueNestedDeep. That test comes first: no other ends the walk of a
+// type that reaches itself. nestedVariety is a closed sum, so the switch is
+// STYLE T2's sealed-sum exception.
+func (c nestedChild) site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition) {
 	if levels == 0 {
 		return elementSite{}, fastdecline.UniqueNestedDeep
 	}
-	s := elementSite{particle: c.particle, complex: true, uses: c.typ.content.attributeUses().uses, wildcard: c.typ.content.attributeWildcard() != nil}
+	s := elementSite{name: c.name, steps: steps, complex: true, uses: c.typ.content.attributeUses().uses, wildcard: c.typ.content.attributeWildcard() != nil}
+	var declined fastdecline.Condition
 	switch n := c.typ.content.(type) {
 	case nestedSimple:
-		return n.elementSite(c.particle), 0
+		return n.elementSite(c.name, steps), 0
+	case nestedChoice:
+		s.children, declined = branchSites(n.branches, n.held.steps(), n.isMixed(), levels-1)
+	case nestedFlattened:
+		s.children, declined = n.reach.sites(levels - 1)
 	case nestedContent:
-		s.held, s.mixed = n.content.holder(), n.mixed
-		for _, p := range n.content.particles() {
-			element, isElement := p.(elementChild)
-			if !isElement {
-				return elementSite{}, fastdecline.UniqueNestedTypeSlot
-			}
-			child, declined := element.site(levels - 1)
-			if declined != 0 {
-				return elementSite{}, declined
-			}
-			s.children = append(s.children, child)
-		}
-		if n.open != nil {
-			return n.open.child.site(levels - 1)
-		}
+		s.children, declined = childSites(n.takers(), holderSteps(n.content), n.mixed, levels-1)
 	}
-	return s, 0
+	return s, declined
+}
+
+// sealed reports whether each value c's field holds is a sealed interface, c's
+// variety a sealed nestedChoice. nestedVariety is a closed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
+func (c nestedChild) sealed() bool {
+	n, isChoice := c.typ.content.(nestedChoice)
+	return isChoice && n.sealed()
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
 // the value its nestedVariety's decode function returned, as assignSealed
 // renders it where that variety is a sealed nestedChoice, and as
-// particle.assign does otherwise. nestedVariety is a closed sum, so the
-// assertion is STYLE T2's sealed-sum exception.
+// particle.assign does otherwise.
 func (c nestedChild) assign(recv string) string {
-	if n, isChoice := c.typ.content.(nestedChoice); isChoice && n.sealed() {
+	if c.sealed() {
 		return c.assignSealed(recv, "s")
 	}
 	return c.particle.assign(recv, "s")
@@ -2810,15 +2799,12 @@ func (leafChild) isNillableContent()   {}
 func (unionChild) isNillableContent()  {}
 func (nestedChild) isNillableContent() {}
 
-// site answers c's content's site at c's own particle, nillable by c's wrap,
+// site answers c's content's site, which has c's own name, nillable by c's wrap,
 // or the Condition its content's declines on.
-func (c nillableChild) site(levels int) (elementSite, fastdecline.Condition) {
-	s, declined := c.content.site(levels)
-	if declined != 0 {
-		return elementSite{}, declined
-	}
-	s.particle, s.nillable = c.particle, &c.wrap
-	return s, 0
+func (c nillableChild) site(steps []nodeStep, levels int) (elementSite, fastdecline.Condition) {
+	s, declined := c.content.site(steps, levels)
+	s.nillable = &c.wrap
+	return s, declined
 }
 
 // startUses returns the attributeSet and {attribute wildcard} of c's governing type,
@@ -2914,7 +2900,7 @@ func (tabledChild) gathered() bool     { return false }
 
 // site answers UniqueTypeTable: which attributes and children an element of c
 // has, and where its value sits, its {type table} decides at run time.
-func (tabledChild) site(int) (elementSite, fastdecline.Condition) {
+func (tabledChild) site([]nodeStep, int) (elementSite, fastdecline.Condition) {
 	return elementSite{}, fastdecline.UniqueTypeTable
 }
 
@@ -3171,11 +3157,11 @@ type simpleContent struct {
 	wildcard  *attributeWildcard
 }
 
-// elementSite returns the elementSite of an element of c's type that p admits:
-// of the leaf atomicOf gives c's value, c's uses and attributeWildcard and no
-// child, its value in the value field.
-func (c simpleContent) elementSite(p particle) elementSite {
-	return elementSite{particle: p, leaf: atomicOf(c.value), value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses.uses, wildcard: c.wildcard != nil}
+// elementSite returns the elementSite of an element of c's type named name that
+// steps reach: of the leaf atomicOf gives c's value, c's uses and
+// attributeWildcard and no child, its value in the value field.
+func (c simpleContent) elementSite(name xsd.QName, steps []nodeStep) elementSite {
+	return elementSite{name: name, steps: steps, leaf: atomicOf(c.value), value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses.uses, wildcard: c.wildcard != nil}
 }
 
 // store renders, each line led by indent tabs, the statements that set the
@@ -3218,7 +3204,7 @@ func (c simpleContentRoot) holders(n string) []string {
 
 // site answers simpleContent's elementSite of the document element.
 func (c simpleContentRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return c.elementSite(particle{name: name, occurs: goshape.ExactlyOnce()}), 0
+	return c.elementSite(name, nil), 0
 }
 
 // reached returns, as DecodeN calls them, the functions of c's uses, as
@@ -3476,29 +3462,22 @@ func childHolders(below []childBelow) []string {
 }
 
 // site answers a complex document element of c's uses and attributeWildcard,
-// its children each particle's site, or the first Condition other than the
-// zero one that a particle's site, and then its open's child's, returns; its
-// held its content's holder and its mixed c's; and UniqueNestedSlot where one
-// of its particles is a groupSlot, whose alternatives' children sit in a
-// branch struct, as choiceContent's site answers UniqueChoice. contentParticle
-// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// its children the sites childSites gives c's takers, or the first Condition it
+// declines one on.
 func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	s := elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil, held: c.content.holder(), mixed: c.mixed}
-	for _, p := range c.content.particles() {
-		child, isElement := p.(elementChild)
-		if !isElement {
-			return elementSite{}, fastdecline.UniqueNestedSlot
-		}
-		below, declined := child.site(siteLevels)
-		if declined != 0 {
-			return elementSite{}, declined
-		}
-		s.children = append(s.children, below)
+	children, declined := childSites(c.takers(), holderSteps(c.content), c.mixed, siteLevels)
+	return elementSite{name: name, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil, children: children}, declined
+}
+
+// holderSteps returns the path from the struct of a type of content c to the
+// struct holding the fields of c's particles: the step to each occurrence of c
+// where c has a holder, and none where the type's struct holds them itself.
+func holderSteps(c sequenceContent) []nodeStep {
+	h := c.holder()
+	if h == nil {
+		return nil
 	}
-	if c.open != nil {
-		return c.open.child.site(siteLevels)
-	}
-	return s, 0
+	return []nodeStep{h.slot.step()}
 }
 
 // reached returns, as DecodeN calls them, the functions of c's uses, as
@@ -3612,6 +3591,16 @@ func (h *heldChoice) attributeWildcard() *attributeWildcard {
 // false where h is nil: goshape.ChoiceRoot gives a mixed type a struct.
 func (h *heldChoice) isMixed() bool { return h != nil && h.mixed }
 
+// steps returns the path from the value of the type whose choice h holds to
+// each value of the choice's sealed interface: h's slot's, and none where h is
+// nil, that interface being the type itself.
+func (h *heldChoice) steps() []nodeStep {
+	if h == nil {
+		return nil
+	}
+	return []nodeStep{h.slot.sealedStep()}
+}
+
 func (choiceContent) isEntryContent() {}
 
 // holders returns n where c's type has an attributeWildcard, whose field
@@ -3624,9 +3613,12 @@ func (c choiceContent) holders(n string) []string {
 	return []string{n}
 }
 
-// site answers UniqueChoice.
-func (choiceContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueChoice
+// site answers a complex document element of c's uses and its type's {attribute
+// wildcard}, its children the sites branchSites gives c's branches, or the first
+// Condition it declines one on.
+func (c choiceContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	children, declined := branchSites(c.branches, c.held.steps(), c.held.isMixed(), siteLevels)
+	return elementSite{name: name, complex: true, uses: c.uses.uses, wildcard: c.held.attributeWildcard() != nil, children: children}, declined
 }
 
 // reached returns, as DecodeN calls them, the functions of c's uses, as
@@ -3662,9 +3654,11 @@ func (c flattenedContent) holders(n string) []string {
 	return []string{n}
 }
 
-// site answers UniqueFlattened.
-func (flattenedContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueFlattened
+// site answers a complex document element of c's uses and attributeWildcard,
+// its children c's reach's sites, or the Condition those are declined on.
+func (c flattenedContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	children, declined := c.reach.sites(siteLevels)
+	return elementSite{name: name, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil, children: children}, declined
 }
 
 // reached returns, as DecodeN calls them, the functions of c's uses, as
@@ -3714,6 +3708,13 @@ func (r flattenedReach) choices() []choiceBranch {
 	return choices
 }
 
+// sites returns what branchSites gives r's choices, each held as a branch value
+// of the slice r's field is, though N holds one per child whichever particle
+// takes it, levels as childSites takes it.
+func (r flattenedReach) sites(levels int) ([]elementSite, fastdecline.Condition) {
+	return branchSites(r.choices(), []nodeStep{fieldStep{field: r.field, shape: goshape.Slice}}, r.mixed, levels)
+}
+
 // emptiable reports whether the empty sequence is valid against r's group, so
 // that an occurrence may hold no child (cvc-accept clause 3.3, Structures
 // §3.8.4.1.1, §3.8.4.1.2): a sequence's where every particle's {min occurs} is
@@ -3750,7 +3751,7 @@ func (c emptyContent) holders(n string) []string {
 
 // site answers a complex document element of c's uses and attributeWildcard.
 func (c emptyContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil}, 0
+	return elementSite{name: name, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil}, 0
 }
 
 // reached returns the functions of c's uses, as usesFunctions lists them, then
@@ -3869,7 +3870,7 @@ func (anyTypeRoot) holders(n string) []string { return []string{n} }
 
 // site answers anyTypeSite's site of a document element.
 func (anyTypeRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return anyTypeSite(particle{name: name, occurs: goshape.ExactlyOnce()})
+	return anyTypeSite(name, nil)
 }
 
 // reached returns nil: an anyTypeRoot's DecodeN calls no Emitter's function.
@@ -3888,7 +3889,7 @@ func (tableRoot) holders(string) []string { return nil }
 
 // site answers c's child's.
 func (c tableRoot) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return c.child.site(siteLevels)
+	return c.child.site(nil, siteLevels)
 }
 
 // reached returns childFunctions' of f's below, c's child's; a tableRoot gets
@@ -11213,40 +11214,130 @@ func (e *emitter) nillableWrapOf(typ emittedType, td xsd.TypeDefinition, b value
 	return w, 0, nil
 }
 
-// elementSite is one element a document a fast function decides may hold, as its
-// entryContent's site answers it: the particle that admits it, the zero
-// particle's occurrence and field for the document element, whose name is the
-// declaration's; leaf, a leafChild's or a simpleContent's leaf and stages, nil
-// for a complex element, for a unionChild's, whose value is of no one leaf type,
-// or a list's, whose value is of no leaf type, and for a document element of a
-// simple type, which has no child, so is the one element a {selector} can select
-// and no key-sequence's member is compared with its own; value, the steps from
-// the struct holding its type's fields to its own value, a simpleContent's one
-// to its value field, none for an element whose field holds that value itself;
-// complex, whether its type is a complex type of content other than simple, so
-// that it has no value a {fields} member can select (cvc-identity-constraint
-// clause 3); uses, its type's {attribute uses} in that order; wildcard, whether
-// its type has an {attribute wildcard}; raw, whether its content is held raw, an
-// anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site
-// lists; mixed, whether that content is, each child's field then holding a
-// MixedChild; held, how its struct holds the occurrences of its content sequence
-// or all, each child then in one of them, nil where the struct holds each child
-// itself: no element of its own, so no name a path can select; nillable, the
-// wrap of its declaration, whose Nillable its field, or the DecodeN's result,
-// holds, nil where that is not nillable; and children, the elements its
-// particles admit, in {particles} order, each a level below it.
+// elementSite is one element a document a fast function decides may hold, as
+// its entryContent's site answers it: name, its expanded name, a member's own
+// where a substitution group's <element ref> admits it; steps, the path to its
+// own value from its parent's, or, of a nillable parent, from what the Content
+// arm of its Nillable holds, none for the document element, which has no
+// parent; leaf, a leafChild's or a simpleContent's leaf and stages, nil for a
+// complex element, for a unionChild's, whose value is of no one leaf type, or a
+// list's, whose value is of no leaf type, and for a document element of a
+// simple type, which has no child, so is the one element a {selector} can
+// select and no key-sequence's member is compared with its own; value, the
+// steps from the struct holding its type's fields to its own value, a
+// simpleContent's one to its value field, none for an element whose field holds
+// that value itself; complex, whether its type is a complex type of content
+// other than simple, so that it has no value a {fields} member can select
+// (cvc-identity-constraint clause 3); uses, its type's {attribute uses} in that
+// order; wildcard, whether its type has an {attribute wildcard}; raw, whether
+// its content is held raw, an anyTypeChild's or an anyTypeRoot's, whose
+// elements, at any depth, no site lists; nillable, the wrap of its declaration,
+// whose Nillable its field, or the DecodeN's result, holds, nil where that is
+// not nillable; and children, the elements its content admits, as childSites
+// orders them, each a level below it.
 type elementSite struct {
-	mixed bool
-	particle
+	name     xsd.QName
+	steps    []nodeStep
 	leaf     *leafStages
 	value    []nodeStep
 	complex  bool
 	uses     []attributeUse
 	wildcard bool
 	raw      bool
-	held     *heldOccurrence
 	nillable *nillableWrap
 	children []elementSite
+}
+
+// childSites returns the elementSite of each element children admit, in
+// {particles} order, a group's at its place and a substitution group's members
+// in group order, and the zero Condition; or nil and the first Condition other
+// than it that a child declines a unique or a key on. children are the
+// particles of one struct, or an openContent's child, within the path from the
+// parent's content value to that struct, mixed whether the content is mixed,
+// each field then holding a MixedChild, and levels as soloChild.site takes it,
+// which no group, alternative or member lowers, none being a nested type. By
+// its arm: a soloChild gives its one element, at its field; a sumChild one per
+// member, under the member's own expanded name and never the head's for being
+// its member (XPath 2.0 §3.2.1.2: a name test is not satisfied by an element of
+// another name, whatever substitution group it is in), each in its branch
+// struct; a choiceSlot those of its alternatives, each in its branch struct; a
+// sequenceSlot those of the struct S its field holds, which is no arm of an
+// interface; and a wildcardChild, whose child has whatever name the wildcard
+// admits, UniqueWildcard. contentParticle is a closed sum, so the switch is
+// STYLE T2's sealed-sum exception.
+func childSites(children []contentParticle, within []nodeStep, mixed bool, levels int) ([]elementSite, fastdecline.Condition) {
+	var sites []elementSite
+	for _, p := range children {
+		var below []elementSite
+		var declined fastdecline.Condition
+		switch c := p.(type) {
+		case soloChild:
+			own := c.occurrence().step()
+			own.sealed = !mixed && sealedValue(c)
+			below = make([]elementSite, 1)
+			below[0], declined = c.site(elementSteps(within, own, mixed), levels)
+		case sumChild:
+			own := c.sealedStep()
+			if mixed {
+				own = c.step()
+			}
+			// A branch struct holds the member itself, in mixed content too.
+			below, declined = branchSites(c.choices(), elementSteps(within, own, mixed), false, levels)
+		case choiceSlot:
+			below, declined = branchSites(c.branches, slices.Concat(within, []nodeStep{c.sealedStep()}), mixed, levels)
+		case sequenceSlot:
+			below, declined = childSites(c.item.children, slices.Concat(within, []nodeStep{c.step()}), mixed, levels)
+		case wildcardChild:
+			_, declined = wildcardSite()
+		}
+		if declined != 0 {
+			return nil, declined
+		}
+		sites = append(sites, below...)
+	}
+	return sites, 0
+}
+
+// branchSites returns what childSites does of the children of each of branches,
+// in order, within the path from the parent's content value to a value of the
+// sealed interface whose arms the branch structs are, mixed and levels as
+// childSites takes them.
+func branchSites(branches []choiceBranch, within []nodeStep, mixed bool, levels int) ([]elementSite, fastdecline.Condition) {
+	var sites []elementSite
+	for _, b := range branches {
+		below, declined := childSites(b.children, slices.Concat(within, []nodeStep{armStep{arm: b.name}}), mixed, levels)
+		if declined != 0 {
+			return nil, declined
+		}
+		sites = append(sites, below...)
+	}
+	return sites, 0
+}
+
+// elementSteps returns the path within, then own, the step of an elementChild's
+// field, then, in mixed content, the step to the Element of the MixedChild that
+// field holds.
+func elementSteps(within []nodeStep, own fieldStep, mixed bool) []nodeStep {
+	steps := slices.Concat(within, []nodeStep{own})
+	if mixed {
+		steps = append(steps, fieldStep{field: elementField, shape: goshape.Bare})
+	}
+	return steps
+}
+
+// sealedValue reports whether each value c's field holds in element-only content
+// is a sealed interface: a unionChild's, a nillableChild's Nillable, and a
+// nestedChild's whose type is a sealed nestedChoice. A tabledChild's site, which
+// UniqueTypeTable declines, has no path. soloChild is a sealed sum, so the
+// switch is STYLE T2's sealed-sum exception.
+func sealedValue(c soloChild) bool {
+	switch c := c.(type) {
+	case unionChild, nillableChild:
+		return true
+	case nestedChild:
+		return c.sealed()
+	}
+	return false
 }
 
 // holdsRaw reports whether s, or an element below it, is raw.
@@ -11266,20 +11357,25 @@ type nodeStep interface {
 }
 
 // fieldStep is the nodeStep from a struct to the values of a particle, to the
-// occurrences of a held content sequence or all, or to the value of an element
-// of simple content: field, the field holding what the step reaches; shape, the
-// Shape of that field, Pointer for every optional particle not repeated, a
-// unionChild's and a nillableChild's among them, whose field is a sealed
-// interface, nil where none is; and nillable, whether it is a nillableChild's
-// in element-only content, whose value is then that interface itself.
+// occurrences of a held content sequence or all, to those of a groupSlot, a
+// heldChoice, a flattenedReach or a sumChild, to the Element of a MixedChild, to
+// the Content of a Nillable's arm or to the value of an element of simple
+// content: field, the field holding what the step reaches; shape, the Shape of
+// that field, but Pointer for every optional soloChild not repeated, one whose
+// field is a sealed interface, nil where none is, among them; and sealed, whether
+// it is such a field, whose value is then that interface itself and never a
+// dereference.
 type fieldStep struct {
-	field    string
-	shape    goshape.Shape
-	nillable bool
+	field  string
+	shape  goshape.Shape
+	sealed bool
 }
 
-// armStep is the nodeStep from a Nillable to the field of its Content arm: arm,
-// that arm's Go type. It reaches no value where the element is nilled.
+// armStep is the nodeStep from a value of a sealed interface to one of its arms,
+// a Nillable's Content arm or the branch struct of an alternative, of a
+// flattened content's particle or of a substitution group's member: arm, that
+// arm's Go type. It reaches no value where the interface holds another arm or
+// none, so what only one branch holds is optional below it.
 type armStep struct {
 	arm string
 }
@@ -11315,10 +11411,10 @@ func repeats(steps []nodeStep) bool {
 // walkSource renders steps, taken from the variable or expression cur, as the
 // opening and the closing of the blocks whose body runs once per value they
 // reach, and that value as an expression, at: a for over each slice's values,
-// an if on each pointer's or optional nillable field's being present and an if
-// on each Nillable's holding its Content arm. The value the step of index d
-// reaches through any of them is bound to a variable, prefix followed by d+1,
-// an armStep's its arm, where a later step or the body reads it; read is whether
+// an if on each pointer's or optional sealed field's being present and an if on
+// each sealed interface's holding the arm of an armStep. The value the step of
+// index d reaches through any of them is bound to a variable, prefix followed by
+// d+1, where a later step or the body reads it; read is whether
 // the body reads at, and where it does not, no step after the last block is
 // taken. nodeStep is a sealed sum, so the switch is STYLE T2's sealed-sum
 // exception.
@@ -11336,11 +11432,11 @@ func walkSource(cur string, steps []nodeStep, prefix string, read bool) (at, ope
 				bound = "_"
 			}
 			open += fmt.Sprintf("\tif %s, ok := %s.(%s); ok {\n", bound, cur, s.arm)
-			cur = name + "." + contentField
+			cur = name
 		case fieldStep:
 			field := cur + "." + s.field
 			value := "*" + field
-			if s.nillable {
+			if s.sealed {
 				value = field
 			}
 			switch {
@@ -11384,25 +11480,16 @@ func selections(x icpath.Expr, s elementSite) []selected {
 }
 
 // descend appends to out what live selects at each child of s and below, each
-// reached by steps, then the armStep of s's nillable, where it has one, then the
-// step of s's held, where it has one, and then its own particle's, ending, where
-// s is mixed, at the Element of the MixedChild that field holds, as selections
+// reached by steps, the path from the site opened at to s, then, where s is
+// nillable, the steps to its Content, and then the child's own, as selections
 // orders them.
 func descend(live icpath.Live, s elementSite, steps []nodeStep, out []selected) []selected {
 	if s.nillable != nil {
-		steps = append(slices.Clone(steps), armStep{arm: s.nillable.contentArm()})
-	}
-	if s.held != nil {
-		steps = append(slices.Clone(steps), s.held.slot.step())
+		steps = slices.Concat(steps, []nodeStep{armStep{arm: s.nillable.contentArm()}, fieldStep{field: contentField, shape: goshape.Bare}})
 	}
 	for _, c := range s.children {
 		next, sel := live.Advance(c.name)
-		own := c.step()
-		own.nillable = c.nillable != nil && !s.mixed
-		path := append(slices.Clone(steps), own)
-		if s.mixed {
-			path = append(path, fieldStep{field: elementField, shape: goshape.Bare})
-		}
+		path := slices.Concat(steps, c.steps)
 		out = append(out, selected{steps: path, site: c, sel: sel})
 		out = descend(next, c, path, out)
 	}
@@ -11508,14 +11595,16 @@ func (useNode) isUniqueNode()      {}
 // doc's "# The Emitter seam" admits each: the {referenced key} of each keyref,
 // resolved before any member is walked, so that a keyref may precede its key,
 // is a unique or a key among them (fastdecline.KeyrefElsewhere); content
-// answers a site, which a choiceContent, a flattenedContent and a
-// wildcardContent do not, of which holdsRaw reports false; icpath compiles its
+// answers a site, which a wildcardContent, a tableRoot and content a wildcard or
+// a tabled declaration's particle stands in, at any depth, do not
+// (fastdecline.UniqueWildcard, fastdecline.UniqueTypeTable), of which holdsRaw
+// reports false (fastdecline.UniqueRawContent); icpath compiles its
 // {selector} and each of its {fields}; fieldNode admits each {fields} member at
 // each element the selector selects; of a key, no {fields} member can select an
 // element of a nillable declaration (fastdecline.UniqueKeyNillable), and at
 // each uniqueTarget that uniqueTarget.full reports false of, opening finds a
-// step (fastdecline.UniqueKeyHeldShort); where a document can hold two elements
-// a unique's or a key's selector selects, every node a {fields} member can
+// step (fastdecline.UniqueKeyHeldShort); where a unique's or a key's selector
+// selects two sites, or one its steps repeat to, every node a {fields} member can
 // select is of one leaf, that leaf's simple type one by identity
 // (fastdecline.UniqueMemberTypes); where a keyref with a full target refers to
 // a unique or a key, every node the i-th {fields} member of either can select
@@ -11576,8 +11665,8 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent, wrap *nill
 	// targets holds each member's targets; stages, each unique's and key's
 	// stage, nil of a keyref, which has none of its own; leaves, per member
 	// and per {fields} member, the leaf of each node it selects at some
-	// target; and many, per member, whether a document can hold two targets, a
-	// member of the qualified node set or not.
+	// target; and many, per member, whether it selects two sites, or one its
+	// steps repeat to, a member of the qualified node set or not.
 	targets := make([][]uniqueTarget, len(ics))
 	stages := make([]*uniqueStage, len(ics))
 	leaves := make([][][]*leafStages, len(ics))
@@ -11731,12 +11820,12 @@ func counted(nodes []uniqueField) bool {
 	return len(nodes) > 1 || len(nodes) == 1 && repeats(nodes[0].steps)
 }
 
-// optional reports whether a pointer, a slice or a Nillable's arm on f's steps,
-// or f's attribute use being optional, lets an element of f's uniqueTarget hold
-// no node of f's as xsd_gen.go lays it out, a slice of a {min occurs} of 1
-// among them, so that the source reaching the node reads that element's value.
-// uniqueNode is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// optional reports whether a pointer, a slice or an arm of a sealed interface
+// on f's steps, or f's attribute use being optional, lets an element of f's
+// uniqueTarget hold no node of f's as xsd_gen.go lays it out, a slice of a
+// {min occurs} of 1 among them, so that the source reaching the node reads
+// that element's value. uniqueNode is a closed sum, so the assertion is STYLE
+// T2's sealed-sum exception.
 func (f uniqueField) optional() bool {
 	u, isUse := f.node.(useNode)
 	return opening(f.steps) >= 0 || isUse && u.use.optional()
@@ -11751,9 +11840,9 @@ func (f uniqueField) nillable() bool {
 }
 
 // wrapped reports whether the value of f's node is reached through an arm of a
-// Nillable, which no expression alone reads: its element's, or one f's steps
-// pass. uniqueNode and nodeStep are closed sums, so the assertions are STYLE
-// T2's sealed-sum exception.
+// sealed interface, which no expression alone reads: that of its element's
+// Nillable, or one f's steps pass. uniqueNode and nodeStep are closed sums, so
+// the assertions are STYLE T2's sealed-sum exception.
 func (f uniqueField) wrapped() bool {
 	u, isUse := f.node.(useNode)
 	return f.nillable() || isUse && u.wrap != nil || slices.ContainsFunc(f.steps, func(s nodeStep) bool {
