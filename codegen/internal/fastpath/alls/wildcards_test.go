@@ -355,6 +355,22 @@ var (
 	wildStrictOpenHeld = []string{`<a>1</a><o:not/>`}
 )
 
+// wildFullOpenRows are wildFullFree's contents, all(a, any{0,16} skip) beside a skip
+// {open content} of {mode} interleave, and wildFullOpenHeld those whose last child,
+// the {open content}'s behind the wildcard's 16, has the name of a top-level
+// declaration or of one the type contains: openAttributes giving a Matcher
+// matcherRun+1 children decides them.
+var (
+	wildFullOpenRows = []contentRow{
+		{`<a>1</a>` + strings.Repeat(`<b/>`, 17), ""},
+		{`<a>1</a>` + strings.Repeat(`<o:raw/>`, 16), ""},
+	}
+	wildFullOpenHeld = []string{
+		`<a>1</a>` + strings.Repeat(`<b/>`, 16) + `<o:raw/>`,
+		`<a>1</a>` + strings.Repeat(`<b/>`, 16) + `<a>1</a>`,
+	}
+)
+
 // axb, oap and nxb are letters of the entries below: a, valid, of no xs:int and
 // with an attribute its type has no use for, and b; a beside a child of each of
 // urn:o and urn:p; and a nested n, its all whole, twice, short and empty.
@@ -429,4 +445,5 @@ var wildcardEntries = []entry{
 	leaving(entryOf("wildLaxMaybeEnd", DecodeWildLaxMaybeEnd, wildLaxMaybeRows, axb), wildLaxMaybeHeld),
 	leaving(entryOf("wildStrictFree", DecodeWildStrictFree, wildStrictOpenRows, oap), wildStrictOpenHeld),
 	leaving(entryOf("wildStrictEnd", DecodeWildStrictEnd, wildStrictOpenRows, oap), wildStrictOpenHeld),
+	leaving(entryOf("wildFullFree", DecodeWildFullFree, wildFullOpenRows, axb), wildFullOpenHeld),
 }

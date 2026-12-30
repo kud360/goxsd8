@@ -543,7 +543,7 @@
        and suffix for End: wildSkipFree's and wildSkipEnd's own wildcard is skip,
        wildLaxFree's and wildLaxEnd's lax, wildLaxMaybeEnd's lax and optional, and
        wildStrictFree's and wildStrictEnd's strict, optional and of urn:o but
-       o:not. -->
+       o:not, and wildFullFree's skip and of at most 16 children. -->
   <xs:element name="wildSkipFree">
     <xs:complexType>
       <xs:openContent><xs:any processContents="skip"/></xs:openContent>
@@ -604,6 +604,15 @@
       <xs:all>
         <xs:element name="a" type="xs:int"/>
         <xs:any namespace="urn:o" notQName="o:not" processContents="strict" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildFullFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="16"/>
       </xs:all>
     </xs:complexType>
   </xs:element>

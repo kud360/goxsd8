@@ -511,6 +511,13 @@ type WildStrictEnd struct {
 	OpenContent []AnyElement
 }
 
+// WildFullFree is generated from element {urn:alls}wildFullFree declared at alls.xsd:610:3.
+type WildFullFree struct {
+	A           int32
+	Any         []AnyElement
+	OpenContent []AnyElement
+}
+
 // Raw is generated from element {urn:o}raw declared at matched.xsd:8:3.
 type Raw AnyType
 
