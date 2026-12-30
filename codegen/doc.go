@@ -1924,13 +1924,14 @@
 // a wildcard alternative's, a sequence's wildcard's, an {open content}'s and a wildcard wrapper's matches' included, in the
 // order its decode functions call them, then those of the content of each match of a complex type those functions reach, through
 // another's among them, in the schema's order of the matches, then, where one of those functions holds an element of xs:anyType
-// itself, or a child raw as one is, those of each match of a simple type, and then of each declared attribute match, of
-// xs:anyType's own content, and, ahead of all of these, each EmitAppend function the AppendN below calls; each is reached
-// whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry calling it, and one
-// reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf type, as one answering ok
-// false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function, asked again, reaches such a
-// function more times than its first answer reached functions gets no fast function. The agreement each fast function keeps with
-// codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
+// itself, or a child raw as one is, those of each match of a simple type of the lax wildcard that is xs:anyType's own content,
+// and then those of its {attribute wildcard}'s declared matches, and, ahead of all of these, each EmitAppend function the
+// AppendN below calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above,
+// withholds the entry calling it, and one reached before is not reached again. An Emit or EmitScoped function that counts so
+// declines its leaf type, as one answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration
+// whose fast function, asked again, reaches such a function more times than its first answer reached functions gets no fast
+// function. The agreement each fast function keeps with codec's runtime path is the one package codec's doc states in "# Runtime
+// and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

@@ -4211,8 +4211,9 @@ type namespaceTest struct {
 // decision, how its DecodeN decides that child; attributes, the name of each
 // top-level attribute declaration (topAttributeNames), which laxAttributeTest
 // refuses on that child where no match takes it, whether or not rawContent
-// checks one's value; and uses, the type's attributeSet, of no attribute use.
-// Only wildcardContentOf constructs one.
+// checks one's value, and which no test reads of a skipWildcard; and uses, the
+// type's attributeSet, of no attribute use. Only wildcardContentOf constructs
+// one.
 type wildcardContent struct {
 	field      string
 	decision   wildcardDecision
@@ -14278,8 +14279,9 @@ func (e *emitter) shared(complex []wildcardMatch) []wildcardMatch {
 }
 
 // admission is what a nested type's admission reads and records, one value on
-// the emitter, replaced whole by admissionOf's and never one field apart from
-// the others, so that no nested type outlives an answer it was admitted by:
+// the emitter, replaced whole by admissionOf's and, but for hold, which
+// rawHoldOf alone fills in, never one field apart from the others, so that
+// neither a nested type nor a rawHold outlives an answer it was admitted by:
 // withheld, the literals of the Emitter functions admitted withholds from the
 // declaration it is admitting, which emittedLeaf treats as functions their
 // Emitter does not emit; matches, the complexMatches under withheld, or, while
