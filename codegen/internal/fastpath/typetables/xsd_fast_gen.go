@@ -9232,6 +9232,9 @@ func decodeHasnotbothSelected(r nodeReader, n *xmltree.StartElement, inherited [
 		var v HasnotbothFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "hasnotboth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9340,6 +9343,9 @@ func decodeNumSelected(r nodeReader, n *xmltree.StartElement, inherited []namedA
 		var v NumFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "num", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9376,6 +9382,9 @@ func decodeNotnumSelected(r nodeReader, n *xmltree.StartElement, inherited []nam
 		var v NotnumFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "notnum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9412,6 +9421,9 @@ func decodeNonumSelected(r nodeReader, n *xmltree.StartElement, inherited []name
 		var v NonumFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "nonum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9468,6 +9480,9 @@ func decodeBandSelected(r nodeReader, n *xmltree.StartElement, inherited []named
 		var v BandFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "band", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9514,6 +9529,9 @@ func decodeLargeSelected(r nodeReader, n *xmltree.StartElement, inherited []name
 		var v LargeFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "large", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9560,6 +9578,9 @@ func decodeInfiniteSelected(r nodeReader, n *xmltree.StartElement, inherited []n
 		var v InfiniteFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "infinite", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9606,6 +9627,9 @@ func decodeNeitherSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v NeitherFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeHasnotbothTest):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "neither", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9642,6 +9666,9 @@ func decodeTruthSelected(r nodeReader, n *xmltree.StartElement, inherited []name
 		var v TruthFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeUBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "truth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9678,6 +9705,9 @@ func decodeUntruthSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v UntruthFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeUBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "untruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9714,6 +9744,9 @@ func decodeNottruthSelected(r nodeReader, n *xmltree.StartElement, inherited []n
 		var v NottruthFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeUBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "nottruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9750,6 +9783,9 @@ func decodeIntsSelected(r nodeReader, n *xmltree.StartElement, inherited []named
 		var v IntsFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "ints", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9786,6 +9822,9 @@ func decodeGreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v GreaterFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "greater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9822,6 +9861,9 @@ func decodeUngreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []
 		var v UngreaterFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "ungreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9858,6 +9900,9 @@ func decodeNotgreaterSelected(r nodeReader, n *xmltree.StartElement, inherited [
 		var v NotgreaterFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV) || castFaults(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "notgreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9894,6 +9939,9 @@ func decodeNonzeroSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v NonzeroFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "nonzero", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9930,6 +9978,9 @@ func decodeIntSelected(r nodeReader, n *xmltree.StartElement, inherited []namedA
 		var v IntFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "int", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -9966,6 +10017,9 @@ func decodeSmallSelected(r nodeReader, n *xmltree.StartElement, inherited []name
 		var v SmallFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "small", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -10002,6 +10056,9 @@ func decodeNotcallSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v NotcallFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "notcall", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -10038,6 +10095,9 @@ func decodeNotcastSelected(r nodeReader, n *xmltree.StartElement, inherited []na
 		var v NotcastFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	default:
 		// The {default type definition}'s type is selected (key-cta-select clause 2).
 		if !admitted(n, "urn:typetables", "notcast", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -10152,6 +10212,9 @@ func decodeWalkedSelected(r nodeReader, n *xmltree.StartElement, inherited []nam
 		var v WalkedFI
 		v.FI = s
 		return v, true
+	case castFaults(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeUBoolean):
+		// A cast of that {test}, which is not true, meets a conversion fault.
+		return zero, false
 	case attributeIs(n, inherited, "", "kind", "p"):
 		// The {test} is "@kind='p'" (key-cta-ta-select).
 		if !admitted(n, "urn:typetables", "walked", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
@@ -11007,8 +11070,9 @@ type attributeCast struct {
 
 // castOf returns the value parse, the lexical mapping of a cast's target, gives
 // the attribute attributeOf returns for c, present false where it returns none.
-// It answers ok false where the cast raises an error: where parse refuses the
-// attribute, and where there is none and c.empty is false.
+// It answers ok false where the cast has no value: where it raises an error,
+// parse refusing the attribute, or there being none and c.empty false; and where
+// parse meets a conversion fault, which castFaults tells from a refusal.
 func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) (v T, present, ok bool) {
 	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
 	if !present {
@@ -11018,11 +11082,27 @@ func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attrib
 	return v, true, err == nil
 }
 
+// castFaults reports whether parse returns a conversion fault on the attribute
+// attributeOf returns for c: an error of no Rule, where a lexical outside the
+// lexical space of the cast's target has one. An absent attribute meets none,
+// whatever c.empty is.
+func castFaults[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) bool {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return false
+	}
+	_, err := parse([]byte(text))
+	if err == nil {
+		return false
+	}
+	_, rejected := xsderr.RuleOf(err)
+	return !rejected
+}
+
 // castIs reports whether a condition on c's value is want, one of true and
 // false: true where holds answers it of the value, and false where it does not
-// or where the cast is the empty sequence. Where the cast raises an error the
-// condition is neither, so that castIs is false of both (key-cta-ta-select
-// clause 2).
+// or where the cast is the empty sequence. Where castOf answers ok false the
+// condition is neither, so that castIs is false of both.
 func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {
 	v, present, ok := castOf(n, inherited, c, parse)
 	return ok && (present && holds(v)) == want
@@ -11030,7 +11110,7 @@ func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attrib
 
 // castPairIs is castIs of a condition on the values of two casts, left and
 // right, false where either is the empty sequence, and neither true nor false
-// where either raises an error.
+// where castOf answers ok false of either.
 func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {
 	l, hasLeft, leftOK := castOf(n, inherited, left, parse)
 	r, hasRight, rightOK := castOf(n, inherited, right, parse)

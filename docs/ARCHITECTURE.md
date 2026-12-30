@@ -323,7 +323,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   imports it)
                  codegen/internal/fastpath/unionfaults (codegen's golden fast-path
                                   package, generated under a backend whose
-                                  xs:boolean Emitter faults: generated code
+                                  xs:boolean, xs:double and xs:decimal Emitters
+                                  fault: generated code
                                   importing the standard library, xsderr and
                                   parser/xmltree only, whose test also imports
                                   codec, parser, loader, value, xsd and
