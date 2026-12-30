@@ -3362,16 +3362,19 @@ func contentBelow(c entryContent, n string) []childBelow {
 }
 
 // childWalk is one walk of childrenBelow's: entered, the types whose content
-// it has listed, a lookup index only and never iterated (STYLE D2); and below,
-// what it has listed.
+// it has listed, a lookup index only and never iterated (STYLE D2);
+// unselected, whether it lists a tabledChild's child of a governing type its
+// table does not select too, as nestedTable.without alone asks; and below, what
+// it has listed.
 type childWalk struct {
-	entered map[*nestedType]bool
-	below   []childBelow
+	entered    map[*nestedType]bool
+	unselected bool
+	below      []childBelow
 }
 
-// children lists children, held by holder, as childrenBelow states it.
-// contentParticle and nestedVariety are closed sums, so the switches are STYLE
-// T2's sealed-sum exception.
+// children lists children, held by holder, as childrenBelow states it, and
+// what w's unselected adds. contentParticle and nestedVariety are closed sums,
+// so the switches are STYLE T2's sealed-sum exception.
 func (w *childWalk) children(children []contentParticle, holder string, mixed bool) {
 	for _, p := range children {
 		switch p := p.(type) {
@@ -3389,7 +3392,7 @@ func (w *childWalk) children(children []contentParticle, holder string, mixed bo
 		case tabledChild:
 			w.below = append(w.below, childBelow{child: p, holder: holder, mixed: mixed})
 			for i, child := range p.value.children() {
-				if p.selects(i) {
+				if w.unselected || p.selects(i) {
 					w.children([]contentParticle{child}, p.value.holder(i, holder), false)
 				}
 			}
@@ -13260,7 +13263,7 @@ func (e *emitter) shared(complex []wildcardMatch) []wildcardMatch {
 
 // admission is what a nested type's admission reads and records, one value on
 // the emitter, replaced whole by admissionOf's and never one field apart from
-// the others, so that no nested type outlives the answers it was admitted by:
+// the others, so that no nested type outlives an answer it was admitted by:
 // withheld, the literals of the Emitter functions admitted withholds from the
 // declaration it is admitting, which emittedLeaf treats as functions their
 // Emitter does not emit; matches, the complexMatches under withheld, or, while
@@ -13313,13 +13316,21 @@ func (n *nestedTable) declines(children []contentParticle) fastdecline.Condition
 
 // without returns the table of the types of n, closed, that stand where the
 // declarations at dropped, positions among xsd.Schema.Elements', are matches no
-// longer: none that declined, and none whose content holds, at any depth, a
-// wildcard matching one, which so names no such type either.
+// longer: none that declined, and none whose content holds a wildcard matching
+// one, at any depth, below a tabledChild in the content of each governing type,
+// one its table does not select among them, since tabledChildOf declines on
+// either. Each type of n that one left names (namedTypes) is so left too, since
+// close has declined each type naming a declined one.
 func (n *nestedTable) without(dropped []int) *nestedTable {
 	left := newNestedTable()
 	for _, name := range n.stored {
 		t := n.types[name]
-		if n.declined[t] != 0 || holdsMatch(childrenBelow(t.content.takers(), "", false), dropped) {
+		if n.declined[t] != 0 {
+			continue
+		}
+		w := childWalk{entered: map[*nestedType]bool{}, unselected: true}
+		w.children(t.content.takers(), "", false)
+		if holdsMatch(w.below, dropped) {
 			continue
 		}
 		left.types[name] = t
@@ -13420,16 +13431,17 @@ func namedTypes(children []contentParticle) []*nestedType {
 // and each round asks those two, against all those left, of every one, in the
 // first round, and of each whose content's wildcards match one the round before
 // dropped, at any depth, in any other, since that content, and each nested type
-// of it (nestedTable.without), is as it was for the rest; it then closes the
-// round's table and drops those the two fail for, a type closing declines among
-// them, until a round drops none, whose table is the admission's: a type
-// declines within the walk of a declaration alone, which so fails, so none of
-// that table's did. Dropping one never admits a content that declined, since a
-// wildcard only loses a match by it, so the order the declarations are asked in
-// decides nothing. The set decides soundly though its members may name each
-// other: a child is decided only once each element in it is, and a document
-// ends. It leaves e.admission as it found it. Its error is admissible's or
-// nestedChildOf's.
+// of it (nestedTable.without), is as it was for the rest: no declaration left
+// after the first round holds a {type table}, whose unselected governing types'
+// wildcards that test does not read; it then closes the round's table and drops
+// those the two fail for, a type closing declines among them, until a round
+// drops none, whose table is the admission's: a type declines within the walk
+// of a declaration alone, which so fails, so none of that table's did. Dropping
+// one never admits a content that declined, since a wildcard only loses a match
+// by it, so the order the declarations are asked in decides nothing. The set
+// decides soundly though its members may name each other: a child is decided
+// only once each element in it is, and a document ends. It leaves e.admission
+// as it found it. Its error is admissible's or nestedChildOf's.
 func (e *emitter) admissionOf(withheld []string, b value.Backend) (admission, error) {
 	found := e.admission
 	defer func() { e.admission = found }()

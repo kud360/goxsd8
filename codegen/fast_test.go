@@ -390,6 +390,7 @@ func boolFunction(t *testing.T) string {
 func TestEmitFastNone(t *testing.T) {
 	const b = `<xs:element name="b" type="xs:boolean"/>`
 	fn := boolFunction(t)
+	unselected := tabledX(`type="P"><xs:alternative test="@k='a'" type="PC"/>`, `<xs:any notQName="rX"/>`)
 	for _, tc := range []struct {
 		name, body string
 		backend    value.Backend
@@ -511,6 +512,12 @@ func TestEmitFastNone(t *testing.T) {
 		// and y, each asked again, the types of the round before.
 		{"wildcard matches of matches that decline, at the third nested level", deepChain(`<xs:sequence>`, `</xs:sequence>`), strict.New()},
 		{"wildcard matches of matches that decline, in a type that reaches itself", deepChain(`<xs:sequence><xs:element name="r" type="%[1]sT" minOccurs="0"/><xs:element name="s"><xs:complexType><xs:sequence>`, `</xs:sequence></xs:complexType></xs:element></xs:sequence>`), strict.New()},
+		// as is dropped where rX's X, whose k has a {type table}, stands admitted
+		// by it, the wildcard of PQ, which no slot of that table selects and an
+		// xsi:type alone names, matching as: nestedTable.without reading the
+		// wildcards of the types selected alone keeps X and gives rX a DecodeRX.
+		{"wildcard match that declines, of a {type table}'s unselected type", unselected + mutualRoot("X") + chainDecls[3], strict.New()},
+		{"wildcard match that declines, of a {type table}'s unselected type, reversed", chainDecls[3] + mutualRoot("X") + unselected, strict.New()},
 		{"wildcard match IDREF alone", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match nillable IDREF alone", `<xs:element name="i" type="xs:IDREF" nillable="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
@@ -664,17 +671,23 @@ func mutualPair(asserting string) string {
 	return body("A", "B") + body("B", "A")
 }
 
-// tabledPair is the named complex types Y, of an optional element of X, with an
-// {assertions} no DecodeN evaluates, and X, of an element k of table, its
-// attributes and its {type table}; and the abstract P, with PC, which adds nothing
-// to it, and PQ, which adds an optional element of Y.
+// tabledPair is the named complex type Y, of an optional element of X, with an
+// {assertions} no DecodeN evaluates, and tabledX's types, X's element k of
+// table and PQ of an optional element of Y.
 func tabledPair(table string) string {
+	return `<xs:complexType name="Y"><xs:sequence><xs:element name="x" type="X" minOccurs="0"/></xs:sequence><xs:attribute name="k"/><xs:assert test="true()"/></xs:complexType>` +
+		tabledX(table, `<xs:element name="y" type="Y" minOccurs="0"/>`)
+}
+
+// tabledX is the named complex types X, of an element k of table, its
+// attributes and its {type table}; and the abstract P, with PC, which adds
+// nothing to it, and PQ, which adds a sequence of particle.
+func tabledX(table, particle string) string {
 	extends := func(name, content string) string {
 		return `<xs:complexType name="` + name + `"><xs:complexContent><xs:extension base="P">` + content + `</xs:extension></xs:complexContent></xs:complexType>`
 	}
-	return `<xs:complexType name="Y"><xs:sequence><xs:element name="x" type="X" minOccurs="0"/></xs:sequence><xs:attribute name="k"/><xs:assert test="true()"/></xs:complexType>` +
-		`<xs:complexType name="X"><xs:sequence><xs:element name="k" ` + table + `</xs:element></xs:sequence></xs:complexType>` +
-		`<xs:complexType name="P" abstract="true"><xs:sequence/><xs:attribute name="k"/></xs:complexType>` + extends("PC", "") + extends("PQ", `<xs:sequence><xs:element name="y" type="Y" minOccurs="0"/></xs:sequence>`)
+	return `<xs:complexType name="X"><xs:sequence><xs:element name="k" ` + table + `</xs:element></xs:sequence></xs:complexType>` +
+		`<xs:complexType name="P" abstract="true"><xs:sequence/><xs:attribute name="k"/></xs:complexType>` + extends("PC", "") + extends("PQ", `<xs:sequence>`+particle+`</xs:sequence>`)
 }
 
 // mutualRoot is the element r followed by typ, whose anonymous type holds one
