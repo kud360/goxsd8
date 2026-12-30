@@ -363,6 +363,12 @@ type App struct {
 	K *string
 }
 
+// Beside is generated from element {urn:childkeys}beside declared at childkeys.xsd:398:3.
+type Beside struct {
+	G   []GT
+	Any *AnyElement
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

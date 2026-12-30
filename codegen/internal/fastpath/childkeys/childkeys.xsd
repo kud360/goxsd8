@@ -5,12 +5,12 @@
      two is the first shape: g+ of t*, unique over t. attrs is a key over t and
      @a, pairs a unique over @a and @b. nest keys g over its t and g's child h
      over its own. shared and sharedkey hold g, h and p of one type, g under a
-     constraint, h under it by reference and p under none. match and among
-     hold a strict wildcard admitting m, whose child g is constrained; subst
-     refers to h, whose group's member gem is constrained and h not. nils
-     keys a nillable g by @a. deep's g has two nested types below its own,
-     rec's S reaches itself and holds a constrained g, and tabled's type table
-     selects a type holding one.
+     constraint, h under it by reference and p under none. match, among and beside
+     hold a strict wildcard admitting m, whose child g is constrained, beside's in an
+     all that holds a constrained g too; subst refers to h, whose group's member gem
+     is constrained and h not. nils keys a nillable g by @a. deep's g has two nested
+     types below its own, rec's S reaches itself and holds a constrained g, and
+     tabled's type table selects a type holding one.
      every, alone, held, flat, slot, mixed and ref hold a constrained child
      through an all, a sealed choice, a content sequence held by its occurrence,
      a flattened choice, a sequence nested in one and held by its occurrence,
@@ -131,7 +131,7 @@
   <xs:element name="match">
     <xs:complexType>
       <xs:sequence>
-        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app"/>
+        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app c:beside"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -140,7 +140,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element name="t" type="xs:string"/>
-        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app"/>
+        <xs:any namespace="##targetNamespace" processContents="strict" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app c:beside"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -392,6 +392,17 @@
         </xs:element>
       </xs:sequence>
       <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="beside">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="g" type="c:gT" maxOccurs="unbounded">
+          <xs:unique name="beside.g"><xs:selector xpath="c:t"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+        <xs:any namespace="##targetNamespace" processContents="strict" minOccurs="0" notQName="c:two c:attrs c:pairs c:nest c:shared c:sharedkey c:match c:among c:h c:gem c:subst c:nils c:deep c:rec c:tabled c:every c:alone c:held c:flat c:slot c:mixed c:leafref c:ref c:inner c:own c:byref c:leaves c:app c:beside"/>
+      </xs:all>
     </xs:complexType>
   </xs:element>
 </xs:schema>

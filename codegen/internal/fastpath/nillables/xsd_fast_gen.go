@@ -1033,6 +1033,8 @@ func DecodeWrap(data []byte) (Nillable2[Wrap, struct{}], error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFields(data []byte) (Fields, error) {
 	var zero, v Fields
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1141,7 +1143,7 @@ func DecodeFields(data []byte) (Fields, error) {
 				continue
 			case depth == 1 && (particle >= 0 && particle <= 10) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "any":
 				particle = 11
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1160,6 +1162,9 @@ func DecodeFields(data []byte) (Fields, error) {
 		}
 	}
 	if particle < 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1416,7 +1421,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 			case depth == 0 && admitted(n, "urn:nillables", "deep"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "o", [2]string{xsiNamespace, "nil"}):
 				particle = 0
-				s, ok := decodeDeepONillable(r, n)
+				s, ok := decodeDeepONillable(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4121,10 +4126,16 @@ func DecodeFlats(data []byte) (Flats, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHead(data []byte) (Head, error) {
 	var zero, v Head
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -4135,7 +4146,7 @@ func DecodeHead(data []byte) (Head, error) {
 			if !(n.Name().Space() == "urn:nillables" && n.Name().Local() == "head") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -4151,10 +4162,16 @@ func DecodeHead(data []byte) (Head, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMember(data []byte) (Member, error) {
 	var zero, v Member
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -4165,7 +4182,7 @@ func DecodeMember(data []byte) (Member, error) {
 			if !(n.Name().Space() == "urn:nillables" && n.Name().Local() == "member") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -4181,6 +4198,8 @@ func DecodeMember(data []byte) (Member, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSum(data []byte) (Sum, error) {
 	var zero, v Sum
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -4201,7 +4220,7 @@ func DecodeSum(data []byte) (Sum, error) {
 			case depth == 0 && admitted(n, "urn:nillables", "sum"):
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.Head) < 2) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "head":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4211,7 +4230,7 @@ func DecodeSum(data []byte) (Sum, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.Head) < 2) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "member":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4232,6 +4251,9 @@ func DecodeSum(data []byte) (Sum, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -5415,8 +5437,9 @@ func decodeOpen2(r nodeReader, n *xmltree.StartElement, parent idElement) (Open,
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Inner, for an element it does not
 // decide, its caller then reading r no further.
-func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
+func decodeInner(r nodeReader, n *xmltree.StartElement, parent idElement) (Inner, bool) {
 	var zero, v Inner
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -5440,7 +5463,7 @@ func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 				continue
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "raw":
 				particle = 1
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -5468,7 +5491,7 @@ func decodeInner(r nodeReader, n *xmltree.StartElement) (Inner, bool) {
 // not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable2[Inner, struct{}],
 // for a child it does not decide, its caller then reading r no further.
-func decodeOuterINillable(r nodeReader, n *xmltree.StartElement) (Nillable2[Inner, struct{}], bool) {
+func decodeOuterINillable(r nodeReader, n *xmltree.StartElement, parent idElement) (Nillable2[Inner, struct{}], bool) {
 	var zero Nillable2[Inner, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5481,7 +5504,7 @@ func decodeOuterINillable(r nodeReader, n *xmltree.StartElement) (Nillable2[Inne
 		}
 		return Nilled[Inner, struct{}]{Attributes: v}, true
 	}
-	s, ok := decodeInner(r, n)
+	s, ok := decodeInner(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -5495,8 +5518,9 @@ func decodeOuterINillable(r nodeReader, n *xmltree.StartElement) (Nillable2[Inne
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Outer, for an element it does not
 // decide, its caller then reading r no further.
-func decodeOuter(r nodeReader, n *xmltree.StartElement) (Outer, bool) {
+func decodeOuter(r nodeReader, n *xmltree.StartElement, parent idElement) (Outer, bool) {
 	var zero, v Outer
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -5512,7 +5536,7 @@ func decodeOuter(r nodeReader, n *xmltree.StartElement) (Outer, bool) {
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "i", [2]string{xsiNamespace, "nil"}):
 				particle = 0
-				s, ok := decodeOuterINillable(r, n)
+				s, ok := decodeOuterINillable(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -5540,7 +5564,7 @@ func decodeOuter(r nodeReader, n *xmltree.StartElement) (Outer, bool) {
 // not, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the nil Nillable2[Outer, struct{}],
 // for a child it does not decide, its caller then reading r no further.
-func decodeDeepONillable(r nodeReader, n *xmltree.StartElement) (Nillable2[Outer, struct{}], bool) {
+func decodeDeepONillable(r nodeReader, n *xmltree.StartElement, parent idElement) (Nillable2[Outer, struct{}], bool) {
 	var zero Nillable2[Outer, struct{}]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5553,7 +5577,7 @@ func decodeDeepONillable(r nodeReader, n *xmltree.StartElement) (Nillable2[Outer
 		}
 		return Nilled[Outer, struct{}]{Attributes: v}, true
 	}
-	s, ok := decodeOuter(r, n)
+	s, ok := decodeOuter(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -5637,7 +5661,7 @@ func decodeWildAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 	case [2]string{"urn:nillables", "sum"}:
 		return holdMatch(r, n, parent, matchSum)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -7327,8 +7351,9 @@ func matchWrap(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Fields, for an element it does not
 // decide, its caller then reading r no further.
-func decodeFields(r nodeReader, n *xmltree.StartElement) (Fields, bool) {
+func decodeFields(r nodeReader, n *xmltree.StartElement, parent idElement) (Fields, bool) {
 	var zero, v Fields
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -7432,7 +7457,7 @@ func decodeFields(r nodeReader, n *xmltree.StartElement) (Fields, bool) {
 				continue
 			case depth == 1 && (particle >= 0 && particle <= 10) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "any":
 				particle = 11
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -7464,7 +7489,7 @@ func matchFields(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:nillables", "fields") {
 		return false
 	}
-	_, ok := decodeFields(r, n)
+	_, ok := decodeFields(r, n, parent)
 	return ok
 }
 
@@ -7731,7 +7756,7 @@ func decodeDeep(r nodeReader, n *xmltree.StartElement, parent idElement) (Deep, 
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "o", [2]string{xsiNamespace, "nil"}):
 				particle = 0
-				s, ok := decodeDeepONillable(r, n)
+				s, ok := decodeDeepONillable(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8557,8 +8582,9 @@ func matchFlats(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Sum, for an element it does not decide, its
 // caller then reading r no further.
-func decodeSum(r nodeReader, n *xmltree.StartElement) (Sum, bool) {
+func decodeSum(r nodeReader, n *xmltree.StartElement, parent idElement) (Sum, bool) {
 	var zero, v Sum
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -8574,7 +8600,7 @@ func decodeSum(r nodeReader, n *xmltree.StartElement) (Sum, bool) {
 			switch {
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.Head) < 2) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "head":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8584,7 +8610,7 @@ func decodeSum(r nodeReader, n *xmltree.StartElement) (Sum, bool) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.Head) < 2) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "member":
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8618,8 +8644,15 @@ func matchSum(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:nillables", "sum") {
 		return false
 	}
-	_, ok := decodeSum(r, n)
+	_, ok := decodeSum(r, n, parent)
 	return ok
+}
+
+// admitsRawChild reports whether a wildcard takes a child of the start tag n by
+// its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam".
+func admitsRawChild(n *xmltree.StartElement) bool {
+	return !(slices.Contains([][2]string{{"urn:nillables", "either"}, {"urn:nillables", "entity"}, {"urn:nillables", "qname"}, {"urn:nillables", "uc"}, {"urn:nillables", "un"}, {"urn:nillables", "us"}, {"urn:nillables", "un1"}, {"urn:nillables", "ua"}, {"urn:nillables", "ub"}, {"urn:nillables", "ut"}, {"urn:nillables", "uf"}, {"urn:nillables", "kroot"}, {"urn:nillables", "krootk"}, {"urn:nillables", "uroot"}, {"urn:nillables", "uempty"}, {"urn:nillables", "kr"}, {"urn:nillables", "vu"}, {"urn:nillables", "vf"}, {"urn:nillables", "vc"}, {"urn:nillables", "vroot"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -8739,22 +8772,45 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
-		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:nillables", "gid"}, {"urn:nillables", "gref"}}, name) {
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
 			return zero, false
+		}
+	}
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 		}
 	}
 	v := rawElement(n).Content
@@ -8771,16 +8827,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "either"}, {"urn:nillables", "entity"}, {"urn:nillables", "qname"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "uc"}, {"urn:nillables", "un"}, {"urn:nillables", "us"}, {"urn:nillables", "un1"}, {"urn:nillables", "ua"}, {"urn:nillables", "ub"}, {"urn:nillables", "ut"}, {"urn:nillables", "uf"}, {"urn:nillables", "kroot"}, {"urn:nillables", "krootk"}, {"urn:nillables", "uroot"}, {"urn:nillables", "uempty"}, {"urn:nillables", "kr"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "vu"}, {"urn:nillables", "vf"}, {"urn:nillables", "vc"}, {"urn:nillables", "vroot"}, {"urn:nillables", "runs"}, {"urn:nillables", "bursts"}, {"urn:nillables", "stream"}, {"urn:nillables", "heap"}, {"urn:nillables", "flats"}, {"urn:nillables", "sum"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsRawChild(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeWildAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -8795,9 +8851,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).

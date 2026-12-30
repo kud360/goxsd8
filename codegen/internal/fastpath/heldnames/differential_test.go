@@ -75,6 +75,9 @@ var altRows = []contentRow{
 	// then one naming f itself, governed by it at any depth.
 	{`<f k="1">x<zz/>y</f>`, ""},
 	{`<f><f>x</f><zz><t/></zz></f>`, ""},
+	// A match, of a child and of an attribute, below the one held raw.
+	{`<f><i>1</i></f>`, ""},
+	{`<f n="1"/>`, ""},
 	{`<nf>x</nf>`, ""},
 	{`<i>1</i>`, ""},
 	{`<i>x</i>`, "cvc-type"},
@@ -102,9 +105,8 @@ var altRows = []contentRow{
 }
 
 // altHeld are alt's contents codec.Decode decodes and DecodeAlt leaves
-// undecided: a child of a complex type that is no match, one holding a
-// declared element or carrying a declared attribute, and one nilled.
-var altHeld = []string{`<cas><q>1</q></cas>`, `<f><i>1</i></f>`, `<f n="1"/>`, `<nf xsi:nil="true"/>`}
+// undecided: a child of a complex type that is no match, and one nilled.
+var altHeld = []string{`<cas><q>1</q></cas>`, `<nf xsi:nil="true"/>`}
 
 // nstRows are nst's contents, one v of alt's choice, occurring once or twice.
 var nstRows = []contentRow{

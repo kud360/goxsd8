@@ -1187,10 +1187,16 @@ func decodeU(lexical []byte) (U, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAd(data []byte) (Ad, error) {
 	var zero, v Ad
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -1201,7 +1207,7 @@ func DecodeAd(data []byte) (Ad, error) {
 			if !(n.Name().Space() == "urn:supplied" && n.Name().Local() == "ad") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -1935,6 +1941,8 @@ func DecodeTwo(data []byte) (Two, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCu(data []byte) (Cu, error) {
 	var zero, v Cu
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1976,7 +1984,7 @@ func DecodeCu(data []byte) (Cu, error) {
 				particle = 3
 			case depth == 1 && particle <= 3 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "a":
 				particle = 4
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2031,6 +2039,9 @@ func DecodeCu(data []byte) (Cu, error) {
 				pointTo(&v.X, s)
 			}
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -2577,6 +2588,8 @@ func DecodeAl(data []byte) (Al, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeRf(data []byte) (Rf, error) {
 	var zero, v Rf
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2602,7 +2615,7 @@ func DecodeRf(data []byte) (Rf, error) {
 				particle = 1
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ad":
 				particle = 2
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2649,6 +2662,9 @@ func DecodeRf(data []byte) (Rf, error) {
 		}
 	}
 	if particle < 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -3116,6 +3132,8 @@ func DecodeAltk(data []byte) (Altk, error) {
 	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c9b0 AltkChoiceV
 	var b1c9b1 AltkChoiceW
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3184,7 +3202,7 @@ func DecodeAltk(data []byte) (Altk, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle >= 1 && particle <= 6) && n.Name().Space() == "urn:supplied" && n.Name().Local() == "any":
 				particle = 7
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3329,6 +3347,9 @@ func DecodeAltk(data []byte) (Altk, error) {
 	case 10, 11:
 		v = b1
 	case 1, 2, 3, 4, 5, 6, 7, 8, 9:
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -5220,10 +5241,16 @@ func DecodeOp(data []byte) (Op, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeRaw(data []byte) (Raw, error) {
 	var zero, v Raw
+	// self stands for the parent of the document element, outside the validation
+	// root, on which nothing is recorded, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
+			if !self.table.resolved() {
+				return zero, errUndecided
+			}
 			return v, nil
 		}
 		if err != nil {
@@ -5234,7 +5261,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 			if !(n.Name().Space() == "urn:supplied" && n.Name().Local() == "raw") {
 				return zero, errUndecided
 			}
-			c, ok := rawContent(r, n)
+			c, ok := rawContent(r, n, self)
 			if !ok {
 				return zero, errUndecided
 			}
@@ -7655,7 +7682,7 @@ func decodeAltwAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any
 	case [2]string{"urn:supplied", "ape"}:
 		return holdMatch(r, n, parent, matchApe)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -8888,8 +8915,9 @@ func matchTwo(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Cu, for an element it does not decide, its
 // caller then reading r no further.
-func decodeCu(r nodeReader, n *xmltree.StartElement) (Cu, bool) {
+func decodeCu(r nodeReader, n *xmltree.StartElement, parent idElement) (Cu, bool) {
 	var zero, v Cu
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -8926,7 +8954,7 @@ func decodeCu(r nodeReader, n *xmltree.StartElement) (Cu, bool) {
 				particle = 3
 			case depth == 1 && particle <= 3 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "a":
 				particle = 4
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -8994,7 +9022,7 @@ func matchCu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:supplied", "cu") {
 		return false
 	}
-	_, ok := decodeCu(r, n)
+	_, ok := decodeCu(r, n, parent)
 	return ok
 }
 
@@ -9593,8 +9621,9 @@ func matchAl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Rf, for an element it does not decide, its
 // caller then reading r no further.
-func decodeRf(r nodeReader, n *xmltree.StartElement) (Rf, bool) {
+func decodeRf(r nodeReader, n *xmltree.StartElement, parent idElement) (Rf, bool) {
 	var zero, v Rf
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -9615,7 +9644,7 @@ func decodeRf(r nodeReader, n *xmltree.StartElement) (Rf, bool) {
 				particle = 1
 			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:supplied" && n.Name().Local() == "ad":
 				particle = 2
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -9676,7 +9705,7 @@ func matchRf(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:supplied", "rf") {
 		return false
 	}
-	_, ok := decodeRf(r, n)
+	_, ok := decodeRf(r, n, parent)
 	return ok
 }
 
@@ -10165,8 +10194,9 @@ func matchAltp(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Altk, for an element it does not decide, its
 // caller then reading r no further.
-func decodeAltk(r nodeReader, n *xmltree.StartElement) (Altk, bool) {
+func decodeAltk(r nodeReader, n *xmltree.StartElement, parent idElement) (Altk, bool) {
 	var zero, v Altk
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 AltkA
 	var b1 AltkSequence
@@ -10237,7 +10267,7 @@ func decodeAltk(r nodeReader, n *xmltree.StartElement) (Altk, bool) {
 				continue
 			case depth == 1 && (particle == -1 || particle >= 1 && particle <= 6) && n.Name().Space() == "urn:supplied" && n.Name().Local() == "any":
 				particle = 7
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -10396,7 +10426,7 @@ func matchAltk(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:supplied", "altk") {
 		return false
 	}
-	_, ok := decodeAltk(r, n)
+	_, ok := decodeAltk(r, n, parent)
 	return ok
 }
 
@@ -12413,18 +12443,23 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
 		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
@@ -12445,16 +12480,16 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "ymdf"}, {"urn:supplied", "dtdf"}, {"urn:supplied", "dtdn"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "days"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if !admitsLxAny(t) {
 				return zero, false
 			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeAltwAny(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -12469,9 +12504,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).
