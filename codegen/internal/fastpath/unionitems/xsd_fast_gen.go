@@ -3753,23 +3753,30 @@ type namedAttribute struct {
 	value string
 }
 
-// attributeIs reports whether an attribute of the expanded name space and local
-// has the value text, no whiteSpace of its type applied: the one the start tag
-// n carries, whatever n's type makes of it, or, where it carries none, the first
-// of that name in inherited, the [inherited attributes] of n's element
-// (key-cta-ta-select clause 1.1). It is false where there is neither.
-func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+// attributeOf returns the value of the attribute of the expanded name space and
+// local, no whiteSpace of its type applied: of the one the start tag n carries,
+// whatever n's type makes of it, or, where it carries none, of the first of that
+// name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). ok is false where there is neither.
+func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {
 	for _, a := range n.Attributes() {
 		if a.Name().Space() == space && a.Name().Local() == local {
-			return a.Value() == text
+			return a.Value(), true
 		}
 	}
 	for _, a := range inherited {
 		if a.name == [2]string{space, local} {
-			return a.value == text
+			return a.value, true
 		}
 	}
-	return false
+	return "", false
+}
+
+// attributeIs reports whether the attribute attributeOf returns has the value
+// text, false where it returns none.
+func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+	value, ok := attributeOf(n, inherited, space, local)
+	return ok && value == text
 }
 
 // precisionDecimalOf returns v, a value an Emitter's function maps a lexical of

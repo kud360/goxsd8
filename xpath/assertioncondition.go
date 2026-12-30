@@ -74,9 +74,10 @@ func (c AssertionCondition) Form() AssertionForm { return c.form }
 // one ([TypedAttributes]).
 type AssertionForm interface{ assertionForm() }
 
-// AttributePresence holds where E has the attribute, whatever its value: the
-// ·effective boolean value· of a sequence whose first item is a node
-// (xpath20.md §2.4.3 rule 2), and fn:exists (xpath-functions.md §15.1.5).
+// AttributePresence holds where E has the attribute, whatever its value, the
+// empty string too: the ·effective boolean value· of a sequence whose first
+// item is a node (xpath20.md §2.4.3 rule 2), and fn:exists (xpath-functions.md
+// §15.1.5). It is a [CTACondition] too.
 type AttributePresence struct{ name xsd.QName }
 
 // Name is the attribute's ·expanded name·.
