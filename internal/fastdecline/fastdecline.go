@@ -367,7 +367,7 @@ var labels = [...]string{
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermSequenceWildcard:         "particleDeclaration: a wildcard at an all's position, a flattened content sequence's or inside a nested group held by its occurrence, or in a type of an {open content}",
+	TermSequenceWildcard:         "particleDeclaration: a wildcard at a flattened content sequence's position or inside a nested group held by its occurrence, or in a sequence of a type with an {open content}",
 	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
 	EmitRefused:                  "emitted: an Emitter answering ok false",
