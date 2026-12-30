@@ -150,8 +150,11 @@ func (t Target) failed(i int, err error) *TargetError {
 // document differ, in a name or in a shape, each declare its types, and one URI
 // composed into different components, as a chameleon include is, renders
 // different declarations and is never shared. A target that imports a document
-// writes a declaration belonging to no document only when one of its own
-// definitions reaches it, reaching read as agreement reads it above.
+// defines a declaration belonging to no document only when one of its own
+// definitions reaches it, reaching read as agreement reads it above. Beside each
+// union's interface it aliases, it writes each of that interface's variants of a
+// builtin member, under the header the variant carries, as an alias of the same
+// owner's, whatever its Backend.
 //
 // Each file is gofmt-formatted. Generate writes no go.mod and adds no
 // //go:generate line: the module the caller puts Dir in owns both.

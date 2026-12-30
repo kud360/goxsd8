@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The document whose union types the package sharedunions declares and the
+     package importedunions, which composes this document too, aliases. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:sharedunions" targetNamespace="urn:sharedunions" elementFormDefault="qualified">
+
+  <xs:simpleType name="Small"><xs:restriction base="xs:int"><xs:maxInclusive value="3"/></xs:restriction></xs:simpleType>
+
+  <!-- Of builtin members alone, of a named member before a builtin one, and of
+       a datatype struct before an arbitrary-precision one. -->
+  <xs:simpleType name="IB"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:simpleType name="SB"><xs:union memberTypes="Small xs:boolean"/></xs:simpleType>
+  <xs:simpleType name="DI"><xs:union memberTypes="xs:date xs:integer"/></xs:simpleType>
+
+  <xs:element name="flag" type="IB"/>
+  <xs:element name="level" type="SB"/>
+  <xs:element name="when" type="DI"/>
+</xs:schema>
