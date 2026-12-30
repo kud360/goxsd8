@@ -1065,8 +1065,9 @@ answers a complex type's assertion `{test}`, which `CompileAssertionTest`
 compiled, as a conjunction of conditions on the element's attributes and on
 how many element children of a name it has; and
 `CTATest.Condition` answers a type alternative's `{test}`, which
-`CompileCTATest` compiled, as string equalities of the element's untyped
-attributes under `and` and `or`. None answers the compiled tree, and
+`CompileCTATest` compiled, as conditions on the element's untyped
+attributes, their presence, their text, a number or a cast, under `and`, `or`
+and `fn:not`. None answers the compiled tree, and
 `codegen` renders each as Go, so a generated file imports no `xpath`.
 Read the tiers below as "does" for tier 1 and for tier 2's first slices,
 and "will" for the rest.

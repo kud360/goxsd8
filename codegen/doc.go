@@ -1246,15 +1246,16 @@
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping of each such type
 // but a special type or a list, of a list's {item type definition} but a union, whose basic members are such
 // types, and, for a nillable declaration but of xs:anyType itself, of xs:boolean, which its xsi:nil is read as,
-// carries an Emitter that emits a function literal for that type's Go type, string for a type whose {primitive
-// type definition} is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which
-// any struct xsd_gen.go declares for it converts from, but for xs:dateTimeStamp's the unnamed struct of
-// xs:dateTime's fields, which its chain narrows to xs:dateTimeStamp's (below), and for xs:precisionDecimal's the
-// unnamed struct the next paragraph gives, importing nothing beyond the standard library and xsderr: by Emit,
-// and, over xs:QName's datatype struct, by EmitScoped, the Emitter being a value.ScopedEmitter, its function
-// passed the namespace bindings in scope at the element holding the lexical (Datatypes §3.3.18), a document
-// element's or a child's own for its character content, the element carrying an attribute for its value, and, for
-// each of a list's items, the bindings its list is read under.
+// and, for one with a {type table}, of each type a {test} of it maps an attribute's value by, carries an Emitter
+// that emits a function literal for that type's Go type, string for a type whose {primitive type definition} is
+// xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which any struct
+// xsd_gen.go declares for it converts from, but for xs:dateTimeStamp's the unnamed struct of xs:dateTime's
+// fields, which its chain narrows to xs:dateTimeStamp's (below), and for xs:precisionDecimal's the unnamed struct
+// the next paragraph gives, importing nothing beyond the standard library and xsderr: by Emit, and, over
+// xs:QName's datatype struct, by EmitScoped, the Emitter being a value.ScopedEmitter, its function passed the
+// namespace bindings in scope at the element holding the lexical (Datatypes §3.3.18), a document element's or a
+// child's own for its character content, the element carrying an attribute for its value, and, for each of a
+// list's items, the bindings its list is read under.
 //
 // xs:precisionDecimal's unnamed struct, the one target codegen asks its Mapping's Emitter for, is
 //
@@ -1624,9 +1625,15 @@
 //
 // An element declaration with a {type table} (§3.3.4.1 key-selected-type), the one given a fast
 // function or one a particle or a member names, is admitted where each {test} of the table's
-// {alternatives} is, parenthesized or not, `@a = 'lit'`, an attribute step of an exact name
-// compared with a StringLiteral on its right, or an `and` or an `or` of these, nested to any
-// depth; where some {alternatives} member or the {default type definition} holds a type that is
+// {alternatives} is, parenthesized or not, one of these forms, @a and @b being attribute steps of
+// an exact name: `@a`; `@a = 'lit'` or `@a != 'lit'`, the StringLiteral on the right; a general
+// comparison of @a with a NumericLiteral, on either side; a cast of @a to xs:boolean, alone; a
+// cast of @a to xs:int, alone, in a general comparison with an IntegerLiteral, on either side, or
+// in one with such a cast of @b; or an `and`, an `or` or an fn:not of these, nested to any depth,
+// a cast being `cast as`, with `?` or not, or a constructor function call; where xs:double, for a
+// comparison with a NumericLiteral, and a cast's target are each a leaf type, and xs:double's own
+// governing mapping parses that NumericLiteral and renders it back by its own Canonical with no
+// error; where some {alternatives} member or the {default type definition} holds a type that is
 // neither xs:error nor a complex type with {abstract} true; where each of its governing types ("An
 // element declaration's governing types"), one an xsi:type alone can name among them, meets the
 // conditions a particle of it in the declaration's place must, those on an inline declaration's
@@ -1636,25 +1643,31 @@
 // branch structs of the interface over them have a field of one name, two that codec.Decode may
 // decline as of one shape; and where it is not nillable, but for one of a single governing type
 // and no slot of xs:error, since codec.Decode decodes no document of any other. A {test} of any
-// other form, an attribute's presence, a numeral, a cast, fn:not and `!=` among them, leaves its
-// declaration with no fast function whatever its other {test}s are. A DecodeN decides an element
-// of the declaration by the type its table selects: the first {alternatives} member whose {test}
-// is true, else the {default type definition} (key-cta-select). It evaluates each {test} on the
-// element's start tag, before any attribute is mapped, over the [normalized value] of each of its
-// [attributes], an xsi attribute and one the selected type has no use for among them, and of each
-// of its [inherited attributes] (§3.3.5.6) none of those has the name of (key-cta-ta-select clause
-// 1.1), so that no whiteSpace is collapsed and no default of the element's own is supplied; an
-// absent attribute makes a comparison false. The [inherited attributes] of an element are, of a
-// document element, none, and, of any other, each attribute of the element holding it whose use is
-// inheritable, or, no use claiming it, whose top-level declaration is where a lax or strict
-// {attribute wildcard} admits it, then each inheritable use's {value constraint}'s {lexical form}
-// where the attribute is absent, then the holding element's own [inherited attributes] of any
-// other name (key-p-inherited, e-inherited_attributes), as codec's runtime path composes them. The
-// element is then decoded as one that type governs, its {value constraint} and its xsi:nil read
-// under that type, and is undecided where the table selects xs:error or a complex type with
-// {abstract} true, against which none is valid, or where it carries an xsi:type, which may
-// override the selection (cvc-elt clause 4). Its value is the branch struct of that type, or, of a
-// declaration of one governing type, that type's own.
+// other form, a cast to any other datatype, a StringLiteral on a comparison's left, a wildcard
+// step and two attributes compared among them, leaves its declaration with no fast function
+// whatever its other {test}s are. A DecodeN decides an element of the declaration by the type its
+// table selects: the first {alternatives} member whose {test} is true, else the {default type
+// definition} (key-cta-select). It evaluates each {test} on the element's start tag, before any
+// attribute is mapped, over the [normalized value] of each of its [attributes], an xsi attribute
+// and one the selected type has no use for among them, and of each of its [inherited attributes]
+// (§3.3.5.6) none of those has the name of (key-cta-ta-select clause 1.1), so that no whiteSpace
+// is collapsed but by the lexical mapping of xs:double, by which @a is compared with a
+// NumericLiteral, or of a cast's target, and no default of the element's own is supplied. An
+// absent attribute makes a comparison false, and a cast of it too, but that a `cast as` without
+// `?` raises an error, as a value outside the lexical space of the type it is mapped by does. A
+// {test} that raises one is false, whole, and never the inversion of one under fn:not
+// (key-cta-ta-select clause 2), an operand that decides an `and` or an `or` alone deciding it
+// whatever another raises, as codec's runtime path decides it. The [inherited attributes] of an
+// element are, of a document element, none, and, of any other, each attribute of the element
+// holding it whose use is inheritable, or, no use claiming it, whose top-level declaration is
+// where a lax or strict {attribute wildcard} admits it, then each inheritable use's {value
+// constraint}'s {lexical form} where the attribute is absent, then the holding element's own
+// [inherited attributes] of any other name (key-p-inherited, e-inherited_attributes), as codec's
+// runtime path composes them. The element is then decoded as one that type governs, its {value
+// constraint} and its xsi:nil read under that type, and is undecided where the table selects
+// xs:error or a complex type with {abstract} true, against which none is valid, or where it
+// carries an xsi:type, which may override the selection (cvc-elt clause 4). Its value is the
+// branch struct of that type, or, of a declaration of one governing type, that type's own.
 //
 // No DecodeN admits the xsi:type that every valid instance of a declaration with no {type table} whose {type definition} has
 // {abstract} true carries ("An element declaration's governing types", cvc-elt clause 4). A simple type whose {primitive
@@ -1902,16 +1915,16 @@
 // the element before it, with a different path that the function itself imports or that a function reached before it imports.
 // Functions are reached declaration by declaration in document order, and within a declaration given a fast function first,
 // where it is nillable but of xs:anyType itself, xs:boolean's, then each Emit or EmitScoped function of its leaf types,
-// xs:boolean's ahead of a nillable particle's, one of xs:anyType itself apart, its nested types', attribute uses', an {attribute
-// wildcard}'s declared matches' and a wildcard alternative's, a sequence's wildcard's, an {open content}'s and a wildcard
-// wrapper's matches' included, in the order its decode functions call them, then those of the content of each match of a complex
-// type those functions reach, through another's among them, in the schema's order of the matches, and, ahead of these, each
-// EmitAppend function the AppendN below calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard
-// wrapper paragraph above, withholds the entry calling it, and one reached before is not reached again. An Emit or EmitScoped
-// function that counts so declines its leaf type, as one answering ok false does, and an EmitAppend function withholds AppendN
-// alone. A declaration whose fast function, asked again, reaches such a function more times than its first answer reached
-// functions gets no fast function. The agreement each fast function keeps with codec's runtime path is the one package codec's
-// doc states in "# Runtime and generated paths".
+// xs:boolean's ahead of a nillable particle's, those a {type table}'s {test}s map an attribute's value by ahead of the types it
+// selects', one of xs:anyType itself apart, its nested types', attribute uses', an {attribute wildcard}'s declared matches' and
+// a wildcard alternative's, a sequence's wildcard's, an {open content}'s and a wildcard wrapper's matches' included, in the
+// order its decode functions call them, then those of the content of each match of a complex type those functions reach, through
+// another's among them, in the schema's order of the matches, and, ahead of these, each EmitAppend function the AppendN below
+// calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry
+// calling it, and one reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf type,
+// as one answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function, asked
+// again, reaches such a function more times than its first answer reached functions gets no fast function. The agreement each
+// fast function keeps with codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

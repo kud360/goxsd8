@@ -443,7 +443,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"scoped default", `<xs:element name="q" type="xs:QName" default="xs:int"/>`, strict.New()},
 		{"key", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="@x"/></xs:key></xs:element>`, strict.New()},
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element>`, strict.New()},
-		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
+		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="'a' = @x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
 		{"list pattern RE2 rejects", restrictList("xs:int", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"decimal", refusing("2")})},
@@ -518,7 +518,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice assertion", choiceDecl("", child, `<xs:assert test="true()"/>`), strict.New()},
 		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
 		{"second particle scoped default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:QName" maxOccurs="unbounded" default="xs:int"/>`, attribute), strict.New()},
-		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
+		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="'a' = @x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle pattern Translate refuses", elementOnlyDecl("", child+`<xs:element name="j" maxOccurs="unbounded"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element>`, attribute), strict.New()},
 		{"wildcard beside a particle", elementOnlyDecl("", strictOther+child, ""), strict.New()},
 		{"wildcard minOccurs 0", elementOnlyDecl("", `<xs:any processContents="strict" notQName="o" minOccurs="0"/>`, ""), strict.New()},
@@ -568,7 +568,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child fixed", elementOnlyDecl("", `<xs:element name="i" type="xs:yearMonthDuration" maxOccurs="unbounded" fixed="P0M"/>`, attribute), strict.New()},
-		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
+		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="'a' = @x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute pattern Translate refuses", elementOnlyDecl("", child, attribute+`<xs:attribute name="l"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:attribute>`), strict.New()},
 		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
@@ -618,7 +618,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"ref to ID", `<xs:element name="i" type="xs:ID"/>` + elementOnlyDecl("", `<xs:element ref="i"/>`, ""), strict.New()},
 		{"ref to IDREF", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", `<xs:element ref="i" minOccurs="0"/>`, ""), strict.New()},
-		{"ref to type-tabled element", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>` + elementOnlyDecl("", `<xs:element ref="t"/>`, ""), strict.New()},
+		{"ref to type-tabled element", `<xs:element name="t" type="xs:boolean"><xs:alternative test="'a' = @x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>` + elementOnlyDecl("", `<xs:element ref="t"/>`, ""), strict.New()},
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
 		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:IDREF"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable ID element", `<xs:element name="b" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
@@ -1584,19 +1584,19 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // simple content's or a declared match's, a strict wildcard wrapper's atomic or list match or a
 // lax one's atomic or list match, a content choice's or a nested type's choice's wildcard
 // alternative's match, a sequence's wildcard's match, a strict {open content}'s match, the
-// declaration's own type's or a nested one's, a nillable root's or child's xsi:nil, a leaf of a
-// type a root's or a child's {type table} selects, or an empty, element-only, choice or nested
-// type's {attribute wildcard}'s declared match v, keeps rand, and xs:string's declaration gets
-// no DecodeS, and the wrapper no match s. Within o, an attribute use's Emit function is reached
-// before a declared match's, so a use of xs:string keeps rand and v's match is refused, DecodeO
-// kept; and a declared match's before a particle's, an alternative's or a simple content's
-// value's, so one of xs:string, reached after v, declines o. An Emit function importing both
-// math/rand and crypto/rand declines its root alone. A literal reached again, a restriction u of
-// xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand added, is not judged
-// again, since the fast file renders it once under the imports it was first reached with, so
-// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with no namespace name,
-// xs:boolean's, importing crypto/rand, leaves a later xs:string root importing math/rand its
-// DecodeS.
+// declaration's own type's or a nested one's, a nillable root's or child's xsi:nil, a cast of a
+// root's or a child's {test}, a leaf of a type a root's or a child's {type table} selects, or an
+// empty, element-only, choice or nested type's {attribute wildcard}'s declared match v, keeps
+// rand, and xs:string's declaration gets no DecodeS, and the wrapper no match s. Within o, an
+// attribute use's Emit function is reached before a declared match's, so a use of xs:string
+// keeps rand and v's match is refused, DecodeO kept; and a declared match's before a particle's,
+// an alternative's or a simple content's value's, so one of xs:string, reached after v, declines
+// o. An Emit function importing both math/rand and crypto/rand declines its root alone. A
+// literal reached again, a restriction u of xs:boolean whose Emitter returns xs:boolean's
+// literal with crypto/rand added, is not judged again, since the fast file renders it once under
+// the imports it was first reached with, so DecodeE stays. An EmitAppend function no AppendN
+// calls is not reached: with no namespace name, xs:boolean's, importing crypto/rand, leaves a
+// later xs:string root importing math/rand its DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1710,7 +1710,10 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"type a {type table} selects, then a root", none, xb + `<xs:element name="o" type="xs:anyType"><xs:alternative test="@k='a'" type="XB"/></xs:element>` + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"child of a type a {type table} selects, then a root", none, xb + elementOnlyDecl("", `<xs:element name="i"><xs:alternative test="@k='a'" type="XB"/></xs:element>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		// This row, of a nested type's all, fails under the one of childWalk.content
-		// that skips a nestedContent of an allContent too.
+		// that skips a nestedContent of an allContent too. The {test} rows fail under
+		// the mutation of childFunctions that drops its tabledChild arm.
+		{"cast of a {test}, then a root", none, testedDecl("o", "xs:boolean(@k)") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"root, then a cast of a child's {test}", none, s + elementOnlyDecl("", testedDecl("i", "not(@k cast as xs:boolean)"), ""), both("math/rand"), []string{decode("S")}, []string{decode("O")}},
 		{"child of an all of a type a {type table} selects, then a root", none, xb + nestedDecl(`<xs:all><xs:element name="i"><xs:alternative test="@k='a'" type="XB"/></xs:element></xs:all>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"type a {type table} selects, with a match of a complex type, then a root", none, `<xs:complexType name="W"><xs:sequence><xs:any notQName="o s"/></xs:sequence></xs:complexType><xs:element name="o" type="xs:anyType"><xs:alternative test="@k='a'" type="W"/></xs:element>` + s + x, both("math/rand"), []string{decode("O"), "func matchX(r nodeReader, n *xmltree.StartElement, parent idElement) bool {"}, []string{decode("S"), "func parseS("}},
 		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
@@ -2080,7 +2083,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ecac"><xs:complexType><xs:sequence><xs:element name="c" fixed="a"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ecan"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="c" fixed="a"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="key" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key><xs:keyref name="kr" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element>
-  <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
+  <xs:element name="tab" type="xs:anyType"><xs:alternative test="'a' = @k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="UB"/></xs:simpleType><xs:enumeration value="1 true"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="pd" type="xs:precisionDecimal"/>
@@ -2440,7 +2443,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ecac"}, Condition: fastdecline.ConstraintFixedAnyType},
 		{Element: xsd.QName{Local: "ecan"}, Condition: fastdecline.ConstraintFixedAnyType},
 		{Element: xsd.QName{Local: "key"}, Condition: fastdecline.KeyrefMemberTypes},
-		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTablePresence},
+		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTableForm},
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.ListUnionEnumeration},
 		{Element: xsd.QName{Local: "pdtd"}, Condition: fastdecline.DigitsUnparsed},
@@ -2509,7 +2512,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ucq"}, Condition: fastdecline.UnionScopedMember},
 		{Element: xsd.QName{Local: "urf"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "urfr"}, Condition: fastdecline.UnionChildIDREF},
-		{Element: xsd.QName{Local: "trf"}, Condition: fastdecline.TypeTablePresence},
+		{Element: xsd.QName{Local: "trf"}, Condition: fastdecline.TypeTableForm},
 		{Element: xsd.QName{Local: "uaid"}, Condition: fastdecline.UnionUseID},
 		{Element: xsd.QName{Local: "uaidr"}, Condition: fastdecline.UnionUseIDREF},
 		{Element: xsd.QName{Local: "uaent"}, Condition: fastdecline.UnionUseENTITY},
@@ -2880,25 +2883,28 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 	}
 }
 
-// TestFastDeclinesTypeTables pins the Conditions of an element declaration with
-// a {type table}. Each from una to frm but mix has a {test} of the form its
-// Condition names, una one xpath.CompileCTATest declines and mxu one xpath does
-// not read behind one it does, a table of which declines whole; mix, an or of
-// two it reads, declines on none. nl2 and nlx are nillable, of two governing
-// types and of one beside a slot of xs:error, which codec.Decode decodes
-// neither of, and nl1, of one each slot holds, declines on none, as all, a root
-// whose table selects a type of an all, and dep, whose particle at the third
-// level has one, do; non's slots hold xs:error and the abstract A alone. The
-// branch structs of shb's two types, t and T, have a field of one name. Each
-// from mem to fxd but all declines as one of its governing types does as a
-// particle's: mem as the type of an xsi:type alone, for the abstract default,
-// whose content codec.Decode binds no branch for; and fxd as the {value
-// constraint} is no integer's. Each from rid to rsi is a root that may be of
-// xs:ID or xs:IDREF, or of simple content of it. uni carries a unique, as unc
-// does over its child, unl over the child of its own child's all, unh over its
-// content choice's alternative and unm over the ref to a head that has no table
-// and whose member unt has, pic is a particle that has a table and carries one,
-// and smn a head whose member is nillable.
+// TestFastDeclinesTypeTables pins the Conditions of an element declaration
+// with a {type table}. Each from una to frm but mix has a {test} of the form
+// its Condition names, una one xpath.CompileCTATest declines and mxu one xpath
+// does not read behind one it does, a table of which declines whole; mix, an
+// or of two string equalities, and red, an or of each other form it reads,
+// decline on none; cst casts to a type no arm holds, csb and csi to xs:boolean
+// and xs:int in a shape none does, and each from num to frm is near one that
+// is read: an operand exchanged, a wildcard step or no attribute at all. nl2
+// and nlx are nillable, of two governing types and of one beside a slot of
+// xs:error, which codec.Decode decodes neither of, and nl1, of one each slot
+// holds, declines on none, as all, a root whose table selects a type of an
+// all, and dep, whose particle at the third level has one, do; non's slots
+// hold xs:error and the abstract A alone. The branch structs of shb's two
+// types, t and T, have a field of one name. Each from mem to fxd but all
+// declines as one of its governing types does as a particle's: mem as the type
+// of an xsi:type alone, for the abstract default, whose content codec.Decode
+// binds no branch for; and fxd as the {value constraint} is no integer's. Each
+// from rid to rsi is a root that may be of xs:ID or xs:IDREF, or of simple
+// content of it. uni carries a unique, as unc does over its child, unl over
+// the child of its own child's all, unh over its content choice's alternative
+// and unm over the ref to a head that has no table and whose member unt has,
+// pic is a particle that has a table and carries one, and smn a head whose member is nillable.
 func TestFastDeclinesTypeTables(t *testing.T) {
 	const x = ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" test="@xsi:noNamespaceSchemaLocation='x'"`
 	tabled := func(name, attrs, alternatives string) string {
@@ -2924,8 +2930,10 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		`<xs:complexType name="AL"><xs:all><xs:element name="v" type="xs:int"/></xs:all><xs:attribute name="k"/></xs:complexType>
   <xs:complexType name="SD"><xs:simpleContent><xs:extension base="xs:ID"><xs:attribute name="k"/></xs:extension></xs:simpleContent></xs:complexType>`+
 		tested("una", "exists(@k)")+tested("mix", "@k='a' or @k='b'")+
-		tabled("mxu", `type="T"`, `<xs:alternative test="@k='a'" type="T2"/><xs:alternative test="@k" type="t"/>`)+
-		tested("cst", "@k cast as xs:boolean")+tested("num", "@k = 1")+tested("pre", "@k")+tested("neg", "not(@k='a')")+tested("neq", "@k != 'a'")+tested("frm", "'a' = @k")+
+		tabled("mxu", `type="T"`, `<xs:alternative test="@k='a'" type="T2"/><xs:alternative test="'a' = @k" type="t"/>`)+
+		tested("cst", "xs:long(@k) = 1")+tested("csb", "xs:boolean(@k) = xs:boolean(@k)")+tested("csi", "xs:int(@k) = 1.5")+
+		tested("num", "1 = 1")+tested("pre", "@*")+tested("neg", "not('a' = @k)")+tested("neq", "'a' != @k")+tested("frm", "'a' = @k")+
+		tested("red", "not(@k) or @k != 'a' or @k = 1 or @k cast as xs:boolean or xs:int(@k) = xs:int(@k) or xs:int(@k) = 1")+
 		tabled("nl2", kind, `<xs:alternative test="@k='a'" type="T2"/>`)+
 		tabled("nlx", kind, `<xs:alternative test="@k='a'" type="xs:error"/>`)+
 		tabled("nl1", kind, `<xs:alternative test="@k='a'" type="T"/>`)+
@@ -2959,12 +2967,14 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		c     fastdecline.Condition
 	}{
 		{"una", fastdecline.TypeTableUnevaluated},
-		{"mxu", fastdecline.TypeTablePresence},
+		{"mxu", fastdecline.TypeTableForm},
 		{"cst", fastdecline.TypeTableCast},
-		{"num", fastdecline.TypeTableNumber},
-		{"pre", fastdecline.TypeTablePresence},
-		{"neg", fastdecline.TypeTableNegation},
-		{"neq", fastdecline.TypeTableNegation},
+		{"csb", fastdecline.TypeTableCast},
+		{"csi", fastdecline.TypeTableCast},
+		{"num", fastdecline.TypeTableForm},
+		{"pre", fastdecline.TypeTableForm},
+		{"neg", fastdecline.TypeTableForm},
+		{"neq", fastdecline.TypeTableForm},
 		{"frm", fastdecline.TypeTableForm},
 		{"nl2", fastdecline.TypeTableNillable},
 		{"nlx", fastdecline.TypeTableNillable},
@@ -3004,6 +3014,46 @@ func TestFastDeclinesNoEmitter(t *testing.T) {
 	}
 }
 
+// testedDecl is the declaration of an element name of xs:anyType, or of xs:error
+// where test, its one alternative's {test}, is true.
+func testedDecl(name, test string) string {
+	return `<xs:element name="` + name + `" type="xs:anyType"><xs:alternative test="` + test + `" type="xs:error"/></xs:element>`
+}
+
+// TestFastDeclinesTestLeaf pins that a {test} casting to a datatype whose leaf
+// codegen cannot call declines its declaration on that leaf's own Condition, as
+// a particle's too: over strict with a nil Emitter for each primitive, the
+// {test}s mapping a value by it decline and no other does. A {test} comparing
+// with a numeral xs:double's mapping refuses, or renders no canonical form of,
+// declines on TypeTableNumeral, and one with a numeral it accepts does not: the
+// generated package maps the numeral at its initialization.
+func TestFastDeclinesTestLeaf(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+
+		testedDecl("pre", "@k != 'a'")+testedDecl("num", "@k and not(@k = 1)")+testedDecl("oth", "@k = 2")+testedDecl("boo", "@k='a' or xs:boolean(@k)")+testedDecl("int", "xs:int(@k)")+testedDecl("two", "@k cast as xs:int = xs:int(@k)")+
+		`<xs:element name="ref"><xs:complexType><xs:sequence><xs:element ref="num"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	for _, tc := range []struct {
+		name     string
+		over     value.Backend
+		c        fastdecline.Condition
+		declined []string
+	}{
+		{"no xs:double Emitter", emitterBackend{"double", nil}, fastdecline.AtomicNoEmitter, []string{"num", "oth", "ref"}},
+		{"no xs:boolean Emitter", emitterBackend{"boolean", nil}, fastdecline.AtomicNoEmitter, []string{"boo"}},
+		{"no xs:decimal Emitter", emitterBackend{"decimal", nil}, fastdecline.AtomicNoEmitter, []string{"int", "two"}},
+		{"xs:double refuses 1", editedBackend{"double", refusing("1")}, fastdecline.TypeTableNumeral, []string{"num", "ref"}},
+		{"no xs:double Canonical", editedBackend{"double", canonicalBy(nil)}, fastdecline.TypeTableNumeral, []string{"num", "oth", "ref"}},
+	} {
+		got, err := fastdecline.Declines(schema, value.Override(strict.New(), tc.over))
+		var want []fastdecline.Decline
+		for _, local := range tc.declined {
+			want = append(want, fastdecline.Decline{Element: xsd.QName{Local: local}, Condition: tc.c})
+		}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
+	}
+}
+
 // TestFastUnresolvedGroupRef pins the error sequenceOf and choiceOf return for
 // a <group ref> that names no definition of their emitter's schema, whether
 // contentGroup, sequenceTerms or goshape.ParticleHold meets it first: each
@@ -3013,11 +3063,11 @@ func TestFastDeclinesNoEmitter(t *testing.T) {
 func TestFastUnresolvedGroupRef(t *testing.T) {
 	const ref = `<xs:group ref="g"/>`
 	sequenceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
-		_, _, _, c, err := e.sequenceOf(t)
+		_, _, _, c, err := e.sequenceOf(t, strict.New())
 		return c, err
 	}
 	choiceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
-		_, _, c, err := e.choiceOf(t)
+		_, _, c, err := e.choiceOf(t, strict.New())
 		return c, err
 	}
 	for _, tc := range []struct {
@@ -3375,6 +3425,59 @@ func TestEmitFastAssertionHelpers(t *testing.T) {
 func TestTypeConditionOfUnknownForm(t *testing.T) {
 	if c, err := typeConditionOf(xpath.AssertionCondition{}); err == nil {
 		t.Errorf("typeConditionOf of a condition of no form = %+v, want an error", c)
+	}
+}
+
+// TestEmitFastTestHelpers pins the helpers and the import a {test} brings to a
+// fast file whose every type brings neither, by the form it is of: each row's
+// file holds its present lines and none of its absent ones, and type-checks with
+// xsd_gen.go. A cast to xs:int is compared with a constant by integerOf and
+// math/big, and two are with each other by neither. The numeral two {test}s
+// compare with is one variable.
+func TestEmitFastTestHelpers(t *testing.T) {
+	const (
+		presence = "func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {"
+		text     = "func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {"
+		castOf   = "type attributeCast struct {"
+		castIs   = "func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {"
+		pair     = "func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {"
+		reads    = "func integerOf(lexical string) *big.Int {"
+		big      = "\t\"math/big\""
+		number   = "var numberETest = func() float64 {"
+		second   = "var numberETest2 = func() float64 {"
+	)
+	for _, tc := range []struct {
+		name, test      string
+		present, absent []string
+	}{
+		{"presence", "@a", []string{presence}, []string{text, castOf, castIs, pair, reads, big}},
+		{"text", "@a = '1'", []string{text}, []string{presence, castOf, castIs, pair, reads, big}},
+		{"unequal text", "@a != '1'", []string{presence, text}, []string{castOf, castIs, pair, reads, big}},
+		{"number", "@a = 1 or @b = 1", []string{castOf, castIs, number}, []string{presence, text, pair, reads, big, second}},
+		{"numbers", "@a = 1 or @a = 1.0", []string{castOf, castIs, number, second}, []string{presence, text, pair, reads, big}},
+		{"boolean", "xs:boolean(@a)", []string{castOf, castIs}, []string{presence, text, pair, reads, big, number}},
+		{"int", "not(xs:int(@a) = 1)", []string{castOf, castIs, reads, big}, []string{presence, text, pair, number}},
+		{"pair", "xs:int(@a) = xs:int(@b)", []string{castOf, pair}, []string{presence, text, castIs, reads, big, number}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+testedDecl("e", tc.test)+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, append(tc.present, "func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {"), tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// TestTestConditionOfUnknown pins the same of a {test}'s condition: the nil
+// CTACondition is the one value outside the sealed sum, alone or in a member's
+// place.
+func TestTestConditionOfUnknown(t *testing.T) {
+	for _, c := range []xpath.CTACondition{nil, xpath.CTANegation{}} {
+		if got, declined, err := new(emitter).testConditionOf(c, strict.New()); err == nil {
+			t.Errorf("testConditionOf(%#v) = %+v, %v, want an error", c, got, declined)
+		}
 	}
 }
 

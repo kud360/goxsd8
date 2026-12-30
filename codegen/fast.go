@@ -159,9 +159,9 @@ const assertionsRuleSource = `
 const ruleAssertionsValid xsderr.Rule = "cvc-assertions-valid"
 `
 
-// integerOfSource is the reading an integer condition, an assertion stage's
-// or a type's assertion's, makes of a constant and, in an integer chain, of
-// the lexical, and a scaleLimit's stage of its limit.
+// integerOfSource is the reading an integer condition, an assertion stage's, a
+// type's assertion's or a {test}'s, makes of a constant and, in an integer chain,
+// of the lexical, and a scaleLimit's stage of its limit.
 const integerOfSource = `
 // integerOf returns the integer lexical spells, however many digits it has:
 // lexical is an optional sign and decimal digits, as each caller holds, so
@@ -916,9 +916,9 @@ func (t *idTable) resolved() bool {
 }
 `
 
-// attributeIsSource is the read a tabledChild's decode function makes of an
-// attribute a {test} names (conditionSource).
-const attributeIsSource = `
+// attributeOfSource is the read a tabledChild's decode function makes of an
+// attribute a {test} names, by which each helper below reads one.
+const attributeOfSource = `
 // namedAttribute is a member of an element's [inherited attributes] (Structures
 // §3.3.5.6): its expanded name, a namespace name, "" for none, and a local
 // name; and its value, as the Reader normalized it or the {lexical form} of
@@ -928,23 +928,93 @@ type namedAttribute struct {
 	value string
 }
 
-// attributeIs reports whether an attribute of the expanded name space and local
-// has the value text, no whiteSpace of its type applied: the one the start tag
-// n carries, whatever n's type makes of it, or, where it carries none, the first
-// of that name in inherited, the [inherited attributes] of n's element
-// (key-cta-ta-select clause 1.1). It is false where there is neither.
-func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+// attributeOf returns the value of the attribute of the expanded name space and
+// local, no whiteSpace of its type applied: of the one the start tag n carries,
+// whatever n's type makes of it, or, where it carries none, of the first of that
+// name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). ok is false where there is neither.
+func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {
 	for _, a := range n.Attributes() {
 		if a.Name().Space() == space && a.Name().Local() == local {
-			return a.Value() == text
+			return a.Value(), true
 		}
 	}
 	for _, a := range inherited {
 		if a.name == [2]string{space, local} {
-			return a.value == text
+			return a.value, true
 		}
 	}
-	return false
+	return "", false
+}
+`
+
+// hasAttributeSource is the test of a presenceTest.
+const hasAttributeSource = `
+// hasAttribute reports whether attributeOf returns an attribute, whatever its
+// value.
+func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {
+	_, ok := attributeOf(n, inherited, space, local)
+	return ok
+}
+`
+
+// attributeIsSource is the test of a textTest.
+const attributeIsSource = `
+// attributeIs reports whether the attribute attributeOf returns has the value
+// text, false where it returns none.
+func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+	value, ok := attributeOf(n, inherited, space, local)
+	return ok && value == text
+}
+`
+
+// castSource is the cast each of a numberTest, a booleanTest, an intTest and an
+// intPairTest makes of an attribute.
+const castSource = `
+// attributeCast is a cast of an attribute in a {test}: the attribute's expanded
+// name, a namespace name, "" for none, and a local name; and empty, whether the
+// cast of an absent one is the empty sequence, and no error (XPath 2.0 §3.10.2).
+type attributeCast struct {
+	name  [2]string
+	empty bool
+}
+
+// castOf returns the value parse, the lexical mapping of a cast's target, gives
+// the attribute attributeOf returns for c, present false where it returns none.
+// It answers ok false where the cast raises an error: where parse refuses the
+// attribute, and where there is none and c.empty is false.
+func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) (v T, present, ok bool) {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return v, false, c.empty
+	}
+	v, err := parse([]byte(text))
+	return v, true, err == nil
+}
+`
+
+// castIsSource is the test of a numberTest, a booleanTest and an intTest.
+const castIsSource = `
+// castIs reports whether a condition on c's value is want, one of true and
+// false: true where holds answers it of the value, and false where it does not
+// or where the cast is the empty sequence. Where the cast raises an error the
+// condition is neither, so that castIs is false of both (key-cta-ta-select
+// clause 2).
+func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {
+	v, present, ok := castOf(n, inherited, c, parse)
+	return ok && (present && holds(v)) == want
+}
+`
+
+// castPairIsSource is the test of an intPairTest.
+const castPairIsSource = `
+// castPairIs is castIs of a condition on the values of two casts, left and
+// right, false where either is the empty sequence, and neither true nor false
+// where either raises an error.
+func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {
+	l, hasLeft, leftOK := castOf(n, inherited, left, parse)
+	r, hasRight, rightOK := castOf(n, inherited, right, parse)
+	return leftOK && rightOK && (hasLeft && hasRight && holds(l, r)) == want
 }
 `
 
@@ -3086,7 +3156,9 @@ func (v typeSum) holder(i int, _ string) string { return v.branches[i].name }
 // undecided. A slot of no governing type, and whatever that type does not
 // decide, return the zero value and ok false, the caller then reading r no
 // further.
-func (c tabledChild) source(fns []string, anyType string) string {
+//
+// names is what each {test}'s source calls it by.
+func (c tabledChild) source(fns []string, names testNames, anyType string) string {
 	arm := func(o outcome) string {
 		i, governs := o.(typeOutcome)
 		if !governs {
@@ -3101,33 +3173,284 @@ func (c tabledChild) source(fns []string, anyType string) string {
 	}
 	var arms strings.Builder
 	for _, a := range c.alternatives {
-		fmt.Fprintf(&arms, "\tcase %s:\n\t// The {test} is %q (key-cta-ta-select).\n%s", conditionSource(a.condition), a.test.Expression(), arm(a.outcome))
+		fmt.Fprintf(&arms, "\tcase %s:\n\t// The {test} is %q (key-cta-ta-select).\n%s", a.condition.is(true, names), a.test.Expression(), arm(a.outcome))
 	}
 	return fmt.Sprintf("(r nodeReader, n *xmltree.StartElement%[1]s) (%[2]s, bool) {\n\tvar zero %[2]s\n\tswitch {\n%[3]s\tdefault:\n\t// The {default type definition}'s type is selected (key-cta-select clause 2).\n%[4]s\t}\n}\n", contextParameters(takesParent(c), takesInherited(c)), c.value.goType().name, arms.String(), arm(c.otherwise))
 }
 
-// conditionSource renders c, what xpath reads a {test} as, as a Go boolean
-// expression over the start tag n and the variable inherited of a tabledChild's
-// decode function. No {test} so read raises an error (xpath.CTACondition), so
-// Go's || and && are xpath20.md §3.6's or and and. xpath.CTACondition is a sealed
-// sum, so the switch is STYLE T2's exception.
-func conditionSource(c xpath.CTACondition) string {
-	joined := func(members []xpath.CTACondition, op string) string {
-		tests := make([]string, len(members))
-		for i, m := range members {
-			tests[i] = conditionSource(m)
+// testCondition is an xpath.CTACondition as a decode function renders it: an
+// attributeTest, a notTest, an allTest or an anyTest, sealed by isTestCondition,
+// the sealed sum STYLE T2 allows a schema-closed set. Only testConditionOf
+// constructs one from a {test}.
+type testCondition interface {
+	// is renders the condition's being want, true or false, as a Go boolean
+	// expression over the start tag n and the variable inherited of a
+	// tabledChild's decode function. Where the condition raises an error it is
+	// neither, and both expressions are false, so a caller asks for the one it
+	// wants and never negates the other; the root is asked for true alone, an
+	// error making the {test} false (key-cta-ta-select clause 2).
+	is(want bool, names testNames) string
+	// tests returns the attributeTests the condition is of, in written order,
+	// itself where it is one.
+	tests() []attributeTest
+	isTestCondition()
+}
+
+// attributeTest is a testCondition on the attributes themselves: a textTest, a
+// presenceTest, a numberTest, a booleanTest, an intTest or an intPairTest.
+type attributeTest interface {
+	testCondition
+	// parse is the leaf and stages the test maps an attribute's value by, nil
+	// where it maps none.
+	parse() *leafStages
+	// helpers returns the sources of the helpers what is renders calls, beside
+	// attributeOfSource and integerOfSource.
+	helpers() []string
+	// integral reports whether what is renders calls integerOf.
+	integral() bool
+}
+
+// testNames names what a testCondition's source calls: parse, the function
+// mapping a lexical by an attributeTest's leaf and stages; and number, the
+// variable holding what the leaf of a numberTest maps its numeral to. Its
+// initializer's panic is reached only by a backend that breaks the value.Mapping
+// or value.Emitter contract, numberTestOf declining a numeral any other refuses.
+type testNames struct {
+	parse  func(leafStages) string
+	number func(ls leafStages, numeral string) string
+}
+
+// testConditionOf returns c as a testCondition, each cast's leaf the one
+// builtinLeaf gives its target under b, and the zero Condition; or the first
+// Condition, in written order, builtinLeaf declines a target or numberTestOf a
+// comparison on. It is the one place codegen reads which condition an
+// xpath.CTACondition is: one with no case is an error, as in typeConditionOf,
+// never a condition rendered as no test.
+func (e *emitter) testConditionOf(c xpath.CTACondition, b value.Backend) (testCondition, fastdecline.Condition, error) {
+	members := func(of []xpath.CTACondition) ([]testCondition, fastdecline.Condition, error) {
+		conditions := make([]testCondition, len(of))
+		for i, m := range of {
+			condition, c, err := e.testConditionOf(m, b)
+			if err != nil || c != 0 {
+				return nil, c, err
+			}
+			conditions[i] = condition
 		}
-		return "(" + strings.Join(tests, op) + ")"
+		return conditions, 0, nil
 	}
 	switch c := c.(type) {
 	case xpath.AttributeText:
-		return fmt.Sprintf("attributeIs(n, %s, %q, %q, %q)", inheritedName, c.Name().Space, c.Name().Local, c.Operand())
+		return textTest{c}, 0, nil
+	case xpath.AttributePresence:
+		return presenceTest{c}, 0, nil
+	case xpath.AttributeNumber:
+		return e.numberTestOf(c, b)
+	case xpath.BooleanCast:
+		ls, declined, err := e.builtinLeaf("boolean", b)
+		return booleanTest{c, ls}, declined, err
+	case xpath.IntCast:
+		ls, declined, err := e.builtinLeaf("int", b)
+		return intTest{c, ls}, declined, err
+	case xpath.IntCastPair:
+		ls, declined, err := e.builtinLeaf("int", b)
+		return intPairTest{c, ls}, declined, err
+	case xpath.CTANegation:
+		of, declined, err := e.testConditionOf(c.Of(), b)
+		return notTest{of}, declined, err
 	case xpath.CTAConjunction:
-		return joined(c.Members(), " && ")
+		of, declined, err := members(c.Members())
+		return allTest{of}, declined, err
 	case xpath.CTADisjunction:
-		return joined(c.Members(), " || ")
+		of, declined, err := members(c.Members())
+		return anyTest{of}, declined, err
+	default:
+		return nil, 0, fmt.Errorf("a condition of the form %T, which codegen renders no test of", c)
 	}
-	return ""
+}
+
+// decided renders the test call, a Go boolean expression of a condition that
+// raises no error, being want.
+func decided(call string, want bool) string {
+	if want {
+		return call
+	}
+	return "!" + call
+}
+
+// attributeCastSource renders the attributeCast of the attribute name, empty as
+// its field empty is.
+func attributeCastSource(name xsd.QName, empty bool) string {
+	return fmt.Sprintf("attributeCast{name: [2]string{%q, %q}, empty: %t}", name.Space, name.Local, empty)
+}
+
+// castIsCall renders the call of castIs over the attributeCast cast, its
+// attribute mapped by ls, where holds is the Go boolean expression of the
+// condition over that value, v.
+func castIsCall(cast string, ls leafStages, holds string, want bool, names testNames) string {
+	return fmt.Sprintf("castIs(n, %s, %s, %s, func(v %s) bool { return %s }, %t)", inheritedName, cast, names.parse(ls), goSource(ls.result()), holds, want)
+}
+
+// textTest is the testCondition of an xpath.AttributeText.
+type textTest struct{ xpath.AttributeText }
+
+func (t textTest) is(want bool, _ testNames) string {
+	return decided(fmt.Sprintf("attributeIs(n, %s, %q, %q, %q)", inheritedName, t.Name().Space, t.Name().Local, t.Operand()), want)
+}
+func (t textTest) tests() []attributeTest { return []attributeTest{t} }
+func (textTest) parse() *leafStages       { return nil }
+func (textTest) helpers() []string        { return []string{attributeIsSource} }
+func (textTest) integral() bool           { return false }
+func (textTest) isTestCondition()         {}
+
+// presenceTest is the testCondition of an xpath.AttributePresence.
+type presenceTest struct{ xpath.AttributePresence }
+
+func (t presenceTest) is(want bool, _ testNames) string {
+	return decided(fmt.Sprintf("hasAttribute(n, %s, %q, %q)", inheritedName, t.Name().Space, t.Name().Local), want)
+}
+func (t presenceTest) tests() []attributeTest { return []attributeTest{t} }
+func (presenceTest) parse() *leafStages       { return nil }
+func (presenceTest) helpers() []string        { return []string{hasAttributeSource} }
+func (presenceTest) integral() bool           { return false }
+func (presenceTest) isTestCondition()         {}
+
+// numberTest is the testCondition of an xpath.AttributeNumber, double the leaf
+// and stages of xs:double, whose float64s Go's operators compare as
+// xpath20.md §3.5.2 does two xs:doubles, NaN among them. Only numberTestOf
+// constructs one.
+type numberTest struct {
+	xpath.AttributeNumber
+	double leafStages
+}
+
+// numberTestOf returns the numberTest of c and the zero Condition; or, where
+// builtinLeaf declines xs:double under b, its Condition, and where parsedBy's
+// test of xs:double's governing mapping fails c's numeral, TypeTableNumeral:
+// the function the mapping's Emitter writes may refuse that numeral, and the
+// generated package would panic at its initialization. Its error is
+// builtinLeaf's, or a fault resolving that mapping.
+func (e *emitter) numberTestOf(c xpath.AttributeNumber, b value.Backend) (testCondition, fastdecline.Condition, error) {
+	ls, declined, err := e.builtinLeaf("double", b)
+	if err != nil || declined != 0 {
+		return nil, declined, err
+	}
+	governing, _, err := value.GoverningMapping(b, e.schema, ls.simple)
+	if err != nil {
+		return nil, 0, err
+	}
+	if parsedBy(governing)(c.Operand()) != 0 {
+		return nil, fastdecline.TypeTableNumeral, nil
+	}
+	return numberTest{c, ls}, 0, nil
+}
+
+func (t numberTest) is(want bool, names testNames) string {
+	holds := fmt.Sprintf("v %s %s", t.Comparator(), names.number(t.double, t.Operand()))
+	return castIsCall(attributeCastSource(t.Name(), true), t.double, holds, want, names)
+}
+func (t numberTest) tests() []attributeTest { return []attributeTest{t} }
+func (t numberTest) parse() *leafStages     { return &t.double }
+func (numberTest) helpers() []string        { return []string{castSource, castIsSource} }
+func (numberTest) integral() bool           { return false }
+func (numberTest) isTestCondition()         {}
+
+// booleanTest is the testCondition of an xpath.BooleanCast, boolean the leaf and
+// stages of xs:boolean.
+type booleanTest struct {
+	xpath.BooleanCast
+	boolean leafStages
+}
+
+func (t booleanTest) is(want bool, names testNames) string {
+	return castIsCall(attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty()), t.boolean, "v", want, names)
+}
+func (t booleanTest) tests() []attributeTest { return []attributeTest{t} }
+func (t booleanTest) parse() *leafStages     { return &t.boolean }
+func (booleanTest) helpers() []string        { return []string{castSource, castIsSource} }
+func (booleanTest) integral() bool           { return false }
+func (booleanTest) isTestCondition()         {}
+
+// intTest is the testCondition of an xpath.IntCast, int the leaf and stages of
+// xs:int, which map to an int32. Its operand may be one no int32 holds.
+type intTest struct {
+	xpath.IntCast
+	int leafStages
+}
+
+func (t intTest) is(want bool, names testNames) string {
+	return castIsCall(attributeCastSource(t.Cast().Name(), t.Cast().AllowsEmpty()), t.int, integerCondition(t.Of(), "big.NewInt(int64(v))"), want, names)
+}
+func (t intTest) tests() []attributeTest { return []attributeTest{t} }
+func (t intTest) parse() *leafStages     { return &t.int }
+func (intTest) helpers() []string        { return []string{castSource, castIsSource} }
+func (intTest) integral() bool           { return true }
+func (intTest) isTestCondition()         {}
+
+// intPairTest is the testCondition of an xpath.IntCastPair, int as an intTest's.
+type intPairTest struct {
+	xpath.IntCastPair
+	int leafStages
+}
+
+func (t intPairTest) is(want bool, names testNames) string {
+	left, right := t.Left(), t.Right()
+	return fmt.Sprintf("castPairIs(n, %s, %s, %s, %s, func(l, r %s) bool { return l %s r }, %t)", inheritedName, attributeCastSource(left.Name(), left.AllowsEmpty()), attributeCastSource(right.Name(), right.AllowsEmpty()), names.parse(t.int), goSource(t.int.result()), t.Comparator(), want)
+}
+func (t intPairTest) tests() []attributeTest { return []attributeTest{t} }
+func (t intPairTest) parse() *leafStages     { return &t.int }
+func (intPairTest) helpers() []string        { return []string{castSource, castPairIsSource} }
+func (intPairTest) integral() bool           { return false }
+func (intPairTest) isTestCondition()         {}
+
+// notTest is the testCondition of an xpath.CTANegation: of, the one negated.
+type notTest struct{ of testCondition }
+
+func (t notTest) is(want bool, names testNames) string { return t.of.is(!want, names) }
+func (t notTest) tests() []attributeTest               { return t.of.tests() }
+func (notTest) isTestCondition()                       {}
+
+// allTest is the testCondition of an xpath.CTAConjunction: false where one of
+// its members is, and true where each is.
+type allTest struct{ members []testCondition }
+
+func (t allTest) is(want bool, names testNames) string {
+	if want {
+		return joinedTests(t.members, want, names, " && ")
+	}
+	return joinedTests(t.members, want, names, " || ")
+}
+func (t allTest) tests() []attributeTest { return testsOf(t.members) }
+func (allTest) isTestCondition()         {}
+
+// anyTest is the testCondition of an xpath.CTADisjunction: true where one of its
+// members is, and false where each is.
+type anyTest struct{ members []testCondition }
+
+func (t anyTest) is(want bool, names testNames) string {
+	if want {
+		return joinedTests(t.members, want, names, " || ")
+	}
+	return joinedTests(t.members, want, names, " && ")
+}
+func (t anyTest) tests() []attributeTest { return testsOf(t.members) }
+func (anyTest) isTestCondition()         {}
+
+// joinedTests renders each of members' being want, joined by op.
+func joinedTests(members []testCondition, want bool, names testNames, op string) string {
+	sources := make([]string, len(members))
+	for i, m := range members {
+		sources[i] = m.is(want, names)
+	}
+	return "(" + strings.Join(sources, op) + ")"
+}
+
+// testsOf returns the attributeTests of each of members, in order.
+func testsOf(members []testCondition) []attributeTest {
+	var tests []attributeTest
+	for _, m := range members {
+		tests = append(tests, m.tests()...)
+	}
+	return tests
 }
 
 // nestedVariety is the content of a nestedChild's governing type by its
@@ -3578,15 +3901,15 @@ func (c elementOnly) reached(f fastFunc) []function {
 	return fns
 }
 
-// childFunctions returns fns followed by the functions of each of
-// below, as a decode function calls them: a leafChild's value's, a
-// unionChild's variants' in basic-member order, a wildcardChild's
-// matches', as matchFunctions lists them, a nestedChild's nestedSimple's
-// value's, its type's uses' and then its attributeWildcard's
-// matches', and a nillableChild's xsiNil's; an anyTypeChild, a sumChild
-// and a tabledChild call none of their own. elementChild and nestedVariety are
-// closed sums, so the switch and the assertion are STYLE T2's sealed-sum
-// exception.
+// childFunctions returns fns followed by the functions of each of below, as
+// a decode function calls them: a leafChild's value's, a unionChild's
+// variants' in basic-member order, a wildcardChild's matches', as
+// matchFunctions lists them, a nestedChild's nestedSimple's value's, its
+// type's uses' and then its attributeWildcard's matches', a nillableChild's
+// xsiNil's, and a tabledChild's selection's attributeTests' leaves'; an
+// anyTypeChild and a sumChild call none of their own. elementChild and
+// nestedVariety are closed sums, so the switch and the assertion are STYLE
+// T2's sealed-sum exception.
 func childFunctions(fns []function, below []childBelow) []function {
 	for _, h := range below {
 		switch c := h.child.(type) {
@@ -3604,6 +3927,12 @@ func childFunctions(fns []function, below []childBelow) []function {
 			fns = append(fns, c.wrap.xsiNil.leaf.function)
 		case wildcardChild:
 			fns = append(fns, matchFunctions(c.decision)...)
+		case tabledChild:
+			for _, t := range c.tests() {
+				if ls := t.parse(); ls != nil {
+					fns = append(fns, ls.leaf.function)
+				}
+			}
 		}
 	}
 	return fns
@@ -6279,7 +6608,20 @@ func (bd bound) holds(target reflect.Type) bool {
 // it: a floatBound's, a durationBound's and a precisionDecimalBound's
 // initializer.
 func (bd bound) mapped(parse string, target reflect.Type) string {
-	return fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", goSource(target), parse, bd.canonical)
+	return mappedAtInit(bd.canonical, parse, target)
+}
+
+// mappedAtInit renders the expression mapping lexical by parse, an Emitter's
+// function returning target, which panics where parse refuses it: the
+// initializer of a package variable.
+func mappedAtInit(lexical, parse string, target reflect.Type) string {
+	return fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", goSource(target), parse, lexical)
+}
+
+// mappedVariable is the doc comment, unwrapped, of the package variable name,
+// which holds what holds says, mapped by parse.
+func mappedVariable(name, holds, parse string) string {
+	return fmt.Sprintf("%s is %s mapped by %s at package initialization.", name, holds, parse)
 }
 
 func (bound) helper() stageHelper { return comparesHelper }
@@ -6322,7 +6664,7 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 		}
 		funcs = append(funcs, f)
 	}
-	lax, err = e.laxNamesOf()
+	lax, err = e.laxNamesOf(b)
 	if err != nil {
 		return nil, rawNames{}, "", precisionDecimalNames{}, laxNames{}, nil, err
 	}
@@ -6439,32 +6781,33 @@ func importName(path string) string {
 // leaf of an elementOnly's, a choiceContent's, a flattenedContent's, a nestedVariety's, a simpleContentRoot's or an emptyContent's member, a simpleContent's own among them, of a list's item or of a unionLeaf's variant that is not bare, and of each
 // enumerationChain and each withFixed chain of such a variant, that a rendered decode function calls, its stages and that function, once, as its own staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct
 // pattern of a rendered chain or unionLeaf, once, as a variable of its own; and each distinct bound of a rendered chain's temporal, stamp, float, duration or precisionDecimal stages, and each distinct member list of its binary, float, temporal, stamp,
-// duration or precisionDecimal stages, once, as a variable of its own. One allocator names the last nine kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of fastFunc.leafMatches' of one whose DecodeN is
-// rendered, then names a nestedVariety's decode function decodeT, T its type, a unionChild's or a unionMapping's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a wildcardChild's
-// name test admitsNF, its decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's decode function decodeNFNillable, a tabledChild's decodeNFSelected, a
-// pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface
-// of the first unionLeaf's decode function, that calls it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the tabledChild, none for a tableRoot's, whose
-// soleType's child's it is too, a typeSum's each being named from its branch struct and that struct's field, or of the first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a
-// list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged function decodeV and its enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name, with patternV and membersVFixed, and so on, of their
-// chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionMapping's patternI, unless a function or variable of other source, or, for the decode function of a recursive nestedType, any at all, holds that name, in which case it
-// appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target
-// string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a
-// nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other than an entry DecodeN or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild,
-// the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted
-// with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where
-// a rendered decode function holds an anyTypeRoot, an anyTypeChild, a tabledChild's child among them, or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a
-// wildcardChild's skipWildcard or calls holdMatch, holdMatch where one decides a wildcard's complexMatch, leafContent where one holds a wildcardChild with a leafMatch, characterContent where one does or holds a nillableChild whose content is a leafChild or
-// a unionChild, or a tabledChild one of whose children is, attributeIs where one holds a tabledChild, handDown where handsDown answers for one's element, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is
+// duration or precisionDecimal stages, once, as a variable of its own, as each distinct numeral of a numberTest is. One allocator names the last nine kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of
+// fastFunc.leafMatches' of one whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its type, a unionChild's or a unionMapping's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an
+// EmitAppend function canonicalN, a wildcardChild's name test admitsNF, its decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's decode function
+// decodeNFNillable, a tabledChild's decodeNFSelected, the staged functions its {test}s call decodeNFTest and the variables of their numerals numberNFTest, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a
+// simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls it, XsiNil where isNilled calls it first,
+// and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the tabledChild, none for a tableRoot's, whose soleType's child's it is too, a typeSum's each being named from its branch struct and that struct's
+// field, or of the first member whose leaf it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged function decodeV and its
+// enumerationChain's and withFixed chain's decodeVEnumeration and decodeVFixed, V the variant's name, with patternV and membersVFixed, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionMapping's
+// patternI, unless a function or variable of other source, or, for the decode function of a recursive nestedType, any at all, holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow:
+// entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly
+// where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened, nodeReader where a rendered function other than an
+// entry DecodeN or rootContent reads an element's content, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a rendered decode function
+// stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the
+// decode function of a wildcardChild with a leafMatch, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild, a tabledChild's child among them, or
+// a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard or calls holdMatch, holdMatch where one decides a wildcard's complexMatch,
+// leafContent where one holds a wildcardChild with a leafMatch, characterContent where one does or holds a nillableChild whose content is a leafChild or a unionChild, or a tabledChild one of whose children is, attributeOf where one holds a tabledChild, each
+// of hasAttribute, attributeIs, castOf, castIs and castPairIs where a {test} of one calls it, handDown where handsDown answers for one's element, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is
 // rendered, noContent where a nestedEmpty's or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the
 // names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a
 // rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered unionChild's or unionMapping's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an integer or
 // decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp
 // chain has a stage that reads the timeline, a list whose item is a date or time datatype struct an enumeration, or a duration chain over xs:duration's datatype struct a bound, temporalValue and compareInstant where such a list or such a stage but a
 // dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule
-// where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function's {assertions} a conditionForm that is integral, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered
-// chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is
-// collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is replace is, and
-// isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function's {assertions} a conditionForm or its {test}s an attributeTest that is integral, or a precisionDecimal chain has a scaleLimit,
+// collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a
+// variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose
+// whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -6583,7 +6926,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	integerCompared, decimalCompared, counted, timed, durationCompared, precisionCompared, bounded := false, false, false, false, false, false, false
 	// asserted is true once a rendered chain has an assertion stage, placed
 	// once one of those reads the timeline, and integral once one, a
-	// scaleLimit's or a type's assertion calls integerOf.
+	// scaleLimit's, a type's assertion or a {test} calls integerOf.
 	asserted, integral, placed := false, false, false
 	// calls reports whether one of stages calls helper.
 	calls := func(stages []valueStage, helper stageHelper) bool {
@@ -6601,7 +6944,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			if initializer != "" {
 				name, fresh := allocate(holds+"\n"+initializer, candidate+suffix)
 				if fresh {
-					fmt.Fprintf(&parses, "\n%svar %s = %s\n", commentLines(fmt.Sprintf("%s is %s mapped by %s at package initialization.", name, holds, parse)), name, initializer)
+					fmt.Fprintf(&parses, "\n%svar %s = %s\n", commentLines(mappedVariable(name, holds, parse)), name, initializer)
 				}
 				names[i] = name
 			}
@@ -6971,9 +7314,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// nillableWrap's xsiNil being the one leaf of xs:boolean.
 	var emptied, characters bool
 	var nilTest string
-	// selects is true once a tabledChild's decode function is rendered, and
-	// handing once a rendered decode function calls handDown.
+	// selects is true once a tabledChild's decode function is rendered, tested
+	// holds the sources of the helpers its {test}s call, any of them repeated,
+	// and handing is true once a rendered decode function calls handDown.
 	var selects, handing bool
+	var tested []string
 	// children is true once a rendered decode function calls whiteSpaceOnly, that
 	// of an element-only content or of a wildcardContent, and mixed once one
 	// reads its content through a runReader, that of a mixed content.
@@ -7153,8 +7498,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// which it renders the first time a decode function of the fast function or
 	// nestedVariety whose type is n calls it, the contentFunction of each type a
 	// slot selects rendered with it: a soleType's named from n and c's field, and a
-	// typeSum's from its branch struct and that struct's field. tabledValue is a
-	// sealed sum, so the switch is STYLE T2's exception.
+	// typeSum's from its branch struct and that struct's field; and behind them
+	// what its {test}s call, each leaf's leafFunction and the variable of each
+	// numberTest's numeral, named from n, c's field and Test. tabledValue is a sealed
+	// sum, so the switch is STYLE T2's exception.
 	tabledFunction := func(c tabledChild, n string) string {
 		selects = true
 		children := c.value.children()
@@ -7170,7 +7517,24 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				fns[i] = contentFunction(child, v.branches[i].name, child.occurrence().field, false)
 			}
 		}
-		body := c.source(fns, raw.anyType)
+		for _, t := range c.tests() {
+			tested = append(tested, t.helpers()...)
+			integral = integral || t.integral()
+		}
+		names := testNames{
+			parse: func(ls leafStages) string { return leafFunction(ls, n, "decode"+n+c.field+"Test") },
+			number: func(ls leafStages, numeral string) string {
+				parse := parse(ls.leaf, n)
+				initializer := mappedAtInit(numeral, parse, ls.leaf.target)
+				holds := "the numeral " + numeral + " of a {test}"
+				name, fresh := allocate(holds+"\n"+initializer, "number"+n+c.field+"Test")
+				if fresh {
+					fmt.Fprintf(&parses, "\n%svar %s = %s\n", commentLines(mappedVariable(name, holds, parse)), name, initializer)
+				}
+				return name
+			},
+		}
+		body := c.source(fns, names, raw.anyType)
 		name, fresh := allocate(body, "decode"+n+c.field+"Selected")
 		if fresh {
 			fmt.Fprintf(&parses, "\n%sfunc %s%s", tabledHeader(name, c.name, c.value.goType().name), name, body)
@@ -7430,7 +7794,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {nested || mixed || held || skipped || matched || characters || emptied || selects, nodeReaderSource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {replayed, fmt.Sprintf(holdMatchSource, raw.element)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {selects, attributeIsSource}, {handing, handDownSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {nested || mixed || held || skipped || matched || characters || emptied || selects, nodeReaderSource}, {mixed, runReaderSource}, {pointers, pointToSource}, {copying, listLikeSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {replayed, fmt.Sprintf(holdMatchSource, raw.element)}, {matched, leafContentSource}, {matched || characters, characterContentSource}, {nilTest != "", fmt.Sprintf(isNilledSource, nilTest)}, {emptied, noContentSource}, {tabled, idTableSource}, {selects, attributeOfSource}, {slices.Contains(tested, hasAttributeSource), hasAttributeSource}, {slices.Contains(tested, attributeIsSource), attributeIsSource}, {slices.Contains(tested, castSource), castSource}, {slices.Contains(tested, castIsSource), castIsSource}, {slices.Contains(tested, castPairIsSource), castPairIsSource}, {handing, handDownSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -10982,7 +11346,7 @@ func stagedHeader(name, result string, ls leafStages) string {
 // e.base. {variety} is a closed sum, so each switch on it is STYLE T2's
 // sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
-	g, c, err := e.admissible(decl)
+	g, c, err := e.admissible(decl, b)
 	if err != nil || c != 0 {
 		return fastFunc{}, c, err
 	}
@@ -11055,7 +11419,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 		case choice:
 			var terms []alternativeTerm
 			var hold goshape.Hold
-			terms, hold, c, err = e.choiceOf(t)
+			terms, hold, c, err = e.choiceOf(t, b)
 			switch {
 			case err != nil, c != 0:
 			case hold == goshape.Flattened:
@@ -11213,11 +11577,11 @@ type selection struct {
 }
 
 // typeAlternative is one of a selection's alternatives: test, its {test};
-// condition, what xpath.CTATest.Condition reads that as; and outcome, what it
-// selects.
+// condition, what xpath.CTATest.Condition reads that as, by testConditionOf; and
+// outcome, what it selects.
 type typeAlternative struct {
 	test      xsd.XPathExpression
-	condition xpath.CTACondition
+	condition testCondition
 	outcome   outcome
 }
 
@@ -11243,6 +11607,15 @@ func (s selection) selects(i int) bool {
 	return s.otherwise == typeOutcome(i) || slices.ContainsFunc(s.alternatives, func(a typeAlternative) bool { return a.outcome == typeOutcome(i) })
 }
 
+// tests returns the attributeTests of the {test}s of s, in order.
+func (s selection) tests() []attributeTest {
+	var tests []attributeTest
+	for _, a := range s.alternatives {
+		tests = append(tests, a.condition.tests()...)
+	}
+	return tests
+}
+
 // governs reports whether is holds of one of the types that can govern an
 // element of g's declaration.
 func governs(g governed, is func(xsd.TypeDefinition) bool) bool {
@@ -11256,17 +11629,18 @@ func governs(g governed, is func(xsd.TypeDefinition) bool) bool {
 }
 
 // admissible returns what governs an element of decl and the zero Condition,
-// where decl meets the conditions the package doc's "# The Emitter seam" sets a
-// declaration, the top-level one and each particle's of a complex type alike,
-// and the Condition of the first it fails for any other decl. It tests no
-// {value constraint}, whose stages (cvc-elt clause 5) each caller gives its
-// elements or refuses decl for.
-func (e *emitter) admissible(decl xsd.ElementDeclaration) (governed, fastdecline.Condition, error) {
+// where decl meets the conditions the package doc's "# The Emitter seam" sets
+// a declaration, the top-level one and each particle's of a complex type
+// alike, and the Condition of the first it fails for any other decl, b
+// mapping what a {test} of its {type table} casts to or compares with. It
+// tests no {value constraint}, whose stages (cvc-elt clause 5) each caller
+// gives its elements or refuses decl for.
+func (e *emitter) admissible(decl xsd.ElementDeclaration, b value.Backend) (governed, fastdecline.Condition, error) {
 	if decl.Abstract() {
 		return nil, fastdecline.AbstractDeclaration, nil
 	}
 	if table, hasTable := decl.TypeTable(); hasTable {
-		s, c, err := e.selectionOf(decl, table)
+		s, c, err := e.selectionOf(decl, table, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -11290,10 +11664,12 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (governed, fastdecline
 // declined, whole whatever its other {test}s are, on the first of those it fails:
 // on TypeTableNillable, since codec.Decode decodes no document of such a nillable
 // declaration; on TypeTableUnevaluated for a {test} xpath.CompileCTATest declines,
-// or on the Condition naming its form for one not read, each the first in order;
-// and on TypeTableNoType. Its error is goshape.GoverningTypes', or a slot that
-// does not resolve, which Finalize rules out (src-resolve).
-func (e *emitter) selectionOf(decl xsd.ElementDeclaration, table xsd.TypeTable) (selection, fastdecline.Condition, error) {
+// on the Condition naming its form for one not read, or, under b, on
+// builtinLeaf's for a datatype one read casts to or on TypeTableNumeral for a
+// numeral one read compares with, each the first in order; and on
+// TypeTableNoType. Its error is goshape.GoverningTypes', testConditionOf's, or a
+// slot that does not resolve, which Finalize rules out (src-resolve).
+func (e *emitter) selectionOf(decl xsd.ElementDeclaration, table xsd.TypeTable, b value.Backend) (selection, fastdecline.Condition, error) {
 	types, errorSlot, err := goshape.GoverningTypes(e.schema, decl)
 	if err != nil {
 		return selection{}, 0, err
@@ -11326,20 +11702,21 @@ func (e *emitter) selectionOf(decl xsd.ElementDeclaration, table xsd.TypeTable) 
 		case 0:
 		case xpath.CTACast:
 			return selection{}, fastdecline.TypeTableCast, nil
-		case xpath.CTANumber:
-			return selection{}, fastdecline.TypeTableNumber, nil
-		case xpath.CTAPresence:
-			return selection{}, fastdecline.TypeTablePresence, nil
-		case xpath.CTANegation:
-			return selection{}, fastdecline.TypeTableNegation, nil
 		default:
 			return selection{}, fastdecline.TypeTableForm, nil
+		}
+		rendered, c, err := e.testConditionOf(condition, b)
+		if err != nil {
+			return selection{}, 0, fmt.Errorf("element %s at %s: the {test} %q: %w", decl.Name().Display(), decl.Loc(), test.Expression(), err)
+		}
+		if c != 0 {
+			return selection{}, c, nil
 		}
 		o, err := selected(i)
 		if err != nil {
 			return selection{}, 0, err
 		}
-		s.alternatives = append(s.alternatives, typeAlternative{test: test, condition: condition, outcome: o})
+		s.alternatives = append(s.alternatives, typeAlternative{test: test, condition: rendered, outcome: o})
 	}
 	s.otherwise, err = selected(len(alternatives))
 	if err != nil {
@@ -11384,16 +11761,26 @@ func (e *emitter) nillableWrapOf(typ emittedType, td xsd.TypeDefinition, b value
 		}
 		w.attributes = e.nilled[i].name
 	}
-	boolean, ok := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
-	if !ok {
-		return nillableWrap{}, 0, fmt.Errorf("type %s: the schema holds no xs:boolean, the {type definition} of xsi:nil (§3.2.7.2)", typ.name)
+	ls, c, err := e.builtinLeaf("boolean", b)
+	if err != nil {
+		return nillableWrap{}, 0, fmt.Errorf("type %s: the {type definition} of xsi:nil (§3.2.7.2): %w", typ.name, err)
 	}
-	ls, c, err := e.memberLeaf(boolean, b)
-	if err != nil || c != 0 {
-		return nillableWrap{}, c, err
+	if c != 0 {
+		return nillableWrap{}, c, nil
 	}
 	w.xsiNil = ls
 	return w, 0, nil
+}
+
+// builtinLeaf returns what memberLeaf gives the builtin datatype of the local
+// name local under b. Its error is memberLeaf's, or that of a schema with no such
+// type, which holds each builtin.
+func (e *emitter) builtinLeaf(local string, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	td, ok := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: local})
+	if !ok {
+		return leafStages{}, 0, fmt.Errorf("the schema holds no xs:%s", local)
+	}
+	return e.memberLeaf(td, b)
 }
 
 // elementSite is one element a document a fast function decides may hold, as its entryContent's
@@ -13672,7 +14059,7 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		followed := false
 		if admits && process != xsd.ProcessSkip {
 			var err error
-			followed, err = e.rawFollowed(d)
+			followed, err = e.rawFollowed(d, b)
 			if err != nil {
 				return nil, 0, err
 			}
@@ -13683,7 +14070,7 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		if !admits || process == xsd.ProcessSkip {
 			continue
 		}
-		g, c, err := e.admissible(d)
+		g, c, err := e.admissible(d, b)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -13966,7 +14353,7 @@ func (e *emitter) admissionOf(withheld []string, b value.Backend) (admission, er
 	defer func() { e.admission = found }()
 	var left []matchedDecl
 	for position, d := range e.schema.Elements() {
-		g, c, err := e.admissible(d)
+		g, c, err := e.admissible(d, b)
 		if err != nil {
 			return admission{}, err
 		}
@@ -14198,10 +14585,10 @@ type laxNames struct {
 }
 
 // laxNamesOf returns e.schema's laxNames. Its error is rawFollowed's.
-func (e *emitter) laxNamesOf() (laxNames, error) {
+func (e *emitter) laxNamesOf(b value.Backend) (laxNames, error) {
 	var lax laxNames
 	for _, d := range e.schema.Elements() {
-		followed, err := e.rawFollowed(d)
+		followed, err := e.rawFollowed(d, b)
 		if err != nil {
 			return laxNames{}, err
 		}
@@ -14225,8 +14612,8 @@ func (e *emitter) laxNamesOf() (laxNames, error) {
 // constraint} and no {identity-constraint definitions}. A tableGoverned d never
 // does, whatever its types: a table can select xs:error, and a raw hold runs no
 // {test}. Its error is admissible's.
-func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
-	g, c, err := e.admissible(d)
+func (e *emitter) rawFollowed(d xsd.ElementDeclaration, b value.Backend) (bool, error) {
+	g, c, err := e.admissible(d, b)
 	if err != nil || c != 0 {
 		return false, err
 	}
@@ -14297,7 +14684,7 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // gives, with no open. Its Condition and its error are those of the function it
 // calls.
 func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend, name string) (entryContent, fastdecline.Condition, error) {
-	terms, compositor, hold, c, err := e.sequenceOf(t)
+	terms, compositor, hold, c, err := e.sequenceOf(t, b)
 	if err != nil || c != 0 {
 		return nil, c, err
 	}
@@ -15010,7 +15397,7 @@ func (e *emitter) nestedVarietyOf(parent scope, t xsd.ComplexType, b value.Backe
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
 	case content != nil && content.group.Compositor() == xsd.CompositorChoice:
-		terms, hold, c, err := e.choiceOf(t)
+		terms, hold, c, err := e.choiceOf(t, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -15027,7 +15414,7 @@ func (e *emitter) nestedVarietyOf(parent scope, t xsd.ComplexType, b value.Backe
 		}
 		nested = nestedChoice{name: typ.name, branches: branches, held: held, uses: uses}
 	default:
-		terms, compositor, hold, c, err := e.sequenceOf(t)
+		terms, compositor, hold, c, err := e.sequenceOf(t, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -15419,7 +15806,7 @@ func (e *emitter) contentTracked(t xsd.ComplexType) fastdecline.Condition {
 // ParticleHold neither splices nor flattens whose field ParticleShape gives
 // neither a pointer nor a slice, which {max occurs} 0, declined by the walk,
 // and "# Particles", splicing every sequence occurring exactly once, rule out.
-func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, goshape.Hold, fastdecline.Condition, error) {
+func (e *emitter) sequenceOf(t xsd.ComplexType, b value.Backend) ([]contentTerm, xsd.Compositor, goshape.Hold, fastdecline.Condition, error) {
 	subject := "complex type " + typeName(t)
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	if !isElement {
@@ -15457,7 +15844,7 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, 
 	if hold == goshape.Occurrence {
 		place = heldPlace
 	}
-	terms, c, err := e.sequenceTerms(subject, t.Loc(), p.group.Particles(), 0, seat, place)
+	terms, c, err := e.sequenceTerms(subject, t.Loc(), p.group.Particles(), 0, seat, place, b)
 	if err != nil || c != 0 {
 		return nil, 0, 0, c, err
 	}
@@ -15550,7 +15937,7 @@ func (p groupPlace) alternative() groupPlace {
 // first two naming subject and loc, those of the complex type holding
 // particles. ParticleHold is asked of no particle inside a Flattened one, which
 // its doc requires.
-func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, first int, seat *wildcardSeat, place groupPlace) ([]contentTerm, fastdecline.Condition, error) {
+func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, first int, seat *wildcardSeat, place groupPlace, b value.Backend) ([]contentTerm, fastdecline.Condition, error) {
 	own := func(occurs xsd.Occurs) xsd.Occurs { return occurs }
 	var terms []contentTerm
 	for k, p := range particles {
@@ -15560,7 +15947,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 			return nil, 0, err
 		}
 		if !isGroup {
-			one, c, err := e.particleTerms([]xsd.Particle{p}, first+k, own, before)
+			one, c, err := e.particleTerms([]xsd.Particle{p}, first+k, own, before, b)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
@@ -15587,7 +15974,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 			inner, before = heldPlace, nil
 		}
 		if isChoice {
-			alternatives, c, err := e.alternativeTerms(subject, loc, group.Particles(), before.at(first+k), inner.alternative())
+			alternatives, c, err := e.alternativeTerms(subject, loc, group.Particles(), before.at(first+k), inner.alternative(), b)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
@@ -15598,7 +15985,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 			terms = append(terms, choiceTerm{alternatives: alternatives, occurs: occurs})
 			continue
 		}
-		nested, c, err := e.sequenceTerms(subject, loc, group.Particles(), 0, before.at(first+k), inner)
+		nested, c, err := e.sequenceTerms(subject, loc, group.Particles(), 0, before.at(first+k), inner, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -15624,7 +16011,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 // declines declines them all on its Condition, the first in order. Its error is
 // modelGroupTerm's or branchParticle's, naming subject and loc, those of the
 // complex type holding the choice, particleTerms' or sequenceTerms'.
-func (e *emitter) alternativeTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, seat *wildcardSeat, at groupPlace) ([]alternativeTerm, fastdecline.Condition, error) {
+func (e *emitter) alternativeTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, seat *wildcardSeat, at groupPlace, b value.Backend) ([]alternativeTerm, fastdecline.Condition, error) {
 	terms := make([]alternativeTerm, 0, len(particles))
 	for k, p := range particles {
 		_, isGroup, err := e.modelGroupTerm(subject, loc, p.Term())
@@ -15636,14 +16023,14 @@ func (e *emitter) alternativeTerms(subject string, loc xsderr.Loc, particles []x
 			if err != nil {
 				return nil, 0, err
 			}
-			group, c, err := e.sequenceTerms(subject, loc, []xsd.Particle{raised}, k, seat, at)
+			group, c, err := e.sequenceTerms(subject, loc, []xsd.Particle{raised}, k, seat, at, b)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
 			terms = append(terms, groupTerm{terms: group})
 			continue
 		}
-		one, c, err := e.particleTerms([]xsd.Particle{p}, k, goshape.BranchOccurs, seat)
+		one, c, err := e.particleTerms([]xsd.Particle{p}, k, goshape.BranchOccurs, seat, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -15678,7 +16065,7 @@ func (e *emitter) choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool, error) {
 // hold, since ParticleHold flattens no choice of none, which alternativeTerms
 // would admit with no alternative. Its error is choiceGroup's, ParticleHold's,
 // naming t, holdsGroup's or alternativeTerms'.
-func (e *emitter) choiceOf(t xsd.ComplexType) ([]alternativeTerm, goshape.Hold, fastdecline.Condition, error) {
+func (e *emitter) choiceOf(t xsd.ComplexType, b value.Backend) ([]alternativeTerm, goshape.Hold, fastdecline.Condition, error) {
 	group, isChoice, err := e.choiceGroup(t)
 	if err != nil {
 		return nil, 0, 0, err
@@ -15714,7 +16101,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]alternativeTerm, goshape.Hold, 
 	if hold == goshape.Occurrence {
 		place = heldPlace
 	}
-	terms, c, err := e.alternativeTerms(subject, t.Loc(), group.Particles(), &wildcardSeat{within: t}, place)
+	terms, c, err := e.alternativeTerms(subject, t.Loc(), group.Particles(), &wildcardSeat{within: t}, place, b)
 	return terms, hold, c, err
 }
 
@@ -15730,11 +16117,11 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]alternativeTerm, goshape.Hold, 
 // one's position; and otherwise the Condition of the first test a particle
 // fails, in order, a sumTerm's members tested in group order. childTerm is a
 // sealed sum, so the switch is STYLE T2's sealed-sum exception.
-func (e *emitter) particleTerms(particles []xsd.Particle, first int, held func(xsd.Occurs) xsd.Occurs, seat *wildcardSeat) ([]childTerm, fastdecline.Condition, error) {
+func (e *emitter) particleTerms(particles []xsd.Particle, first int, held func(xsd.Occurs) xsd.Occurs, seat *wildcardSeat, b value.Backend) ([]childTerm, fastdecline.Condition, error) {
 	// typed returns s with what governs it, where admissible passes its
 	// declaration.
 	typed := func(s sequenceTerm) (sequenceTerm, fastdecline.Condition, error) {
-		g, c, err := e.admissible(s.decl)
+		g, c, err := e.admissible(s.decl, b)
 		if err != nil || c != 0 {
 			return sequenceTerm{}, c, err
 		}
@@ -16029,7 +16416,7 @@ func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Back
 		seat = &wildcardSeat{within: t}
 	}
 	particles := content.group.Particles()
-	terms, c, err := e.particleTerms(particles, 0, func(xsd.Occurs) xsd.Occurs { return goshape.ExactlyOnce() }, seat)
+	terms, c, err := e.particleTerms(particles, 0, func(xsd.Occurs) xsd.Occurs { return goshape.ExactlyOnce() }, seat, b)
 	if err != nil || c != 0 {
 		return none(c, err)
 	}
@@ -17155,11 +17542,11 @@ func unreadCondition(unread xpath.FacetUnread) fastdecline.Condition {
 }
 
 // parsedBy returns the test that m's Parse accepts form, a facet's canonical
-// form, and m's Canonical renders the value it gives with a nil error, so
-// that the function m's Emitter writes maps it to codec's conversion of a
-// form m renders: the zero Condition where it does, and otherwise the
-// Condition of the first of those it fails. A nil Canonical declines: m
-// renders no form for codec to convert.
+// form or the numeral of a numberTest, and m's Canonical renders the value
+// it gives with a nil error, so that the function m's Emitter writes maps it
+// to codec's conversion of a form m renders: the zero Condition where it
+// does, and otherwise the Condition of the first of those it fails. A nil
+// Canonical declines: m renders no form for codec to convert.
 func parsedBy(m value.Mapping) func(form string) fastdecline.Condition {
 	return func(form string) fastdecline.Condition {
 		v, err := m.Parse(form, nil)
