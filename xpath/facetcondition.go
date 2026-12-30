@@ -97,8 +97,10 @@ func (c IntegerCondition) Modulus() (m *big.Int, ok bool) {
 
 // Comparator is op: with any fn:not over the comparison applied in a condition
 // an assertions facet's reader answers, and as the {test} writes it in one
-// [AttributeInteger.Of] or [ChildCount.Of] does, `>` where the {test} asks
-// whether there is a child and so writes none.
+// [AttributeInteger.Of], [ChildCount.Of] or [IntCast.Of] does, exchanged where
+// the {test} of the last writes n on its left, `>` where the {test} asks whether
+// there is a child and `!=` where it asks whether a cast is of no zero, and so
+// writes none.
 func (c IntegerCondition) Comparator() Comparator { return c.op }
 
 // Operand is n, a new copy.

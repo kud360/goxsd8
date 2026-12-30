@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math"
 	"math/big"
 	"regexp"
 	"slices"
@@ -17,7 +18,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeE is generated from element {urn:typetables}e declared at typetables.xsd:28:3.
+// DecodeE is generated from element {urn:typetables}e declared at typetables.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -49,7 +50,7 @@ func DecodeE(data []byte) (E, error) {
 	}
 }
 
-// DecodeTwo is generated from element {urn:typetables}two declared at typetables.xsd:29:3.
+// DecodeTwo is generated from element {urn:typetables}two declared at typetables.xsd:30:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -81,7 +82,7 @@ func DecodeTwo(data []byte) (Two, error) {
 	}
 }
 
-// DecodeErr is generated from element {urn:typetables}err declared at typetables.xsd:33:3.
+// DecodeErr is generated from element {urn:typetables}err declared at typetables.xsd:34:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -113,7 +114,7 @@ func DecodeErr(data []byte) (Err, error) {
 	}
 }
 
-// DecodeAbs is generated from element {urn:typetables}abs declared at typetables.xsd:34:3.
+// DecodeAbs is generated from element {urn:typetables}abs declared at typetables.xsd:35:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -145,7 +146,7 @@ func DecodeAbs(data []byte) (Abs, error) {
 	}
 }
 
-// DecodeOnly is generated from element {urn:typetables}only declared at typetables.xsd:35:3.
+// DecodeOnly is generated from element {urn:typetables}only declared at typetables.xsd:36:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -177,7 +178,7 @@ func DecodeOnly(data []byte) (Only, error) {
 	}
 }
 
-// DecodeToken is generated from element {urn:typetables}token declared at typetables.xsd:38:3.
+// DecodeToken is generated from element {urn:typetables}token declared at typetables.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -209,7 +210,7 @@ func DecodeToken(data []byte) (Token, error) {
 	}
 }
 
-// DecodeOwn is generated from element {urn:typetables}own declared at typetables.xsd:54:3.
+// DecodeOwn is generated from element {urn:typetables}own declared at typetables.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -241,7 +242,7 @@ func DecodeOwn(data []byte) (Own, error) {
 	}
 }
 
-// DecodeBoth is generated from element {urn:typetables}both declared at typetables.xsd:61:3.
+// DecodeBoth is generated from element {urn:typetables}both declared at typetables.xsd:62:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -273,7 +274,7 @@ func DecodeBoth(data []byte) (Both, error) {
 	}
 }
 
-// DecodeXi is generated from element {urn:typetables}xi declared at typetables.xsd:76:3.
+// DecodeXi is generated from element {urn:typetables}xi declared at typetables.xsd:77:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -305,7 +306,7 @@ func DecodeXi(data []byte) (Xi, error) {
 	}
 }
 
-// DecodeList is generated from element {urn:typetables}list declared at typetables.xsd:80:3.
+// DecodeList is generated from element {urn:typetables}list declared at typetables.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -337,7 +338,7 @@ func DecodeList(data []byte) (List, error) {
 	}
 }
 
-// DecodeDay is generated from element {urn:typetables}day declared at typetables.xsd:81:3.
+// DecodeDay is generated from element {urn:typetables}day declared at typetables.xsd:82:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -369,7 +370,7 @@ func DecodeDay(data []byte) (Day, error) {
 	}
 }
 
-// DecodeUnion is generated from element {urn:typetables}union declared at typetables.xsd:82:3.
+// DecodeUnion is generated from element {urn:typetables}union declared at typetables.xsd:83:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -401,7 +402,7 @@ func DecodeUnion(data []byte) (Union, error) {
 	}
 }
 
-// DecodeChoice is generated from element {urn:typetables}choice declared at typetables.xsd:83:3.
+// DecodeChoice is generated from element {urn:typetables}choice declared at typetables.xsd:84:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -433,7 +434,7 @@ func DecodeChoice(data []byte) (Choice, error) {
 	}
 }
 
-// DecodeRaw is generated from element {urn:typetables}raw declared at typetables.xsd:84:3.
+// DecodeRaw is generated from element {urn:typetables}raw declared at typetables.xsd:85:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -465,7 +466,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	}
 }
 
-// DecodeAny is generated from element {urn:typetables}any declared at typetables.xsd:86:3.
+// DecodeAny is generated from element {urn:typetables}any declared at typetables.xsd:87:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -497,7 +498,7 @@ func DecodeAny(data []byte) (Any, error) {
 	}
 }
 
-// DecodeAnys is generated from element {urn:typetables}anys declared at typetables.xsd:95:3.
+// DecodeAnys is generated from element {urn:typetables}anys declared at typetables.xsd:96:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -561,7 +562,7 @@ func DecodeAnys(data []byte) (Anys, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:typetables}open declared at typetables.xsd:109:3.
+// DecodeOpen is generated from element {urn:typetables}open declared at typetables.xsd:110:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -593,7 +594,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	}
 }
 
-// DecodeDef is generated from element {urn:typetables}def declared at typetables.xsd:112:3.
+// DecodeDef is generated from element {urn:typetables}def declared at typetables.xsd:113:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -625,7 +626,7 @@ func DecodeDef(data []byte) (Def, error) {
 	}
 }
 
-// DecodeFix is generated from element {urn:typetables}fix declared at typetables.xsd:113:3.
+// DecodeFix is generated from element {urn:typetables}fix declared at typetables.xsd:114:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -657,7 +658,7 @@ func DecodeFix(data []byte) (Fix, error) {
 	}
 }
 
-// DecodeNils is generated from element {urn:typetables}nils declared at typetables.xsd:116:3.
+// DecodeNils is generated from element {urn:typetables}nils declared at typetables.xsd:117:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -689,7 +690,7 @@ func DecodeNils(data []byte) (Nillable[Nils, NilsAttributes], error) {
 	}
 }
 
-// DecodeHead is generated from element {urn:typetables}head declared at typetables.xsd:119:3.
+// DecodeHead is generated from element {urn:typetables}head declared at typetables.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -721,7 +722,7 @@ func DecodeHead(data []byte) (Head, error) {
 	}
 }
 
-// DecodeMember is generated from element {urn:typetables}member declared at typetables.xsd:120:3.
+// DecodeMember is generated from element {urn:typetables}member declared at typetables.xsd:121:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -753,7 +754,7 @@ func DecodeMember(data []byte) (Member, error) {
 	}
 }
 
-// DecodeRefs is generated from element {urn:typetables}refs declared at typetables.xsd:123:3.
+// DecodeRefs is generated from element {urn:typetables}refs declared at typetables.xsd:124:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -851,7 +852,7 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeSoles is generated from element {urn:typetables}soles declared at typetables.xsd:134:3.
+// DecodeSoles is generated from element {urn:typetables}soles declared at typetables.xsd:135:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -974,7 +975,7 @@ func DecodeSoles(data []byte) (Soles, error) {
 	return v, nil
 }
 
-// DecodeLocals is generated from element {urn:typetables}locals declared at typetables.xsd:153:3.
+// DecodeLocals is generated from element {urn:typetables}locals declared at typetables.xsd:154:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1123,7 +1124,7 @@ func DecodeLocals(data []byte) (Locals, error) {
 	return v, nil
 }
 
-// DecodeEvery is generated from element {urn:typetables}every declared at typetables.xsd:165:3.
+// DecodeEvery is generated from element {urn:typetables}every declared at typetables.xsd:166:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1189,7 +1190,7 @@ func DecodeEvery(data []byte) (Every, error) {
 	return v, nil
 }
 
-// DecodeParent is generated from element {urn:typetables}parent declared at typetables.xsd:185:3.
+// DecodeParent is generated from element {urn:typetables}parent declared at typetables.xsd:186:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1266,7 +1267,7 @@ func DecodeParent(data []byte) (Parent, error) {
 	return v, nil
 }
 
-// DecodeChildless is generated from element {urn:typetables}childless declared at typetables.xsd:186:3.
+// DecodeChildless is generated from element {urn:typetables}childless declared at typetables.xsd:187:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1333,7 +1334,7 @@ func DecodeChildless(data []byte) (Childless, error) {
 	return v, nil
 }
 
-// DecodeKept is generated from element {urn:typetables}kept declared at typetables.xsd:187:3.
+// DecodeKept is generated from element {urn:typetables}kept declared at typetables.xsd:188:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1410,7 +1411,7 @@ func DecodeKept(data []byte) (Kept, error) {
 	return v, nil
 }
 
-// DecodeDefaulted is generated from element {urn:typetables}defaulted declared at typetables.xsd:188:3.
+// DecodeDefaulted is generated from element {urn:typetables}defaulted declared at typetables.xsd:189:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1503,7 +1504,7 @@ func DecodeDefaulted(data []byte) (Defaulted, error) {
 	return v, nil
 }
 
-// DecodeNests is generated from element {urn:typetables}nests declared at typetables.xsd:207:3.
+// DecodeNests is generated from element {urn:typetables}nests declared at typetables.xsd:208:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1841,7 +1842,7 @@ func DecodeNests(data []byte) (Nests, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:typetables}flat declared at typetables.xsd:216:3.
+// DecodeFlat is generated from element {urn:typetables}flat declared at typetables.xsd:217:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1939,7 +1940,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeTall is generated from element {urn:typetables}tall declared at typetables.xsd:224:3.
+// DecodeTall is generated from element {urn:typetables}tall declared at typetables.xsd:225:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1971,7 +1972,7 @@ func DecodeTall(data []byte) (Tall, error) {
 	}
 }
 
-// DecodeQe is generated from element {urn:typetables}qe declared at typetables.xsd:227:3.
+// DecodeQe is generated from element {urn:typetables}qe declared at typetables.xsd:228:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2003,7 +2004,7 @@ func DecodeQe(data []byte) (Qe, error) {
 	}
 }
 
-// DecodeLax is generated from element {urn:typetables}lax declared at typetables.xsd:228:3.
+// DecodeLax is generated from element {urn:typetables}lax declared at typetables.xsd:229:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2071,7 +2072,7 @@ func DecodeLax(data []byte) (Lax, error) {
 	return v, nil
 }
 
-// DecodeSkip is generated from element {urn:typetables}skip declared at typetables.xsd:229:3.
+// DecodeSkip is generated from element {urn:typetables}skip declared at typetables.xsd:230:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2134,7 +2135,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 	return v, nil
 }
 
-// DecodeBeside is generated from element {urn:typetables}beside declared at typetables.xsd:233:3.
+// DecodeBeside is generated from element {urn:typetables}beside declared at typetables.xsd:234:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2193,7 +2194,7 @@ func DecodeBeside(data []byte) (Beside, error) {
 	return v, nil
 }
 
-// DecodeIt is generated from element {urn:typetables}it declared at typetables.xsd:246:3.
+// DecodeIt is generated from element {urn:typetables}it declared at typetables.xsd:247:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2231,7 +2232,7 @@ func DecodeIt(data []byte) (It, error) {
 	}
 }
 
-// DecodeIds is generated from element {urn:typetables}ids declared at typetables.xsd:253:3.
+// DecodeIds is generated from element {urn:typetables}ids declared at typetables.xsd:254:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2313,7 +2314,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeBox is generated from element {urn:typetables}box declared at typetables.xsd:267:3.
+// DecodeBox is generated from element {urn:typetables}box declared at typetables.xsd:268:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2367,7 +2368,7 @@ func DecodeBox(data []byte) (Box, error) {
 	return v, nil
 }
 
-// DecodeCrate is generated from element {urn:typetables}crate declared at typetables.xsd:268:3.
+// DecodeCrate is generated from element {urn:typetables}crate declared at typetables.xsd:269:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2448,7 +2449,7 @@ func DecodeCrate(data []byte) (Crate, error) {
 	return v, nil
 }
 
-// DecodePlain is generated from element {urn:typetables}plain declared at typetables.xsd:269:3.
+// DecodePlain is generated from element {urn:typetables}plain declared at typetables.xsd:270:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2466,7 +2467,7 @@ func DecodePlain(data []byte) (Plain, error) {
 	return v, nil
 }
 
-// decodePlain is generated from element {urn:typetables}plain declared at typetables.xsd:269:3.
+// decodePlain is generated from element {urn:typetables}plain declared at typetables.xsd:270:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Plain, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -2491,7 +2492,7 @@ func decodePlain(lexical []byte) (Plain, error) {
 	return Plain(v), err
 }
 
-// AppendPlain is generated from element {urn:typetables}plain declared at typetables.xsd:269:3.
+// AppendPlain is generated from element {urn:typetables}plain declared at typetables.xsd:270:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2507,7 +2508,7 @@ func AppendPlain(dst []byte, v Plain) ([]byte, error) {
 	return append(out, "</plain>"...), nil
 }
 
-// DecodeUntabled is generated from element {urn:typetables}untabled declared at typetables.xsd:270:3.
+// DecodeUntabled is generated from element {urn:typetables}untabled declared at typetables.xsd:271:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2578,7 +2579,7 @@ func DecodeUntabled(data []byte) (Untabled, error) {
 	return v, nil
 }
 
-// DecodeWild is generated from element {urn:typetables}wild declared at typetables.xsd:272:3.
+// DecodeWild is generated from element {urn:typetables}wild declared at typetables.xsd:273:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2616,7 +2617,7 @@ func DecodeWild(data []byte) (Wild, error) {
 	}
 }
 
-// DecodeStrict is generated from element {urn:typetables}strict declared at typetables.xsd:273:3.
+// DecodeStrict is generated from element {urn:typetables}strict declared at typetables.xsd:274:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2672,7 +2673,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 	return v, nil
 }
 
-// DecodeLaxly is generated from element {urn:typetables}laxly declared at typetables.xsd:274:3.
+// DecodeLaxly is generated from element {urn:typetables}laxly declared at typetables.xsd:275:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2709,7 +2710,7 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 				v.Any = s
 				continue
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -2752,7 +2753,7 @@ func DecodeLaxly(data []byte) (Laxly, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:typetables}held declared at typetables.xsd:275:3.
+// DecodeHeld is generated from element {urn:typetables}held declared at typetables.xsd:276:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2803,7 +2804,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeDen is generated from element {urn:typetables}den declared at typetables.xsd:287:3.
+// DecodeDen is generated from element {urn:typetables}den declared at typetables.xsd:288:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2862,7 +2863,7 @@ func DecodeDen(data []byte) (Den, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:typetables}deep declared at typetables.xsd:288:3.
+// DecodeDeep is generated from element {urn:typetables}deep declared at typetables.xsd:289:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2944,7 +2945,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeLink is generated from element {urn:typetables}link declared at typetables.xsd:294:3.
+// DecodeLink is generated from element {urn:typetables}link declared at typetables.xsd:295:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2980,6 +2981,1019 @@ func DecodeLink(data []byte) (Link, error) {
 			v = c
 		}
 	}
+}
+
+// DecodeHas is generated from element {urn:typetables}has declared at typetables.xsd:313:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHas(data []byte) (Has, error) {
+	var zero, v Has
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "has") {
+				return zero, errUndecided
+			}
+			c, ok := decodeHasSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeHasno is generated from element {urn:typetables}hasno declared at typetables.xsd:314:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHasno(data []byte) (Hasno, error) {
+	var zero, v Hasno
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasno") {
+				return zero, errUndecided
+			}
+			c, ok := decodeHasnoSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeHasboth is generated from element {urn:typetables}hasboth declared at typetables.xsd:315:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHasboth(data []byte) (Hasboth, error) {
+	var zero, v Hasboth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasboth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeHasbothSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeHasnotboth is generated from element {urn:typetables}hasnotboth declared at typetables.xsd:316:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHasnotboth(data []byte) (Hasnotboth, error) {
+	var zero, v Hasnotboth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasnotboth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeHasnotbothSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeText is generated from element {urn:typetables}text declared at typetables.xsd:317:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeText(data []byte) (Text, error) {
+	var zero, v Text
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "text") {
+				return zero, errUndecided
+			}
+			c, ok := decodeTextSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNottext is generated from element {urn:typetables}nottext declared at typetables.xsd:318:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNottext(data []byte) (Nottext, error) {
+	var zero, v Nottext
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "nottext") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNottextSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNum is generated from element {urn:typetables}num declared at typetables.xsd:319:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNum(data []byte) (Num, error) {
+	var zero, v Num
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "num") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNumSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNotnum is generated from element {urn:typetables}notnum declared at typetables.xsd:320:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotnum(data []byte) (Notnum, error) {
+	var zero, v Notnum
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "notnum") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotnumSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNonum is generated from element {urn:typetables}nonum declared at typetables.xsd:321:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNonum(data []byte) (Nonum, error) {
+	var zero, v Nonum
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonum") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNonumSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeBand is generated from element {urn:typetables}band declared at typetables.xsd:322:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBand(data []byte) (Band, error) {
+	var zero, v Band
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "band") {
+				return zero, errUndecided
+			}
+			c, ok := decodeBandSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeLarge is generated from element {urn:typetables}large declared at typetables.xsd:323:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLarge(data []byte) (Large, error) {
+	var zero, v Large
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "large") {
+				return zero, errUndecided
+			}
+			c, ok := decodeLargeSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInfinite is generated from element {urn:typetables}infinite declared at typetables.xsd:324:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInfinite(data []byte) (Infinite, error) {
+	var zero, v Infinite
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "infinite") {
+				return zero, errUndecided
+			}
+			c, ok := decodeInfiniteSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNeither is generated from element {urn:typetables}neither declared at typetables.xsd:325:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNeither(data []byte) (Neither, error) {
+	var zero, v Neither
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "neither") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNeitherSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeTruth is generated from element {urn:typetables}truth declared at typetables.xsd:326:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTruth(data []byte) (Truth, error) {
+	var zero, v Truth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "truth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeTruthSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeUntruth is generated from element {urn:typetables}untruth declared at typetables.xsd:327:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUntruth(data []byte) (Untruth, error) {
+	var zero, v Untruth
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "untruth") {
+				return zero, errUndecided
+			}
+			c, ok := decodeUntruthSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInts is generated from element {urn:typetables}ints declared at typetables.xsd:328:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInts(data []byte) (Ints, error) {
+	var zero, v Ints
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "ints") {
+				return zero, errUndecided
+			}
+			c, ok := decodeIntsSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeGreater is generated from element {urn:typetables}greater declared at typetables.xsd:329:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGreater(data []byte) (Greater, error) {
+	var zero, v Greater
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "greater") {
+				return zero, errUndecided
+			}
+			c, ok := decodeGreaterSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeUngreater is generated from element {urn:typetables}ungreater declared at typetables.xsd:330:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUngreater(data []byte) (Ungreater, error) {
+	var zero, v Ungreater
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "ungreater") {
+				return zero, errUndecided
+			}
+			c, ok := decodeUngreaterSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNonzero is generated from element {urn:typetables}nonzero declared at typetables.xsd:331:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNonzero(data []byte) (Nonzero, error) {
+	var zero, v Nonzero
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonzero") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNonzeroSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeInt is generated from element {urn:typetables}int declared at typetables.xsd:332:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInt(data []byte) (Int, error) {
+	var zero, v Int
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "int") {
+				return zero, errUndecided
+			}
+			c, ok := decodeIntSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeSmall is generated from element {urn:typetables}small declared at typetables.xsd:333:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSmall(data []byte) (Small, error) {
+	var zero, v Small
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "small") {
+				return zero, errUndecided
+			}
+			c, ok := decodeSmallSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNotcall is generated from element {urn:typetables}notcall declared at typetables.xsd:334:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotcall(data []byte) (Notcall, error) {
+	var zero, v Notcall
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcall") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotcallSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeNotcast is generated from element {urn:typetables}notcast declared at typetables.xsd:335:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotcast(data []byte) (Notcast, error) {
+	var zero, v Notcast
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcast") {
+				return zero, errUndecided
+			}
+			c, ok := decodeNotcastSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeWalked is generated from element {urn:typetables}walked declared at typetables.xsd:336:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWalked(data []byte) (Walked, error) {
+	var zero, v Walked
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:typetables" && n.Name().Local() == "walked") {
+				return zero, errUndecided
+			}
+			c, ok := decodeWalkedSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
+// DecodeTests is generated from element {urn:typetables}tests declared at typetables.xsd:340:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTests(data []byte) (Tests, error) {
+	var zero, v Tests
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:typetables", "tests", [2]string{"", "a"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "a"}:
+						s, err := parseI2([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.A = &s
+					}
+				}
+				handed = handDown(n, [][2]string{{"", "a"}}, nil, nil)
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "has":
+				particle = 0
+				s, ok := decodeHasSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Has = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasno":
+				particle = 1
+				s, ok := decodeHasnoSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Hasno = s
+				continue
+			case depth == 1 && particle <= 1 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasboth":
+				particle = 2
+				s, ok := decodeHasbothSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Hasboth = s
+				continue
+			case depth == 1 && particle <= 2 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "hasnotboth":
+				particle = 3
+				s, ok := decodeHasnotbothSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Hasnotboth = s
+				continue
+			case depth == 1 && particle <= 3 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "text":
+				particle = 4
+				s, ok := decodeTextSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = s
+				continue
+			case depth == 1 && particle <= 4 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nottext":
+				particle = 5
+				s, ok := decodeNottextSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Nottext = s
+				continue
+			case depth == 1 && particle <= 5 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "num":
+				particle = 6
+				s, ok := decodeNumSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Num = s
+				continue
+			case depth == 1 && particle <= 6 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notnum":
+				particle = 7
+				s, ok := decodeNotnumSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Notnum = s
+				continue
+			case depth == 1 && particle <= 7 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonum":
+				particle = 8
+				s, ok := decodeNonumSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Nonum = s
+				continue
+			case depth == 1 && particle <= 8 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "band":
+				particle = 9
+				s, ok := decodeBandSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Band = s
+				continue
+			case depth == 1 && particle <= 9 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "large":
+				particle = 10
+				s, ok := decodeLargeSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Large = s
+				continue
+			case depth == 1 && particle <= 10 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "infinite":
+				particle = 11
+				s, ok := decodeInfiniteSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Infinite = s
+				continue
+			case depth == 1 && particle <= 11 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "neither":
+				particle = 12
+				s, ok := decodeNeitherSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Neither = s
+				continue
+			case depth == 1 && particle <= 12 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "truth":
+				particle = 13
+				s, ok := decodeTruthSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Truth = s
+				continue
+			case depth == 1 && particle <= 13 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "untruth":
+				particle = 14
+				s, ok := decodeUntruthSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Untruth = s
+				continue
+			case depth == 1 && particle <= 14 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ints":
+				particle = 15
+				s, ok := decodeIntsSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Ints = s
+				continue
+			case depth == 1 && particle <= 15 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "greater":
+				particle = 16
+				s, ok := decodeGreaterSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Greater = s
+				continue
+			case depth == 1 && particle <= 16 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "ungreater":
+				particle = 17
+				s, ok := decodeUngreaterSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Ungreater = s
+				continue
+			case depth == 1 && particle <= 17 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "nonzero":
+				particle = 18
+				s, ok := decodeNonzeroSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Nonzero = s
+				continue
+			case depth == 1 && particle <= 18 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "int":
+				particle = 19
+				s, ok := decodeIntSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Int = s
+				continue
+			case depth == 1 && particle <= 19 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "small":
+				particle = 20
+				s, ok := decodeSmallSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Small = s
+				continue
+			case depth == 1 && particle <= 20 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcall":
+				particle = 21
+				s, ok := decodeNotcallSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Notcall = s
+				continue
+			case depth == 1 && particle <= 21 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "notcast":
+				particle = 22
+				s, ok := decodeNotcastSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Notcast = s
+				continue
+			case depth == 1 && particle <= 22 && n.Name().Space() == "urn:typetables" && n.Name().Local() == "walked":
+				particle = 23
+				s, ok := decodeWalkedSelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Walked = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
 }
 
 // parseI is the function an Emitter writes for int32.
@@ -7757,6 +8771,1229 @@ func decodeNI(r nodeReader, n *xmltree.StartElement, parent idElement, inherited
 	return v, true
 }
 
+// decodeFI decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type FI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero FI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFI(r nodeReader, n *xmltree.StartElement) (FI, bool) {
+	var zero, v FI
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		case [2]string{"", "a"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:typetables", "v"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIV(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeF decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type F nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero F, for an element it does not decide, its
+// caller then reading r no further.
+func decodeF(r nodeReader, n *xmltree.StartElement) (F, bool) {
+	var zero, v F
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		case [2]string{"", "a"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:typetables", "v"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTV(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeHasSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}has by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Has, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHasSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Has, bool) {
+	var zero Has
+	switch {
+	case hasAttribute(n, inherited, "", "a"):
+		// The {test} is "@a" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "has", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "has", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeHasnoSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}hasno by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hasno, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHasnoSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Hasno, bool) {
+	var zero Hasno
+	switch {
+	case !hasAttribute(n, inherited, "", "a"):
+		// The {test} is "not(@a)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "hasno", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasnoFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "hasno", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasnoF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeHasbothSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}hasboth by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hasboth, for an element it does not decide,
+// its caller then reading r no further.
+func decodeHasbothSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Hasboth, bool) {
+	var zero Hasboth
+	switch {
+	case (hasAttribute(n, inherited, "", "a") && hasAttribute(n, inherited, "", "b")):
+		// The {test} is "@a and @b" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "hasboth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasbothFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "hasboth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasbothF
+		v.F = s
+		return v, true
+	}
+}
+
+// parseHasnotboth is the function an Emitter writes for float64.
+func parseHasnotboth(lexical []byte) (float64, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "INF", "+INF":
+		return float64(math.Inf(1)), nil
+	case "-INF":
+		return float64(math.Inf(-1)), nil
+	case "NaN":
+		return float64(math.NaN()), nil
+	}
+	// i is the index of the byte read next and digits counts the mantissa's
+	// digits; exponent counts the exponent's, and is 1 where there is none.
+	i, digits, exponent := 0, 0, 1
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		i++
+	}
+	for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+		digits++
+	}
+	if i < len(lexical) && lexical[i] == '.' {
+		for i++; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			digits++
+		}
+	}
+	if i < len(lexical) && (lexical[i] == 'E' || lexical[i] == 'e') {
+		i, exponent = i+1, 0
+		if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+			i++
+		}
+		for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			exponent++
+		}
+	}
+	if digits == 0 || exponent == 0 || i < len(lexical) {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:double, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	// strconv.ParseFloat reads every numeral the bytes above admit, so its
+	// one error is strconv.ErrRange, beside the ±Inf or signed zero a
+	// magnitude beyond the range rounds to.
+	v, _ := strconv.ParseFloat(string(lexical), 64)
+	return float64(v), nil
+}
+
+// numberHasnotbothTest is the numeral 1 of a {test} mapped by parseHasnotboth
+// at package initialization.
+var numberHasnotbothTest = func() float64 {
+	v, err := parseHasnotboth([]byte("1"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeHasnotbothTest collapses the whiteSpace of a lexical, then maps it to a
+// value of type float64.
+func decodeHasnotbothTest(lexical []byte) (float64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseHasnotboth(normalized)
+	return float64(v), err
+}
+
+// decodeHasnotbothSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}hasnotboth by the type
+// its declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hasnotboth, for an element it does not decide,
+// its caller then reading r no further.
+func decodeHasnotbothSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Hasnotboth, bool) {
+	var zero Hasnotboth
+	switch {
+	case (!hasAttribute(n, inherited, "", "a") || castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v == numberHasnotbothTest }, false)):
+		// The {test} is "not(@a and @b=1)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "hasnotboth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasnotbothFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "hasnotboth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v HasnotbothF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeTextSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}text by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Text, for an element it does not decide, its
+// caller then reading r no further.
+func decodeTextSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Text, bool) {
+	var zero Text
+	switch {
+	case (hasAttribute(n, inherited, "", "a") && !attributeIs(n, inherited, "", "a", "x")):
+		// The {test} is "@a != 'x'" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "text", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v TextFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "text", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v TextF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNottextSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}nottext by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Nottext, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNottextSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Nottext, bool) {
+	var zero Nottext
+	switch {
+	case !attributeIs(n, inherited, "", "a", "x"):
+		// The {test} is "not(@a='x')" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "nottext", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NottextFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "nottext", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NottextF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNumSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}num by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Num, for an element it does not decide, its
+// caller then reading r no further.
+func decodeNumSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Num, bool) {
+	var zero Num
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v == numberHasnotbothTest }, true):
+		// The {test} is "@a = 1" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "num", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NumFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "num", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NumF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNotnumSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}notnum by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notnum, for an element it does not decide, its
+// caller then reading r no further.
+func decodeNotnumSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notnum, bool) {
+	var zero Notnum
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v == numberHasnotbothTest }, false):
+		// The {test} is "not(@a = 1)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "notnum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotnumFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "notnum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotnumF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNonumSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}nonum by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Nonum, for an element it does not decide, its
+// caller then reading r no further.
+func decodeNonumSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Nonum, bool) {
+	var zero Nonum
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v != numberHasnotbothTest }, true):
+		// The {test} is "@a != 1" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "nonum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NonumFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "nonum", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NonumF
+		v.F = s
+		return v, true
+	}
+}
+
+// numberBandTest is the numeral 5 of a {test} mapped by parseHasnotboth at
+// package initialization.
+var numberBandTest = func() float64 {
+	v, err := parseHasnotboth([]byte("5"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// numberBandTest2 is the numeral 0 of a {test} mapped by parseHasnotboth at
+// package initialization.
+var numberBandTest2 = func() float64 {
+	v, err := parseHasnotboth([]byte("0"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeBandSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}band by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Band, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBandSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Band, bool) {
+	var zero Band
+	switch {
+	case (castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v < numberBandTest }, true) && castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v > numberBandTest2 }, true)):
+		// The {test} is "@a < 5 and @a > 0" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "band", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BandFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "band", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v BandF
+		v.F = s
+		return v, true
+	}
+}
+
+// numberLargeTest is the numeral 9007199254740992 of a {test} mapped by
+// parseHasnotboth at package initialization.
+var numberLargeTest = func() float64 {
+	v, err := parseHasnotboth([]byte("9007199254740992"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeLargeSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}large by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Large, for an element it does not decide, its
+// caller then reading r no further.
+func decodeLargeSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Large, bool) {
+	var zero Large
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v > numberLargeTest }, true):
+		// The {test} is "@a > 9007199254740992" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "large", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v LargeFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "large", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v LargeF
+		v.F = s
+		return v, true
+	}
+}
+
+// numberInfiniteTest is the numeral 1e400 of a {test} mapped by parseHasnotboth
+// at package initialization.
+var numberInfiniteTest = func() float64 {
+	v, err := parseHasnotboth([]byte("1e400"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeInfiniteSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}infinite by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Infinite, for an element it does not decide,
+// its caller then reading r no further.
+func decodeInfiniteSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Infinite, bool) {
+	var zero Infinite
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v < numberInfiniteTest }, true):
+		// The {test} is "1e400 > @a" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "infinite", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v InfiniteFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "infinite", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v InfiniteF
+		v.F = s
+		return v, true
+	}
+}
+
+// numberNeitherTest is the numeral 2 of a {test} mapped by parseHasnotboth at
+// package initialization.
+var numberNeitherTest = func() float64 {
+	v, err := parseHasnotboth([]byte("2"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeNeitherSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}neither by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Neither, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNeitherSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Neither, bool) {
+	var zero Neither
+	switch {
+	case (castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v == numberHasnotbothTest }, false) && castIs(n, inherited, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeHasnotbothTest, func(v float64) bool { return v == numberNeitherTest }, false)):
+		// The {test} is "not(@a = 1 or @b = 2)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "neither", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NeitherFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "neither", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NeitherF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeTruthSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}truth by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Truth, for an element it does not decide, its
+// caller then reading r no further.
+func decodeTruthSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Truth, bool) {
+	var zero Truth
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeUBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "xs:boolean(@a)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "truth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v TruthFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "truth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v TruthF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeUntruthSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}untruth by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Untruth, for an element it does not decide,
+// its caller then reading r no further.
+func decodeUntruthSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Untruth, bool) {
+	var zero Untruth
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeUBoolean, func(v bool) bool { return v }, false):
+		// The {test} is "not(@a cast as xs:boolean?)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "untruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v UntruthFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "untruth", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v UntruthF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeIntsSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}ints by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Ints, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIntsSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Ints, bool) {
+	var zero Ints
+	switch {
+	case castPairIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, attributeCast{name: [2]string{"", "b"}, empty: true}, decodeIV, func(l, r int32) bool { return l == r }, true):
+		// The {test} is "xs:int(@a) = xs:int(@b)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "ints", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntsFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "ints", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntsF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeGreaterSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}greater by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Greater, for an element it does not decide,
+// its caller then reading r no further.
+func decodeGreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Greater, bool) {
+	var zero Greater
+	switch {
+	case castPairIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeIV, func(l, r int32) bool { return l > r }, true):
+		// The {test} is "@a cast as xs:int > @b cast as xs:int" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "greater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v GreaterFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "greater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v GreaterF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeUngreaterSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}ungreater by the type
+// its declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Ungreater, for an element it does not decide,
+// its caller then reading r no further.
+func decodeUngreaterSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Ungreater, bool) {
+	var zero Ungreater
+	switch {
+	case castPairIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, attributeCast{name: [2]string{"", "b"}, empty: false}, decodeIV, func(l, r int32) bool { return l > r }, false):
+		// The {test} is "not(xs:int(@a) > @b cast as xs:int)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "ungreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v UngreaterFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "ungreater", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v UngreaterF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNonzeroSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}nonzero by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Nonzero, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNonzeroSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Nonzero, bool) {
+	var zero Nonzero
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("0")) != 0 }, true):
+		// The {test} is "xs:int(@a)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "nonzero", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NonzeroFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "nonzero", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NonzeroF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeIntSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}int by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Int, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIntSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Int, bool) {
+	var zero Int
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("1")) > 0 }, true):
+		// The {test} is "1 < @a cast as xs:int" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "int", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "int", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v IntF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeSmallSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}small by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Small, for an element it does not decide, its
+// caller then reading r no further.
+func decodeSmallSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Small, bool) {
+	var zero Small
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("2147483648")) < 0 }, true):
+		// The {test} is "xs:int(@a) < 2147483648" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "small", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SmallFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "small", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SmallF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNotcallSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}notcall by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notcall, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNotcallSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notcall, bool) {
+	var zero Notcall
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: true}, decodeIV, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("1")) == 0 }, false):
+		// The {test} is "not(xs:int(@a) = 1)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "notcall", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotcallFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "notcall", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotcallF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeNotcastSelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element {urn:typetables}notcast by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Notcast, for an element it does not decide,
+// its caller then reading r no further.
+func decodeNotcastSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Notcast, bool) {
+	var zero Notcast
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeIV, func(v int32) bool { return big.NewInt(int64(v)).Cmp(integerOf("1")) == 0 }, false):
+		// The {test} is "not(@a cast as xs:int = 1)" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "notcast", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotcastFI
+		v.FI = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "notcast", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v NotcastF
+		v.F = s
+		return v, true
+	}
+}
+
+// decodeFP decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type FP nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero FP, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFP(r nodeReader, n *xmltree.StartElement) (FP, bool) {
+	var zero, v FP
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		case [2]string{"", "a"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.A = &s
+		case [2]string{"", "b"}:
+			s, err := parseI2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.B = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:typetables", "v"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePV(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeWalkedSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element {urn:typetables}walked by the type its
+// declaration's {type table} selects, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Walked, for an element it does not decide, its
+// caller then reading r no further.
+func decodeWalkedSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Walked, bool) {
+	var zero Walked
+	switch {
+	case castIs(n, inherited, attributeCast{name: [2]string{"", "a"}, empty: false}, decodeUBoolean, func(v bool) bool { return v }, true):
+		// The {test} is "@a cast as xs:boolean" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "walked", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFI(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v WalkedFI
+		v.FI = s
+		return v, true
+	case attributeIs(n, inherited, "", "kind", "p"):
+		// The {test} is "@kind='p'" (key-cta-ta-select).
+		if !admitted(n, "urn:typetables", "walked", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeFP(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v WalkedFP
+		v.FP = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "urn:typetables", "walked", [2]string{"", "kind"}, [2]string{"", "a"}, [2]string{"", "b"}) {
+			return zero, false
+		}
+		s, ok := decodeF(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v WalkedF
+		v.F = s
+		return v, true
+	}
+}
+
 // decodeUntabled decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type Untabled nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -7825,7 +10062,7 @@ func decodeUntabled(r nodeReader, n *xmltree.StartElement) (Untabled, bool) {
 
 // matchUntabled reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:typetables}untabled declared at typetables.xsd:270:3, parent the element
+// {urn:typetables}untabled declared at typetables.xsd:271:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchUntabled(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7884,7 +10121,7 @@ func decodeStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (Stri
 
 // matchStrict reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:typetables}strict declared at typetables.xsd:273:3, parent the element
+// {urn:typetables}strict declared at typetables.xsd:274:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchStrict(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7934,7 +10171,7 @@ func decodeLaxlyAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 // its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam".
 func admitsLaxlyAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "wild"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeLaxly decodes, from the start tag n the reader r has just read through
@@ -7985,7 +10222,7 @@ func decodeLaxly(r nodeReader, n *xmltree.StartElement, parent idElement) (Laxly
 
 // matchLaxly reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:typetables}laxly declared at typetables.xsd:274:3, parent the element
+// {urn:typetables}laxly declared at typetables.xsd:275:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxly(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8043,7 +10280,7 @@ func decodeHeld(r nodeReader, n *xmltree.StartElement) (Held, bool) {
 
 // matchHeld reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:typetables}held declared at typetables.xsd:275:3, parent the element
+// {urn:typetables}held declared at typetables.xsd:276:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8280,7 +10517,7 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:typetables", "e"}, {"urn:typetables", "two"}, {"urn:typetables", "err"}, {"urn:typetables", "abs"}, {"urn:typetables", "only"}, {"urn:typetables", "token"}, {"urn:typetables", "own"}, {"urn:typetables", "both"}, {"urn:typetables", "xi"}, {"urn:typetables", "list"}, {"urn:typetables", "day"}, {"urn:typetables", "union"}, {"urn:typetables", "choice"}, {"urn:typetables", "raw"}, {"urn:typetables", "any"}, {"urn:typetables", "anys"}, {"urn:typetables", "open"}, {"urn:typetables", "def"}, {"urn:typetables", "fix"}, {"urn:typetables", "nils"}, {"urn:typetables", "head"}, {"urn:typetables", "member"}, {"urn:typetables", "refs"}, {"urn:typetables", "soles"}, {"urn:typetables", "locals"}, {"urn:typetables", "every"}, {"urn:typetables", "parent"}, {"urn:typetables", "childless"}, {"urn:typetables", "kept"}, {"urn:typetables", "defaulted"}, {"urn:typetables", "nests"}, {"urn:typetables", "flat"}, {"urn:typetables", "tall"}, {"urn:typetables", "qe"}, {"urn:typetables", "lax"}, {"urn:typetables", "skip"}, {"urn:typetables", "beside"}, {"urn:typetables", "it"}, {"urn:typetables", "ids"}, {"urn:typetables", "box"}, {"urn:typetables", "crate"}, {"urn:typetables", "plain"}, {"urn:typetables", "untabled"}, {"urn:typetables", "wild"}, {"urn:typetables", "strict"}, {"urn:typetables", "laxly"}, {"urn:typetables", "held"}, {"urn:typetables", "den"}, {"urn:typetables", "deep"}, {"urn:typetables", "link"}, {"urn:typetables", "has"}, {"urn:typetables", "hasno"}, {"urn:typetables", "hasboth"}, {"urn:typetables", "hasnotboth"}, {"urn:typetables", "text"}, {"urn:typetables", "nottext"}, {"urn:typetables", "num"}, {"urn:typetables", "notnum"}, {"urn:typetables", "nonum"}, {"urn:typetables", "band"}, {"urn:typetables", "large"}, {"urn:typetables", "infinite"}, {"urn:typetables", "neither"}, {"urn:typetables", "truth"}, {"urn:typetables", "untruth"}, {"urn:typetables", "ints"}, {"urn:typetables", "greater"}, {"urn:typetables", "ungreater"}, {"urn:typetables", "nonzero"}, {"urn:typetables", "int"}, {"urn:typetables", "small"}, {"urn:typetables", "notcall"}, {"urn:typetables", "notcast"}, {"urn:typetables", "walked"}, {"urn:typetables", "tests"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -8528,23 +10765,77 @@ type namedAttribute struct {
 	value string
 }
 
-// attributeIs reports whether an attribute of the expanded name space and local
-// has the value text, no whiteSpace of its type applied: the one the start tag
-// n carries, whatever n's type makes of it, or, where it carries none, the first
-// of that name in inherited, the [inherited attributes] of n's element
-// (key-cta-ta-select clause 1.1). It is false where there is neither.
-func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+// attributeOf returns the value of the attribute of the expanded name space and
+// local, no whiteSpace of its type applied: of the one the start tag n carries,
+// whatever n's type makes of it, or, where it carries none, of the first of that
+// name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). ok is false where there is neither.
+func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {
 	for _, a := range n.Attributes() {
 		if a.Name().Space() == space && a.Name().Local() == local {
-			return a.Value() == text
+			return a.Value(), true
 		}
 	}
 	for _, a := range inherited {
 		if a.name == [2]string{space, local} {
-			return a.value == text
+			return a.value, true
 		}
 	}
-	return false
+	return "", false
+}
+
+// hasAttribute reports whether attributeOf returns an attribute, whatever its
+// value.
+func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {
+	_, ok := attributeOf(n, inherited, space, local)
+	return ok
+}
+
+// attributeIs reports whether the attribute attributeOf returns has the value
+// text, false where it returns none.
+func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, local, text string) bool {
+	value, ok := attributeOf(n, inherited, space, local)
+	return ok && value == text
+}
+
+// attributeCast is a cast of an attribute in a {test}: the attribute's expanded
+// name, a namespace name, "" for none, and a local name; and empty, whether the
+// cast of an absent one is the empty sequence, and no error (XPath 2.0 §3.10.2).
+type attributeCast struct {
+	name  [2]string
+	empty bool
+}
+
+// castOf returns the value parse, the lexical mapping of a cast's target, gives
+// the attribute attributeOf returns for c, present false where it returns none.
+// It answers ok false where the cast raises an error: where parse refuses the
+// attribute, and where there is none and c.empty is false.
+func castOf[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error)) (v T, present, ok bool) {
+	text, present := attributeOf(n, inherited, c.name[0], c.name[1])
+	if !present {
+		return v, false, c.empty
+	}
+	v, err := parse([]byte(text))
+	return v, true, err == nil
+}
+
+// castIs reports whether a condition on c's value is want, one of true and
+// false: true where holds answers it of the value, and false where it does not
+// or where the cast is the empty sequence. Where the cast raises an error the
+// condition is neither, so that castIs is false of both (key-cta-ta-select
+// clause 2).
+func castIs[T any](n *xmltree.StartElement, inherited []namedAttribute, c attributeCast, parse func([]byte) (T, error), holds func(v T) bool, want bool) bool {
+	v, present, ok := castOf(n, inherited, c, parse)
+	return ok && (present && holds(v)) == want
+}
+
+// castPairIs is castIs of a condition on the values of two casts, left and
+// right, false where either is the empty sequence, and neither true nor false
+// where either raises an error.
+func castPairIs[T any](n *xmltree.StartElement, inherited []namedAttribute, left, right attributeCast, parse func([]byte) (T, error), holds func(l, r T) bool, want bool) bool {
+	l, hasLeft, leftOK := castOf(n, inherited, left, parse)
+	r, hasRight, rightOK := castOf(n, inherited, right, parse)
+	return leftOK && rightOK && (hasLeft && hasRight && holds(l, r)) == want
 }
 
 // handDown returns the [inherited attributes] of the children of the element of
@@ -8713,6 +11004,14 @@ func compareDecimal(lexical []byte, bound string) int {
 		}
 	}
 	return sign * cmp.Compare(len(fraction), len(boundFraction))
+}
+
+// integerOf returns the integer lexical spells, however many digits it has:
+// lexical is an optional sign and decimal digits, as each caller holds, so
+// SetString always reads it.
+func integerOf(lexical string) *big.Int {
+	n, _ := new(big.Int).SetString(lexical, 10)
+	return n
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

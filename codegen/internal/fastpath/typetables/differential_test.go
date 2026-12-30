@@ -3,6 +3,7 @@ package typetables
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -530,6 +531,98 @@ var linkRows = []docRow{
 	{`id="a"`, half + `<link id="b">` + half + `<link id="a">` + half + `</link></link>`, identID, false},
 }
 
+// testRows are the rows of an element of FI where its {test} is true, over each
+// attrs of holds, and of F, over each of fails: v is 1.5, which FI does not admit,
+// and then 1, whose value tells the two types apart.
+func testRows(holds, fails []string) []docRow {
+	var rows []docRow
+	for _, attrs := range holds {
+		rows = append(rows, docRow{attrs, half, value, false}, docRow{attrs, one, "", false})
+	}
+	for _, attrs := range fails {
+		rows = append(rows, docRow{attrs, half, "", false}, docRow{attrs, one, "", false})
+	}
+	return rows
+}
+
+// The rows of each element from has to notcast, by the {test} of its one
+// alternative, which typetables.xsd states: each fails where a DecodeN declines
+// the form its {test} is of.
+//
+// The first row of hasRows fails where a presence reads as a value that is not
+// empty; ` 1.0 ` and `1e0` of numRows under a string or an integer reading, and
+// `0x1` of it and `infinity` of infiniteRows where the lexical space is Go's;
+// `x` of notnumRows, of untruthRows, of notcallRows and of notcastRows, and a
+// refused operand of neitherRows and ungreaterRows, where a cast that raises
+// reads as false under fn:not; 9007199254740993 of largeRows where the value and
+// the numeral are compared exactly, not as xs:doubles; NaN of nonumRows where no
+// comparison holds of it; `10` and `9` of greaterRows under a string comparison;
+// and no a of notcallRows and of notcastRows where a constructor call and a cast
+// without `?` treat an absent attribute alike.
+var (
+	hasRows        = testRows([]string{`a=""`, `a="0"`}, []string{``, `b="1"`})
+	hasnoRows      = testRows([]string{``, `b="1"`}, []string{`a=""`})
+	hasbothRows    = testRows([]string{`a="" b=""`}, []string{`a="1"`, `b="1"`, ``})
+	hasnotbothRows = testRows([]string{``, `a="1"`, `a="1" b="2"`, `b="x"`}, []string{`a="1" b="1"`, `a="1" b="x"`})
+	textRows       = testRows([]string{`a="y"`, `a=""`, `a=" x"`}, []string{`a="x"`, ``})
+	nottextRows    = testRows([]string{`a="y"`, `a=""`, ``}, []string{`a="x"`})
+	numRows        = testRows([]string{`a="1"`, `a=" 1.0 "`, `a="1e0"`}, []string{`a="2"`, `a="x"`, `a=""`, ``, `a="0x1"`})
+	notnumRows     = testRows([]string{`a="2"`, ``, `a="NaN"`}, []string{`a="1"`, `a="x"`, `a=""`})
+	nonumRows      = testRows([]string{`a="2"`, `a="NaN"`, `a="INF"`}, []string{`a="1.0"`, `a="x"`, `a=""`, ``})
+	bandRows       = testRows([]string{`a="4.5"`}, []string{`a="5"`, `a="0"`, `a="NaN"`, `a="x"`, ``})
+	largeRows      = testRows([]string{`a="9007199254740994"`}, []string{`a="9007199254740993"`})
+	infiniteRows   = testRows([]string{`a="1"`, `a="-INF"`}, []string{`a="INF"`, `a="1e400"`, `a="NaN"`, `a="infinity"`, ``})
+	neitherRows    = testRows([]string{`a="2" b="1"`, ``}, []string{`a="1" b="1"`, `a="2" b="2"`, `a="x" b="1"`, `a="2" b="x"`, `a="x"`})
+	truthRows      = testRows([]string{`a="1"`, `a=" true "`}, []string{`a="0"`, `a="x"`, `a="TRUE"`, ``})
+	untruthRows    = testRows([]string{`a="0"`, `a="false"`, ``}, []string{`a="1"`, `a="x"`, `a=""`})
+	intsRows       = testRows([]string{`a="1" b="01"`, `a="-0" b="0"`}, []string{`a="1" b="2"`, `a="1" b="1.0"`, `a="1"`, `b="1"`, ``, `a="2147483648" b="2147483648"`})
+	greaterRows    = testRows([]string{`a="10" b="9"`}, []string{`a="9" b="10"`, `a="9" b="9"`, `a="10"`, `b="9"`})
+	ungreaterRows  = testRows([]string{`a="9" b="10"`, `b="9"`}, []string{`a="10" b="9"`, `a="9"`, `a="x" b="10"`, `b="x"`, ``})
+	nonzeroRows    = testRows([]string{`a="1"`, `a=" -1 "`}, []string{`a="0"`, `a="-0"`, `a="x"`, ``})
+	intRows        = testRows([]string{`a="2"`, `a="+10"`}, []string{`a="1"`, `a="2.0"`, `a="2147483648"`, ``})
+	smallRows      = testRows([]string{`a="2147483647"`, `a="-2147483648"`}, []string{`a="2147483648"`, `a="x"`, ``})
+	notcallRows    = testRows([]string{`a="2"`, ``}, []string{`a="1"`, `a="x"`, `a="1.0"`})
+	notcastRows    = testRows([]string{`a="2"`}, []string{`a="1"`, `a="x"`, ``})
+)
+
+// walkedRows are walked's, whose first {test} casts a to xs:boolean and whose
+// second selects FP: the row of `a="x"` with kind p and zero, and that of kind p
+// alone, fail where an error ends the walk, and a="0"'s where a cast is a
+// presence.
+var walkedRows = append(testRows([]string{`a="1"`, `a=" true "`, `a="1" kind="p"`}, []string{`a="0"`, `a="x"`, ``}),
+	docRow{`a="1" kind="p"`, zero, "", false},
+	docRow{`a="x" kind="p"`, zero, value, false},
+	docRow{`a="x" kind="p"`, one, "", false},
+	docRow{`a="0" kind="p"`, zero, value, false},
+	docRow{`kind="p"`, zero, value, false},
+	docRow{`kind="p"`, one, "", false},
+)
+
+// particleRows are the rows of tests: each of those of a document element of the
+// names below, with the same outcome, and an a tests hands down, which a presence,
+// a comparison and a cast each read as an own one.
+var particleRows = func() []docRow {
+	var rows []docRow
+	for _, of := range []struct {
+		local string
+		rows  []docRow
+	}{
+		{"has", hasRows}, {"hasno", hasnoRows}, {"hasboth", hasbothRows}, {"hasnotboth", hasnotbothRows}, {"text", textRows}, {"nottext", nottextRows}, {"num", numRows}, {"notnum", notnumRows}, {"nonum", nonumRows}, {"band", bandRows}, {"large", largeRows}, {"infinite", infiniteRows}, {"neither", neitherRows}, {"truth", truthRows}, {"untruth", untruthRows}, {"ints", intsRows}, {"greater", greaterRows}, {"ungreater", ungreaterRows}, {"nonzero", nonzeroRows}, {"int", intRows}, {"small", smallRows}, {"notcall", notcallRows}, {"notcast", notcastRows}, {"walked", walkedRows},
+	} {
+		for _, r := range of.rows {
+			rows = append(rows, docRow{``, `<` + of.local + ` ` + r.attrs + `>` + r.content + `</` + of.local + `>`, r.codec, false})
+		}
+	}
+	return append(rows,
+		docRow{`a="1"`, `<has>` + half + `</has>`, value, false},
+		docRow{`a="1"`, `<num>` + half + `</num><num a="2">` + half + `</num>`, value, false},
+		docRow{`a="1"`, `<num a="2">` + half + `</num>`, "", false},
+		docRow{`a="1"`, `<truth>` + half + `</truth>`, value, false},
+		docRow{`a="1"`, `<ints b="1">` + half + `</ints>`, value, false},
+		docRow{`a="1"`, `<has>` + one + `</has><notcast>` + half + `</notcast>`, "", false},
+	)
+}()
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -618,6 +711,30 @@ var branches = []codec.Option{
 	codec.WithBranches[IAX](IAXID{}, IAXString{}),
 	codec.WithBranches[Wild](WildW{}, WildAnyType{}),
 	codec.WithBranches[Link](LinkNI{}, LinkN{}),
+	codec.WithBranches[Has](HasFI{}, HasF{}),
+	codec.WithBranches[Hasno](HasnoFI{}, HasnoF{}),
+	codec.WithBranches[Hasboth](HasbothFI{}, HasbothF{}),
+	codec.WithBranches[Hasnotboth](HasnotbothFI{}, HasnotbothF{}),
+	codec.WithBranches[Text](TextFI{}, TextF{}),
+	codec.WithBranches[Nottext](NottextFI{}, NottextF{}),
+	codec.WithBranches[Num](NumFI{}, NumF{}),
+	codec.WithBranches[Notnum](NotnumFI{}, NotnumF{}),
+	codec.WithBranches[Nonum](NonumFI{}, NonumF{}),
+	codec.WithBranches[Band](BandFI{}, BandF{}),
+	codec.WithBranches[Large](LargeFI{}, LargeF{}),
+	codec.WithBranches[Infinite](InfiniteFI{}, InfiniteF{}),
+	codec.WithBranches[Neither](NeitherFI{}, NeitherF{}),
+	codec.WithBranches[Truth](TruthFI{}, TruthF{}),
+	codec.WithBranches[Untruth](UntruthFI{}, UntruthF{}),
+	codec.WithBranches[Ints](IntsFI{}, IntsF{}),
+	codec.WithBranches[Greater](GreaterFI{}, GreaterF{}),
+	codec.WithBranches[Ungreater](UngreaterFI{}, UngreaterF{}),
+	codec.WithBranches[Nonzero](NonzeroFI{}, NonzeroF{}),
+	codec.WithBranches[Int](IntFI{}, IntF{}),
+	codec.WithBranches[Small](SmallFI{}, SmallF{}),
+	codec.WithBranches[Notcall](NotcallFI{}, NotcallF{}),
+	codec.WithBranches[Notcast](NotcastFI{}, NotcastF{}),
+	codec.WithBranches[Walked](WalkedFI{}, WalkedFP{}, WalkedF{}),
 }
 
 // entryOf is the entry of decode, the Decode function of T, codec.Decode called
@@ -675,6 +792,31 @@ var entries = []entry{
 	entryOf("den", DecodeDen, denRows),
 	entryOf("deep", DecodeDeep, deepRows),
 	entryOf("link", DecodeLink, linkRows),
+	entryOf("has", DecodeHas, hasRows),
+	entryOf("hasno", DecodeHasno, hasnoRows),
+	entryOf("hasboth", DecodeHasboth, hasbothRows),
+	entryOf("hasnotboth", DecodeHasnotboth, hasnotbothRows),
+	entryOf("text", DecodeText, textRows),
+	entryOf("nottext", DecodeNottext, nottextRows),
+	entryOf("num", DecodeNum, numRows),
+	entryOf("notnum", DecodeNotnum, notnumRows),
+	entryOf("nonum", DecodeNonum, nonumRows),
+	entryOf("band", DecodeBand, bandRows),
+	entryOf("large", DecodeLarge, largeRows),
+	entryOf("infinite", DecodeInfinite, infiniteRows),
+	entryOf("neither", DecodeNeither, neitherRows),
+	entryOf("truth", DecodeTruth, truthRows),
+	entryOf("untruth", DecodeUntruth, untruthRows),
+	entryOf("ints", DecodeInts, intsRows),
+	entryOf("greater", DecodeGreater, greaterRows),
+	entryOf("ungreater", DecodeUngreater, ungreaterRows),
+	entryOf("nonzero", DecodeNonzero, nonzeroRows),
+	entryOf("int", DecodeInt, intRows),
+	entryOf("small", DecodeSmall, smallRows),
+	entryOf("notcall", DecodeNotcall, notcallRows),
+	entryOf("notcast", DecodeNotcast, notcastRows),
+	entryOf("walked", DecodeWalked, walkedRows),
+	entryOf("tests", DecodeTests, particleRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its own
@@ -697,9 +839,9 @@ func TestDecode(t *testing.T) {
 }
 
 // TestDecodeCrossed holds each entry to codec.Decode over every pair of an attrs
-// and a content of its rows, its own row or not: none decides a document
-// codec.Decode does not decode, or to another value, and none but one with a row
-// marked undecided leaves undecided one codec.Decode decodes.
+// and a content of its rows, its own row or not, each distinct pair once: none
+// decides a document codec.Decode does not decode, or to another value, and none
+// but one with a row marked undecided leaves undecided one codec.Decode decodes.
 func TestDecodeCrossed(t *testing.T) {
 	schema := parseSchema(t)
 	for _, e := range entries {
@@ -707,10 +849,19 @@ func TestDecodeCrossed(t *testing.T) {
 		for _, row := range e.rows {
 			partial = partial || row.undecided
 		}
+		var tags, contents []string
+		for _, row := range e.rows {
+			if !slices.Contains(tags, row.attrs) {
+				tags = append(tags, row.attrs)
+			}
+			if !slices.Contains(contents, row.content) {
+				contents = append(contents, row.content)
+			}
+		}
 		documents, decodes := 0, 0
-		for _, tag := range e.rows {
-			for _, row := range e.rows {
-				doc := document(e.local, tag.attrs, row.content)
+		for _, attrs := range tags {
+			for _, content := range contents {
+				doc := document(e.local, attrs, content)
 				decided, outcome := e.check(t, schema, doc)
 				documents++
 				if outcome != "" {

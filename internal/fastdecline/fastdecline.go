@@ -43,9 +43,6 @@ const (
 	TypeTableNillable
 	TypeTableUnevaluated
 	TypeTableCast
-	TypeTableNumber
-	TypeTablePresence
-	TypeTableNegation
 	TypeTableForm
 	TypeTableNoType
 	KeyrefElsewhere
@@ -266,9 +263,6 @@ var labels = [...]string{
 	TypeTableNillable:            "selectionOf: a nillable declaration of other than one governing type or of a slot holding xs:error",
 	TypeTableUnevaluated:         "selectionOf: a {test} xpath.CompileCTATest declines",
 	TypeTableCast:                "selectionOf: a {test} holding a cast or a constructor function call",
-	TypeTableNumber:              "selectionOf: a {test} holding a numeric literal",
-	TypeTablePresence:            "selectionOf: a {test} testing an attribute's presence",
-	TypeTableNegation:            "selectionOf: a {test} holding fn:not or !=",
 	TypeTableForm:                "selectionOf: a {test} in no form xpath reads as a condition",
 	TypeTableNoType:              "selectionOf: a {type table} each slot of which holds xs:error or a complex type with {abstract} true",
 	KeyrefElsewhere:              "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
