@@ -197,9 +197,9 @@
     </xs:complexType>
   </xs:element>
 
-  <!-- Refs in nested types at both levels: the one to nc is itself of a second
-       level, so no ref to a choice type stands in o, a third level the package
-       doc declines. -->
+  <!-- Refs in nested types at two levels, n's and that of its child o, the one
+       to nc itself of the second: no ref to a choice type stands in o, whose
+       refs are of unions. -->
   <xs:element name="nests">
     <xs:complexType>
       <xs:sequence>
