@@ -15,4 +15,9 @@
       <xs:attribute name="u" type="SB"/>
     </xs:complexType>
   </xs:element>
+
+  <!-- An {attribute wildcard} that matches an imported list of a union. -->
+  <xs:element name="flagged">
+    <xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType>
+  </xs:element>
 </xs:schema>

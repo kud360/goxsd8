@@ -69,7 +69,11 @@ const (
 	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
+	ListUnionItemID
+	ListUnionItemIDREF
+	ListUnionItemENTITY
 	ListWhiteSpace
+	ListUnionEnumeration
 	ListStampEnumeration
 	ListFacet
 	UnionNoMember
@@ -105,6 +109,9 @@ const (
 	PatternUntranslated
 	PatternUncompiled
 	MemberComplex
+	UnionContentID
+	UnionContentIDREF
+	UnionContentENTITY
 	WildcardNotSole
 	WildcardMixed
 	WildcardOpenContent
@@ -285,7 +292,11 @@ var labels = [...]string{
 	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
+	ListUnionItemID:              "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:ID",
+	ListUnionItemIDREF:           "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:IDREF",
+	ListUnionItemENTITY:          "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:ENTITY",
 	ListWhiteSpace:               "listLeafOf: a whiteSpace facet other than collapse",
+	ListUnionEnumeration:         "listLeafOf: an enumeration facet over an {item type definition} of {variety} union",
 	ListStampEnumeration:         "listLeafOf: an enumeration facet over stamp stages",
 	ListFacet:                    "listLeafOf: a facet of another kind",
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
@@ -321,6 +332,9 @@ var labels = [...]string{
 	PatternUntranslated:          "patternOf: a value regex.Translate refuses",
 	PatternUncompiled:            "patternOf: a join regexp.Compile refuses",
 	MemberComplex:                "memberLeaf: a complex type",
+	UnionContentID:               "contentMappingOf: simple content of a union of a basic member of role xs:ID",
+	UnionContentIDREF:            "contentMappingOf: simple content of a union of a basic member of role xs:IDREF",
+	UnionContentENTITY:           "contentMappingOf: simple content of a union of a basic member of role xs:ENTITY",
 	WildcardNotSole:              "wildcardContentOf: no sole wildcard particle",
 	WildcardMixed:                "wildcardContentOf: mixed content",
 	WildcardOpenContent:          "wildcardContentOf: an {open content}",
