@@ -42,10 +42,12 @@ type unit struct {
 // analysis is what one declaration's code names: refs, the indices, ascending,
 // of the package's other declarations whose type names its code or its
 // reaches name, or whose marker method relates to it — an arm's interface, or
-// an interface's arms — and usesBig, whether it names a math/big type.
+// an interface's arms — sealed, the indices of the interfaces whose marker
+// method it declares, which refs alone does not tell from a type it names, and
+// usesBig, whether it names a math/big type.
 type analysis struct {
-	refs    []int
-	usesBig bool
+	refs, sealed []int
+	usesBig      bool
 }
 
 // imported is one document a unit imports: the URI of the Loc each of its
@@ -106,7 +108,7 @@ func analyze(decls []declaration) ([]analysis, error) {
 	}
 	out := make([]analysis, len(decls))
 	for i, s := range shapes {
-		var refs []int
+		var refs, sealed []int
 		for _, name := range slices.Concat(s.idents, decls[i].reaches) {
 			if j, ok := index[name]; ok && j != i {
 				refs = append(refs, j)
@@ -118,11 +120,12 @@ func analyze(decls []declaration) ([]analysis, error) {
 				continue
 			}
 			if j, ok := interfaces[m]; ok {
-				refs = append(refs, j)
+				sealed = append(sealed, j)
 			}
 		}
+		refs = append(refs, sealed...)
 		slices.Sort(refs)
-		out[i] = analysis{refs: slices.Compact(refs), usesBig: s.usesBig}
+		out[i] = analysis{refs: slices.Compact(refs), sealed: sealed, usesBig: s.usesBig}
 	}
 	return out, nil
 }
@@ -272,6 +275,22 @@ func ownerOf(imports []imported, uri string) (int, bool) {
 	return imports[i].owner, true
 }
 
+// aliasOwner returns the slice index of the target whose package u aliases its
+// declaration at i from, false when u aliases it from none: the owner of the
+// document the declaration belongs to or, of an arm belonging to none, its
+// interface's (Generate's doc).
+func (u *unit) aliasOwner(i int) (int, bool) {
+	if loc := u.decls[i].loc; loc != nil {
+		return ownerOf(u.imports, loc.URI)
+	}
+	for _, j := range u.refs[i].sealed {
+		if owner, ok := u.aliasOwner(j); ok {
+			return owner, true
+		}
+	}
+	return 0, false
+}
+
 // link computes the imports of units[i] against the units before it, by the
 // rule Generate's doc states, and renders its source again when it imports
 // any document. The units before it are already linked.
@@ -356,14 +375,10 @@ func (u *unit) closureHolds(units []*unit, self int, imports []imported, im impo
 // the declarations xsd_gen.go writes.
 func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 	aliased := make([]bool, len(u.decls))
-	for i, d := range u.decls {
-		if d.loc != nil {
-			_, aliased[i] = ownerOf(u.imports, d.loc.URI)
-		}
-	}
 	kept := make([]bool, len(u.decls))
 	for i, d := range u.decls {
-		kept[i] = len(u.imports) == 0 || d.loc != nil
+		_, aliased[i] = u.aliasOwner(i)
+		kept[i] = len(u.imports) == 0 || d.loc != nil || aliased[i]
 	}
 	if len(u.imports) > 0 {
 		var own []int
@@ -425,8 +440,7 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			continue
 		}
 		b.WriteString("\n")
-		if aliased[i] {
-			owner, _ := ownerOf(u.imports, d.loc.URI)
+		if owner, ok := u.aliasOwner(i); ok {
 			k := slices.Index(u.owners(), owner)
 			fmt.Fprintf(&b, "%stype %s = %s.%s\n", d.comment(renderLoc), d.name, names[k], d.name)
 			continue
