@@ -183,6 +183,17 @@ var innerRows = []contentRow{
 // innerValid and innerInvalid are innerRows' valid and invalid contents.
 const innerValid, innerInvalid = 2, 0
 
+// outerRows are outer's contents, one inner by <element ref>, whose own unique
+// is tested of each inner and so of one member alone.
+var outerRows = []contentRow{
+	{`<inner>x</inner>`, ""},
+	{`<inner/>`, ""},
+	{`<inner>x</inner><inner>x</inner>`, "cvc-complex-content"},
+}
+
+// outerValid and outerInvalid are outerRows' valid and invalid contents.
+const outerValid, outerInvalid = 2, 1
+
 // keyedRows are keyed's contents, u's under the key k in place of the
 // unique ids: an item with no id is in the target node set and not the
 // qualified node set (cvc-identity-constraint clause 4.2.1).
@@ -892,6 +903,7 @@ var entries = []entry{
 	entryOf("part", DecodePart, partRows, partValid, partInvalid),
 	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("inner", DecodeInner, innerRows, innerValid, innerInvalid),
+	entryOf("outer", DecodeOuter, outerRows, outerValid, outerInvalid),
 	entryOf("keyed", DecodeKeyed, keyedRows, keyedValid, keyedInvalid),
 	entryOf("one", DecodeOne, oneRows, oneValid, oneInvalid),
 	entryOf("uone", DecodeUone, uoneRows, uoneValid, uoneInvalid),
