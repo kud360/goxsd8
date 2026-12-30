@@ -2323,6 +2323,89 @@ func AppendApp(dst []byte, v App) ([]byte, error) {
 	return append(out, "</app>"...), nil
 }
 
+// DecodeBeside is generated from element {urn:childkeys}beside declared at childkeys.xsd:398:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBeside(data []byte) (Beside, error) {
+	var zero, v Beside
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childkeys", "beside"):
+			case depth == 1 && admitted(n, "urn:childkeys", "g"):
+				particle = 0
+				seen[particle] = true
+				s, ok := decodeGT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique {urn:childkeys}beside.g read so far: a second member of one leaves
+					// the document undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[string]bool{}
+					for _, t1 := range s.T {
+						k := string(t1)
+						if unique0[k] {
+							return zero, errUndecided
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			case depth == 1 && n.Name().Space() == "urn:childkeys" && n.Name().Local() == "g":
+				return zero, errUndecided
+			case depth == 1 && !seen[1] && admitsMatchAny(n):
+				particle = 1
+				seen[particle] = true
+				s, ok := decodeMatchAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !seen[0] {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseGT is the function an Emitter writes for string.
 func parseGT(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).

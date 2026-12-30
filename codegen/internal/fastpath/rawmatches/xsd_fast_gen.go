@@ -1186,7 +1186,71 @@ func DecodeUq(data []byte) (Uq, error) {
 	return v, nil
 }
 
-// DecodeTt is generated from element tt declared at rawmatches.xsd:79:3.
+// DecodeHu is generated from element hu declared at rawmatches.xsd:79:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHu(data []byte) (Hu, error) {
+	var zero, v Hu
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "hu"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
+				particle = 0
+				s, ok := decodeG(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique huk read so far: a second member of one leaves the document
+					// undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[int32]bool{}
+					for _, t1 := range s.P {
+						k := int32(t1)
+						if unique0[k] {
+							return zero, errUndecided
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTt is generated from element tt declared at rawmatches.xsd:89:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1403,6 +1467,8 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyEle
 		return holdMatch(r, n, parent, matchSq)
 	case [2]string{"", "al"}:
 		return holdMatch(r, n, parent, matchAl)
+	case [2]string{"", "hu"}:
+		return holdMatch(r, n, parent, matchHu)
 	}
 	content, ok := rawContent(r, n, parent)
 	if !ok {
@@ -1415,7 +1481,7 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyEle
 // expanded name, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam".
 func admitsWAny(n *xmltree.StartElement) bool {
-	return slices.Contains([][2]string{{"", "c"}, {"", "w"}, {"", "lw"}, {"", "oc"}, {"", "sa"}, {"", "la"}, {"", "n"}, {"", "il"}, {"", "nn"}, {"", "id"}, {"", "elementWithAttr"}, {"", "ea"}, {"", "sk"}, {"", "ida"}, {"", "item"}, {"", "sq"}, {"", "al"}, {"", "r"}}, [2]string{n.Name().Space(), n.Name().Local()})
+	return slices.Contains([][2]string{{"", "c"}, {"", "w"}, {"", "lw"}, {"", "oc"}, {"", "sa"}, {"", "la"}, {"", "n"}, {"", "il"}, {"", "nn"}, {"", "id"}, {"", "elementWithAttr"}, {"", "ea"}, {"", "sk"}, {"", "ida"}, {"", "item"}, {"", "sq"}, {"", "al"}, {"", "hu"}, {"", "r"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // admitsLwAny reports whether a wildcard takes a child of the start tag n by
@@ -1606,6 +1672,62 @@ func decodeItemAnyAttribute(lexical []byte) (int32, error) {
 		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
 	}
 	return int32(v), err
+}
+
+// decodeG decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type G nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero G, for an element it does not decide, its
+// caller then reading r no further.
+func decodeG(r nodeReader, n *xmltree.StartElement) (G, bool) {
+	var zero, v G
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "p"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIlItem(content)
+				if err != nil {
+					return zero, false
+				}
+				v.P = append(v.P, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
 }
 
 // decodeTtSelected decodes, from the start tag n the reader r has just read
@@ -2411,6 +2533,77 @@ func matchAl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 		return false
 	}
 	_, ok := decodeAl(r, n, parent)
+	return ok
+}
+
+// decodeHu decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Hu nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hu, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHu(r nodeReader, n *xmltree.StartElement) (Hu, bool) {
+	var zero, v Hu
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
+				particle = 0
+				s, ok := decodeG(r, n)
+				if !ok {
+					return zero, false
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique huk read so far: a second member of one leaves the document
+					// undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[int32]bool{}
+					for _, t1 := range s.P {
+						k := int32(t1)
+						if unique0[k] {
+							return zero, false
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchHu reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element hu declared
+// at rawmatches.xsd:79:3, parent the element holding it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
+// caller reading r no further where it does not.
+func matchHu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "", "hu") {
+		return false
+	}
+	_, ok := decodeHu(r, n)
 	return ok
 }
 

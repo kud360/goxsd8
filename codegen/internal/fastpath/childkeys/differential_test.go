@@ -235,6 +235,14 @@ var appRows = []contentRow{
 	{``, partial},
 }
 
+// besideRows are beside's contents, an all of g+ and a wildcard whose match is
+// m, in any order, the g of the all and that of m each under a unique.
+var besideRows = []contentRow{
+	{`<g><t>1</t></g><m><g><t>1</t></g></m><g><t>1</t></g>`, ""},
+	{`<m><g><t>1</t></g></m><g><t>1</t></g><g><t>1</t><t>1</t></g>`, charged},
+	{`<g><t>1</t></g><m><g><t>1</t><t>1</t></g></m>`, charged},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -336,6 +344,7 @@ var entries = []entry{
 	entryOf("byref", DecodeByref, byrefRows, `<t>1</t>`, `<g><t>1</t></g>`, `<g><t>1</t><t>1</t></g>`),
 	entryOf("leaves", DecodeLeaves, leavesRows, `<s>1</s>`, `<v a="1">x</v>`, `<v>x</v>`),
 	entryOf("app", DecodeApp, appRows, `<i>1</i>`, `<i/>`),
+	entryOf("beside", DecodeBeside, besideRows, `<g><t>1</t></g>`, `<g><t>1</t><t>1</t></g>`, `<m><g><t>1</t></g></m>`, `<m><g><t>1</t><t>1</t></g></m>`),
 }
 
 // sharedLetters are the letters of shared's and sharedkey's words.

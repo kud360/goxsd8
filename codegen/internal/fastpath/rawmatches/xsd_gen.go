@@ -138,19 +138,29 @@ type Uq struct {
 	P []int32
 }
 
-// Tt is generated from the {type table} of element tt declared at rawmatches.xsd:79:3.
+// Hu is generated from element hu declared at rawmatches.xsd:79:3.
+type Hu struct {
+	G []G
+}
+
+// G is generated from element g declared at rawmatches.xsd:82:9.
+type G struct {
+	P []int32
+}
+
+// Tt is generated from the {type table} of element tt declared at rawmatches.xsd:89:3.
 type Tt interface {
 	isTt()
 }
 
-// TtInt is generated from {type table} alternative 1 of element tt declared at rawmatches.xsd:79:3.
+// TtInt is generated from {type table} alternative 1 of element tt declared at rawmatches.xsd:89:3.
 type TtInt struct {
 	Int int32
 }
 
 func (TtInt) isTt() {}
 
-// TtAnyType is generated from {default type definition} of element tt declared at rawmatches.xsd:79:3.
+// TtAnyType is generated from {default type definition} of element tt declared at rawmatches.xsd:89:3.
 type TtAnyType struct {
 	AnyType AnyType
 }
