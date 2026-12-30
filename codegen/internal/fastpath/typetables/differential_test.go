@@ -3,6 +3,7 @@ package typetables
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -440,10 +441,11 @@ var idsRows = []docRow{
 // the valid ones too. Of guardRows, day's and list's fail, decided, where
 // wildcardDecisionOf alone reads such a declaration's own {type definition}, a
 // simple type's match needing no more, and err's, of a complex type, where
-// complexMatchesOf reads err's too. No row fails for e, on which Generate then
-// errors, nor for box and crate, whose content holds an e, crate's in an all:
-// where complexMatchesOf keeps them the file does not compile. plain's and
-// untabled's pin that the entry decides another child.
+// admissionOf reads err's too. No row fails for e, on which Generate then
+// errors, nor for box and crate, whose content holds an e, crate's in an all,
+// and den, whose content reaches one through a type that reaches itself: where
+// admissionOf keeps them the file does not compile. plain's and untabled's pin
+// that the entry decides another child.
 var guardRows = []docRow{
 	{``, `<e kind="i">` + half + `</e>`, value, false},
 	{``, `<e kind="i">` + one + `</e>`, "", true},
@@ -454,6 +456,8 @@ var guardRows = []docRow{
 	{``, `<box><e kind="i">` + one + `</e></box>`, "", true},
 	{``, `<crate><w>1</w><e kind="i">` + half + `</e></crate>`, value, false},
 	{``, `<crate><w>1</w><e kind="i">` + one + `</e></crate>`, "", true},
+	{``, `<den><d><r kind="i"><r><e>` + half + `</e></r></r></d></den>`, value, false},
+	{``, `<den><d><r kind="i"><r><e>` + one + `</e></r></r></d></den>`, "", true},
 	{``, `<raw kind="x"/>`, noType, false},
 	{``, `<raw kind="y"/>`, "", true},
 	{``, `<plain>1</plain>`, "", false},
@@ -488,6 +492,42 @@ var heldRows = []docRow{
 	{``, `<c><raw kind="x"/></c>`, noType, false},
 	{``, `<c><raw/></c>`, "", true},
 	{``, `<c><e kind="i">` + half + `</e></c>`, value, false},
+}
+
+// fiveDeep is content below five r elements, each of R.
+func fiveDeep(content string) string {
+	return strings.Repeat(`<r>`, 5) + content + strings.Repeat(`</r>`, 5)
+}
+
+// deepRows are deep's, of R, which reaches itself, an e and an it five levels
+// below it; and denRows den's, whose type RD, walked ahead of R, holds no e of its
+// own.
+var deepRows = []docRow{
+	{`kind="i"`, fiveDeep(`<e>` + one + `</e>`), "", false},
+	{`kind="i"`, fiveDeep(`<e>` + half + `</e>`), value, false},
+	{``, fiveDeep(`<e>` + half + `</e>`), "", false},
+	{`kind="i"`, `<r kind="z">` + fiveDeep(`<e>`+half+`</e>`) + `</r>`, "", false},
+	{`kind="z"`, `<r kind="i">` + fiveDeep(`<e>`+half+`</e>`) + `</r>`, value, false},
+	{``, `<it id="a"/>` + fiveDeep(`<it><r>a</r></it>`), "", false},
+	{``, `<it id="a"/>` + fiveDeep(`<it><r>b</r></it>`), identID, false},
+	{``, `<it id="a"/>` + fiveDeep(`<it id="a"/>`), identID, false},
+	{`kind="i"`, fiveDeep(`<it/>`), model, false},
+}
+var denRows = []docRow{
+	{``, `<d><r kind="i">` + fiveDeep(`<e>`+one+`</e>`) + `</r></d>`, "", false},
+	{``, `<d><r kind="i">` + fiveDeep(`<e>`+half+`</e>`) + `</r></d>`, value, false},
+}
+
+// linkRows are link's, whose table selects, at each level, by the kind of the
+// nearest link that has one.
+var linkRows = []docRow{
+	{`kind="i"`, one + `<link>` + one + `<link>` + one + `<link>` + one + `</link></link></link>`, "", false},
+	{`kind="i"`, one + `<link>` + one + `<link>` + one + `<link>` + half + `</link></link></link>`, value, false},
+	{`kind="i"`, one + `<link kind="z">` + half + `<link>` + half + `</link></link>`, "", false},
+	{``, half + `<link kind="i">` + one + `<link>` + half + `</link></link>`, value, false},
+	{`id="a"`, half + `<link id="b">` + half + `<link r="a">` + half + `</link></link>`, "", false},
+	{`id="a"`, half + `<link id="b">` + half + `<link r="c">` + half + `</link></link>`, identID, false},
+	{`id="a"`, half + `<link id="b">` + half + `<link id="a">` + half + `</link></link>`, identID, false},
 }
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
@@ -577,6 +617,7 @@ var branches = []codec.Option{
 	codec.WithBranches[IdsX](IdsXID{}, IdsXString{}),
 	codec.WithBranches[IAX](IAXID{}, IAXString{}),
 	codec.WithBranches[Wild](WildW{}, WildAnyType{}),
+	codec.WithBranches[Link](LinkNI{}, LinkN{}),
 }
 
 // entryOf is the entry of decode, the Decode function of T, codec.Decode called
@@ -631,6 +672,9 @@ var entries = []entry{
 	entryOf("strict", DecodeStrict, guardRows),
 	entryOf("laxly", DecodeLaxly, laxlyRows),
 	entryOf("held", DecodeHeld, heldRows),
+	entryOf("den", DecodeDen, denRows),
+	entryOf("deep", DecodeDeep, deepRows),
+	entryOf("link", DecodeLink, linkRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its own

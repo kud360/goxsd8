@@ -20,6 +20,7 @@ const (
 	LengthValues
 	LengthUnparsed
 	LengthNegative
+	UniqueNestedDeep
 	UniqueTypeTable
 	UniqueWildcard
 	ScaleValues
@@ -114,12 +115,10 @@ const (
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
-	ElementOnlyHeldChoice
+	HeldSequenceChoice
 	TypeTableSharedBranch
 	AlternativeNoMatch
 	OpenContentNoMatch
-	NestedHeldChoice
-	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
 	UnionChildID
@@ -237,6 +236,7 @@ var labels = [...]string{
 	LengthValues:                 "lengthLimitOf: a {value} other than one lexical",
 	LengthUnparsed:               "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:               "lengthLimitOf: a negative {value}",
+	UniqueNestedDeep:             "site: a nested type below the second nested level",
 	UniqueTypeTable:              "site: an element of a declaration with a {type table}",
 	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
 	ScaleValues:                  "scaleLimitOf: a {value} not of one member",
@@ -331,12 +331,10 @@ var labels = [...]string{
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
-	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
+	HeldSequenceChoice:           "heldSequenceOf: a held sequence's nested choice",
 	TypeTableSharedBranch:        "tabledChildOf: two branch structs of one field name",
 	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
-	NestedHeldChoice:             "nestedChildOf: a held sequence's nested choice",
-	NestedParticleComplex:        "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
 	UnionChildID:                 "unionChildOf: a union child of a basic member of role xs:ID",
