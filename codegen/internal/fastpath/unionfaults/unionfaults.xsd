@@ -7,4 +7,69 @@
       <xs:union memberTypes="xs:boolean xs:string"/>
     </xs:simpleType>
   </xs:element>
+  <!-- Two attributes, each its lexical itself, in types that hold the same
+       values: alt and other are what the {test}s below select. -->
+  <xs:complexType name="base">
+    <xs:attribute name="a" type="xs:string"/>
+    <xs:attribute name="b" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="alt">
+    <xs:complexContent><xs:extension base="base"/></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="other">
+    <xs:complexContent><xs:extension base="base"/></xs:complexContent>
+  </xs:complexType>
+  <xs:element name="bool" type="base">
+    <xs:alternative test="xs:boolean(@b)" type="alt"/>
+  </xs:element>
+  <xs:element name="notbool" type="base">
+    <xs:alternative test="not(xs:boolean(@b))" type="alt"/>
+  </xs:element>
+  <xs:element name="strictbool" type="base">
+    <xs:alternative test="@b cast as xs:boolean" type="alt"/>
+  </xs:element>
+  <xs:element name="notboth" type="base">
+    <xs:alternative test="not(xs:boolean(@a) and xs:boolean(@b))" type="alt"/>
+  </xs:element>
+  <xs:element name="both" type="base">
+    <xs:alternative test="@a and xs:boolean(@b)" type="alt"/>
+  </xs:element>
+  <xs:element name="either" type="base">
+    <xs:alternative test="xs:boolean(@b) or @a" type="alt"/>
+  </xs:element>
+  <xs:element name="double" type="base">
+    <xs:alternative test="@b &gt; 1" type="alt"/>
+  </xs:element>
+  <xs:element name="int" type="base">
+    <xs:alternative test="xs:int(@b)" type="alt"/>
+  </xs:element>
+  <xs:element name="ints" type="base">
+    <xs:alternative test="xs:int(@a) = xs:int(@b)" type="alt"/>
+  </xs:element>
+  <xs:element name="first" type="base">
+    <xs:alternative test="xs:boolean(@b)" type="alt"/>
+    <xs:alternative test="@a" type="other"/>
+  </xs:element>
+  <xs:element name="second" type="base">
+    <xs:alternative test="@a = 'y'" type="alt"/>
+    <xs:alternative test="xs:boolean(@b)" type="other"/>
+  </xs:element>
+  <!-- Each element above as a particle. -->
+  <xs:element name="tests">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="bool"/>
+        <xs:element ref="notbool"/>
+        <xs:element ref="strictbool"/>
+        <xs:element ref="notboth"/>
+        <xs:element ref="both"/>
+        <xs:element ref="either"/>
+        <xs:element ref="double"/>
+        <xs:element ref="int"/>
+        <xs:element ref="ints"/>
+        <xs:element ref="first"/>
+        <xs:element ref="second"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

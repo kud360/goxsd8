@@ -5,6 +5,334 @@ package unionfaults
 // BoolOrString is generated from element {urn:unionfaults}boolOrString declared at unionfaults.xsd:5:3.
 type BoolOrString BoolOrStringUnion
 
+// Bool is generated from the {type table} of element {urn:unionfaults}bool declared at unionfaults.xsd:22:3.
+type Bool interface {
+	isBool()
+}
+
+// BoolAlt is generated from {type table} alternative 1 of element {urn:unionfaults}bool declared at unionfaults.xsd:22:3.
+type BoolAlt struct {
+	Alt Alt
+}
+
+func (BoolAlt) isBool() {}
+
+// Alt is generated from complex type {urn:unionfaults}alt declared at unionfaults.xsd:16:3.
+type Alt struct {
+	A *string
+	B *string
+}
+
+// BoolBase is generated from {default type definition} of element {urn:unionfaults}bool declared at unionfaults.xsd:22:3.
+type BoolBase struct {
+	Base Base
+}
+
+func (BoolBase) isBool() {}
+
+// Base is generated from complex type {urn:unionfaults}base declared at unionfaults.xsd:12:3.
+type Base struct {
+	A *string
+	B *string
+}
+
+// Notbool is generated from the {type table} of element {urn:unionfaults}notbool declared at unionfaults.xsd:25:3.
+type Notbool interface {
+	isNotbool()
+}
+
+// NotboolAlt is generated from {type table} alternative 1 of element {urn:unionfaults}notbool declared at unionfaults.xsd:25:3.
+type NotboolAlt struct {
+	Alt Alt
+}
+
+func (NotboolAlt) isNotbool() {}
+
+// NotboolBase is generated from {default type definition} of element {urn:unionfaults}notbool declared at unionfaults.xsd:25:3.
+type NotboolBase struct {
+	Base Base
+}
+
+func (NotboolBase) isNotbool() {}
+
+// Strictbool is generated from the {type table} of element {urn:unionfaults}strictbool declared at unionfaults.xsd:28:3.
+type Strictbool interface {
+	isStrictbool()
+}
+
+// StrictboolAlt is generated from {type table} alternative 1 of element {urn:unionfaults}strictbool declared at unionfaults.xsd:28:3.
+type StrictboolAlt struct {
+	Alt Alt
+}
+
+func (StrictboolAlt) isStrictbool() {}
+
+// StrictboolBase is generated from {default type definition} of element {urn:unionfaults}strictbool declared at unionfaults.xsd:28:3.
+type StrictboolBase struct {
+	Base Base
+}
+
+func (StrictboolBase) isStrictbool() {}
+
+// Notboth is generated from the {type table} of element {urn:unionfaults}notboth declared at unionfaults.xsd:31:3.
+type Notboth interface {
+	isNotboth()
+}
+
+// NotbothAlt is generated from {type table} alternative 1 of element {urn:unionfaults}notboth declared at unionfaults.xsd:31:3.
+type NotbothAlt struct {
+	Alt Alt
+}
+
+func (NotbothAlt) isNotboth() {}
+
+// NotbothBase is generated from {default type definition} of element {urn:unionfaults}notboth declared at unionfaults.xsd:31:3.
+type NotbothBase struct {
+	Base Base
+}
+
+func (NotbothBase) isNotboth() {}
+
+// Both is generated from the {type table} of element {urn:unionfaults}both declared at unionfaults.xsd:34:3.
+type Both interface {
+	isBoth()
+}
+
+// BothAlt is generated from {type table} alternative 1 of element {urn:unionfaults}both declared at unionfaults.xsd:34:3.
+type BothAlt struct {
+	Alt Alt
+}
+
+func (BothAlt) isBoth() {}
+
+// BothBase is generated from {default type definition} of element {urn:unionfaults}both declared at unionfaults.xsd:34:3.
+type BothBase struct {
+	Base Base
+}
+
+func (BothBase) isBoth() {}
+
+// Either is generated from the {type table} of element {urn:unionfaults}either declared at unionfaults.xsd:37:3.
+type Either interface {
+	isEither()
+}
+
+// EitherAlt is generated from {type table} alternative 1 of element {urn:unionfaults}either declared at unionfaults.xsd:37:3.
+type EitherAlt struct {
+	Alt Alt
+}
+
+func (EitherAlt) isEither() {}
+
+// EitherBase is generated from {default type definition} of element {urn:unionfaults}either declared at unionfaults.xsd:37:3.
+type EitherBase struct {
+	Base Base
+}
+
+func (EitherBase) isEither() {}
+
+// Double is generated from the {type table} of element {urn:unionfaults}double declared at unionfaults.xsd:40:3.
+type Double interface {
+	isDouble()
+}
+
+// DoubleAlt is generated from {type table} alternative 1 of element {urn:unionfaults}double declared at unionfaults.xsd:40:3.
+type DoubleAlt struct {
+	Alt Alt
+}
+
+func (DoubleAlt) isDouble() {}
+
+// DoubleBase is generated from {default type definition} of element {urn:unionfaults}double declared at unionfaults.xsd:40:3.
+type DoubleBase struct {
+	Base Base
+}
+
+func (DoubleBase) isDouble() {}
+
+// Int is generated from the {type table} of element {urn:unionfaults}int declared at unionfaults.xsd:43:3.
+type Int interface {
+	isInt()
+}
+
+// IntAlt is generated from {type table} alternative 1 of element {urn:unionfaults}int declared at unionfaults.xsd:43:3.
+type IntAlt struct {
+	Alt Alt
+}
+
+func (IntAlt) isInt() {}
+
+// IntBase is generated from {default type definition} of element {urn:unionfaults}int declared at unionfaults.xsd:43:3.
+type IntBase struct {
+	Base Base
+}
+
+func (IntBase) isInt() {}
+
+// Ints is generated from the {type table} of element {urn:unionfaults}ints declared at unionfaults.xsd:46:3.
+type Ints interface {
+	isInts()
+}
+
+// IntsAlt is generated from {type table} alternative 1 of element {urn:unionfaults}ints declared at unionfaults.xsd:46:3.
+type IntsAlt struct {
+	Alt Alt
+}
+
+func (IntsAlt) isInts() {}
+
+// IntsBase is generated from {default type definition} of element {urn:unionfaults}ints declared at unionfaults.xsd:46:3.
+type IntsBase struct {
+	Base Base
+}
+
+func (IntsBase) isInts() {}
+
+// First is generated from the {type table} of element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+type First interface {
+	isFirst()
+}
+
+// FirstAlt is generated from {type table} alternative 1 of element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+type FirstAlt struct {
+	Alt Alt
+}
+
+func (FirstAlt) isFirst() {}
+
+// FirstOther is generated from {type table} alternative 2 of element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+type FirstOther struct {
+	Other Other
+}
+
+func (FirstOther) isFirst() {}
+
+// Other is generated from complex type {urn:unionfaults}other declared at unionfaults.xsd:19:3.
+type Other struct {
+	A *string
+	B *string
+}
+
+// FirstBase is generated from {default type definition} of element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+type FirstBase struct {
+	Base Base
+}
+
+func (FirstBase) isFirst() {}
+
+// Second is generated from the {type table} of element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+type Second interface {
+	isSecond()
+}
+
+// SecondAlt is generated from {type table} alternative 1 of element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+type SecondAlt struct {
+	Alt Alt
+}
+
+func (SecondAlt) isSecond() {}
+
+// SecondOther is generated from {type table} alternative 2 of element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+type SecondOther struct {
+	Other Other
+}
+
+func (SecondOther) isSecond() {}
+
+// SecondBase is generated from {default type definition} of element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+type SecondBase struct {
+	Base Base
+}
+
+func (SecondBase) isSecond() {}
+
+// Tests is generated from element {urn:unionfaults}tests declared at unionfaults.xsd:58:3.
+type Tests struct {
+	Choice []TestsChoice
+}
+
+// TestsChoice is generated from element {urn:unionfaults}tests declared at unionfaults.xsd:58:3.
+type TestsChoice interface {
+	isTestsChoice()
+}
+
+// TestsChoiceBool is generated from element {urn:unionfaults}bool declared at unionfaults.xsd:22:3.
+type TestsChoiceBool struct {
+	Bool Bool
+}
+
+func (TestsChoiceBool) isTestsChoice() {}
+
+// TestsChoiceNotbool is generated from element {urn:unionfaults}notbool declared at unionfaults.xsd:25:3.
+type TestsChoiceNotbool struct {
+	Notbool Notbool
+}
+
+func (TestsChoiceNotbool) isTestsChoice() {}
+
+// TestsChoiceStrictbool is generated from element {urn:unionfaults}strictbool declared at unionfaults.xsd:28:3.
+type TestsChoiceStrictbool struct {
+	Strictbool Strictbool
+}
+
+func (TestsChoiceStrictbool) isTestsChoice() {}
+
+// TestsChoiceNotboth is generated from element {urn:unionfaults}notboth declared at unionfaults.xsd:31:3.
+type TestsChoiceNotboth struct {
+	Notboth Notboth
+}
+
+func (TestsChoiceNotboth) isTestsChoice() {}
+
+// TestsChoiceBoth is generated from element {urn:unionfaults}both declared at unionfaults.xsd:34:3.
+type TestsChoiceBoth struct {
+	Both Both
+}
+
+func (TestsChoiceBoth) isTestsChoice() {}
+
+// TestsChoiceEither is generated from element {urn:unionfaults}either declared at unionfaults.xsd:37:3.
+type TestsChoiceEither struct {
+	Either Either
+}
+
+func (TestsChoiceEither) isTestsChoice() {}
+
+// TestsChoiceDouble is generated from element {urn:unionfaults}double declared at unionfaults.xsd:40:3.
+type TestsChoiceDouble struct {
+	Double Double
+}
+
+func (TestsChoiceDouble) isTestsChoice() {}
+
+// TestsChoiceInt is generated from element {urn:unionfaults}int declared at unionfaults.xsd:43:3.
+type TestsChoiceInt struct {
+	Int Int
+}
+
+func (TestsChoiceInt) isTestsChoice() {}
+
+// TestsChoiceInts is generated from element {urn:unionfaults}ints declared at unionfaults.xsd:46:3.
+type TestsChoiceInts struct {
+	Ints Ints
+}
+
+func (TestsChoiceInts) isTestsChoice() {}
+
+// TestsChoiceFirst is generated from element {urn:unionfaults}first declared at unionfaults.xsd:49:3.
+type TestsChoiceFirst struct {
+	First First
+}
+
+func (TestsChoiceFirst) isTestsChoice() {}
+
+// TestsChoiceSecond is generated from element {urn:unionfaults}second declared at unionfaults.xsd:53:3.
+type TestsChoiceSecond struct {
+	Second Second
+}
+
+func (TestsChoiceSecond) isTestsChoice() {}
+
 // BoolOrStringUnion is generated from simple type (anonymous) declared at unionfaults.xsd:6:5.
 type BoolOrStringUnion interface {
 	isBoolOrStringUnion()
