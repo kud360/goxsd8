@@ -983,6 +983,38 @@ func DecodeAl(data []byte) (Al, error) {
 	return v, nil
 }
 
+// DecodeTt is generated from element tt declared at matches.xsd:84:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTt(data []byte) (Tt, error) {
+	var zero, v Tt
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "" && n.Name().Local() == "tt") {
+				return zero, errUndecided
+			}
+			c, ok := decodeTtSelected(r, n, handed)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = c
+		}
+	}
+}
+
 // DecodeT is generated from element t declared at matches.xsd:87:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -2108,6 +2140,94 @@ func decodeFsValue(lexical []byte) (int32, error) {
 		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
 	}
 	return int32(v), err
+}
+
+// decodeTt decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Tt nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Tt, for an element it does not decide, its
+// caller then reading r no further.
+func decodeTt(r nodeReader, n *xmltree.StartElement) (Tt, bool) {
+	var zero, v Tt
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "p"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "", "q"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEP(content)
+				if err != nil {
+					return zero, false
+				}
+				v.P = s
+			case 1:
+				s, err := decodeEQ(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Q = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTtSelected decodes, from the start tag n the reader r has just read
+// through its end tag, an element tt by the type its declaration's {type table}
+// selects, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Tt, for an element it does
+// not decide, its caller then reading r no further.
+func decodeTtSelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Tt, bool) {
+	var zero Tt
+	switch {
+	case hasAttribute(n, inherited, "", "k"):
+		// The {test} is "@k" (key-cta-ta-select).
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "", "tt") {
+			return zero, false
+		}
+		s, ok := decodeTt(r, n)
+		if !ok {
+			return zero, false
+		}
+		return s, true
+	}
 }
 
 // decodeRepAny decodes, from the start tag n the reader r has just read through
@@ -4558,6 +4678,41 @@ func (t *idTable) resolved() bool {
 		}
 	}
 	return true
+}
+
+// namedAttribute is a member of an element's [inherited attributes] (Structures
+// §3.3.5.6): its expanded name, a namespace name, "" for none, and a local
+// name; and its value, as the Reader normalized it or the {lexical form} of
+// the {value constraint} that supplied it.
+type namedAttribute struct {
+	name  [2]string
+	value string
+}
+
+// attributeOf returns the value of the attribute of the expanded name space and
+// local, no whiteSpace of its type applied: of the one the start tag n carries,
+// whatever n's type makes of it, or, where it carries none, of the first of that
+// name in inherited, the [inherited attributes] of n's element
+// (key-cta-ta-select clause 1.1). ok is false where there is neither.
+func attributeOf(n *xmltree.StartElement, inherited []namedAttribute, space, local string) (text string, ok bool) {
+	for _, a := range n.Attributes() {
+		if a.Name().Space() == space && a.Name().Local() == local {
+			return a.Value(), true
+		}
+	}
+	for _, a := range inherited {
+		if a.name == [2]string{space, local} {
+			return a.value, true
+		}
+	}
+	return "", false
+}
+
+// hasAttribute reports whether attributeOf returns an attribute, whatever its
+// value.
+func hasAttribute(n *xmltree.StartElement, inherited []namedAttribute, space, local string) bool {
+	_, ok := attributeOf(n, inherited, space, local)
+	return ok
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

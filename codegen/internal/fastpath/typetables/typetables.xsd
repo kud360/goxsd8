@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Element declarations with a {type table} each of whose {test}s is a string
-     equality, alone or under `and` and `or`, for typetables' differential
-     tests: as the document element's, as a particle's, below elements that hand
-     attributes down, and as declarations a wildcard admits. -->
+<!-- Element declarations with a {type table} for typetables' differential tests:
+     as the document element's, as a particle's, below elements that hand
+     attributes down, and as declarations a wildcard admits. Each {test} but those
+     behind link is a string equality, alone or under `and` and `or`; those are of
+     each other form. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:typetables" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="urn:typetables" elementFormDefault="qualified">
 
   <!-- T and its restrictions: v of xs:decimal, of xs:int in I and of
@@ -292,4 +293,83 @@
   </xs:complexType>
   <xs:complexType name="NI"><xs:complexContent><xs:restriction base="s:N"><xs:sequence><xs:element name="v" type="xs:int"/><xs:element ref="s:link" minOccurs="0"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>
   <xs:element name="link" type="s:N"><xs:alternative test="@kind='i'" type="s:NI"/></xs:element>
+
+  <!-- {test}s of the other forms xpath reads as conditions: an attribute's presence,
+       a comparison with a number, a cast to xs:boolean or xs:int, fn:not and `!=`.
+       F and its restrictions FI and FP are T's of three untyped attributes. Each
+       element from has to notcast is of FI where its one {test} is true and of F
+       elsewhere, and walked of FI or, behind it, of FP; tests holds each as a
+       particle and hands an a down. -->
+  <xs:complexType name="F">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+    <xs:attribute name="kind"/><xs:attribute name="a"/><xs:attribute name="b"/>
+  </xs:complexType>
+  <xs:complexType name="FI">
+    <xs:complexContent><xs:restriction base="s:F"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="FP">
+    <xs:complexContent><xs:restriction base="s:F"><xs:sequence><xs:element name="v" type="xs:positiveInteger"/></xs:sequence></xs:restriction></xs:complexContent>
+  </xs:complexType>
+  <xs:element name="has" type="s:F"><xs:alternative test="@a" type="s:FI"/></xs:element>
+  <xs:element name="hasno" type="s:F"><xs:alternative test="not(@a)" type="s:FI"/></xs:element>
+  <xs:element name="hasboth" type="s:F"><xs:alternative test="@a and @b" type="s:FI"/></xs:element>
+  <xs:element name="hasnotboth" type="s:F"><xs:alternative test="not(@a and @b=1)" type="s:FI"/></xs:element>
+  <xs:element name="text" type="s:F"><xs:alternative test="@a != 'x'" type="s:FI"/></xs:element>
+  <xs:element name="nottext" type="s:F"><xs:alternative test="not(@a='x')" type="s:FI"/></xs:element>
+  <xs:element name="num" type="s:F"><xs:alternative test="@a = 1" type="s:FI"/></xs:element>
+  <xs:element name="notnum" type="s:F"><xs:alternative test="not(@a = 1)" type="s:FI"/></xs:element>
+  <xs:element name="nonum" type="s:F"><xs:alternative test="@a != 1" type="s:FI"/></xs:element>
+  <xs:element name="band" type="s:F"><xs:alternative test="@a &lt; 5 and @a > 0" type="s:FI"/></xs:element>
+  <xs:element name="large" type="s:F"><xs:alternative test="@a > 9007199254740992" type="s:FI"/></xs:element>
+  <xs:element name="infinite" type="s:F"><xs:alternative test="1e400 > @a" type="s:FI"/></xs:element>
+  <xs:element name="neither" type="s:F"><xs:alternative test="not(@a = 1 or @b = 2)" type="s:FI"/></xs:element>
+  <xs:element name="truth" type="s:F"><xs:alternative test="xs:boolean(@a)" type="s:FI"/></xs:element>
+  <xs:element name="untruth" type="s:F"><xs:alternative test="not(@a cast as xs:boolean?)" type="s:FI"/></xs:element>
+  <xs:element name="nottruth" type="s:F"><xs:alternative test="not(@a cast as xs:boolean)" type="s:FI"/></xs:element>
+  <xs:element name="ints" type="s:F"><xs:alternative test="xs:int(@a) = xs:int(@b)" type="s:FI"/></xs:element>
+  <xs:element name="greater" type="s:F"><xs:alternative test="@a cast as xs:int > @b cast as xs:int" type="s:FI"/></xs:element>
+  <xs:element name="ungreater" type="s:F"><xs:alternative test="not(xs:int(@a) > @b cast as xs:int)" type="s:FI"/></xs:element>
+  <xs:element name="notgreater" type="s:F"><xs:alternative test="not(@a cast as xs:int > xs:int(@b))" type="s:FI"/></xs:element>
+  <xs:element name="nonzero" type="s:F"><xs:alternative test="xs:int(@a)" type="s:FI"/></xs:element>
+  <xs:element name="int" type="s:F"><xs:alternative test="1 &lt; @a cast as xs:int" type="s:FI"/></xs:element>
+  <xs:element name="small" type="s:F"><xs:alternative test="xs:int(@a) &lt; 2147483648" type="s:FI"/></xs:element>
+  <xs:element name="notcall" type="s:F"><xs:alternative test="not(xs:int(@a) = 1)" type="s:FI"/></xs:element>
+  <xs:element name="notcast" type="s:F"><xs:alternative test="not(@a cast as xs:int = 1)" type="s:FI"/></xs:element>
+  <xs:element name="walked" type="s:F">
+    <xs:alternative test="@a cast as xs:boolean" type="s:FI"/>
+    <xs:alternative test="@kind='p'" type="s:FP"/>
+  </xs:element>
+  <xs:element name="tests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:has" minOccurs="0"/>
+        <xs:element ref="s:hasno" minOccurs="0"/>
+        <xs:element ref="s:hasboth" minOccurs="0"/>
+        <xs:element ref="s:hasnotboth" minOccurs="0"/>
+        <xs:element ref="s:text" minOccurs="0"/>
+        <xs:element ref="s:nottext" minOccurs="0"/>
+        <xs:element ref="s:num" minOccurs="0"/>
+        <xs:element ref="s:notnum" minOccurs="0"/>
+        <xs:element ref="s:nonum" minOccurs="0"/>
+        <xs:element ref="s:band" minOccurs="0"/>
+        <xs:element ref="s:large" minOccurs="0"/>
+        <xs:element ref="s:infinite" minOccurs="0"/>
+        <xs:element ref="s:neither" minOccurs="0"/>
+        <xs:element ref="s:truth" minOccurs="0"/>
+        <xs:element ref="s:untruth" minOccurs="0"/>
+        <xs:element ref="s:nottruth" minOccurs="0"/>
+        <xs:element ref="s:ints" minOccurs="0"/>
+        <xs:element ref="s:greater" minOccurs="0"/>
+        <xs:element ref="s:ungreater" minOccurs="0"/>
+        <xs:element ref="s:notgreater" minOccurs="0"/>
+        <xs:element ref="s:nonzero" minOccurs="0"/>
+        <xs:element ref="s:int" minOccurs="0"/>
+        <xs:element ref="s:small" minOccurs="0"/>
+        <xs:element ref="s:notcall" minOccurs="0"/>
+        <xs:element ref="s:notcast" minOccurs="0"/>
+        <xs:element ref="s:walked" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="a" inheritable="true"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
