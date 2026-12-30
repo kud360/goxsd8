@@ -4,13 +4,13 @@ package sharedunions
 
 import "math/big"
 
-// Flag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// Flag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 type Flag IB
 
-// Level is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// Level is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 type Level SB
 
-// When is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// When is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 type When DI
 
 // IB is generated from simple type {urn:sharedunions}IB declared at sharedunions.xsd:10:3.

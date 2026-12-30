@@ -94,7 +94,58 @@ func DecodeOwn(data []byte) (Own, error) {
 	return v, nil
 }
 
-// DecodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// DecodeFlagged is generated from element {urn:sharedunions}flagged declared at importedunions.xsd:20:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFlagged(data []byte) (Flagged, error) {
+	var zero, v Flagged
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:sharedunions" && n.Name().Local() == "flagged":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+						return zero, errUndecided
+					case [2]string{"urn:sharedunions", "flags"}:
+						if _, err := decodeFlaggedAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -112,7 +163,7 @@ func DecodeFlag(data []byte) (Flag, error) {
 	return v, nil
 }
 
-// decodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// decodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 // It maps a lexical of {urn:sharedunions}IB to a Flag by the first of its basic
 // members' chains, in basic-member order, that accepts it.
 func decodeFlag(lexical []byte) (Flag, error) {
@@ -136,7 +187,7 @@ func decodeFlag(lexical []byte) (Flag, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// DecodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -154,7 +205,7 @@ func DecodeLevel(data []byte) (Level, error) {
 	return v, nil
 }
 
-// decodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// decodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 // It maps a lexical of {urn:sharedunions}SB to a Level by the first of its
 // basic members' chains, in basic-member order, that accepts it.
 func decodeLevel(lexical []byte) (Level, error) {
@@ -178,7 +229,7 @@ func decodeLevel(lexical []byte) (Level, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// DecodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -196,7 +247,7 @@ func DecodeWhen(data []byte) (When, error) {
 	return v, nil
 }
 
-// decodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// decodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 // It maps a lexical of {urn:sharedunions}DI to a When by the first of its basic
 // members' chains, in basic-member order, that accepts it.
 func decodeWhen(lexical []byte) (When, error) {
@@ -577,6 +628,44 @@ func decodeIBInt(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
+// decodeIB is generated from simple type {urn:sharedunions}IB. It maps a
+// lexical of {urn:sharedunions}IB to a IB by the first of its basic members'
+// chains, in basic-member order, that accepts it.
+func decodeIB(lexical []byte) (IB, error) {
+	var zero IB
+	v0, err := decodeIBInt(lexical)
+	if err == nil {
+		return IBInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeSBBoolean(lexical)
+	if err == nil {
+		return IBBoolean(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeFlaggedAnyAttribute splits a lexical into its items at each run of
+// white space, then maps each to an element of the list it returns.
+func decodeFlaggedAnyAttribute(lexical []byte) ([]IB, error) {
+	v := make([]IB, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIB(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -647,6 +736,33 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

@@ -14,13 +14,18 @@ type Own struct {
 	U SB
 }
 
-// Flag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// Flagged is generated from element {urn:sharedunions}flagged declared at importedunions.xsd:20:3.
+type Flagged struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Flag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 type Flag = sharedunions.Flag
 
-// Level is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// Level is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 type Level = sharedunions.Level
 
-// When is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// When is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 type When = sharedunions.When
 
 // DI is generated from simple type {urn:sharedunions}DI declared at sharedunions.xsd:12:3.
@@ -49,6 +54,11 @@ type SBSmall = sharedunions.SBSmall
 
 // SBBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
 type SBBoolean = sharedunions.SBBoolean
+
+// AnyAttribute is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyAttribute struct {
+	Space, Local, Value string
+}
 
 // IB is generated from simple type {urn:sharedunions}IB declared at sharedunions.xsd:10:3.
 type IB = sharedunions.IB
