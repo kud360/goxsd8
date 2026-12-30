@@ -1493,10 +1493,13 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		v               = `<xs:attribute name="v" type="xs:boolean"/>`
 		laxAnyAttribute = `<xs:anyAttribute processContents="lax"/>`
 		boolList        = `<xs:simpleType name="BL"><xs:list itemType="xs:boolean"/></xs:simpleType>`
-		intChild        = `<xs:element name="i" type="xs:int"/>`
-		intRun          = `<xs:element name="i" type="xs:int" maxOccurs="2"/>`
-		xb              = `<xs:complexType name="XB"><xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence></xs:complexType>`
-		strictOpen      = `<xs:openContent>` + strictOther + `</xs:openContent><xs:sequence>` + intChild + `</xs:sequence>`
+		// unionList declares UB, a union whose second basic member is xs:boolean,
+		// and UL, a list of it.
+		unionList  = `<xs:simpleType name="UB"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:simpleType name="UL"><xs:list itemType="UB"/></xs:simpleType>`
+		intChild   = `<xs:element name="i" type="xs:int"/>`
+		intRun     = `<xs:element name="i" type="xs:int" maxOccurs="2"/>`
+		xb         = `<xs:complexType name="XB"><xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence></xs:complexType>`
+		strictOpen = `<xs:openContent>` + strictOther + `</xs:openContent><xs:sequence>` + intChild + `</xs:sequence>`
 		// match is the staged function of v's match in o's DecodeO.
 		match = "func decodeOAnyAttribute(lexical []byte) (bool, error) {"
 	)
@@ -1623,6 +1626,12 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"list attribute, then a root", none, emptyDecl(attributeOf(`<xs:list itemType="xs:boolean"/>`)) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"list simple content, then a root", none, boolList + emptyDecl(simpleBody("BL", "")) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"attribute wildcard's list match, then a root", none, boolList + `<xs:attribute name="v" type="BL"/>` + emptyDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The rows of a union in a list or in simple content each fail with a
+		// unionMapping's functions its first variant's alone.
+		{"list of a union, then a root", none, unionList + `<xs:element name="l" type="UL"/>` + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
+		{"list of a union child, then a root", none, unionList + elementOnlyDecl("", `<xs:element name="v" type="UL"/>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"simple content of a union, then a root", none, unionList + emptyDecl(simpleBody("UB", "")) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"nested simple content of a union, then a root", none, unionList + nestedDecl(simpleBody("UB", "")) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
 		// A nested type's declared match is reached behind its particles, so it
 		// is the one refused: listed ahead of what its type takes, a nestedChild

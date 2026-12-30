@@ -1539,17 +1539,17 @@ type unionRoot struct {
 	whenEmpty string
 }
 
-// unionLeaf is how a decode function maps the character content of an
-// element, or the normalized value of an attribute, whose governing type is a
+// unionLeaf is how a decode function maps the character content of an element,
+// the normalized value of an attribute, or an item of a list, whose type is a
 // simple type of {variety} union (Datatypes §2.4.1.3), typ as typeName names
 // it: through the chain of the first of variants, in basic-member order, that
-// accepts it, the ·active basic member·'s, then matching it, normalized by
-// that chain's whiteSpace stage, against each of patterns, then testing it
-// against that variant's enumeration stage, and then against fixed, as the
-// package doc's "# The Emitter seam" states; iface is the sealed interface
-// unionType claimed for the type, each variant implementing it. Only
-// unionLeafOf constructs one, so variants is never empty, and only fixedUnion
-// gives one a fixed.
+// accepts it, the ·active basic member·'s, then matching it, normalized by that
+// chain's whiteSpace stage, against each of patterns, then testing it against
+// that variant's enumeration stage, and then against fixed, as the package
+// doc's "# The Emitter seam" states; iface is the sealed interface unionType
+// claimed for the type, each variant implementing it. Only unionLeafOf
+// constructs one, so variants is never empty, and only fixedUnion gives one a
+// fixed.
 type unionLeaf struct {
 	typ, iface string
 	variants   []unionVariant
@@ -11307,28 +11307,29 @@ func (e *emitter) nillableWrapOf(typ emittedType, td xsd.TypeDefinition, b value
 	return w, 0, nil
 }
 
-// elementSite is one element a document a fast function decides may hold, as its
-// entryContent's site answers it: the particle that admits it, the zero
+// elementSite is one element a document a fast function decides may hold, as
+// its entryContent's site answers it: the particle that admits it, the zero
 // particle's occurrence and field for the document element, whose name is the
 // declaration's; leaf, a leafChild's or a simpleContent's leaf and stages, nil
-// for a complex element, for a unionChild's, whose value is of no one leaf type,
-// or a list's, whose value is of no leaf type, and for a document element of a
-// simple type, which has no child, so is the one element a {selector} can select
-// and no key-sequence's member is compared with its own; value, the steps from
-// the struct holding its type's fields to its own value, a simpleContent's one
-// to its value field, none for an element whose field holds that value itself;
-// complex, whether its type is a complex type of content other than simple, so
-// that it has no value a {fields} member can select (cvc-identity-constraint
-// clause 3); uses, its type's {attribute uses} in that order; wildcard, whether
-// its type has an {attribute wildcard}; raw, whether its content is held raw, an
-// anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site
-// lists; mixed, whether that content is, each child's field then holding a
-// MixedChild; held, how its struct holds the occurrences of its content sequence
-// or all, each child then in one of them, nil where the struct holds each child
-// itself: no element of its own, so no name a path can select; nillable, the
-// wrap of its declaration, whose Nillable its field, or the DecodeN's result,
-// holds, nil where that is not nillable; and children, the elements its
-// particles admit, in {particles} order, each a level below it.
+// for a complex element, for a unionChild's or simple content of a union, whose
+// value is of no one leaf type, or a list's, whose value is of no leaf type,
+// and for a document element of a simple type, which has no child, so is the
+// one element a {selector} can select and no key-sequence's member is compared
+// with its own; value, the steps from the struct holding its type's fields to
+// its own value, a simpleContent's one to its value field, none for an element
+// whose field holds that value itself; complex, whether its type is a complex
+// type of content other than simple, so that it has no value a {fields} member
+// can select (cvc-identity-constraint clause 3); uses, its type's {attribute
+// uses} in that order; wildcard, whether its type has an {attribute wildcard};
+// raw, whether its content is held raw, an anyTypeChild's or an anyTypeRoot's,
+// whose elements, at any depth, no site lists; mixed, whether that content is,
+// each child's field then holding a MixedChild; held, how its struct holds the
+// occurrences of its content sequence or all, each child then in one of them,
+// nil where the struct holds each child itself: no element of its own, so no
+// name a path can select; nillable, the wrap of its declaration, whose Nillable
+// its field, or the DecodeN's result, holds, nil where that is not nillable;
+// and children, the elements its particles admit, in {particles} order, each a
+// level below it.
 type elementSite struct {
 	mixed bool
 	particle
@@ -11867,14 +11868,14 @@ func (t uniqueTarget) tests(u uniqueStage) bool {
 
 // fieldNode returns each node fx, a compiled {fields} member, can select at t, an element site
 // the {selector} selects, in selections' order, each once, with its leaf, nil where it is an
-// element of no one leaf type or an attribute whose use's mapping is a unionMapping, whose value is
-// of whichever variant's leaf maps it, or a list's, whose value is of no leaf type, a node that
-// is an element of simple content being the value its value field holds; and the zero
-// Condition, where none is an element site that is complex, none an attribute xsiAttributes
-// holds, or xsi:nil at a nillable site, and none an attribute of an element site with an
-// {attribute wildcard}. Any other fx is declined on the Condition of the first of those it
-// fails, in that order, and codec's runtime path charges each as cvc-identity-constraint clause
-// 3 does wherever the document holds it.
+// element of no one leaf type, one of simple content of a union among them, or an attribute whose
+// use's mapping is a unionMapping, whose value is of whichever variant's leaf maps it, or a
+// list's, whose value is of no leaf type, a node that is an element of simple content being the
+// value its value field holds; and the zero Condition, where none is an element site that is
+// complex, none an attribute xsiAttributes holds, or xsi:nil at a nillable site, and none an
+// attribute of an element site with an {attribute wildcard}. Any other fx is declined on the
+// Condition of the first of those it fails, in that order, and codec's runtime path charges each
+// as cvc-identity-constraint clause 3 does wherever the document holds it.
 func fieldNode(fx icpath.Expr, t elementSite) ([]uniqueField, []*leafStages, fastdecline.Condition) {
 	var nodes []uniqueField
 	var leaves []*leafStages
@@ -12245,12 +12246,13 @@ func (e *emitter) constrainedValue(decl xsd.ElementDeclaration, v leafValue, b v
 	return atomicValue{ls}, when, c, err
 }
 
-// constrainedUnion returns u, what unionLeafOf gives the governing type of decl,
-// as the content of an element of decl is mapped, with fixedUnion's fixed under
-// b where decl's {value constraint} is fixed (cvc-elt clause 5.2.2.2.2), decl's
-// whenEmpty, as whenEmptyOf gives a decl of no scoped leaf, no variant of a
-// union being one, and the zero Condition; and fixedUnion's Condition where it
-// declines decl. Its error is fixedUnion's.
+// constrainedUnion returns u, what unionLeafOf gives the governing type of decl
+// or its {simple type definition}, as the content of an element of decl is
+// mapped, with fixedUnion's fixed under b where decl's {value constraint} is
+// fixed (cvc-elt clause 5.2.2.2.2), decl's whenEmpty, as whenEmptyOf gives a
+// decl of no scoped leaf, no variant of a union being one, and the zero
+// Condition; and fixedUnion's Condition where it declines decl. Its error is
+// fixedUnion's.
 func (e *emitter) constrainedUnion(decl xsd.ElementDeclaration, u unionLeaf, b value.Backend) (unionLeaf, string, fastdecline.Condition, error) {
 	vc, _ := decl.ValueConstraint()
 	if !isFixed(decl) {
