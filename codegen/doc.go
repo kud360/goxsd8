@@ -1498,15 +1498,16 @@
 // another particle takes it there; one whose expanded name an all's wildcard leaves undecided while
 // it holds fewer children than its {max occurs}, where its {namespace constraint} allows the
 // child's namespace name, conservatively whether or not the name is a {disallowed names} member of
-// it; and, conservatively, one naming a particle's declaration where xsd.Matcher.Next, given 16
-// children of that name, alone or behind one child of each name each particle admits, in order,
-// attributes none to the {open content}, and any document holding, of a sequence, a child that
-// names a particle, and that none before it takes, while a particle before it, or the alternative
-// or the occurrence a nested model group before it last holds, has one or more children but fewer
-// than its {min occurs}, where that is above 1, or, being a model group, none of a particle it
-// requires, or that nested model group fewer occurrences than its {min occurs}, and every particle
-// between the two is emptiable, or a child that may open the next occurrence of a nested model
-// group while its last one holds as few.
+// it; and, conservatively, one no particle takes there, with the name of a top-level element
+// declaration or of a declaration the type contains, where xsd.Matcher.Next, given 16 children of
+// that name, alone or behind one child of each name each element particle admits, in order,
+// attributes none to the {open content}, as where an all's wildcard of a {max occurs} of 16 or more
+// takes each, and any document holding, of a sequence, a child that names a particle, and that none
+// before it takes, while a particle before it, or the alternative or the occurrence a nested model
+// group before it last holds, has one or more children but fewer than its {min occurs}, where that
+// is above 1, or, being a model group, none of a particle it requires, or that nested model group
+// fewer occurrences than its {min occurs}, and every particle between the two is emptiable, or a
+// child that may open the next occurrence of a nested model group while its last one holds as few.
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
