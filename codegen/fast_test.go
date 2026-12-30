@@ -2904,7 +2904,8 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 // content of it. uni carries a unique, as unc does over its child, unl over
 // the child of its own child's all, unh over its content choice's alternative
 // and unm over the ref to a head that has no table and whose member unt has,
-// pic is a particle that has a table and carries one, and smn a head whose member is nillable.
+// pic is a particle that has a table and carries one, and smn a head whose
+// member is nillable.
 func TestFastDeclinesTypeTables(t *testing.T) {
 	const x = ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" test="@xsi:noNamespaceSchemaLocation='x'"`
 	tabled := func(name, attrs, alternatives string) string {
