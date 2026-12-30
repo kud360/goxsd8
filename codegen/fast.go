@@ -5167,7 +5167,7 @@ type childSource struct {
 }
 
 // goTest is a Go boolean expression: operands, joined by op, "&&" or "||", which
-// a goTest of one operand has none of. One of no operand is true. go vet reports
+// joins nothing in a goTest of one operand. One of no operand is true. go vet reports
 // a repeated operand of either, one below another of the same op among them, so
 // joinTests alone joins two.
 type goTest struct {

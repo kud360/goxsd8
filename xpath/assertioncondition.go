@@ -211,13 +211,13 @@ func (AssertionDisjunction) assertionForm() {}
 
 // AssertionUnread is why an [AssertionTest] was not read as conditions: the
 // first of its constants, in their order, that describes a member in no form
-// [AssertionTest.Conditions] reads, a member being what an `and`, an `or` or an
-// fn:not joins and none of the three, whatever else that member and the others
-// hold. A comparison by an operator that does not compare its operands' types,
-// `a = 5` over an xs:string child a, and a path from the document root raise an
-// error whatever their operands hold, and the member is described as though it
-// held none of those operands. The zero AssertionUnread is a {test} that was
-// read.
+// [AssertionTest.Conditions] reads, a member being the {test} itself or, at any
+// depth, an operand of its `and`, `or` and fn:not, and none of the three itself,
+// whatever else that member and the others hold. A comparison by an operator that
+// does not compare its operands' types, `a = 5` over an xs:string child a, and a
+// path from the document root raise an error whatever their operands hold, and
+// the member is described as though it held none of those operands. The zero
+// AssertionUnread is a {test} that was read.
 type AssertionUnread uint8
 
 const (
