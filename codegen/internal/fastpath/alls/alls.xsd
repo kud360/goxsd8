@@ -418,10 +418,11 @@
     </xs:complexType>
   </xs:element>
 
-  <!-- wildID's match o:id binds wildID as its q's attribute i and its own r do;
-       wildCount's {test} counts the a its wildcard takes; wildNil is nillable, as
-       its a is; wildMixed is mixed and nillable, of wildcards alone; and
-       wildTabled's {type table} selects wildOne's content or a's alone. -->
+  <!-- wildID's match o:id binds wildID itself, its q's attribute i binds q, and
+       its own r is an xs:IDREF; wildCount's {test} counts the a its wildcard
+       takes; wildNil is nillable, as its a is; wildMixed is mixed and nillable,
+       of wildcards alone; and wildTabled's {type table} selects an all of a and
+       an optional wildcard, or one of a alone. -->
   <xs:element name="wildID">
     <xs:complexType>
       <xs:all>
@@ -479,7 +480,7 @@
   </xs:element>
 
   <!-- A nested type's all: wildNest's n's is spliced, wildNestHeld's held, and
-       wildNestMixed's mixed; wildNestPlace's n is a wildcard's match; and
+       wildNestMixed's mixed; wildMatched's is that of o:tn, a wildcard's match; and
        wildDeep's reaches itself. -->
   <xs:element name="wildNest">
     <xs:complexType>

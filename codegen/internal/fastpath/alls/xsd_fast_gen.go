@@ -3157,7 +3157,7 @@ func DecodeWildUnion(data []byte) (WildUnion, error) {
 	return v, nil
 }
 
-// DecodeWildID is generated from element {urn:alls}wildID declared at alls.xsd:425:3.
+// DecodeWildID is generated from element {urn:alls}wildID declared at alls.xsd:426:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3238,7 +3238,7 @@ func DecodeWildID(data []byte) (WildID, error) {
 	return v, nil
 }
 
-// DecodeWildCount is generated from element {urn:alls}wildCount declared at alls.xsd:436:3.
+// DecodeWildCount is generated from element {urn:alls}wildCount declared at alls.xsd:437:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3322,7 +3322,7 @@ func DecodeWildCount(data []byte) (WildCount, error) {
 	return v, nil
 }
 
-// DecodeWildNil is generated from element {urn:alls}wildNil declared at alls.xsd:445:3.
+// DecodeWildNil is generated from element {urn:alls}wildNil declared at alls.xsd:446:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3405,7 +3405,7 @@ func DecodeWildNil(data []byte) (Nillable[WildNil, struct{}], error) {
 	return w, nil
 }
 
-// DecodeWildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:453:3.
+// DecodeWildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:454:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3502,7 +3502,7 @@ func DecodeWildMixed(data []byte) (Nillable[WildMixed, struct{}], error) {
 	return w, nil
 }
 
-// DecodeWildTabled is generated from element {urn:alls}wildTabled declared at alls.xsd:477:3.
+// DecodeWildTabled is generated from element {urn:alls}wildTabled declared at alls.xsd:478:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3534,7 +3534,7 @@ func DecodeWildTabled(data []byte) (WildTabled, error) {
 	}
 }
 
-// DecodeWildNest is generated from element {urn:alls}wildNest declared at alls.xsd:484:3.
+// DecodeWildNest is generated from element {urn:alls}wildNest declared at alls.xsd:485:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3585,7 +3585,7 @@ func DecodeWildNest(data []byte) (WildNest, error) {
 	return v, nil
 }
 
-// DecodeWildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:498:3.
+// DecodeWildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:499:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3636,7 +3636,7 @@ func DecodeWildNestHeld(data []byte) (WildNestHeld, error) {
 	return v, nil
 }
 
-// DecodeWildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:512:3.
+// DecodeWildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:513:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3687,7 +3687,7 @@ func DecodeWildNestMixed(data []byte) (WildNestMixed, error) {
 	return v, nil
 }
 
-// DecodeWildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:526:3.
+// DecodeWildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:527:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3743,7 +3743,7 @@ func DecodeWildMatched(data []byte) (WildMatched, error) {
 	return v, nil
 }
 
-// DecodeWildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:540:3.
+// DecodeWildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:541:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3829,7 +3829,7 @@ func DecodeWildDeep(data []byte) (WildDeep, error) {
 	return v, nil
 }
 
-// DecodeWildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:547:3.
+// DecodeWildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:548:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3913,7 +3913,7 @@ func DecodeWildSkipFree(data []byte) (WildSkipFree, error) {
 	return v, nil
 }
 
-// DecodeWildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:556:3.
+// DecodeWildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:557:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4004,7 +4004,7 @@ func DecodeWildSkipEnd(data []byte) (WildSkipEnd, error) {
 	return v, nil
 }
 
-// DecodeWildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:565:3.
+// DecodeWildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:566:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4093,7 +4093,7 @@ func DecodeWildLaxFree(data []byte) (WildLaxFree, error) {
 	return v, nil
 }
 
-// DecodeWildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:574:3.
+// DecodeWildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:575:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4189,7 +4189,7 @@ func DecodeWildLaxEnd(data []byte) (WildLaxEnd, error) {
 	return v, nil
 }
 
-// DecodeWildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:583:3.
+// DecodeWildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:584:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4285,7 +4285,7 @@ func DecodeWildLaxMaybeEnd(data []byte) (WildLaxMaybeEnd, error) {
 	return v, nil
 }
 
-// DecodeWildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:592:3.
+// DecodeWildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:593:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4374,7 +4374,7 @@ func DecodeWildStrictFree(data []byte) (WildStrictFree, error) {
 	return v, nil
 }
 
-// DecodeWildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:601:3.
+// DecodeWildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:602:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4470,7 +4470,7 @@ func DecodeWildStrictEnd(data []byte) (WildStrictEnd, error) {
 	return v, nil
 }
 
-// DecodeWildFullFree is generated from element {urn:alls}wildFullFree declared at alls.xsd:610:3.
+// DecodeWildFullFree is generated from element {urn:alls}wildFullFree declared at alls.xsd:611:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9430,7 +9430,7 @@ func decodeWildID(r nodeReader, n *xmltree.StartElement, parent idElement) (Wild
 
 // matchWildID reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildID declared at alls.xsd:425:3, parent the element holding it,
+// {urn:alls}wildID declared at alls.xsd:426:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildID(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9522,7 +9522,7 @@ func decodeWildCount(r nodeReader, n *xmltree.StartElement) (WildCount, bool) {
 
 // matchWildCount reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildCount declared at alls.xsd:436:3, parent the element holding
+// {urn:alls}wildCount declared at alls.xsd:437:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildCount(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9594,7 +9594,7 @@ func decodeWildNil(r nodeReader, n *xmltree.StartElement) (WildNil, bool) {
 
 // matchWildNil reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNil declared at alls.xsd:445:3, parent the element holding it,
+// {urn:alls}wildNil declared at alls.xsd:446:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9680,7 +9680,7 @@ func decodeWildMixed(r nodeReader, n *xmltree.StartElement) (WildMixed, bool) {
 
 // matchWildMixed reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildMixed declared at alls.xsd:453:3, parent the element holding
+// {urn:alls}wildMixed declared at alls.xsd:454:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9738,7 +9738,7 @@ func decodeWildNest(r nodeReader, n *xmltree.StartElement) (WildNest, bool) {
 
 // matchWildNest reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNest declared at alls.xsd:484:3, parent the element holding it,
+// {urn:alls}wildNest declared at alls.xsd:485:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9796,7 +9796,7 @@ func decodeWildNestHeld(r nodeReader, n *xmltree.StartElement) (WildNestHeld, bo
 
 // matchWildNestHeld reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNestHeld declared at alls.xsd:498:3, parent the element holding
+// {urn:alls}wildNestHeld declared at alls.xsd:499:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildNestHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9854,7 +9854,7 @@ func decodeWildNestMixed(r nodeReader, n *xmltree.StartElement) (WildNestMixed, 
 
 // matchWildNestMixed reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNestMixed declared at alls.xsd:512:3, parent the element
+// {urn:alls}wildNestMixed declared at alls.xsd:513:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildNestMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9913,7 +9913,7 @@ func decodeWildMatched(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchWildMatched reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildMatched declared at alls.xsd:526:3, parent the element holding
+// {urn:alls}wildMatched declared at alls.xsd:527:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildMatched(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10007,7 +10007,7 @@ func decodeWildDeep(r nodeReader, n *xmltree.StartElement) (WildDeep, bool) {
 
 // matchWildDeep reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildDeep declared at alls.xsd:540:3, parent the element holding it,
+// {urn:alls}wildDeep declared at alls.xsd:541:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10099,7 +10099,7 @@ func decodeWildSkipFree(r nodeReader, n *xmltree.StartElement) (WildSkipFree, bo
 
 // matchWildSkipFree reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildSkipFree declared at alls.xsd:547:3, parent the element holding
+// {urn:alls}wildSkipFree declared at alls.xsd:548:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildSkipFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10198,7 +10198,7 @@ func decodeWildSkipEnd(r nodeReader, n *xmltree.StartElement) (WildSkipEnd, bool
 
 // matchWildSkipEnd reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildSkipEnd declared at alls.xsd:556:3, parent the element holding
+// {urn:alls}wildSkipEnd declared at alls.xsd:557:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildSkipEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10291,7 +10291,7 @@ func decodeWildLaxFree(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchWildLaxFree reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxFree declared at alls.xsd:565:3, parent the element holding
+// {urn:alls}wildLaxFree declared at alls.xsd:566:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10391,7 +10391,7 @@ func decodeWildLaxEnd(r nodeReader, n *xmltree.StartElement, parent idElement) (
 
 // matchWildLaxEnd reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxEnd declared at alls.xsd:574:3, parent the element holding
+// {urn:alls}wildLaxEnd declared at alls.xsd:575:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10491,7 +10491,7 @@ func decodeWildLaxMaybeEnd(r nodeReader, n *xmltree.StartElement, parent idEleme
 
 // matchWildLaxMaybeEnd reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxMaybeEnd declared at alls.xsd:583:3, parent the element
+// {urn:alls}wildLaxMaybeEnd declared at alls.xsd:584:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxMaybeEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10584,7 +10584,7 @@ func decodeWildStrictFree(r nodeReader, n *xmltree.StartElement, parent idElemen
 
 // matchWildStrictFree reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildStrictFree declared at alls.xsd:592:3, parent the element
+// {urn:alls}wildStrictFree declared at alls.xsd:593:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildStrictFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10684,7 +10684,7 @@ func decodeWildStrictEnd(r nodeReader, n *xmltree.StartElement, parent idElement
 
 // matchWildStrictEnd reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildStrictEnd declared at alls.xsd:601:3, parent the element
+// {urn:alls}wildStrictEnd declared at alls.xsd:602:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildStrictEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10776,7 +10776,7 @@ func decodeWildFullFree(r nodeReader, n *xmltree.StartElement) (WildFullFree, bo
 
 // matchWildFullFree reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildFullFree declared at alls.xsd:610:3, parent the element holding
+// {urn:alls}wildFullFree declared at alls.xsd:611:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildFullFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
