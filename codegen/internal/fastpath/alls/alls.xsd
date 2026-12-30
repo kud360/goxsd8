@@ -1,23 +1,26 @@
 <?xml version="1.0"?>
-<!-- Each element declaration's content particle's term is an all (Structures
-     3.8.4.1.3 All-groups), whose children arrive in any order: three's two
-     required particles and one optional; many's, some's and any's particle a,
-     repeated 2..3, 1..unbounded and 0..unbounded beside a b. optional's and
-     optionalMany's all occurs at most once and is not emptiable, so
-     it is held as *S; emptiable's occurs at most once and is emptiable, so it
-     is spliced. grouped's is the <group ref> to AG itself, and regrouped's
-     holds one beside c; merged extends the all of BT by an all, one all of
-     both (3.4.2.3.3 clause 4.2.3.2). headed holds an <element ref> to the
-     head h of a substitution group beside b; lone and loneOptional hold a
-     ref to an abstract head whose group holds no other declaration, 1..1 and
-     0..1, which no child matches. whole's particles are of the nested type
-     NT and of xs:anyType itself, whose children no end case reads. linked
-     holds an xs:ID and an xs:IDREF child; open's type has an attribute use
-     and an {attribute wildcard}. unique's spliced and uniqueHeld's held all
-     each hold a repeated x under a unique over it, and keyHeld's held one a y
-     under a key over keyHeld itself. -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:l="urn:alls"
+<!-- Up to runs, each element declaration of a complex type is of one whose
+     content particle's term is an all (Structures 3.8.4.1.3 All-groups), whose
+     children arrive in any order: three's two required particles and one
+     optional; many's, some's and any's particle a, repeated 2..3, 1..unbounded
+     and 0..unbounded beside a b. optional's and optionalMany's all occurs at
+     most once and is not emptiable, so it is held as *S; emptiable's occurs at
+     most once and is emptiable, so it is spliced. grouped's is the <group ref>
+     to AG itself, and regrouped's holds one beside c; merged extends the all
+     of BT by an all, one all of both (3.4.2.3.3 clause 4.2.3.2). headed holds
+     an <element ref> to the head h of a substitution group, m and the abstract
+     mb in it, beside b; lone and loneOptional hold a ref to an abstract head
+     whose group holds no other declaration, 1..1 and 0..1, which no child
+     matches. whole's particles are of the nested type NT and of xs:anyType
+     itself, whose children no end case reads. linked holds an xs:ID and an
+     xs:IDREF child; open's type has an attribute use and an {attribute
+     wildcard}. unique's spliced and uniqueHeld's held all each hold a repeated
+     x under a unique over it, and keyHeld's held one a y under a key over
+     keyHeld itself. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:l="urn:alls" xmlns:o="urn:o"
            targetNamespace="urn:alls" elementFormDefault="qualified">
+  <xs:import namespace="urn:o" schemaLocation="matched.xsd"/>
+  <xs:import namespace="urn:p" schemaLocation="paired.xsd"/>
   <xs:element name="three">
     <xs:complexType>
       <xs:all>
@@ -113,6 +116,7 @@
   </xs:element>
   <xs:element name="h" type="xs:string"/>
   <xs:element name="m" type="xs:string" substitutionGroup="l:h"/>
+  <xs:element name="mb" type="xs:string" substitutionGroup="l:h" abstract="true"/>
   <xs:element name="headed">
     <xs:complexType>
       <xs:all>
@@ -216,6 +220,400 @@
       <xs:all>
         <xs:element name="f" type="l:FL"/>
         <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- What follows tests an all that holds a wildcard, beside a of xs:int in
+       most. wildOne, wildTwo, wildBounded and wildAlone vary the occurrences of
+       a skip one; wildPair holds one for each of two namespaces, the first ahead
+       of a; and wildSibling's excludes h's substitution group, as wildHead's
+       does not. wildMaybe's is optional and ahead of a, and the alls of
+       wildMaybeHeld and wildAHeld, of {min occurs} 0 and not emptiable, are
+       held. wildMerged's all merges those of an extension and its base, and
+       wildSpliced's and wildStrictPair's, of two strict wildcards, each splice a
+       group's. -->
+  <xs:element name="wildOne">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildTwo">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="2" maxOccurs="2"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildBounded">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildAlone">
+    <xs:complexType>
+      <xs:all>
+        <xs:any processContents="skip" maxOccurs="2"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildPair">
+    <xs:complexType>
+      <xs:all>
+        <xs:any namespace="urn:o" processContents="skip"/>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="urn:p" processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildSibling">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="l:h" minOccurs="0"/>
+        <xs:any notQName="##definedSibling" processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildHead">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="l:h" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildMaybe">
+    <xs:complexType>
+      <xs:all>
+        <xs:any processContents="skip" minOccurs="0"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildMaybeHeld">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildAHeld">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="WB">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any namespace="urn:o" processContents="skip"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="wildMerged">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="l:WB">
+          <xs:all>
+            <xs:any namespace="urn:p" processContents="skip"/>
+            <xs:element name="b" type="xs:int"/>
+          </xs:all>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:group name="WG">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any namespace="urn:o" processContents="skip"/>
+    </xs:all>
+  </xs:group>
+  <xs:element name="wildSpliced">
+    <xs:complexType>
+      <xs:all>
+        <xs:group ref="l:WG"/>
+        <xs:any namespace="urn:p" processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:group name="WS">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any namespace="urn:o" processContents="strict"/>
+    </xs:all>
+  </xs:group>
+  <xs:element name="wildStrictPair">
+    <xs:complexType>
+      <xs:all>
+        <xs:group ref="l:WS"/>
+        <xs:any namespace="urn:p" processContents="strict"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- wildFull's a occurs at most 16 times and wildOver's 17, wildLocal's t is of
+       another type than the top-level t, wildLax's and wildStrict's wildcards
+       are lax and strict, and wildUnion's l and s are a list of the union WU and
+       simple content of it. -->
+  <xs:element name="wildFull">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="16"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildOver">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="17"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="t" type="xs:string"/>
+  <xs:element name="wildLocal">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="t" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildLax">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildStrict">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="urn:o" processContents="strict"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="WU"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:element name="wildUnion">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="l"><xs:simpleType><xs:list itemType="l:WU"/></xs:simpleType></xs:element>
+        <xs:element name="s" minOccurs="0">
+          <xs:complexType><xs:simpleContent><xs:extension base="l:WU"/></xs:simpleContent></xs:complexType>
+        </xs:element>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- wildID's match o:id binds wildID itself, its q's attribute i binds q, and
+       its own r is an xs:IDREF; wildCount's {test} counts the a its wildcard
+       takes; wildNil is nillable, as its a is; wildMixed is mixed and nillable,
+       of wildcards alone; and wildTabled's {type table} selects an all of a and
+       an optional wildcard, or one of a alone. -->
+  <xs:element name="wildID">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="q">
+          <xs:complexType><xs:attribute name="i" type="xs:ID"/></xs:complexType>
+        </xs:element>
+        <xs:any namespace="urn:o" processContents="strict"/>
+      </xs:all>
+      <xs:attribute name="r" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildCount">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:all>
+      <xs:assert test="count(l:a) = 2"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildNil" nillable="true">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:int" nillable="true"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildMixed" nillable="true">
+    <xs:complexType mixed="true">
+      <xs:all>
+        <xs:any namespace="urn:o" processContents="skip" minOccurs="2" maxOccurs="5"/>
+        <xs:any namespace="urn:p" processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="WT">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="skip" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="k" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="WA">
+    <xs:complexContent>
+      <xs:restriction base="l:WT">
+        <xs:all>
+          <xs:element name="a" type="xs:int"/>
+        </xs:all>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="wildTabled" type="l:WT">
+    <xs:alternative test="@k='a'" type="l:WA"/>
+  </xs:element>
+
+  <!-- A nested type's all: wildNest's n's is spliced, wildNestHeld's held, and
+       wildNestMixed's mixed; wildMatched's is that of o:tn, a wildcard's match; and
+       wildDeep's reaches itself. -->
+  <xs:element name="wildNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="2">
+          <xs:complexType>
+            <xs:all>
+              <xs:element name="a" type="xs:int"/>
+              <xs:any processContents="skip"/>
+            </xs:all>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildNestHeld">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="2">
+          <xs:complexType>
+            <xs:all minOccurs="0">
+              <xs:element name="a" type="xs:int"/>
+              <xs:any processContents="skip" minOccurs="0"/>
+            </xs:all>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildNestMixed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n">
+          <xs:complexType mixed="true">
+            <xs:all>
+              <xs:element name="a" type="xs:int"/>
+              <xs:any processContents="skip"/>
+            </xs:all>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildMatched">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="urn:o" processContents="strict" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="WD">
+    <xs:all>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="d" type="l:WD" minOccurs="0"/>
+      <xs:any processContents="skip"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="wildDeep" type="l:WD"/>
+
+  <!-- A type with an {open content}, skip in each, of {mode} interleave for Free
+       and suffix for End: wildSkipFree's and wildSkipEnd's own wildcard is skip,
+       wildLaxFree's and wildLaxEnd's lax, wildLaxMaybeEnd's lax and optional, and
+       wildStrictFree's and wildStrictEnd's strict, optional and of urn:o but
+       o:not, and wildFullFree's skip and of at most 16 children. -->
+  <xs:element name="wildSkipFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildSkipEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildLaxFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildLaxEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildLaxMaybeEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="lax" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildStrictFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="urn:o" notQName="o:not" processContents="strict" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildStrictEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="urn:o" notQName="o:not" processContents="strict" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wildFullFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="16"/>
       </xs:all>
     </xs:complexType>
   </xs:element>

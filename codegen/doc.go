@@ -1237,9 +1237,9 @@
 //     structs of a choice holding such a model group particle having as many fields, of one name at
 //     each position, two that codec.Decode may decline as of one shape, but where two fields at one
 //     position hold choices' interfaces of unequal numbers of branch structs, or one of which holds
-//     a branch struct that so matches none of the other's, or a sequence's wildcard (below), or, of
-//     a choice that is the type's whole content, a wildcard alternative (below), or, for a type
-//     with no attribute use, the one wildcard of a wildcard wrapper (below); or
+//     a branch struct that so matches none of the other's, or a sequence's or an all's wildcard
+//     (below), or, of a choice that is the type's whole content, a wildcard alternative (below),
+//     or, for a type with no attribute use, the one wildcard of a wildcard wrapper (below); or
 //   - xs:anyType itself (§3.4.7 any-type-itself), the document element held
 //     raw (below),
 //
@@ -1302,11 +1302,11 @@
 //
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
-// particles, counted as that bullet counts them, is a wildcard alternative of that choice or that
-// sequence's wildcard (both below) or has a governing type, or each of its members has one, that is
-// a leaf type, a list the second bullet admits, a union the third does, xs:anyType itself or a
-// nested type in its turn, at any depth, that type itself among them, one with a {type table}
-// having each of its governing types be one of these, and which is the type of the top-level
+// particles, counted as that bullet counts them, is a wildcard alternative of that choice, that
+// sequence's wildcard or that all's (each below) or has a governing type, or each of its members
+// has one, that is a leaf type, a list the second bullet admits, a union the third does, xs:anyType
+// itself or a nested type in its turn, at any depth, that type itself among them, one with a {type
+// table} having each of its governing types be one of these, and which is the type of the top-level
 // declaration an <element ref> names, or of a member of the group of the head it names, or an
 // inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type clause 3.2). Nested
 // types may reach one another and themselves: they are the largest set of the complex types so
@@ -1388,21 +1388,21 @@
 // or a substitution group's branch struct, a nested type or the type of the top-level declaration an
 // <element ref> names or of a member, as the DecodeN of xs:anyType itself, of a wildcard wrapper, of
 // a type the {attribute wildcard} paragraph below admits one on, or of a type holding a wildcard
-// alternative, a sequence's wildcard, an {open content} or an element of xs:anyType itself does: the
-// earlier target's package declares those structs, and holds the DecodeN of each such declaration it
-// declares. Nor does it hold one that fills such an imported type with a Nillable, which that
-// package's own alone is, as the DecodeN of an imported nillable declaration, or of a type with a
-// nillable particle, neither of xs:anyType itself, does, or with a MixedChild ("# Complex types"),
-// which each package declares for itself, as the DecodeN of an imported type of mixed content, or of
-// a type with a child of one, does; a simple type's match, held raw, fills none. Nor does it hold a
-// DecodeN, or the unexported function a simple type's calls, that fills such an imported type with a
-// PrecisionDecimal, whose sealed interface the arms of its own implement no more than they do
-// another package's: one whose declaration's type, or the type of a match, of a simple type, of
-// whose wildcard wrapper, wildcard alternative, sequence's wildcard or {open content}, names,
-// through any number of the package's declarations, an imported type that so names PrecisionDecimal.
-// No match of a complex type withholds a DecodeN: where the function decoding its content would fill
-// an imported type with any of these, or call a function so withheld, a child naming it is
-// undecided.
+// alternative, a sequence's or an all's wildcard, an {open content} or an element of xs:anyType
+// itself does: the earlier target's package declares those structs, and holds the DecodeN of each
+// such declaration it declares. Nor does it hold one that fills such an imported type with a
+// Nillable, which that package's own alone is, as the DecodeN of an imported nillable declaration,
+// or of a type with a nillable particle, neither of xs:anyType itself, does, or with a MixedChild
+// ("# Complex types"), which each package declares for itself, as the DecodeN of an imported type of
+// mixed content, or of a type with a child of one, does; a simple type's match, held raw, fills
+// none. Nor does it hold a DecodeN, or the unexported function a simple type's calls, that fills
+// such an imported type with a PrecisionDecimal, whose sealed interface the arms of its own
+// implement no more than they do another package's: one whose declaration's type, or the type of a
+// match, of a simple type, of whose wildcard wrapper, wildcard alternative, sequence's or all's
+// wildcard or {open content}, names, through any number of the package's declarations, an imported
+// type that so names PrecisionDecimal. No match of a complex type withholds a DecodeN: where the
+// function decoding its content would fill an imported type with any of these, or call a function so
+// withheld, a child naming it is undecided.
 //
 // A wildcard alternative is a particle whose term is a wildcard, whatever its {process contents},
 // {namespace constraint} and {max occurs} but 0, of a choice that is the whole content of the
@@ -1435,23 +1435,23 @@
 // the declaration's own type or of a nested type, at any depth, its particles counted as the
 // complex-type bullet above counts them, or of a choice that bullet counts as one particle of such a
 // sequence, or of a model group that bullet counts, at any depth, as one particle of such a choice or
-// of a choice that is itself such a content. An all's is none, nor a flattened sequence's, nor one
-// inside a nested model group held by its occurrence ("# Particles"), at any depth, nor one of a type
-// with an {open content}, nor one that is, itself and through no sequence spliced, the one particle
-// of the sequence that is the whole content of the declaration's own type, where that content is
-// mixed, or where each of the two occurs exactly once, the shape of a wildcard wrapper's. A child
-// that an element particle the sequence or model group may take next names, or one that may open the
-// next occurrence of a sequence or a choice not spliced does, is that particle's and never the
-// wildcard's, whichever comes first in {particles} (§3.8.4.2 key-vpath, cos-nonambig), so a child
-// that particle then refuses, for an attribute as for its content, is undecided; and an element
-// particle behind the wildcard, or one that opens the next occurrence, may be next once the wildcard
-// has taken one child, so a document in which it takes a child the wildcard's {min occurs} still
-// needs is undecided too, as is one in which a particle that opens the next occurrence of a choice
-// takes a child while the occurrence in hand still needs one of any particle. The wildcard takes any
-// other child whose expanded name xsd.Matcher.NextParticle attributes to its particle (cvc-accept
-// clause 1, cvc-wildcard), asked of a new xsd.Schema.ContentMatcher behind children that fill each
-// particle ahead of it in its sequence or model group and in those around that, no particle of a
-// choice being ahead of another: {max occurs} children of one name where that is at most 16, and
+// of a choice that is itself such a content. An all's is none (the next paragraph), nor a flattened
+// sequence's, nor one inside a nested model group held by its occurrence ("# Particles"), at any
+// depth, nor one of a type with an {open content}, nor one that is, itself and through no sequence
+// spliced, the one particle of the sequence that is the whole content of the declaration's own type,
+// where that content is mixed, or where each of the two occurs exactly once, the shape of a wildcard
+// wrapper's. A child that an element particle the sequence or model group may take next names, or one
+// that may open the next occurrence of a sequence or a choice not spliced does, is that particle's
+// and never the wildcard's, whichever comes first in {particles} (§3.8.4.2 key-vpath, cos-nonambig),
+// so a child that particle then refuses, for an attribute as for its content, is undecided; and an
+// element particle behind the wildcard, or one that opens the next occurrence, may be next once the
+// wildcard has taken one child, so a document in which it takes a child the wildcard's {min occurs}
+// still needs is undecided too, as is one in which a particle that opens the next occurrence of a
+// choice takes a child while the occurrence in hand still needs one of any particle. The wildcard
+// takes any other child whose expanded name xsd.Matcher.NextParticle attributes to its particle
+// (cvc-accept clause 1, cvc-wildcard), asked of a new xsd.Schema.ContentMatcher behind children that
+// fill each particle ahead of it in its sequence or model group and in those around that, no particle
+// of a choice being ahead of another: {max occurs} children of one name where that is at most 16, and
 // otherwise {min occurs}, and, of a model group, those that fill a sequence's particles or one of a
 // choice's, {min occurs} times, or once where that is 0. Where a particle ahead has no such children
 // to give, a wildcard of {min occurs} 1 or more or a particle of a {min occurs} above 16 among those,
@@ -1463,32 +1463,52 @@
 // {process contents}, does. The particle's field, or its branch struct's in a choice, holds the child
 // raw, as an alternative's does.
 //
+// An all's wildcard is a particle whose term is a wildcard, whatever its {process contents},
+// {namespace constraint} and {max occurs} but 0, of an all, spliced or not, that is the content of
+// the declaration's own type or of a nested type, at any depth, its particles counted as the
+// complex-type bullet above counts them. Its children stand anywhere among the other particles'
+// (§3.8.4.1.3). A child whose expanded name an element particle admits is that particle's and never
+// the wildcard's while the particle holds fewer children than its {max occurs}, whichever comes
+// first in {particles} (§3.8.4.2 key-vpath), so a child that particle then refuses, for an
+// attribute as for its content, is undecided; behind {max occurs} of them, it is the wildcard's.
+// The wildcard takes a child no element particle so takes whose expanded name
+// xsd.Matcher.NextParticle, given up to 17 consecutive children of that name by a new
+// xsd.Schema.ContentMatcher, attributes to its particle for the first of them that any wildcard
+// takes (cvc-accept clause 1, cvc-wildcard), so none of the name of an element particle of a {max
+// occurs} above 16. A child whose name it so refuses is undecided as beside a sequence's wildcard,
+// one naming an {abstract} declaration included, but where an {open content} takes the child
+// (below); and the wildcard decides and holds the child it takes as a sequence's does.
+//
 // An {open content} (§3.4.1) is admitted on a type, the declaration's own or a nested one at any
-// depth, whose content particle's term is a sequence or an all, holding any number of particles,
-// none a wildcard, itself or in a model group of its own, only where that particle is spliced
-// ("# Particles"), and, of a strict {wildcard}, only where it has a match or a declaration whose
-// child it holds raw, a child naming neither being undecided. The {wildcard} decides a child as a
-// wildcard alternative's of the same {process contents} does, its matches chosen as those are, but
-// for a lax one: it holds a child it has no match for raw, on that paragraph's conditions, whatever
-// the type's {base type definition}, and leaves undecided one that has a locally declared type,
-// xsd.Schema.LocallyDeclaredElementType answering true for its expanded name within the type, and
-// names no match, since that type, which a match's is validly substitutable for, governs it
-// (key-governing-ed clause 4.3). A child goes to the {open content} where no particle takes it at
-// its place (cvc-complex-content clauses 2.3 and 3.3) and, of {mode} suffix, wherever a child
-// before it did (clause 2.1), and joins no particle's count, so that each particle's {min occurs}
-// is tested of the others alone (clauses 2.2 and 3.2). Undecided are a child a particle takes there
-// whose start tag carries an attribute its type does not admit; one the {wildcard} does not admit
-// (clauses 2.4 and 3.4); one naming an {abstract} declaration of a particle's substitution group,
-// whether or not that particle takes it, but where another particle takes it there; and,
-// conservatively, one naming a particle's declaration where xsd.Matcher.Next, given 16 children of
-// that name, alone or behind one child of each name each particle admits, in order, attributes none
-// to the {open content}, and any document holding, of a sequence, a child that names a particle,
-// and that none before it takes, while a particle before it, or the alternative or the occurrence a
-// nested model group before it last holds, has one or more children but fewer than its {min
-// occurs}, where that is above 1, or, being a model group, none of a particle it requires, or that
-// nested model group fewer occurrences than its {min occurs}, and every particle between the two is
-// emptiable, or a child that may open the next occurrence of a nested model group while its last
-// one holds as few.
+// depth, whose content particle's term is a sequence, holding any number of particles, none a
+// wildcard, itself or in a model group of its own, or an all, holding any number, an all's wildcard
+// among them or not, only where that particle is spliced ("# Particles"), and, of a strict
+// {wildcard}, only where it has a match or a declaration whose child it holds raw, a child naming
+// neither being undecided. The {wildcard} decides a child as a wildcard alternative's of the same
+// {process contents} does, its matches chosen as those are, but for a lax one: it holds a child it
+// has no match for raw, on that paragraph's conditions, whatever the type's {base type definition},
+// and leaves undecided one that has a locally declared type, xsd.Schema.LocallyDeclaredElementType
+// answering true for its expanded name within the type, and names no match, since that type, which
+// a match's is validly substitutable for, governs it (key-governing-ed clause 4.3). A child goes to
+// the {open content} where no particle takes it at its place (cvc-complex-content clauses 2.3 and
+// 3.3) and, of {mode} suffix, wherever a child before it did (clause 2.1), and joins no particle's
+// count, so that each particle's {min occurs} is tested of the others alone (clauses 2.2 and 3.2).
+// Undecided are a child a particle takes there whose start tag carries an attribute its type does
+// not admit; one the {wildcard} does not admit (clauses 2.4 and 3.4); one naming an {abstract}
+// declaration of a particle's substitution group, whether or not that particle takes it, but where
+// another particle takes it there; one whose expanded name an all's wildcard leaves undecided while
+// it holds fewer children than its {max occurs}, where its {namespace constraint} allows the
+// child's namespace name, conservatively whether or not the name is a {disallowed names} member of
+// it; and, conservatively, one no particle takes there, with the name of a top-level element
+// declaration or of a declaration the type contains, where xsd.Matcher.Next, given 16 children of
+// that name, alone or behind one child of each name each element particle admits, in order,
+// attributes none to the {open content}, as where an all's wildcard of a {max occurs} of 16 or more
+// takes each, and any document holding, of a sequence, a child that names a particle, and that none
+// before it takes, while a particle before it, or the alternative or the occurrence a nested model
+// group before it last holds, has one or more children but fewer than its {min occurs}, where that
+// is above 1, or, being a model group, none of a particle it requires, or that nested model group
+// fewer occurrences than its {min occurs}, and every particle between the two is emptiable, or a
+// child that may open the next occurrence of a nested model group while its last one holds as few.
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
@@ -1911,14 +1931,14 @@
 // where it is nillable but of xs:anyType itself, xs:boolean's, then each Emit or EmitScoped function of its leaf types,
 // xs:boolean's ahead of a nillable particle's, those a {type table}'s {test}s map an attribute's value by ahead of the types it
 // selects', one of xs:anyType itself apart, its nested types', attribute uses', an {attribute wildcard}'s declared matches' and
-// a wildcard alternative's, a sequence's wildcard's, an {open content}'s and a wildcard wrapper's matches' included, in the
-// order its decode functions call them, then those of the content of each match of a complex type those functions reach, through
-// another's among them, in the schema's order of the matches, and, ahead of these, each EmitAppend function the AppendN below
-// calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry
-// calling it, and one reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf type,
-// as one answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function, asked
-// again, reaches such a function more times than its first answer reached functions gets no fast function. The agreement each
-// fast function keeps with codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
+// a wildcard alternative's, a sequence's or an all's wildcard's, an {open content}'s and a wildcard wrapper's matches' included,
+// in the order its decode functions call them, then those of the content of each match of a complex type those functions reach,
+// through another's among them, in the schema's order of the matches, and, ahead of these, each EmitAppend function the AppendN
+// below calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the
+// entry calling it, and one reached before is not reached again. An Emit or EmitScoped function that counts so declines its leaf
+// type, as one answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose fast function,
+// asked again, reaches such a function more times than its first answer reached functions gets no fast function. The agreement
+// each fast function keeps with codec's runtime path is the one package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry
@@ -1949,14 +1969,14 @@
 // reads data through the Reader of package github.com/kud360/goxsd8/parser/xmltree and decides a
 // document only when it is well-formed, its document element has the declaration's expanded name
 // (cvc-elt clause 1), and no element in it but a skip wildcard's child and those in it, held raw as
-// the wildcard wrapper, wildcard alternative, sequence's wildcard and {open content} paragraphs
-// above state, carries xsi:type, or carries xsi:nil but one a nillable declaration of R or of a
-// field holding a Nillable, in R or in the type of a wildcard's match, governs (cvc-elt clauses 3
-// and 4), so a wildcard's match and an element of xs:anyType itself that carry it are undecided,
-// whether or not codec.Decode decodes them. Such an element is nilled where the value of its
-// xsi:nil, read as a leaf of xs:boolean is, is true, so " 1 " nills it, not nilled where it is
-// false or the element carries none, and undecided where that leaf rejects it. A nilled one must
-// hold what an element of empty content may (below; cvc-elt clause 3.2.3.1), and meet each
+// the wildcard wrapper, wildcard alternative, sequence's wildcard, all's wildcard and {open
+// content} paragraphs above state, carries xsi:type, or carries xsi:nil but one a nillable
+// declaration of R or of a field holding a Nillable, in R or in the type of a wildcard's match,
+// governs (cvc-elt clauses 3 and 4), so a wildcard's match and an element of xs:anyType itself that
+// carry it are undecided, whether or not codec.Decode decodes them. Such an element is nilled where
+// the value of its xsi:nil, read as a leaf of xs:boolean is, is true, so " 1 " nills it, not nilled
+// where it is false or the element carries none, and undecided where that leaf rejects it. A nilled
+// one must hold what an element of empty content may (below; cvc-elt clause 3.2.3.1), and meet each
 // condition below on its attributes, its type's required uses, its ID and IDREF values and its
 // type's {assertions} among them (cvc-complex-type clauses 2 to 4 and 6), and none on its content
 // (clause 1); its Nilled arm holds those attributes as its type's own fields would. Any other meets
@@ -1993,62 +2013,63 @@
 // at least {min occurs} occurrences and, where its {max occurs} is a number, at most {max occurs}
 // (cvc-accept clause 3), N's field nil where there is none, and, of an all, in any order, whatever
 // children precede each (Structures §3.8.4.1.3), children each of one of its particles, attributed
-// to it by name as a sequence's are, consecutive or not, of each particle at least {min occurs}
-// and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clauses 2.1, 2.2 and
-// 3), its field holding them in document order, or, of an all not spliced, no child, N's field then
-// nil, and, of a nested choice (above), one particle of the sequence, which may be absent exactly
-// where its {min occurs} is 0 or the choice is emptiable, its run the children of one of its
-// particles alone, as of a choice with {max occurs} 1 below, or the occurrences a choice of its
-// {max occurs} holds below, N's field of its sealed interface then holding that particle's branch
-// value, or one per occurrence, nil where the run is empty, and, of a nested sequence held by its
-// occurrence, one particle of the sequence too, which may be absent exactly where its {min occurs}
-// is 0, its run its occurrences, each as of a sequence not spliced above, N's field holding a
-// struct per occurrence, nil where the run is empty, and, of a choice with {max occurs} 1, the
-// children of one particle alone, the one a child of the first child's expanded name may open, or
-// the wildcard alternative or the sequence's wildcard that takes it, at least one of them, at least
-// its {min occurs} and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clause
-// 3, Structures §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6 cos-choice-range,
-// §3.9.6.3 cos-group-emptiable), N's sealed interface then nil and otherwise a value of that
-// particle's branch struct, and, of a choice not flattened with {max occurs} above 1 or unbounded,
-// occurrences each of any one of its particles, each a run of its {max occurs} children or, of a
-// model group, as below, at least {min occurs} occurrences unless the choice is emptiable, whose
-// missing ones match empty, and, where its {max occurs} is a number, at most {max occurs}
-// (cvc-accept clause 3), N's field holding a branch value per occurrence in document order and nil
-// where there is none, and, of a choice's particle whose term is a model group (above), in place of
-// a run, the children of one occurrence of that group, a sequence's matched as a spliced
-// sequence's, a nested choice or a nested sequence held by its occurrence among its particles as
-// above, and a choice's as such a nested choice's, the particle's branch struct holding them as N
-// holds a spliced sequence's, a child an element particle of such a group may take behind the
-// previous child being that particle's and no wildcard's (Structures §3.8.4.2 key-vpath), and, of a
-// sequence or a choice that is flattened, children that some partition into occurrences of its
-// model group takes, each occurrence valid against that group, so holding no child only where it is
-// emptiable, at least {min occurs} occurrences and, where its {max occurs} is a number, at most
-// {max occurs} (cvc-accept clause 3), whichever partition does, since the spec fixes none (its
-// Note), N's field holding a branch value per child in document order and nil where there is none,
-// and no other child (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
-// each child of a leaf type, a list or a union carrying no attribute but those two and holding no
-// element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type meeting, as an
-// element of that type, the conditions this paragraph sets the document element of a complex type
-// of the same content, empty (white space included), simple, element-only or mixed, whichever the
-// nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2), and each child of xs:anyType itself
-// held raw as the paragraph above on such an element states, each child a wildcard alternative or a
-// sequence's wildcard takes decided as the paragraph above on that one states, and, beside those
-// children, each child an {open content} takes decided as the paragraph above on one states; and,
-// of element-only content, hold no character data outside its children but XML 1.0's S
-// (cvc-complex-type clause 1.3, read conservatively), while mixed content may hold any, white space
-// alone included, which decides nothing and goes to the fields the mixed content bullet of "#
-// Complex types" states. Of a wildcard wrapper, it must hold exactly one child (cvc-accept clauses
-// 1.1 and 1.2) and no character data outside it but XML 1.0's S; a child with the expanded name of
-// one of the wildcard's matches must, of a simple type, carry no attribute but those two and hold
-// no element (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its match's mapping
-// accepts, and, of a complex type, meet, as an element of that type, the conditions a child of a
-// nested type does above, and any other must hold no element and be one the wildcard wrapper
-// paragraph above holds raw; the wildcard's field then holds the child raw, as codec.Decode holds a
-// wildcard's child, which "# xs:anyType" states. Of a simple or a complex type, each xs:IDREF and
-// xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3 conditions stated above, and
-// each unique, key and keyref the paragraph on uniques, keys and keyrefs above admits the
-// cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3 conditions stated there. The error
-// carries no violation and no rule ID.
+// to it by name as a sequence's are or, of an all's wildcard, as the paragraph above on one states,
+// consecutive or not, of each particle at least {min occurs} and, where its {max occurs} is a
+// number, at most {max occurs} (cvc-accept clauses 2.1, 2.2 and 3), its field holding them in
+// document order, or, of an all not spliced, no child, N's field then nil, and, of a nested choice
+// (above), one particle of the sequence, which may be absent exactly where its {min occurs} is 0 or
+// the choice is emptiable, its run the children of one of its particles alone, as of a choice with
+// {max occurs} 1 below, or the occurrences a choice of its {max occurs} holds below, N's field of
+// its sealed interface then holding that particle's branch value, or one per occurrence, nil where
+// the run is empty, and, of a nested sequence held by its occurrence, one particle of the sequence
+// too, which may be absent exactly where its {min occurs} is 0, its run its occurrences, each as of
+// a sequence not spliced above, N's field holding a struct per occurrence, nil where the run is
+// empty, and, of a choice with {max occurs} 1, the children of one particle alone, the one a child
+// of the first child's expanded name may open, or the wildcard alternative or the sequence's
+// wildcard that takes it, at least one of them, at least its {min occurs} and, where its {max
+// occurs} is a number, at most {max occurs} (cvc-accept clause 3, Structures §3.8.4.1.2), or none
+// where the choice is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), N's
+// sealed interface then nil and otherwise a value of that particle's branch struct, and, of a
+// choice not flattened with {max occurs} above 1 or unbounded, occurrences each of any one of its
+// particles, each a run of its {max occurs} children or, of a model group, as below, at least {min
+// occurs} occurrences unless the choice is emptiable, whose missing ones match empty, and, where
+// its {max occurs} is a number, at most {max occurs} (cvc-accept clause 3), N's field holding a
+// branch value per occurrence in document order and nil where there is none, and, of a choice's
+// particle whose term is a model group (above), in place of a run, the children of one occurrence
+// of that group, a sequence's matched as a spliced sequence's, a nested choice or a nested sequence
+// held by its occurrence among its particles as above, and a choice's as such a nested choice's,
+// the particle's branch struct holding them as N holds a spliced sequence's, a child an element
+// particle of such a group may take behind the previous child being that particle's and no
+// wildcard's (Structures §3.8.4.2 key-vpath), and, of a sequence or a choice that is flattened,
+// children that some partition into occurrences of its model group takes, each occurrence valid
+// against that group, so holding no child only where it is emptiable, at least {min occurs}
+// occurrences and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clause 3),
+// whichever partition does, since the spec fixes none (its Note), N's field holding a branch value
+// per child in document order and nil where there is none, and no other child (cvc-complex-type
+// clause 1.4, cvc-complex-content, Structures §3.8.4.1.1), each child of a leaf type, a list or a
+// union carrying no attribute but those two and holding no element (cvc-type clauses 3.1.1 and
+// 3.1.2), and each child of a nested type meeting, as an element of that type, the conditions this
+// paragraph sets the document element of a complex type of the same content, empty (white space
+// included), simple, element-only or mixed, whichever the nested type's is (cvc-elt clause 5.2.1,
+// cvc-type clause 3.2), and each child of xs:anyType itself held raw as the paragraph above on such
+// an element states, each child a wildcard alternative, a sequence's wildcard or an all's takes
+// decided as the paragraph above on that one states, and, beside those children, each child an
+// {open content} takes decided as the paragraph above on one states; and, of element-only content,
+// hold no character data outside its children but XML 1.0's S (cvc-complex-type clause 1.3, read
+// conservatively), while mixed content may hold any, white space alone included, which decides
+// nothing and goes to the fields the mixed content bullet of "# Complex types" states. Of a
+// wildcard wrapper, it must hold exactly one child (cvc-accept clauses 1.1 and 1.2) and no
+// character data outside it but XML 1.0's S; a child with the expanded name of one of the
+// wildcard's matches must, of a simple type, carry no attribute but those two and hold no element
+// (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its match's mapping accepts, and,
+// of a complex type, meet, as an element of that type, the conditions a child of a nested type does
+// above, and any other must hold no element and be one the wildcard wrapper paragraph above holds
+// raw; the wildcard's field then holds the child raw, as codec.Decode holds a wildcard's child,
+// which "# xs:anyType" states. Of a simple or a complex type, each xs:IDREF and xs:ENTITY value
+// must meet the cvc-id and cvc-simple-type clause 3 conditions stated above, and each unique, key
+// and keyref the paragraph on uniques, keys and keyrefs above admits the cvc-identity-constraint
+// clause 3, 4.1, 4.2.1, 4.2.2 or 4.3 conditions stated there. The error carries no violation and no
+// rule ID.
 //
 // For each declaration given a fast function that is not nillable, has no {value constraint} but a
 // default of the empty string, has a namespace name and whose type is either a simple type over
