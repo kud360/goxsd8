@@ -299,14 +299,13 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 	var raw rawNames
 	var mixedChild string
 	var precision precisionDecimalNames
-	var lax laxNames
 	if t.Backend != nil {
-		fast, raw, mixedChild, precision, lax, _, err = fastFunctions(t.Schema, t.Backend, base)
+		fast, raw, mixedChild, precision, _, err = fastFunctions(t.Schema, t.Backend, base)
 		if err != nil {
 			return nil, nil, err
 		}
 	}
-	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw, mixedChild, precision, lax)
+	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw, mixedChild, precision)
 	return u, nil, err
 }
 

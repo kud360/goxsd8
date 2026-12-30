@@ -433,14 +433,12 @@ var laxbothRows = []contentRow{
 	{` aidr="a"`, `<id>a</id>`, ""},
 	{` aidr="b"`, `<x/>`, "cvc-id"},
 	{` fix="6"`, `<x/>`, "cvc-attribute"},
-	// An ID on the raw child too (cvc-id clause 2): rawContentOf rendering no
-	// laxAttributeTest decides it.
+	// The IDREF bound by the raw child's ID, and the document element's ID on
+	// that child too (cvc-id clause 2): rawContentOf recording no value of an
+	// attribute's leaves the first undecided and decides the second.
+	{` aidr="a"`, `<x aid="a"/>`, ""},
 	{` aid="a"`, `<x aid="a"/>`, "cvc-id"},
 }
-
-// laxbothHeld is laxboth's document codec.Decode decodes and DecodeLaxboth
-// leaves undecided: an IDREF bound by the raw child's ID.
-var laxbothHeld = []contentRow{{` aidr="a"`, `<x aid="a"/>`, ""}}
 
 // skipbothRows are skipboth's documents, laxboth's but for a skip wildcard
 // child, whose own attributes are unassessed (cvc-assess-elt clause 2), and a
@@ -712,16 +710,13 @@ var boundRows = []contentRow{
 	// undecided.
 	{``, `<m r="a"/><id>a</id>`, ""},
 	{``, `<m i="a"/><id>a</id>`, "cvc-id"},
-	// The raw child's own aid binds it: laxAttributeTest listing no attribute
-	// decides it.
+	// The raw child's own aid binds it: rawContentOf recording no value of an
+	// attribute's decides the second.
+	{``, `<m/><x aid="a"/>`, ""},
 	{``, `<m i="a"/><x aid="a"/>`, "cvc-id"},
 	// The child is the particle m's, which refuses its k.
 	{``, `<m k="1"/><x/>`, "cvc-complex-type"},
 }
-
-// boundHeld is the document of each that codec.Decode decodes and the entry
-// leaves undecided, x held raw but for its declared attribute.
-var boundHeld = []contentRow{{``, `<m/><x aid="a"/>`, ""}}
 
 // mixRows are the documents of mixtail, mixturn, mixslot and mixpick, and of
 // their nested k's: bound's types in mixed content, their wildcards strict,
@@ -879,7 +874,7 @@ var entries = []entry{
 	entryOf("wide", DecodeWide, wideRows, nil),
 	entryOf("same", DecodeSame, sameRows, nil),
 	entryOf("strict", DecodeStrict, strictRows, nil),
-	entryOf("laxboth", DecodeLaxboth, laxbothRows, laxbothHeld),
+	entryOf("laxboth", DecodeLaxboth, laxbothRows, nil),
 	entryOf("skipboth", DecodeSkipboth, skipbothRows, nil),
 	entryOf("nestboth", DecodeNestboth, nestbothRows, nil),
 	entryOf("kid", DecodeKid, kidRows, nil),
@@ -902,14 +897,14 @@ var entries = []entry{
 	entryOf("nestbeginx", DecodeNestbeginx, nested(beginxRows), nil, codec.WithBranches[StartMixedChoice](StartMixedChoiceSequence{}, StartMixedChoiceB{})),
 	entryOf("option", DecodeOption, optionRows, optionHeld, codec.WithBranches[Option](OptionSequence{}, OptionB{})),
 	entryOf("nestoption", DecodeNestoption, nested(optionRows), nested(optionHeld), codec.WithBranches[Trailing](TrailingSequence{}, TrailingB{})),
-	entryOf("boundtail", DecodeBoundtail, boundRows, boundHeld),
-	entryOf("nestboundtail", DecodeNestboundtail, nested(boundRows), nested(boundHeld)),
-	entryOf("boundturn", DecodeBoundturn, boundRows, boundHeld),
-	entryOf("nestboundturn", DecodeNestboundturn, nested(boundRows), nested(boundHeld)),
-	entryOf("boundslot", DecodeBoundslot, boundRows, boundHeld, codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
-	entryOf("nestboundslot", DecodeNestboundslot, nested(boundRows), nested(boundHeld), codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
-	entryOf("boundpick", DecodeBoundpick, boundRows, boundHeld, codec.WithBranches[Boundpick](BoundpickC{}, BoundpickSequence{})),
-	entryOf("nestboundpick", DecodeNestboundpick, nested(boundRows), nested(boundHeld), codec.WithBranches[LaxPick](LaxPickC{}, LaxPickSequence{})),
+	entryOf("boundtail", DecodeBoundtail, boundRows, nil),
+	entryOf("nestboundtail", DecodeNestboundtail, nested(boundRows), nil),
+	entryOf("boundturn", DecodeBoundturn, boundRows, nil),
+	entryOf("nestboundturn", DecodeNestboundturn, nested(boundRows), nil),
+	entryOf("boundslot", DecodeBoundslot, boundRows, nil, codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
+	entryOf("nestboundslot", DecodeNestboundslot, nested(boundRows), nil, codec.WithBranches[LaxSlotChoice](LaxSlotChoiceB{}, LaxSlotChoiceAny{})),
+	entryOf("boundpick", DecodeBoundpick, boundRows, nil, codec.WithBranches[Boundpick](BoundpickC{}, BoundpickSequence{})),
+	entryOf("nestboundpick", DecodeNestboundpick, nested(boundRows), nil, codec.WithBranches[LaxPick](LaxPickC{}, LaxPickSequence{})),
 	entryOf("mixtail", DecodeMixtail, mixRows, nil),
 	entryOf("nestmixtail", DecodeNestmixtail, nested(mixRows), nil),
 	entryOf("mixturn", DecodeMixturn, mixRows, nil),

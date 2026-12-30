@@ -105,23 +105,24 @@ var laxEndRows = []contentRow{
 	{`<a>1</a><a>x</a>`, "cvc-type"},
 	{`<zz/><a>x</a>`, "cvc-type"},
 	{`<n>1</n>`, ""},
+	{`<zz><n>1</n></zz>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 }
 
 // laxHeld are laxFree's and laxEnd's contents codec.Decode decodes and their
 // entries leave undecided.
-var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz><n>1</n></zz>`, `<nn xsi:nil="true"/>`}
+var laxHeld = []string{`<a>1</a><a>2</a>`, `<nn xsi:nil="true"/>`}
 
-// wRows are the contents of w, of xs:anyType itself, and wHeld those
-// codec.Decode decodes and DecodeW leaves undecided: a child naming w is held
-// raw, and one naming n, skipFree or laxFree, which no raw hold follows, is
-// undecided, valid or not.
+// wRows are the contents of w, of xs:anyType itself: a child naming w is held
+// raw as one naming none is, and one naming n, skipFree or laxFree, each a
+// match, once its value or its content is decided.
 var wRows = []contentRow{
 	{`t<w k="v"/>u<q:x/>`, ""},
+	{`<n>1</n>`, ""},
+	{`<laxFree><zz/></laxFree>`, ""},
 	{`<laxFree/><n>x</n>`, "cvc-type"},
 	{`<skipFree><a>x</a></skipFree>`, "cvc-type"},
 }
-var wHeld = []string{`<n>1</n>`, `<laxFree><zz/></laxFree>`}
 
 // strictFreeRows are strictFree's contents, a? among children of any name, strict.
 var strictFreeRows = []contentRow{
@@ -439,7 +440,7 @@ var (
 // entries are the entries of w and of each type with an {open content}, in
 // opencontents.xsd's order.
 var entries = []entry{
-	entryOf("w", DecodeW, wRows, wHeld),
+	entryOf("w", DecodeW, wRows, nil),
 	entryOf("otherFree", DecodeOtherFree, otherFreeRows, nil),
 	entryOf("otherEnd", DecodeOtherEnd, otherEndRows, nil),
 	entryOf("skipFree", DecodeSkipFree, skipFreeRows, nil),

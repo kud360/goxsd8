@@ -877,6 +877,8 @@ func DecodeKinds(data []byte) (Kinds, error) {
 	var c0b0 KindsChoiceN
 	var c0b1 KindsChoiceR
 	var c0b2 KindsChoiceQ
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -910,7 +912,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "r":
 				choice0 = 1
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -968,6 +970,9 @@ func DecodeKinds(data []byte) (Kinds, error) {
 		v.Choice = c0b1
 	case 2:
 		v.Choice = c0b2
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3403,8 +3408,9 @@ func matchAround(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Kinds, for an element it does not
 // decide, its caller then reading r no further.
-func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
+func decodeKinds(r nodeReader, n *xmltree.StartElement, parent idElement) (Kinds, bool) {
 	var zero, v Kinds
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -3439,7 +3445,7 @@ func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:groups" && n.Name().Local() == "r":
 				choice0 = 1
 				particle = 0
-				s, ok := rawContent(r, n)
+				s, ok := rawContent(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -3510,7 +3516,7 @@ func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	if !admitted(n, "urn:groups", "kinds") {
 		return false
 	}
-	_, ok := decodeKinds(r, n)
+	_, ok := decodeKinds(r, n, parent)
 	return ok
 }
 
@@ -4242,7 +4248,7 @@ func decodeWrapperAny2(r nodeReader, n *xmltree.StartElement, parent idElement) 
 	case [2]string{"urn:groups", "contentAnonymous"}:
 		return holdMatch(r, n, parent, matchContentAnonymous)
 	}
-	content, ok := rawContent(r, n)
+	content, ok := rawContent(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -4616,18 +4622,23 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
-// AnyType, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam",
+// carries an attribute in the XML Schema Instance namespace but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one that is not
+// decided valid against the top-level attribute declaration that names it,
+// its governing one (key-governing-ad clause 3), where an element in n is not
+// decided valid against the top-level element declaration that names it, its
+// governing one (key-governing-ed clause 3), and where r faults, its caller
+// then reading r no further. parent is the element holding n. Where r is a
+// replay, whose caller discards what this returns, the Element of a child
+// holdMatch decides is the zero one.
+func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyType, bool) {
 	var zero AnyType
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
 		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
@@ -4648,16 +4659,13 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:groups", "spliced"}, {"urn:groups", "deep"}, {"urn:groups", "optSplice"}, {"urn:groups", "held"}, {"urn:groups", "outer"}, {"urn:groups", "appended"}, {"urn:groups", "pick"}, {"urn:groups", "emptiable"}, {"urn:groups", "ext"}, {"urn:groups", "around"}, {"urn:groups", "kinds"}, {"urn:groups", "refSequence"}, {"urn:groups", "refChoice"}, {"urn:groups", "contentSequence"}, {"urn:groups", "contentChoice"}, {"urn:groups", "manySequence"}, {"urn:groups", "manyChoice"}, {"urn:groups", "nestedSequence"}, {"urn:groups", "nestedChoice"}, {"urn:groups", "wrapper"}, {"urn:groups", "appendedRef"}, {"urn:groups", "refAnonymous"}, {"urn:groups", "contentAnonymous"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
-				return zero, false
-			}
 			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := decodeWrapperAny2(r, t, self)
 			if !ok {
 				return zero, false
 			}
-			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			v.Children = append(v.Children, AnyChild{Element: c})
 			tail = &v.Children[len(v.Children)-1].Tail
 		case *xmltree.EndElement:
 			*tail = string(text)
@@ -4672,9 +4680,9 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one AnyChild per child, its Element holding the
-// child's expanded name and its content as rawSkipped holds n's, and its Tail
-// the character data after it, before the next child or n's end tag, each
-// adjacent run of character data joined. It answers ok false, and the zero
+// child's expanded name and its content raw too, and its Tail the character
+// data after it, before the next child or n's end tag, each adjacent run of
+// character data joined. It answers ok false, and the zero
 // AnyType, where r faults, its caller then reading r no further. It tests no
 // attribute and no expanded name: a skip wildcard's child and each element in
 // it are not assessed (cvc-assess-elt clause 2).
