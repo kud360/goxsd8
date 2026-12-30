@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The golden of the fast path over a union type an earlier target declares:
+     the types of sharedunions.xsd are aliases of the package sharedunions'. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:sharedunions" targetNamespace="urn:sharedunions" elementFormDefault="qualified">
+  <xs:include schemaLocation="sharedunions.xsd"/>
+
+  <!-- A child and a use of an imported union, beside a child of the datatype
+       one of its variants is of. -->
+  <xs:element name="own">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="DI" maxOccurs="unbounded"/>
+        <xs:element name="d" type="xs:date"/>
+      </xs:sequence>
+      <xs:attribute name="u" type="SB"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

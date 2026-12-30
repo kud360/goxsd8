@@ -30,13 +30,14 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 )
 
-// fastGoldens are the committed golden packages of the fast emission, each
-// under internal/fastpath, whose differential_test.go holds its functions to
-// codec.Decode, and its AppendN entries, where it has any, to codec.Append,
-// each with the directory holding its schema document <package>.xsd: the
-// package's own, but for order's, README's testdata/readme/order.xsd, read
-// in place; and with the Backend Generate writes it under, which its
-// differential_test.go holds it to codec's paths under.
+// fastGoldens are the committed golden packages of the fast emission but
+// TestFastGoldenImported's two, each under internal/fastpath, whose
+// differential_test.go holds its functions to codec.Decode, and its AppendN
+// entries, where it has any, to codec.Append, each with the directory
+// holding its schema document <package>.xsd: the package's own, but for
+// order's, README's testdata/readme/order.xsd, read in place; and with the
+// Backend Generate writes it under, which its differential_test.go holds it
+// to codec's paths under.
 var fastGoldens = []struct {
 	pkg, documents string
 	backend        value.Backend
@@ -122,7 +123,7 @@ func faultingBool() value.Backend {
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
-// writes for each golden package's schema document, under its backend, with
+// writes for each of fastGoldens' schema documents, under its backend, with
 // the files committed there (the codec.TestDecodeReadmeOrder pattern), and
 // with -update rewrites them first.
 func TestFastGolden(t *testing.T) {
@@ -136,25 +137,58 @@ func TestFastGolden(t *testing.T) {
 		}
 		dir := filepath.Join(moduleTempDir(t), pkg)
 		generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg, Backend: g.backend})
-		for _, name := range []string{fileName, fastFileName} {
-			got, err := os.ReadFile(filepath.Join(dir, name))
-			if err != nil {
+		compareGolden(t, document, dir, golden)
+	}
+}
+
+// compareGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate wrote
+// into dir for document with those committed in golden, and with -update rewrites
+// the committed ones first.
+func compareGolden(t *testing.T, document, dir, golden string) {
+	t.Helper()
+	for _, name := range []string{fileName, fastFileName} {
+		got, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(golden, name)
+		if *update {
+			if err := os.WriteFile(path, got, 0o644); err != nil {
 				t.Fatal(err)
-			}
-			path := filepath.Join(golden, name)
-			if *update {
-				if err := os.WriteFile(path, got, 0o644); err != nil {
-					t.Fatal(err)
-				}
-			}
-			want, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !bytes.Equal(got, want) {
-				t.Errorf("Generate writes for %s, which %s must hold byte for byte:\n%s", document, path, got)
 			}
 		}
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("Generate writes for %s, which %s must hold byte for byte:\n%s", document, path, got)
+		}
+	}
+}
+
+// TestFastGoldenImported byte-compares, as TestFastGolden does, the two golden
+// packages of one Generate call, whose documents lie in importedunions:
+// sharedunions, and importedunions, which imports it and whose
+// differential_test.go holds the functions of both to codec.Decode. The
+// temporary module is named as the packages' directory is in this one, so that
+// the import path the second is written with is the committed first's.
+func TestFastGoldenImported(t *testing.T) {
+	fastpath := filepath.Join("internal", "fastpath")
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "go.mod"), "module github.com/kud360/goxsd8/codegen/internal/fastpath\n")
+	pkgs := []string{"sharedunions", "importedunions"}
+	targets := make([]Target, len(pkgs))
+	for i, pkg := range pkgs {
+		schema, err := xsdparser.Parse(pkg+".xsd", xsdparser.WithResolver(loader.Dir(filepath.Join(fastpath, "importedunions"))))
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets[i] = Target{Schema: schema, Dir: filepath.Join(dir, pkg), Package: pkg, Backend: strict.New()}
+	}
+	generateAll(t, targets)
+	for i, pkg := range pkgs {
+		compareGolden(t, pkg+".xsd", targets[i].Dir, filepath.Join(fastpath, pkg))
 	}
 }
 
@@ -5483,6 +5517,108 @@ func TestEmitFastPrecisionDecimalUndeclared(t *testing.T) {
 				"\t\t\t\t\tcase [2]string{\"\", \"ga\"}:",
 				"\t\t\t\t\tcase [2]string{\"\", \"gl\"}:",
 			}, []string{"PrecisionDecimal", "precisionDecimalOf"})
+		})
+	}
+}
+
+// TestEmitFastAliasedUnion pins what Generate's doc states of a target beside a
+// union's interface it aliases: each row's last package holds want in its
+// xsd_gen.go and fast in its fast file, and every row's packages type-check
+// together. Each row but the guards fails to type-check where no variant of a
+// builtin member is aliased, "a named member first" also where the interface's
+// first variant, or any aliased one, answers for the rest.
+func TestEmitFastAliasedUnion(t *testing.T) {
+	const (
+		include = `<xs:include schemaLocation="s.xsd"/>`
+		e       = `<xs:element name="e" type="u"/>`
+		decodeE = "func DecodeE(data []byte) (E, error) {"
+		decodeO = "func DecodeOb(data []byte) (Ob, error) {"
+	)
+	union := func(name, members string) string {
+		return `<xs:simpleType name="` + name + `"><xs:union memberTypes="` + members + `"/></xs:simpleType>`
+	}
+	ob := func(children string) string {
+		return `<xs:element name="ob"><xs:complexType><xs:sequence>` + children + `</xs:sequence></xs:complexType></xs:element>`
+	}
+	restricted := func(name string) string {
+		return `<xs:simpleType` + name + `><xs:restriction base="xs:int"/></xs:simpleType>`
+	}
+	const c = `<xs:element name="c" type="u"/>`
+	for _, tc := range []struct {
+		name string
+		// shared is s.xsd's body, and b what b.xsd holds after its include of
+		// s.xsd, which is all a.xsd holds. The targets are of a.xsd and b.xsd but
+		// where roots names others, more holding those of them that are neither.
+		shared, b                      string
+		more                           []schemaDoc
+		roots                          []string
+		want, absent, fast, fastAbsent []string
+	}{
+		{name: "the root's own type", shared: union("u", "xs:int xs:boolean") + e,
+			want: []string{"type U = a.U", "// UInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.\ntype UInt = a.UInt", "type UBoolean = a.UBoolean"},
+			fast: []string{decodeE}},
+		{name: "a child's type", shared: union("u", "xs:int xs:boolean") + e, b: ob(c),
+			want: []string{"type UInt = a.UInt", "type UBoolean = a.UBoolean"}, fast: []string{decodeE, decodeO}},
+		{name: "a use's type", shared: union("u", "xs:int xs:boolean") + e,
+			b:    `<xs:element name="ob"><xs:complexType><xs:attribute name="c" type="u"/></xs:complexType></xs:element>`,
+			want: []string{"type UInt = a.UInt", "type UBoolean = a.UBoolean"}, fast: []string{decodeE, decodeO}},
+		{name: "a named member first", shared: restricted(` name="i"`) + union("u", "i xs:boolean") + e, b: ob(c),
+			want: []string{"type UI = a.UI", "type UBoolean = a.UBoolean"}, fast: []string{decodeE, decodeO}},
+		{name: "an anonymous union", shared: `<xs:element name="e"><xs:simpleType><xs:union memberTypes="xs:integer xs:boolean"/></xs:simpleType></xs:element>`,
+			want: []string{"type EUnionInteger = a.EUnionInteger", "type EUnionBoolean = a.EUnionBoolean"}, absent: []string{"math/big"}, fast: []string{decodeE}},
+		{name: "a union in a union", shared: union("v", "xs:int xs:boolean") + union("u", "v xs:string") + e, b: ob(c),
+			want: []string{"type UInt = a.UInt", "type UBoolean = a.UBoolean", "type UString = a.UString"}, fast: []string{decodeE, decodeO}},
+		{name: "a datatype struct b names too", shared: union("u", "xs:date xs:boolean") + e, b: ob(c + `<xs:element name="d" type="xs:date"/>`),
+			want: []string{"type UDate = a.UDate", "type Date struct {"}, fast: []string{decodeE, decodeO}},
+		{name: "a datatype struct b names not", shared: union("u", "xs:date xs:boolean") + e, b: ob(c),
+			want: []string{"type UDate = a.UDate"}, absent: []string{"type Date"}, fast: []string{decodeE, decodeO}},
+		// c takes u from a and v from b.
+		{name: "two owners", shared: union("u", "xs:int xs:boolean") + e,
+			more: []schemaDoc{
+				{location: "v.xsd", body: union("v", "xs:date xs:boolean") + `<xs:element name="f" type="v"/>`},
+				{location: "c.xsd", body: include + `<xs:include schemaLocation="v.xsd"/><xs:element name="oc"><xs:complexType><xs:sequence>` + c + `<xs:element name="d" type="v"/></xs:sequence></xs:complexType></xs:element>`},
+			},
+			roots: []string{"a.xsd", "v.xsd", "c.xsd"},
+			want:  []string{"type UInt = a.UInt", "type VDate = b.VDate", "type VBoolean = b.VBoolean"},
+			fast:  []string{"func DecodeOc(data []byte) (Oc, error) {", decodeE, "func DecodeF(data []byte) (F, error) {"}},
+		// The variant DecodeInt is a name of b's xsd_gen.go, which withholds the
+		// entry of b's own int.
+		{name: "a variant named as an entry", shared: union("decode", "xs:int xs:boolean") + `<xs:element name="e" type="decode"/>`, b: `<xs:element name="int" type="xs:int"/>`,
+			want: []string{"type DecodeInt = a.DecodeInt", "type Int int32"},
+			fast: []string{decodeE, "func decodeInt(lexical []byte) (Int, error) {"}, fastAbsent: []string{"func DecodeInt("}},
+		{name: "a PrecisionDecimal group beside it", shared: union("u", "xs:int xs:boolean") + union("p", "xs:precisionDecimal xs:boolean") + e + `<xs:element name="f" type="p"/>`, b: `<xs:element name="k" type="xs:precisionDecimal"/>`,
+			want: []string{"type UInt = a.UInt", "type PPrecisionDecimal = a.PPrecisionDecimal", "type PrecisionDecimal struct {"},
+			fast: []string{decodeE, "func DecodeK(data []byte) (K, error) {"}, fastAbsent: []string{"func DecodeF("}},
+
+		{name: "guard: two named restrictions", shared: restricted(` name="i"`) + restricted(` name="j"`) + union("u", "i j") + e, b: ob(c),
+			want: []string{"type UI = a.UI", "type UJ = a.UJ"}, fast: []string{decodeE, decodeO}},
+		{name: "guard: two anonymous restrictions", shared: `<xs:simpleType name="u"><xs:union>` + restricted("") + restricted("") + `</xs:union></xs:simpleType>` + e, b: ob(c),
+			want: []string{"type UInt = a.UInt", "type UInt2 = a.UInt2"}, fast: []string{decodeE, decodeO}},
+		// b's own uInt claims UInt first, so the two disagree on s.xsd, and agree on
+		// t.xsd alone.
+		{name: "guard: b's own union beside an import", shared: union("u", "xs:int xs:boolean") + e,
+			more: []schemaDoc{
+				{location: "t.xsd", body: `<xs:element name="t" type="xs:int"/>`},
+				{location: "a2.xsd", body: include + `<xs:include schemaLocation="t.xsd"/>`},
+				{location: "b2.xsd", body: include + `<xs:include schemaLocation="t.xsd"/><xs:element name="uInt" type="xs:boolean"/>` + ob(c)},
+			},
+			roots: []string{"a2.xsd", "b2.xsd"},
+			want:  []string{"type T = a.T", "type U interface {", "type UInt2 int32", "type UBoolean bool"}, absent: []string{"a.U"},
+			fast: []string{decodeE, decodeO}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			roots := tc.roots
+			if roots == nil {
+				roots = []string{"a.xsd", "b.xsd"}
+			}
+			srcs, fast := generateShared(t, append([]schemaDoc{
+				{location: "s.xsd", body: tc.shared},
+				{location: "a.xsd", body: include},
+				{location: "b.xsd", body: include + tc.b},
+			}, tc.more...), roots)
+			last := len(roots) - 1
+			assertLines(t, "the last package's file", srcs[last], tc.want, tc.absent)
+			assertLines(t, "its fast file", fast[last], tc.fast, tc.fastAbsent)
 		})
 	}
 }
