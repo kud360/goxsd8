@@ -2542,7 +2542,7 @@ func DecodeWildSpliced(data []byte) (WildSpliced, error) {
 	return v, nil
 }
 
-// decodeId is generated from element {urn:o}id declared at matched.xsd:7:3.
+// decodeId is generated from element {urn:o}id declared at matched.xsd:9:3.
 // It collapses the whiteSpace of a lexical of xs:ID, matches it against its
 // type's pattern facets, then maps it to a Id.
 func decodeId(lexical []byte) (Id, error) {
@@ -2556,6 +2556,21 @@ func decodeId(lexical []byte) (Id, error) {
 	}
 	v, err := parseThree(normalized)
 	return Id(v), err
+}
+
+// decodeLu is generated from element {urn:o}lu declared at matched.xsd:18:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Lu.
+func decodeLu(lexical []byte) (Lu, error) {
+	v := make(Lu, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeU(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
 }
 
 // DecodeWildStrictPair is generated from element {urn:alls}wildStrictPair declared at alls.xsd:354:3.
@@ -2647,7 +2662,7 @@ func DecodeWildStrictPair(data []byte) (WildStrictPair, error) {
 	return v, nil
 }
 
-// DecodeWildFull is generated from element {urn:alls}wildFull declared at alls.xsd:366:3.
+// DecodeWildFull is generated from element {urn:alls}wildFull declared at alls.xsd:367:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2719,7 +2734,7 @@ func DecodeWildFull(data []byte) (WildFull, error) {
 	return v, nil
 }
 
-// DecodeWildOver is generated from element {urn:alls}wildOver declared at alls.xsd:374:3.
+// DecodeWildOver is generated from element {urn:alls}wildOver declared at alls.xsd:375:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2791,7 +2806,7 @@ func DecodeWildOver(data []byte) (WildOver, error) {
 	return v, nil
 }
 
-// DecodeT is generated from element {urn:alls}t declared at alls.xsd:382:3.
+// DecodeT is generated from element {urn:alls}t declared at alls.xsd:383:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2809,14 +2824,14 @@ func DecodeT(data []byte) (T, error) {
 	return v, nil
 }
 
-// decodeT is generated from element {urn:alls}t declared at alls.xsd:382:3.
+// decodeT is generated from element {urn:alls}t declared at alls.xsd:383:3.
 // It maps a lexical of xs:string to a T.
 func decodeT(lexical []byte) (T, error) {
 	v, err := parseThree(lexical)
 	return T(v), err
 }
 
-// DecodeWildLocal is generated from element {urn:alls}wildLocal declared at alls.xsd:383:3.
+// DecodeWildLocal is generated from element {urn:alls}wildLocal declared at alls.xsd:384:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2896,7 +2911,7 @@ func DecodeWildLocal(data []byte) (WildLocal, error) {
 	return v, nil
 }
 
-// DecodeWildLax is generated from element {urn:alls}wildLax declared at alls.xsd:391:3.
+// DecodeWildLax is generated from element {urn:alls}wildLax declared at alls.xsd:392:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2976,7 +2991,7 @@ func DecodeWildLax(data []byte) (WildLax, error) {
 	return v, nil
 }
 
-// DecodeWildStrict is generated from element {urn:alls}wildStrict declared at alls.xsd:399:3.
+// DecodeWildStrict is generated from element {urn:alls}wildStrict declared at alls.xsd:400:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3056,7 +3071,93 @@ func DecodeWildStrict(data []byte) (WildStrict, error) {
 	return v, nil
 }
 
-// DecodeWildID is generated from element {urn:alls}wildID declared at alls.xsd:412:3.
+// DecodeWildUnion is generated from element {urn:alls}wildUnion declared at alls.xsd:409:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWildUnion(data []byte) (WildUnion, error) {
+	var zero, v WildUnion
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [3]bool
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:alls", "wildUnion"):
+			case depth == 1 && !seen[0] && admitted(n, "urn:alls", "l"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[0] && n.Name().Space() == "urn:alls" && n.Name().Local() == "l":
+				return zero, errUndecided
+			case depth == 1 && !seen[1] && admitted(n, "urn:alls", "s"):
+				particle = 1
+				seen[particle] = true
+				s, ok := decodeS(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.S = &s
+				continue
+			case depth == 1 && !seen[1] && n.Name().Space() == "urn:alls" && n.Name().Local() == "s":
+				return zero, errUndecided
+			case depth == 1 && !seen[2]:
+				particle = 2
+				seen[particle] = true
+				s, ok := decodeWildOneAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeWildUnionL(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.L = s
+			}
+		}
+	}
+	if !seen[0] {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWildID is generated from element {urn:alls}wildID declared at alls.xsd:425:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3137,7 +3238,7 @@ func DecodeWildID(data []byte) (WildID, error) {
 	return v, nil
 }
 
-// DecodeWildCount is generated from element {urn:alls}wildCount declared at alls.xsd:423:3.
+// DecodeWildCount is generated from element {urn:alls}wildCount declared at alls.xsd:436:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3221,7 +3322,7 @@ func DecodeWildCount(data []byte) (WildCount, error) {
 	return v, nil
 }
 
-// DecodeWildNil is generated from element {urn:alls}wildNil declared at alls.xsd:432:3.
+// DecodeWildNil is generated from element {urn:alls}wildNil declared at alls.xsd:445:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3304,7 +3405,7 @@ func DecodeWildNil(data []byte) (Nillable[WildNil, struct{}], error) {
 	return w, nil
 }
 
-// DecodeWildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:440:3.
+// DecodeWildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:453:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3401,7 +3502,7 @@ func DecodeWildMixed(data []byte) (Nillable[WildMixed, struct{}], error) {
 	return w, nil
 }
 
-// DecodeWildTabled is generated from element {urn:alls}wildTabled declared at alls.xsd:464:3.
+// DecodeWildTabled is generated from element {urn:alls}wildTabled declared at alls.xsd:477:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3433,7 +3534,7 @@ func DecodeWildTabled(data []byte) (WildTabled, error) {
 	}
 }
 
-// DecodeWildNest is generated from element {urn:alls}wildNest declared at alls.xsd:471:3.
+// DecodeWildNest is generated from element {urn:alls}wildNest declared at alls.xsd:484:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3484,7 +3585,7 @@ func DecodeWildNest(data []byte) (WildNest, error) {
 	return v, nil
 }
 
-// DecodeWildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:485:3.
+// DecodeWildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:498:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3535,7 +3636,7 @@ func DecodeWildNestHeld(data []byte) (WildNestHeld, error) {
 	return v, nil
 }
 
-// DecodeWildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:499:3.
+// DecodeWildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:512:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3586,7 +3687,7 @@ func DecodeWildNestMixed(data []byte) (WildNestMixed, error) {
 	return v, nil
 }
 
-// DecodeWildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:513:3.
+// DecodeWildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:526:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3642,7 +3743,7 @@ func DecodeWildMatched(data []byte) (WildMatched, error) {
 	return v, nil
 }
 
-// DecodeWildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:527:3.
+// DecodeWildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:540:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3728,7 +3829,7 @@ func DecodeWildDeep(data []byte) (WildDeep, error) {
 	return v, nil
 }
 
-// DecodeWildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:534:3.
+// DecodeWildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:547:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3812,7 +3913,7 @@ func DecodeWildSkipFree(data []byte) (WildSkipFree, error) {
 	return v, nil
 }
 
-// DecodeWildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:543:3.
+// DecodeWildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:556:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3903,7 +4004,7 @@ func DecodeWildSkipEnd(data []byte) (WildSkipEnd, error) {
 	return v, nil
 }
 
-// DecodeWildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:552:3.
+// DecodeWildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:565:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3992,7 +4093,7 @@ func DecodeWildLaxFree(data []byte) (WildLaxFree, error) {
 	return v, nil
 }
 
-// DecodeWildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:561:3.
+// DecodeWildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:574:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4088,7 +4189,7 @@ func DecodeWildLaxEnd(data []byte) (WildLaxEnd, error) {
 	return v, nil
 }
 
-// DecodeWildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:570:3.
+// DecodeWildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:583:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4184,7 +4285,7 @@ func DecodeWildLaxMaybeEnd(data []byte) (WildLaxMaybeEnd, error) {
 	return v, nil
 }
 
-// DecodeWildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:579:3.
+// DecodeWildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:592:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4273,7 +4374,7 @@ func DecodeWildStrictFree(data []byte) (WildStrictFree, error) {
 	return v, nil
 }
 
-// DecodeWildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:588:3.
+// DecodeWildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:601:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4369,7 +4470,7 @@ func DecodeWildStrictEnd(data []byte) (WildStrictEnd, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:o}raw declared at matched.xsd:6:3.
+// DecodeRaw is generated from element {urn:o}raw declared at matched.xsd:8:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4399,7 +4500,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	}
 }
 
-// DecodeTn is generated from element {urn:o}tn declared at matched.xsd:14:3.
+// DecodeTn is generated from element {urn:o}tn declared at matched.xsd:16:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4471,6 +4572,67 @@ func DecodeTn(data []byte) (Tn, error) {
 	if !seen[0] || !seen[1] {
 		return zero, errUndecided
 	}
+	return v, nil
+}
+
+// DecodeLu is generated from element {urn:o}lu declared at matched.xsd:18:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLu(data []byte) (Lu, error) {
+	var zero Lu
+	lexical, _, _, ok := rootContent(data, "urn:o", "lu")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLu(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSu is generated from element {urn:o}su declared at matched.xsd:19:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSu(data []byte) (Su, error) {
+	var zero, v Su
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:o", "su"):
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	s, err := decodeU(content)
+	if err != nil {
+		return zero, errUndecided
+	}
+	v.Value = s
 	return v, nil
 }
 
@@ -4772,14 +4934,14 @@ func decodeWildOneAny(r nodeReader, n *xmltree.StartElement) (AnyElement, bool) 
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildPairAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
 }
 
 // admitsWildPairAny2 reports whether a wildcard takes a child of the start tag
 // n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildPairAny2(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "lu"}, {"urn:o", "su"}, {"urn:o", "lr"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
 }
 
 // admitsWildSiblingAny reports whether a wildcard takes a child of the start
@@ -4800,14 +4962,59 @@ func admitsWildHeadAny(n *xmltree.StartElement) bool {
 // n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildMergedAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}, {"urn:alls", "a"}, {"urn:alls", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}, {"urn:alls", "a"}, {"urn:alls", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
 }
 
 // admitsWildMergedAny2 reports whether a wildcard takes a child of the start
 // tag n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildMergedAny2(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:alls", "a"}, {"urn:alls", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "lu"}, {"urn:o", "su"}, {"urn:o", "lr"}, {"urn:alls", "a"}, {"urn:alls", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
+}
+
+// parseU is the function an Emitter writes for bool.
+func parseU(lexical []byte) (bool, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+}
+
+// decodeUBoolean collapses the whiteSpace of a lexical, then maps it to a value
+// of type bool.
+func decodeUBoolean(lexical []byte) (bool, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseU(normalized)
+	return bool(v), err
+}
+
+// decodeU is generated from simple type {urn:o}U. It maps a lexical of {urn:o}U
+// to a U by the first of its basic members' chains, in basic-member order, that
+// accepts it.
+func decodeU(lexical []byte) (U, error) {
+	var zero U
+	v0, err := decodeThreeB(lexical)
+	if err == nil {
+		return UInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeUBoolean(lexical)
+	if err == nil {
+		return UBoolean(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
 // decodeWildStrictPairAny decodes, from the start tag n the reader r has just
@@ -4835,6 +5042,19 @@ func decodeWildStrictPairAny(r nodeReader, n *xmltree.StartElement, parent idEle
 		return v, true
 	case [2]string{"urn:o", "tn"}:
 		return holdMatch(r, n, parent, matchTn)
+	case [2]string{"urn:o", "lu"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeLu(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:o", "su"}:
+		return holdMatch(r, n, parent, matchSu)
 	}
 	content, ok := rawContent(r, n)
 	if !ok {
@@ -4847,7 +5067,7 @@ func decodeWildStrictPairAny(r nodeReader, n *xmltree.StartElement, parent idEle
 // tag n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildStrictPairAny(n *xmltree.StartElement) bool {
-	return slices.Contains([][2]string{{"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()})
+	return slices.Contains([][2]string{{"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "lu"}, {"urn:o", "su"}, {"urn:o", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeWildStrictPairAny2 decodes, from the start tag n the reader r has just
@@ -4978,6 +5198,8 @@ func decodeWildLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement)
 		return holdMatch(r, n, parent, matchWildLax)
 	case [2]string{"urn:alls", "wildStrict"}:
 		return holdMatch(r, n, parent, matchWildStrict)
+	case [2]string{"urn:alls", "wildUnion"}:
+		return holdMatch(r, n, parent, matchWildUnion)
 	case [2]string{"urn:alls", "wildID"}:
 		return holdMatch(r, n, parent, matchWildID)
 	case [2]string{"urn:alls", "wildCount"}:
@@ -5027,6 +5249,19 @@ func decodeWildLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement)
 		return v, true
 	case [2]string{"urn:o", "tn"}:
 		return holdMatch(r, n, parent, matchTn)
+	case [2]string{"urn:o", "lu"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeLu(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:o", "su"}:
+		return holdMatch(r, n, parent, matchSu)
 	}
 	content, ok := rawContent(r, n)
 	if !ok {
@@ -5039,7 +5274,7 @@ func decodeWildLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement)
 // n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildLocalAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "mb"}, {"urn:alls", "none"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "t"}, {"urn:alls", "wildTabled"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:alls", "mb"}, {"urn:alls", "none"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "t"}, {"urn:alls", "wildTabled"}, {"urn:o", "lr"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeWildLaxAny decodes, from the start tag n the reader r has just read
@@ -5153,6 +5388,8 @@ func decodeWildLaxAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchWildLax)
 	case [2]string{"urn:alls", "wildStrict"}:
 		return holdMatch(r, n, parent, matchWildStrict)
+	case [2]string{"urn:alls", "wildUnion"}:
+		return holdMatch(r, n, parent, matchWildUnion)
 	case [2]string{"urn:alls", "wildID"}:
 		return holdMatch(r, n, parent, matchWildID)
 	case [2]string{"urn:alls", "wildCount"}:
@@ -5202,6 +5439,19 @@ func decodeWildLaxAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return v, true
 	case [2]string{"urn:o", "tn"}:
 		return holdMatch(r, n, parent, matchTn)
+	case [2]string{"urn:o", "lu"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeLu(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:o", "su"}:
+		return holdMatch(r, n, parent, matchSu)
 	}
 	content, ok := rawContent(r, n)
 	if !ok {
@@ -5214,7 +5464,74 @@ func decodeWildLaxAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildLaxAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "mb"}, {"urn:alls", "none"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "wildTabled"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:alls", "mb"}, {"urn:alls", "none"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "wildTabled"}, {"urn:o", "lr"}, {"urn:alls", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+}
+
+// decodeWU is generated from simple type {urn:alls}WU. It maps a lexical of
+// {urn:alls}WU to a WU by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeWU(lexical []byte) (WU, error) {
+	var zero WU
+	v0, err := decodeThreeB(lexical)
+	if err == nil {
+		return WUInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeUBoolean(lexical)
+	if err == nil {
+		return WUBoolean(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeWildUnionL splits a lexical into its items at each run of white space,
+// then maps each to an element of the list it returns.
+func decodeWildUnionL(lexical []byte) ([]WU, error) {
+	v := make([]WU, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeWU(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeS decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type S nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero S, for an element it does not decide, its
+// caller then reading r no further.
+func decodeS(r nodeReader, n *xmltree.StartElement) (S, bool) {
+	var zero, v S
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeWU(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
 }
 
 // decodeQ decodes, from the start tag n the reader r has just read through its
@@ -5242,27 +5559,6 @@ func decodeQ(r nodeReader, n *xmltree.StartElement, parent idElement) (Q, bool) 
 		return zero, false
 	}
 	return v, true
-}
-
-// parseXsiNil is the function an Emitter writes for bool.
-func parseXsiNil(lexical []byte) (bool, error) {
-	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
-	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
-	switch string(lexical) {
-	case "true", "1":
-		return true, nil
-	case "false", "0":
-		return false, nil
-	}
-	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
-}
-
-// decodeXsiNil collapses the whiteSpace of a lexical, then maps it to a value
-// of type bool.
-func decodeXsiNil(lexical []byte) (bool, error) {
-	normalized := collapseWhiteSpace(lexical)
-	v, err := parseXsiNil(normalized)
-	return bool(v), err
 }
 
 // decodeWildNilANillable decodes, from the start tag n the reader r has just
@@ -5300,14 +5596,14 @@ func decodeWildNilANillable(r nodeReader, n *xmltree.StartElement) (Nillable[int
 // n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildMixedAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:p", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space()))
 }
 
 // admitsWildMixedAny2 reports whether a wildcard takes a child of the start tag
 // n by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsWildMixedAny2(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "raw"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "lu"}, {"urn:o", "su"}, {"urn:o", "lr"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space()))
 }
 
 // decodeWA decodes, from the start tag n the reader r has just read through its
@@ -5877,7 +6173,7 @@ func decodeTn(r nodeReader, n *xmltree.StartElement) (Tn, bool) {
 
 // matchTn reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element {urn:o}tn
-// declared at matched.xsd:14:3, parent the element holding it, as package
+// declared at matched.xsd:16:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchTn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -5885,6 +6181,48 @@ func matchTn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 		return false
 	}
 	_, ok := decodeTn(r, n)
+	return ok
+}
+
+// decodeSu decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Su nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Su, for an element it does not decide, its
+// caller then reading r no further.
+func decodeSu(r nodeReader, n *xmltree.StartElement) (Su, bool) {
+	var zero, v Su
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeU(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// matchSu reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element {urn:o}su
+// declared at matched.xsd:19:3, parent the element holding it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
+// caller reading r no further where it does not.
+func matchSu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:o", "su") {
+		return false
+	}
+	_, ok := decodeSu(r, n)
 	return ok
 }
 
@@ -8487,7 +8825,7 @@ func decodeWildFull(r nodeReader, n *xmltree.StartElement) (WildFull, bool) {
 
 // matchWildFull reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildFull declared at alls.xsd:366:3, parent the element holding it,
+// {urn:alls}wildFull declared at alls.xsd:367:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildFull(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8567,7 +8905,7 @@ func decodeWildOver(r nodeReader, n *xmltree.StartElement) (WildOver, bool) {
 
 // matchWildOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildOver declared at alls.xsd:374:3, parent the element holding it,
+// {urn:alls}wildOver declared at alls.xsd:375:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8651,7 +8989,7 @@ func decodeWildLocal(r nodeReader, n *xmltree.StartElement, parent idElement) (W
 
 // matchWildLocal reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLocal declared at alls.xsd:383:3, parent the element holding
+// {urn:alls}wildLocal declared at alls.xsd:384:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8735,7 +9073,7 @@ func decodeWildLax(r nodeReader, n *xmltree.StartElement, parent idElement) (Wil
 
 // matchWildLax reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLax declared at alls.xsd:391:3, parent the element holding it,
+// {urn:alls}wildLax declared at alls.xsd:392:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildLax(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8819,7 +9157,7 @@ func decodeWildStrict(r nodeReader, n *xmltree.StartElement, parent idElement) (
 
 // matchWildStrict reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildStrict declared at alls.xsd:399:3, parent the element holding
+// {urn:alls}wildStrict declared at alls.xsd:400:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildStrict(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8827,6 +9165,100 @@ func matchWildStrict(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 		return false
 	}
 	_, ok := decodeWildStrict(r, n, parent)
+	return ok
+}
+
+// decodeWildUnion decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type WildUnion nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero WildUnion, for an element it
+// does not decide, its caller then reading r no further.
+func decodeWildUnion(r nodeReader, n *xmltree.StartElement) (WildUnion, bool) {
+	var zero, v WildUnion
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [3]bool
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && !seen[0] && admitted(n, "urn:alls", "l"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[0] && n.Name().Space() == "urn:alls" && n.Name().Local() == "l":
+				return zero, false
+			case depth == 1 && !seen[1] && admitted(n, "urn:alls", "s"):
+				particle = 1
+				seen[particle] = true
+				s, ok := decodeS(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.S = &s
+				continue
+			case depth == 1 && !seen[1] && n.Name().Space() == "urn:alls" && n.Name().Local() == "s":
+				return zero, false
+			case depth == 1 && !seen[2]:
+				particle = 2
+				seen[particle] = true
+				s, ok := decodeWildOneAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeWildUnionL(content)
+				if err != nil {
+					return zero, false
+				}
+				v.L = s
+			}
+		}
+	}
+	if !seen[0] {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchWildUnion reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:alls}wildUnion declared at alls.xsd:409:3, parent the element holding
+// it, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam", its caller reading r no further where it does not.
+func matchWildUnion(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:alls", "wildUnion") {
+		return false
+	}
+	_, ok := decodeWildUnion(r, n)
 	return ok
 }
 
@@ -8903,7 +9335,7 @@ func decodeWildID(r nodeReader, n *xmltree.StartElement, parent idElement) (Wild
 
 // matchWildID reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildID declared at alls.xsd:412:3, parent the element holding it,
+// {urn:alls}wildID declared at alls.xsd:425:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildID(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8995,7 +9427,7 @@ func decodeWildCount(r nodeReader, n *xmltree.StartElement) (WildCount, bool) {
 
 // matchWildCount reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildCount declared at alls.xsd:423:3, parent the element holding
+// {urn:alls}wildCount declared at alls.xsd:436:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildCount(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9067,7 +9499,7 @@ func decodeWildNil(r nodeReader, n *xmltree.StartElement) (WildNil, bool) {
 
 // matchWildNil reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNil declared at alls.xsd:432:3, parent the element holding it,
+// {urn:alls}wildNil declared at alls.xsd:445:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildNil(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9153,7 +9585,7 @@ func decodeWildMixed(r nodeReader, n *xmltree.StartElement) (WildMixed, bool) {
 
 // matchWildMixed reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildMixed declared at alls.xsd:440:3, parent the element holding
+// {urn:alls}wildMixed declared at alls.xsd:453:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9211,7 +9643,7 @@ func decodeWildNest(r nodeReader, n *xmltree.StartElement) (WildNest, bool) {
 
 // matchWildNest reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNest declared at alls.xsd:471:3, parent the element holding it,
+// {urn:alls}wildNest declared at alls.xsd:484:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9269,7 +9701,7 @@ func decodeWildNestHeld(r nodeReader, n *xmltree.StartElement) (WildNestHeld, bo
 
 // matchWildNestHeld reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNestHeld declared at alls.xsd:485:3, parent the element holding
+// {urn:alls}wildNestHeld declared at alls.xsd:498:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildNestHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9327,7 +9759,7 @@ func decodeWildNestMixed(r nodeReader, n *xmltree.StartElement) (WildNestMixed, 
 
 // matchWildNestMixed reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildNestMixed declared at alls.xsd:499:3, parent the element
+// {urn:alls}wildNestMixed declared at alls.xsd:512:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildNestMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9386,7 +9818,7 @@ func decodeWildMatched(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchWildMatched reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildMatched declared at alls.xsd:513:3, parent the element holding
+// {urn:alls}wildMatched declared at alls.xsd:526:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildMatched(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9480,7 +9912,7 @@ func decodeWildDeep(r nodeReader, n *xmltree.StartElement) (WildDeep, bool) {
 
 // matchWildDeep reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildDeep declared at alls.xsd:527:3, parent the element holding it,
+// {urn:alls}wildDeep declared at alls.xsd:540:3, parent the element holding it,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam", its caller reading r no further where it does not.
 func matchWildDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9572,7 +10004,7 @@ func decodeWildSkipFree(r nodeReader, n *xmltree.StartElement) (WildSkipFree, bo
 
 // matchWildSkipFree reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildSkipFree declared at alls.xsd:534:3, parent the element holding
+// {urn:alls}wildSkipFree declared at alls.xsd:547:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildSkipFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9671,7 +10103,7 @@ func decodeWildSkipEnd(r nodeReader, n *xmltree.StartElement) (WildSkipEnd, bool
 
 // matchWildSkipEnd reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildSkipEnd declared at alls.xsd:543:3, parent the element holding
+// {urn:alls}wildSkipEnd declared at alls.xsd:556:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildSkipEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9764,7 +10196,7 @@ func decodeWildLaxFree(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchWildLaxFree reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxFree declared at alls.xsd:552:3, parent the element holding
+// {urn:alls}wildLaxFree declared at alls.xsd:565:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9864,7 +10296,7 @@ func decodeWildLaxEnd(r nodeReader, n *xmltree.StartElement, parent idElement) (
 
 // matchWildLaxEnd reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxEnd declared at alls.xsd:561:3, parent the element holding
+// {urn:alls}wildLaxEnd declared at alls.xsd:574:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -9964,7 +10396,7 @@ func decodeWildLaxMaybeEnd(r nodeReader, n *xmltree.StartElement, parent idEleme
 
 // matchWildLaxMaybeEnd reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildLaxMaybeEnd declared at alls.xsd:570:3, parent the element
+// {urn:alls}wildLaxMaybeEnd declared at alls.xsd:583:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildLaxMaybeEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10057,7 +10489,7 @@ func decodeWildStrictFree(r nodeReader, n *xmltree.StartElement, parent idElemen
 
 // matchWildStrictFree reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildStrictFree declared at alls.xsd:579:3, parent the element
+// {urn:alls}wildStrictFree declared at alls.xsd:592:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildStrictFree(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10157,7 +10589,7 @@ func decodeWildStrictEnd(r nodeReader, n *xmltree.StartElement, parent idElement
 
 // matchWildStrictEnd reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:alls}wildStrictEnd declared at alls.xsd:588:3, parent the element
+// {urn:alls}wildStrictEnd declared at alls.xsd:601:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWildStrictEnd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -10348,7 +10780,7 @@ func rawContent(r nodeReader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "id"}, {"urn:o", "tn"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "mb"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}, {"urn:alls", "wildOne"}, {"urn:alls", "wildTwo"}, {"urn:alls", "wildBounded"}, {"urn:alls", "wildAlone"}, {"urn:alls", "wildPair"}, {"urn:alls", "wildSibling"}, {"urn:alls", "wildHead"}, {"urn:alls", "wildMaybe"}, {"urn:alls", "wildMaybeHeld"}, {"urn:alls", "wildAHeld"}, {"urn:alls", "wildMerged"}, {"urn:alls", "wildSpliced"}, {"urn:alls", "wildStrictPair"}, {"urn:alls", "wildFull"}, {"urn:alls", "wildOver"}, {"urn:alls", "t"}, {"urn:alls", "wildLocal"}, {"urn:alls", "wildLax"}, {"urn:alls", "wildStrict"}, {"urn:alls", "wildUnion"}, {"urn:alls", "wildID"}, {"urn:alls", "wildCount"}, {"urn:alls", "wildNil"}, {"urn:alls", "wildMixed"}, {"urn:alls", "wildTabled"}, {"urn:alls", "wildNest"}, {"urn:alls", "wildNestHeld"}, {"urn:alls", "wildNestMixed"}, {"urn:alls", "wildMatched"}, {"urn:alls", "wildDeep"}, {"urn:alls", "wildSkipFree"}, {"urn:alls", "wildSkipEnd"}, {"urn:alls", "wildLaxFree"}, {"urn:alls", "wildLaxEnd"}, {"urn:alls", "wildLaxMaybeEnd"}, {"urn:alls", "wildStrictFree"}, {"urn:alls", "wildStrictEnd"}, {"urn:o", "id"}, {"urn:o", "tn"}, {"urn:o", "lu"}, {"urn:o", "su"}, {"urn:o", "lr"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -10502,7 +10934,7 @@ func characterContent(r nodeReader) (content []byte, ok bool) {
 func isNilled(e *xmltree.StartElement) (nilled, ok bool) {
 	for _, a := range e.Attributes() {
 		if a.Name().Space() == xsiNamespace && a.Name().Local() == "nil" {
-			v, err := decodeXsiNil([]byte(a.Value()))
+			v, err := decodeUBoolean([]byte(a.Value()))
 			return v, err == nil
 		}
 	}
@@ -10613,6 +11045,33 @@ func attributeIs(n *xmltree.StartElement, inherited []namedAttribute, space, loc
 		}
 	}
 	return false
+}
+
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

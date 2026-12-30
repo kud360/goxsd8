@@ -296,220 +296,243 @@ type WildStrictPair struct {
 	Any2 AnyElement
 }
 
-// WildFull is generated from element {urn:alls}wildFull declared at alls.xsd:366:3.
+// WildFull is generated from element {urn:alls}wildFull declared at alls.xsd:367:3.
 type WildFull struct {
 	A   []int32
 	Any []AnyElement
 }
 
-// WildOver is generated from element {urn:alls}wildOver declared at alls.xsd:374:3.
+// WildOver is generated from element {urn:alls}wildOver declared at alls.xsd:375:3.
 type WildOver struct {
 	A   []int32
 	Any []AnyElement
 }
 
-// T is generated from element {urn:alls}t declared at alls.xsd:382:3.
+// T is generated from element {urn:alls}t declared at alls.xsd:383:3.
 type T string
 
-// WildLocal is generated from element {urn:alls}wildLocal declared at alls.xsd:383:3.
+// WildLocal is generated from element {urn:alls}wildLocal declared at alls.xsd:384:3.
 type WildLocal struct {
 	T   int32
 	Any AnyElement
 }
 
-// WildLax is generated from element {urn:alls}wildLax declared at alls.xsd:391:3.
+// WildLax is generated from element {urn:alls}wildLax declared at alls.xsd:392:3.
 type WildLax struct {
 	A   int32
 	Any AnyElement
 }
 
-// WildStrict is generated from element {urn:alls}wildStrict declared at alls.xsd:399:3.
+// WildStrict is generated from element {urn:alls}wildStrict declared at alls.xsd:400:3.
 type WildStrict struct {
 	A   int32
 	Any AnyElement
 }
 
-// WildID is generated from element {urn:alls}wildID declared at alls.xsd:412:3.
+// WildUnion is generated from element {urn:alls}wildUnion declared at alls.xsd:409:3.
+type WildUnion struct {
+	L   []WU
+	S   *S
+	Any *AnyElement
+}
+
+// S is generated from element {urn:alls}s declared at alls.xsd:413:9.
+type S struct {
+	Value WU
+}
+
+// WildID is generated from element {urn:alls}wildID declared at alls.xsd:425:3.
 type WildID struct {
 	Q   Q
 	Any AnyElement
 	R   *string
 }
 
-// Q is generated from element {urn:alls}q declared at alls.xsd:415:9.
+// Q is generated from element {urn:alls}q declared at alls.xsd:428:9.
 type Q struct {
 	I *string
 }
 
-// WildCount is generated from element {urn:alls}wildCount declared at alls.xsd:423:3.
+// WildCount is generated from element {urn:alls}wildCount declared at alls.xsd:436:3.
 type WildCount struct {
 	A   int32
 	Any *AnyElement
 }
 
-// WildNil is generated from element {urn:alls}wildNil declared at alls.xsd:432:3.
+// WildNil is generated from element {urn:alls}wildNil declared at alls.xsd:445:3.
 type WildNil struct {
 	A   Nillable[int32, struct{}]
 	Any AnyElement
 }
 
-// WildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:440:3.
+// WildMixed is generated from element {urn:alls}wildMixed declared at alls.xsd:453:3.
 type WildMixed struct {
 	Text string
 	Any  []AnyChild
 	Any2 []AnyChild
 }
 
-// WildTabled is generated from the {type table} of element {urn:alls}wildTabled declared at alls.xsd:464:3.
+// WildTabled is generated from the {type table} of element {urn:alls}wildTabled declared at alls.xsd:477:3.
 type WildTabled interface {
 	isWildTabled()
 }
 
-// WildTabledWA is generated from {type table} alternative 1 of element {urn:alls}wildTabled declared at alls.xsd:464:3.
+// WildTabledWA is generated from {type table} alternative 1 of element {urn:alls}wildTabled declared at alls.xsd:477:3.
 type WildTabledWA struct {
 	WA WA
 }
 
 func (WildTabledWA) isWildTabled() {}
 
-// WA is generated from complex type {urn:alls}WA declared at alls.xsd:455:3.
+// WA is generated from complex type {urn:alls}WA declared at alls.xsd:468:3.
 type WA struct {
 	A int32
 	K *string
 }
 
-// WildTabledWT is generated from {default type definition} of element {urn:alls}wildTabled declared at alls.xsd:464:3.
+// WildTabledWT is generated from {default type definition} of element {urn:alls}wildTabled declared at alls.xsd:477:3.
 type WildTabledWT struct {
 	WT WT
 }
 
 func (WildTabledWT) isWildTabled() {}
 
-// WT is generated from complex type {urn:alls}WT declared at alls.xsd:448:3.
+// WT is generated from complex type {urn:alls}WT declared at alls.xsd:461:3.
 type WT struct {
 	A   int32
 	Any *AnyElement
 	K   *string
 }
 
-// WildNest is generated from element {urn:alls}wildNest declared at alls.xsd:471:3.
+// WildNest is generated from element {urn:alls}wildNest declared at alls.xsd:484:3.
 type WildNest struct {
 	N []WildNestN
 }
 
-// WildNestN is generated from element {urn:alls}n declared at alls.xsd:474:9.
+// WildNestN is generated from element {urn:alls}n declared at alls.xsd:487:9.
 type WildNestN struct {
 	A   int32
 	Any AnyElement
 }
 
-// WildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:485:3.
+// WildNestHeld is generated from element {urn:alls}wildNestHeld declared at alls.xsd:498:3.
 type WildNestHeld struct {
 	N []WildNestHeldN
 }
 
-// WildNestHeldN is generated from element {urn:alls}n declared at alls.xsd:488:9.
+// WildNestHeldN is generated from element {urn:alls}n declared at alls.xsd:501:9.
 type WildNestHeldN struct {
 	All *NAll
 }
 
-// NAll is generated from element {urn:alls}n declared at alls.xsd:488:9.
+// NAll is generated from element {urn:alls}n declared at alls.xsd:501:9.
 type NAll struct {
 	A   int32
 	Any *AnyElement
 }
 
-// WildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:499:3.
+// WildNestMixed is generated from element {urn:alls}wildNestMixed declared at alls.xsd:512:3.
 type WildNestMixed struct {
 	N WildNestMixedN
 }
 
-// WildNestMixedN is generated from element {urn:alls}n declared at alls.xsd:502:9.
+// WildNestMixedN is generated from element {urn:alls}n declared at alls.xsd:515:9.
 type WildNestMixedN struct {
 	Text string
 	A    MixedChild[int32]
 	Any  AnyChild
 }
 
-// WildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:513:3.
+// WildMatched is generated from element {urn:alls}wildMatched declared at alls.xsd:526:3.
 type WildMatched struct {
 	Any []AnyElement
 }
 
-// WildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:527:3.
+// WildDeep is generated from element {urn:alls}wildDeep declared at alls.xsd:540:3.
 type WildDeep struct {
 	A   int32
 	D   *WD
 	Any AnyElement
 }
 
-// WD is generated from complex type {urn:alls}WD declared at alls.xsd:520:3.
+// WD is generated from complex type {urn:alls}WD declared at alls.xsd:533:3.
 type WD struct {
 	A   int32
 	D   *WD
 	Any AnyElement
 }
 
-// WildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:534:3.
+// WildSkipFree is generated from element {urn:alls}wildSkipFree declared at alls.xsd:547:3.
 type WildSkipFree struct {
 	A           int32
 	Any         AnyElement
 	OpenContent []AnyElement
 }
 
-// WildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:543:3.
+// WildSkipEnd is generated from element {urn:alls}wildSkipEnd declared at alls.xsd:556:3.
 type WildSkipEnd struct {
 	A           int32
 	Any         AnyElement
 	OpenContent []AnyElement
 }
 
-// WildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:552:3.
+// WildLaxFree is generated from element {urn:alls}wildLaxFree declared at alls.xsd:565:3.
 type WildLaxFree struct {
 	A           int32
 	Any         AnyElement
 	OpenContent []AnyElement
 }
 
-// WildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:561:3.
+// WildLaxEnd is generated from element {urn:alls}wildLaxEnd declared at alls.xsd:574:3.
 type WildLaxEnd struct {
 	A           int32
 	Any         AnyElement
 	OpenContent []AnyElement
 }
 
-// WildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:570:3.
+// WildLaxMaybeEnd is generated from element {urn:alls}wildLaxMaybeEnd declared at alls.xsd:583:3.
 type WildLaxMaybeEnd struct {
 	A           int32
 	Any         *AnyElement
 	OpenContent []AnyElement
 }
 
-// WildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:579:3.
+// WildStrictFree is generated from element {urn:alls}wildStrictFree declared at alls.xsd:592:3.
 type WildStrictFree struct {
 	A           int32
 	Any         *AnyElement
 	OpenContent []AnyElement
 }
 
-// WildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:588:3.
+// WildStrictEnd is generated from element {urn:alls}wildStrictEnd declared at alls.xsd:601:3.
 type WildStrictEnd struct {
 	A           int32
 	Any         *AnyElement
 	OpenContent []AnyElement
 }
 
-// Raw is generated from element {urn:o}raw declared at matched.xsd:6:3.
+// Raw is generated from element {urn:o}raw declared at matched.xsd:8:3.
 type Raw AnyType
 
-// Id is generated from element {urn:o}id declared at matched.xsd:7:3.
+// Id is generated from element {urn:o}id declared at matched.xsd:9:3.
 type Id string
 
-// Tn is generated from element {urn:o}tn declared at matched.xsd:14:3.
+// Tn is generated from element {urn:o}tn declared at matched.xsd:16:3.
 type Tn struct {
 	A   int32
 	Any AnyElement
 }
+
+// Lu is generated from element {urn:o}lu declared at matched.xsd:18:3.
+type Lu []U
+
+// Su is generated from element {urn:o}su declared at matched.xsd:19:3.
+type Su struct {
+	Value U
+}
+
+// Lr is generated from element {urn:o}lr declared at matched.xsd:22:3.
+type Lr []LrUnion
 
 // Raw2 is generated from element {urn:p}raw declared at paired.xsd:5:3.
 type Raw2 AnyType
@@ -547,6 +570,21 @@ type AnyNamespace struct {
 	Prefix, Space string
 }
 
+// WU is generated from simple type {urn:alls}WU declared at alls.xsd:408:3.
+type WU interface {
+	isWU()
+}
+
+// WUInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type WUInt int32
+
+func (WUInt) isWU() {}
+
+// WUBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type WUBoolean bool
+
+func (WUBoolean) isWU() {}
+
 // Nillable is generated for nillable elements: a nilled element or one with content.
 type Nillable[T, A any] interface {
 	isNillable(T, A)
@@ -572,3 +610,33 @@ type MixedChild[T any] struct {
 	Element T
 	Tail    string
 }
+
+// U is generated from simple type {urn:o}U declared at matched.xsd:17:3.
+type U interface {
+	isU()
+}
+
+// UInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type UInt int32
+
+func (UInt) isU() {}
+
+// UBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type UBoolean bool
+
+func (UBoolean) isU() {}
+
+// LrUnion is generated from simple type (anonymous) declared at matched.xsd:24:16.
+type LrUnion interface {
+	isLrUnion()
+}
+
+// LrUnionIA is generated from simple type {urn:o}IA declared at matched.xsd:27:3.
+type LrUnionIA string
+
+func (LrUnionIA) isLrUnion() {}
+
+// LrUnionIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type LrUnionIDREF string
+
+func (LrUnionIDREF) isLrUnion() {}

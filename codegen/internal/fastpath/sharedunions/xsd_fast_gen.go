@@ -15,7 +15,7 @@ import (
 	"slices"
 )
 
-// DecodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// DecodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -33,7 +33,7 @@ func DecodeFlag(data []byte) (Flag, error) {
 	return v, nil
 }
 
-// decodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:14:3.
+// decodeFlag is generated from element {urn:sharedunions}flag declared at sharedunions.xsd:18:3.
 // It maps a lexical of {urn:sharedunions}IB to a Flag by the first of its basic
 // members' chains, in basic-member order, that accepts it.
 func decodeFlag(lexical []byte) (Flag, error) {
@@ -57,7 +57,7 @@ func decodeFlag(lexical []byte) (Flag, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// DecodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -75,7 +75,7 @@ func DecodeLevel(data []byte) (Level, error) {
 	return v, nil
 }
 
-// decodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:15:3.
+// decodeLevel is generated from element {urn:sharedunions}level declared at sharedunions.xsd:19:3.
 // It maps a lexical of {urn:sharedunions}SB to a Level by the first of its
 // basic members' chains, in basic-member order, that accepts it.
 func decodeLevel(lexical []byte) (Level, error) {
@@ -99,7 +99,7 @@ func decodeLevel(lexical []byte) (Level, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// DecodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -117,7 +117,7 @@ func DecodeWhen(data []byte) (When, error) {
 	return v, nil
 }
 
-// decodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:16:3.
+// decodeWhen is generated from element {urn:sharedunions}when declared at sharedunions.xsd:20:3.
 // It maps a lexical of {urn:sharedunions}DI to a When by the first of its basic
 // members' chains, in basic-member order, that accepts it.
 func decodeWhen(lexical []byte) (When, error) {

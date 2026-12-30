@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The golden of the fast path over a list whose {item type definition} is a
+     union, each item of which selects its own ·active member· (cvc-simple-type,
+     key-vtype clause 2), and over simple content of a union. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:unionitems" targetNamespace="urn:unionitems" elementFormDefault="qualified">
+
+  <!-- The union types, in basic-member order, and the lists over them. -->
+  <xs:simpleType name="U"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:simpleType name="L"><xs:list itemType="t:U"/></xs:simpleType>
+  <!-- An enumeration and a pattern of the item's own. -->
+  <xs:simpleType name="E">
+    <xs:restriction>
+      <xs:simpleType><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="a"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="LE"><xs:list itemType="t:E"/></xs:simpleType>
+  <xs:simpleType name="P"><xs:restriction base="t:U"><xs:pattern value="[0-9]+"/></xs:restriction></xs:simpleType>
+  <!-- Members of datatype structs, of PrecisionDecimal and of an xs:string. -->
+  <xs:simpleType name="D"><xs:union memberTypes="xs:date xs:precisionDecimal xs:string"/></xs:simpleType>
+  <!-- Members of an identity role, whose lists and simple content get no fast function. -->
+  <xs:simpleType name="R"><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType>
+  <xs:simpleType name="LR"><xs:list itemType="t:R"/></xs:simpleType>
+  <xs:simpleType name="LB">
+    <xs:list>
+      <xs:simpleType>
+        <xs:union memberTypes="t:IA xs:IDREF"/>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+  <xs:simpleType name="IA"><xs:restriction base="xs:ID"><xs:pattern value="a.*"/></xs:restriction></xs:simpleType>
+
+  <!-- The roots of a list. -->
+  <xs:element name="l" type="t:L"/>
+  <xs:element name="ld" type="t:L" default="1 true"/>
+  <xs:element name="ln" type="t:L" nillable="true"/>
+  <xs:element name="lm"><xs:simpleType><xs:restriction base="t:L"><xs:maxLength value="2"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="lp"><xs:simpleType><xs:restriction base="t:L"><xs:pattern value="1.*"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="le" type="t:LE"/>
+  <xs:element name="li"><xs:simpleType><xs:list itemType="t:P"/></xs:simpleType></xs:element>
+  <xs:element name="lt"><xs:simpleType><xs:list itemType="t:D"/></xs:simpleType></xs:element>
+  <xs:element name="la"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean xs:int"/></xs:simpleType></xs:list></xs:simpleType></xs:element>
+  <xs:element name="lr" type="t:LR"/>
+  <xs:element name="lb" type="t:LB"/>
+
+  <!-- The particles: a repeated child, one of a declaration's own type by <element ref>, one beside
+       a child of the item's union, a group's member and a choice's alternative. -->
+  <xs:element name="r"><xs:complexType><xs:sequence><xs:element name="c" type="t:L" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ref"><xs:complexType><xs:sequence><xs:element ref="t:l"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="p">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="o" type="t:L" minOccurs="0" default="true"/>
+        <xs:element name="q" type="t:U"/>
+        <xs:element name="d" minOccurs="0"><xs:simpleType><xs:list itemType="t:D"/></xs:simpleType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="k" abstract="true"/>
+  <xs:element name="kl" type="t:L" substitutionGroup="t:k"/>
+  <xs:element name="ks" type="xs:string" substitutionGroup="t:k"/>
+  <xs:element name="members"><xs:complexType><xs:sequence><xs:element ref="t:k" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="alt"><xs:complexType><xs:choice><xs:element name="c" type="t:L"/><xs:element name="s" type="xs:string"/></xs:choice></xs:complexType></xs:element>
+
+  <!-- The uses: optional, required and defaulted. -->
+  <xs:element name="ua"><xs:complexType><xs:attribute name="a" type="t:L"/></xs:complexType></xs:element>
+  <xs:element name="ur"><xs:complexType><xs:attribute name="a" type="t:L" use="required"/></xs:complexType></xs:element>
+  <xs:element name="ud"><xs:complexType><xs:attribute name="a" type="t:L" default="1 true"/></xs:complexType></xs:element>
+
+  <!-- Simple content of the list, and of the union: of a document element, defaulted, fixed and
+       nillable, of a nested type, and of the types a {type table} selects. -->
+  <xs:complexType name="CL"><xs:simpleContent><xs:extension base="t:L"><xs:attribute name="a" type="xs:int"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="CU"><xs:simpleContent><xs:extension base="t:U"/></xs:simpleContent></xs:complexType>
+  <xs:complexType name="CA"><xs:simpleContent><xs:extension base="t:U"><xs:attribute name="k"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="CB"><xs:simpleContent><xs:restriction base="t:CA"><xs:pattern value="[0-9]"/></xs:restriction></xs:simpleContent></xs:complexType>
+  <xs:element name="sl" type="t:CL"/>
+  <xs:element name="su" type="t:CU"/>
+  <xs:element name="sd" type="t:CU" default="true"/>
+  <xs:element name="sf" type="t:CU" fixed="1"/>
+  <xs:element name="sn" type="t:CU" nillable="true"/>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="u" type="t:CU" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="f" type="t:CU" fixed="1" minOccurs="0"/>
+        <xs:element name="l" type="t:CL" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tab" type="t:CA"><xs:alternative test="@k = 'b'" type="t:CB"/></xs:element>
+
+  <!-- A strict wildcard, alone and in a choice, whose matches are the elements above with no {value
+       constraint}: a list of a union, simple content of one, and neither a union nor lr or lb. -->
+  <xs:element name="u" type="t:U"/>
+  <xs:element name="any"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="one"><xs:complexType><xs:choice><xs:element name="c" type="xs:int"/><xs:any notQName="t:c"/></xs:choice></xs:complexType></xs:element>
+
+  <!-- A lax {attribute wildcard}. No element and no use reaches the type of g, so xsd_gen.go
+       declares no interface for its items; that of h is reached. -->
+  <xs:attribute name="g"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:attribute>
+  <xs:attribute name="h" type="t:L"/>
+  <xs:attribute name="hf" type="t:L" fixed="1 true"/>
+  <xs:attribute name="hr" type="t:LR"/>
+  <xs:attribute name="hu" type="t:U"/>
+  <xs:element name="w"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
+</xs:schema>

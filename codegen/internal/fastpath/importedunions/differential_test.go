@@ -123,3 +123,32 @@ func TestDecodeOwn(t *testing.T) {
 	}
 	assertOutcome(t, doc, "codec.Decode", outcome{*byCodec, nil}, want, false)
 }
+
+// TestDecodeFlagged holds DecodeFlagged, whose {attribute wildcard} matches an
+// imported list of an imported union, to codec.Decode: want of a valid
+// document, an error of an invalid one, of want nil.
+func TestDecodeFlagged(t *testing.T) {
+	schema := parseSchema(t)
+	flagged := func(value string) Flagged {
+		return Flagged{AnyAttribute: []AnyAttribute{{Space: "urn:sharedunions", Local: "flags", Value: value}}}
+	}
+	for _, tc := range []struct {
+		value string
+		want  any
+	}{
+		{"1 true", flagged("1 true")},
+		{"false 01", flagged("false 01")},
+		{"", flagged("")},
+		{"1 x", nil},
+	} {
+		doc := `<p:flagged xmlns:p="urn:sharedunions" p:flags="` + tc.value + `"/>`
+		got, err := DecodeFlagged([]byte(doc))
+		assertOutcome(t, doc, "DecodeFlagged", outcome{got, err}, tc.want, true)
+		c, err := codec.Decode[Flagged](schema, strict.New(), []byte(doc))
+		byCodec := outcome{err: err}
+		if err == nil {
+			byCodec.value = *c
+		}
+		assertOutcome(t, doc, "codec.Decode", byCodec, tc.want, false)
+	}
+}

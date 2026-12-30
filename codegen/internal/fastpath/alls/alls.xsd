@@ -361,8 +361,9 @@
   </xs:element>
 
   <!-- wildFull's a occurs at most 16 times and wildOver's 17, wildLocal's t is of
-       another type than the top-level t, and wildLax's and wildStrict's
-       wildcards are lax and strict. -->
+       another type than the top-level t, wildLax's and wildStrict's wildcards
+       are lax and strict, and wildUnion's l and s are a list of the union WU and
+       simple content of it. -->
   <xs:element name="wildFull">
     <xs:complexType>
       <xs:all>
@@ -401,6 +402,18 @@
       <xs:all>
         <xs:element name="a" type="xs:int"/>
         <xs:any namespace="urn:o" processContents="strict"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="WU"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:element name="wildUnion">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="l"><xs:simpleType><xs:list itemType="l:WU"/></xs:simpleType></xs:element>
+        <xs:element name="s" minOccurs="0">
+          <xs:complexType><xs:simpleContent><xs:extension base="l:WU"/></xs:simpleContent></xs:complexType>
+        </xs:element>
+        <xs:any processContents="skip" minOccurs="0"/>
       </xs:all>
     </xs:complexType>
   </xs:element>
