@@ -276,7 +276,7 @@ var labels = [...]string{
 	UniqueKeyHeldShort:           "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
 	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	KeyrefMemberTypes:            "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
-	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
+	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type memberKeyOf gives no memberKey",
 	UniqueMemberSpecial:          "uniqueStageOf: a member of a special type, xs:anySimpleType or xs:anyAtomicType",
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",

@@ -20,8 +20,8 @@
      and refs of twoT, @id of xs:string and @n of xs:int, under a keyref over
      both listed before the key it refers to; kcross items of intT under
      a key and refs of shortT, whose @n is an xs:short, under a keyref to it,
-     and udec uref's shape over @d of xs:decimal, whose Go type no stage
-     keys on, neither of which gets a DecodeN. -->
+     which gets no DecodeN, and udec is uref's shape over @d of xs:decimal, as
+     uflt is over @f of xs:float, which gets no DecodeN either. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uniques"
            targetNamespace="urn:uniques" elementFormDefault="qualified">
   <xs:complexType name="itemT">
@@ -191,7 +191,7 @@
   <xs:element name="wrap">
     <xs:complexType>
       <xs:sequence>
-        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num u:outer u:wrap"/>
+        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num u:outer u:wrap u:head u:tail"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -935,5 +935,366 @@
       <xs:selector xpath="u:n"/>
       <xs:field xpath="u:c"/>
     </xs:unique>
+  </xs:element>
+
+  <!-- Each declaration from qns to fari compares values of xs:QName,
+       xs:NOTATION, xs:integer or xs:decimal. qns, nots, bigs and decs are over
+       their items' @q, @n, @i and @d; qref and iref items under a key and refs
+       under a keyref to it, over @q and @i; and trio items under a unique of
+       @q, @i and @d. manyq, manyi and manyd are many over an e of xs:QName, of
+       xs:integer and of xs:decimal; nilq, nili and nild over their own nillable
+       c of each; and twice over the t of its a and of its b, one particle of
+       holdT at two places. alti selects an alternative of a repeated choice,
+       flati one a flattened choice holds up to two of, subi both members of a
+       substitution group, supd an attribute of a default {value constraint}
+       and one of a fixed one, vald items of simple content, and fari the h of
+       its gs' own nested type. -->
+  <xs:notation name="png" public="image/png"/>
+  <xs:notation name="gif" public="image/gif"/>
+
+  <xs:simpleType name="imageT">
+    <xs:restriction base="xs:NOTATION">
+      <xs:enumeration value="u:png"/>
+      <xs:enumeration value="u:gif"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="qnT">
+    <xs:attribute name="q" type="xs:QName"/>
+  </xs:complexType>
+
+  <xs:complexType name="imageAttT">
+    <xs:attribute name="n" type="u:imageT"/>
+  </xs:complexType>
+
+  <xs:complexType name="bigT">
+    <xs:attribute name="i" type="xs:integer"/>
+  </xs:complexType>
+
+  <xs:complexType name="trioT">
+    <xs:attribute name="q" type="xs:QName"/>
+    <xs:attribute name="i" type="xs:integer"/>
+    <xs:attribute name="d" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="suppliedT">
+    <xs:attribute name="d" type="xs:decimal" default="1.0"/>
+    <xs:attribute name="i" type="xs:integer" fixed="7"/>
+  </xs:complexType>
+
+  <xs:complexType name="amountsT">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="qnamesT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:QName" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="bigsT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:integer" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="decsT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:decimal" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="holdT">
+    <xs:sequence>
+      <xs:element name="t" type="xs:decimal"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="fariT">
+    <xs:sequence>
+      <xs:element name="h" type="u:bigT" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="qns">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:qnT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="qnsU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@q"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nots">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:imageAttT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="notsU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@n"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="bigs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:bigT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="bigsU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@i"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="decs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:decT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="decsU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@d"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="qref">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:qnT" maxOccurs="unbounded"/>
+        <xs:element name="ref" type="u:qnT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="qrefK">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@q"/>
+    </xs:key>
+    <xs:keyref name="qrefR" refer="u:qrefK">
+      <xs:selector xpath="u:ref"/>
+      <xs:field xpath="@q"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="iref">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:bigT" maxOccurs="unbounded"/>
+        <xs:element name="ref" type="u:bigT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="irefK">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@i"/>
+    </xs:key>
+    <xs:keyref name="irefR" refer="u:irefK">
+      <xs:selector xpath="u:ref"/>
+      <xs:field xpath="@i"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="trio">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:trioT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="trioU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@q"/>
+      <xs:field xpath="@i"/>
+      <xs:field xpath="@d"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="manyq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:qnamesT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="manyqU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="manyi">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:bigsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="manyiU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="manyd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:decsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="manydU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nilq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:QName" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nilqU">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nili">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:integer" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="niliU">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:decimal" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nildU">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="twice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="u:holdT"/>
+        <xs:element name="b" type="u:holdT"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="twiceU">
+      <xs:selector xpath=".//u:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="alti">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:integer"/>
+        <xs:element name="s" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="altiU">
+      <xs:selector xpath="u:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="flati">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:integer" maxOccurs="2"/>
+        <xs:element name="s" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="flatiU">
+      <xs:selector xpath="u:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="head" type="xs:integer"/>
+  <xs:element name="tail" type="xs:integer" substitutionGroup="u:head"/>
+
+  <xs:element name="subi">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="u:head" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="subiU">
+      <xs:selector xpath="u:head|u:tail"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="supd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:suppliedT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="supdU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@d"/>
+      <xs:field xpath="@i"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="vald">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:amountsT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="valdU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="fari">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:fariT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="fariU">
+      <xs:selector xpath="u:g/u:h"/>
+      <xs:field xpath="@i"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="floatT">
+    <xs:attribute name="f" type="xs:float"/>
+  </xs:complexType>
+
+  <xs:element name="uflt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:floatT"/>
+        <xs:element name="ref" type="u:floatT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="fltk">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@f"/>
+    </xs:unique>
+    <xs:keyref name="fltkr" refer="u:fltk">
+      <xs:selector xpath="u:ref"/>
+      <xs:field xpath="@f"/>
+    </xs:keyref>
   </xs:element>
 </xs:schema>

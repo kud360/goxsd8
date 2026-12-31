@@ -2,6 +2,8 @@
 
 package childkeys
 
+import "math/big"
+
 // Two is generated from element {urn:childkeys}two declared at childkeys.xsd:49:3.
 type Two struct {
 	G []GT
@@ -367,6 +369,16 @@ type App struct {
 type Beside struct {
 	G   []GT
 	Any *AnyElement
+}
+
+// Numbers is generated from element {urn:childkeys}numbers declared at childkeys.xsd:409:3.
+type Numbers struct {
+	G []NumbersG
+}
+
+// NumbersG is generated from element {urn:childkeys}g declared at childkeys.xsd:412:9.
+type NumbersG struct {
+	T []big.Rat
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
