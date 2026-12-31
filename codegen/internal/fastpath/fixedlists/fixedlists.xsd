@@ -33,6 +33,8 @@
   <xs:element name="dz" type="f:LD" fixed=""/>
   <xs:element name="lb" fixed="1 false"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>
   <xs:element name="day" type="f:LT" fixed="2020-01-01Z"/>
+  <!-- items, whose package variable fixedItems a local variable of that name would shadow. -->
+  <xs:element name="items" type="f:LT" fixed="2020-01-01Z"/>
   <xs:element name="tz" type="f:LT" fixed=""/>
   <xs:element name="dayEnum" fixed="2020-01-01Z">
     <xs:simpleType><xs:restriction base="f:LT"><xs:enumeration value="2020-01-01Z"/><xs:enumeration value="2021-01-01Z"/></xs:restriction></xs:simpleType>

@@ -1887,9 +1887,10 @@ type listCharge interface {
 	facet() string
 	// variables returns the stem of the package-level variable holding the
 	// members, ahead of the N of its function decodeN, and the name of the local
-	// variable holding what a test computes of a list's items, neither the same
+	// variable holding what a test computes of a list's items: neither the same
 	// for an enumerationCharge as for a constraintOwner, so that one function may
-	// hold a stage of each.
+	// hold a stage of each, and the local's beginning with neither stem, so that
+	// no N makes it shadow such a package-level variable.
 	variables() (members, items string)
 	// comment renders the doc comment of that package-level variable, mapped
 	// stating what its members' items are.
@@ -1911,7 +1912,7 @@ func (constraintOwner) isListCharge()   {}
 func (enumerationCharge) facet() string { return "enumeration" }
 
 func (enumerationCharge) variables() (members, items string) { return "enumeration", "items" }
-func (constraintOwner) variables() (members, items string)   { return "fixed", "fixedItems" }
+func (constraintOwner) variables() (members, items string)   { return "fixed", "heldItems" }
 
 func (enumerationCharge) comment(n, mapped string) string {
 	return fmt.Sprintf("// enumeration%s holds the members of the enumeration facet of decode%[1]s's\n// list type, each %s.\n", n, mapped)
@@ -14794,7 +14795,8 @@ func (e *emitter) nameListEnumerationOf(st, item *xsd.SimpleType, f xsd.Facet, b
 }
 
 // memberForm returns the zero Condition where canonical, the canonical form of
-// an item of an enumeration member, is one the package doc's "# The Emitter
+// an item of an enumeration member or of a fixed {value constraint}, or of a
+// fixed {value constraint} over bool, is one the package doc's "# The Emitter
 // seam" admits for an item of the Go type target, which fastTarget gives, and
 // so one enumStage's source can spell as a value of target, and otherwise the
 // Condition of the test it fails: for []byte, float32, float64, a duration

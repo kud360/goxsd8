@@ -325,12 +325,12 @@ func decodeDay(lexical []byte) (Day, error) {
 	}
 	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
 	const ruleElement xsderr.Rule = "cvc-elt"
-	fixedItems := make([]temporalValue, len(v))
+	heldItems := make([]temporalValue, len(v))
 	for i := range v {
-		fixedItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+		heldItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
 	}
 	if !slices.ContainsFunc(fixedDay, func(m []temporalValue) bool {
-		return slices.EqualFunc(fixedItems, m, func(a, b temporalValue) bool {
+		return slices.EqualFunc(heldItems, m, func(a, b temporalValue) bool {
 			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
 			return ok && order == 0
 		})
@@ -340,7 +340,74 @@ func decodeDay(lexical []byte) (Day, error) {
 	return v, nil
 }
 
-// DecodeTz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:36:3.
+// DecodeItems is generated from element {urn:fixedlists}items declared at fixedlists.xsd:37:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeItems(data []byte) (Items, error) {
+	var zero Items
+	lexical, _, _, ok := rootContent(data, "urn:fixedlists", "items")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("2020-01-01Z")
+	}
+	v, err := decodeItems(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// fixedItems holds, as its one member, the {value} of an element declaration's
+// fixed {value constraint}, which decodeItems holds a list to, mapped to a
+// []temporalValue at package initialization.
+var fixedItems = func() [][]temporalValue {
+	item := func(form string) temporalValue {
+		v, err := parseDay([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return [][]temporalValue{
+		{item("2020-01-01Z")},
+	}
+}()
+
+// decodeItems is generated from element {urn:fixedlists}items declared at fixedlists.xsd:37:3.
+// It splits a lexical of {urn:fixedlists}LT into its items at each run of white
+// space, maps each to an element of a Items, then tests the list against its
+// element declaration's fixed {value constraint}.
+func decodeItems(lexical []byte) (Items, error) {
+	v := make(Items, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDayItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	heldItems := make([]temporalValue, len(v))
+	for i := range v {
+		heldItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+	}
+	if !slices.ContainsFunc(fixedItems, func(m []temporalValue) bool {
+		return slices.EqualFunc(heldItems, m, func(a, b temporalValue) bool {
+			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
+			return ok && order == 0
+		})
+	}) {
+		return nil, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	return v, nil
+}
+
+// DecodeTz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:38:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -367,7 +434,7 @@ var fixedTz = func() [][]temporalValue {
 	}
 }()
 
-// decodeTz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:36:3.
+// decodeTz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:38:3.
 // It splits a lexical of {urn:fixedlists}LT into its items at each run of white
 // space, maps each to an element of a Tz, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -382,12 +449,12 @@ func decodeTz(lexical []byte) (Tz, error) {
 	}
 	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
 	const ruleElement xsderr.Rule = "cvc-elt"
-	fixedItems := make([]temporalValue, len(v))
+	heldItems := make([]temporalValue, len(v))
 	for i := range v {
-		fixedItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+		heldItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
 	}
 	if !slices.ContainsFunc(fixedTz, func(m []temporalValue) bool {
-		return slices.EqualFunc(fixedItems, m, func(a, b temporalValue) bool {
+		return slices.EqualFunc(heldItems, m, func(a, b temporalValue) bool {
 			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
 			return ok && order == 0
 		})
@@ -397,7 +464,7 @@ func decodeTz(lexical []byte) (Tz, error) {
 	return v, nil
 }
 
-// DecodeDayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:37:3.
+// DecodeDayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -450,7 +517,7 @@ var fixedDayEnum = func() [][]temporalValue {
 	}
 }()
 
-// decodeDayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:37:3.
+// decodeDayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:39:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a DayEnum, tests the list against its enumeration
 // facet, then tests the list against its element declaration's fixed {value
@@ -480,12 +547,12 @@ func decodeDayEnum(lexical []byte) (DayEnum, error) {
 	}
 	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
 	const ruleElement xsderr.Rule = "cvc-elt"
-	fixedItems := make([]temporalValue, len(v))
+	heldItems := make([]temporalValue, len(v))
 	for i := range v {
-		fixedItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+		heldItems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
 	}
 	if !slices.ContainsFunc(fixedDayEnum, func(m []temporalValue) bool {
-		return slices.EqualFunc(fixedItems, m, func(a, b temporalValue) bool {
+		return slices.EqualFunc(heldItems, m, func(a, b temporalValue) bool {
 			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
 			return ok && order == 0
 		})
@@ -495,7 +562,7 @@ func decodeDayEnum(lexical []byte) (DayEnum, error) {
 	return v, nil
 }
 
-// DecodeDtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:40:3.
+// DecodeDtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -534,7 +601,7 @@ var fixedDtd = func() []Dtd {
 	}
 }()
 
-// decodeDtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:40:3.
+// decodeDtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:42:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Dtd, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -567,7 +634,7 @@ func decodeDtd(lexical []byte) (Dtd, error) {
 	return v, nil
 }
 
-// DecodeYmd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:41:3.
+// DecodeYmd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:43:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -606,7 +673,7 @@ var fixedYmd = func() []Ymd {
 	}
 }()
 
-// decodeYmd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:41:3.
+// decodeYmd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:43:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Ymd, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -639,7 +706,7 @@ func decodeYmd(lexical []byte) (Ymd, error) {
 	return v, nil
 }
 
-// DecodeBig is generated from element {urn:fixedlists}big declared at fixedlists.xsd:42:3.
+// DecodeBig is generated from element {urn:fixedlists}big declared at fixedlists.xsd:44:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -670,7 +737,7 @@ var fixedBig = func() []Big {
 	return members
 }()
 
-// decodeBig is generated from element {urn:fixedlists}big declared at fixedlists.xsd:42:3.
+// decodeBig is generated from element {urn:fixedlists}big declared at fixedlists.xsd:44:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Big, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -691,7 +758,7 @@ func decodeBig(lexical []byte) (Big, error) {
 	return v, nil
 }
 
-// DecodeDec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:43:3.
+// DecodeDec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:45:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -722,7 +789,7 @@ var fixedDec = func() []Dec {
 	return members
 }()
 
-// decodeDec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:43:3.
+// decodeDec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:45:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Dec, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -743,7 +810,7 @@ func decodeDec(lexical []byte) (Dec, error) {
 	return v, nil
 }
 
-// DecodeHex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:44:3.
+// DecodeHex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:46:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -780,7 +847,7 @@ var fixedHex = func() []Hex {
 	}
 }()
 
-// decodeHex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:44:3.
+// decodeHex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:46:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Hex, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -801,7 +868,7 @@ func decodeHex(lexical []byte) (Hex, error) {
 	return v, nil
 }
 
-// DecodeToks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:45:3.
+// DecodeToks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -829,7 +896,7 @@ var fixedToks = []Toks{
 	{"a", "b"},
 }
 
-// decodeToks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:45:3.
+// decodeToks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:47:3.
 // It splits a lexical of xs:NMTOKENS into its items at each run of white space,
 // maps each to an element of a Toks, tests the list against its minLength
 // facet, then tests the list against its element declaration's fixed {value
@@ -856,7 +923,7 @@ func decodeToks(lexical []byte) (Toks, error) {
 	return v, nil
 }
 
-// DecodeFaceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:46:3.
+// DecodeFaceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:48:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -890,7 +957,7 @@ var fixedFaceted = []Faceted{
 	{1, 2},
 }
 
-// decodeFaceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:46:3.
+// decodeFaceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:48:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // its pattern facets, splits it into its items, maps each to an element of a
 // Faceted, tests the list against its maxLength facet, then tests the list
@@ -923,7 +990,7 @@ func decodeFaceted(lexical []byte) (Faceted, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:49:3.
+// DecodeNil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:51:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -951,7 +1018,7 @@ var fixedNil = []Nil{
 	{1, 2},
 }
 
-// decodeNil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:49:3.
+// decodeNil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:51:3.
 // It splits a lexical of {urn:fixedlists}LN into its items at each run of white
 // space, maps each to an element of a Nil, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -972,7 +1039,7 @@ func decodeNil(lexical []byte) (Nil, error) {
 	return v, nil
 }
 
-// DecodeLu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:52:3.
+// DecodeLu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:54:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1002,7 +1069,7 @@ var fixedLu = func() [][][]U {
 	}
 }()
 
-// decodeLu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:52:3.
+// decodeLu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:54:3.
 // It splits a lexical of {urn:fixedlists}LU into its items at each run of white
 // space, maps each to an element of a Lu, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -1049,7 +1116,7 @@ func decodeLu(lexical []byte) (Lu, error) {
 	return v, nil
 }
 
-// DecodeUz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:53:3.
+// DecodeUz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1076,7 +1143,7 @@ var fixedUz = func() [][][]U {
 	}
 }()
 
-// decodeUz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:53:3.
+// decodeUz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:55:3.
 // It splits a lexical of {urn:fixedlists}LU into its items at each run of white
 // space, maps each to an element of a Uz, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -1097,7 +1164,7 @@ func decodeUz(lexical []byte) (Uz, error) {
 	return v, nil
 }
 
-// DecodeUnan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:54:3.
+// DecodeUnan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:56:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1134,7 +1201,7 @@ var fixedUnan = func() [][][]DS {
 	}
 }()
 
-// decodeUnan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:54:3.
+// decodeUnan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:56:3.
 // It splits a lexical of {urn:fixedlists}LDS into its items at each run of
 // white space, maps each to an element of a Unan, then tests the list against
 // its element declaration's fixed {value constraint}.
@@ -1176,7 +1243,7 @@ func decodeUnan(lexical []byte) (Unan, error) {
 	return v, nil
 }
 
-// DecodeNanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:55:3.
+// DecodeNanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:57:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1220,7 +1287,7 @@ var fixedNanAt = func() [][][]DT {
 	}
 }()
 
-// decodeNanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:55:3.
+// decodeNanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:57:3.
 // It splits a lexical of {urn:fixedlists}LDT into its items at each run of
 // white space, maps each to an element of a NanAt, then tests the list against
 // its element declaration's fixed {value constraint}.
@@ -1270,7 +1337,7 @@ func decodeNanAt(lexical []byte) (NanAt, error) {
 	return v, nil
 }
 
-// DecodeOneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:56:3.
+// DecodeOneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:58:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1314,7 +1381,7 @@ var fixedOneAt = func() [][][]DT {
 	}
 }()
 
-// decodeOneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:56:3.
+// decodeOneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:58:3.
 // It splits a lexical of {urn:fixedlists}LDT into its items at each run of
 // white space, maps each to an element of a OneAt, then tests the list against
 // its element declaration's fixed {value constraint}.
@@ -1364,7 +1431,7 @@ func decodeOneAt(lexical []byte) (OneAt, error) {
 	return v, nil
 }
 
-// DecodeLocal is generated from element {urn:fixedlists}local declared at fixedlists.xsd:57:3.
+// DecodeLocal is generated from element {urn:fixedlists}local declared at fixedlists.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1408,7 +1475,7 @@ var fixedLocal = func() [][][]DT {
 	}
 }()
 
-// decodeLocal is generated from element {urn:fixedlists}local declared at fixedlists.xsd:57:3.
+// decodeLocal is generated from element {urn:fixedlists}local declared at fixedlists.xsd:59:3.
 // It splits a lexical of {urn:fixedlists}LDT into its items at each run of
 // white space, maps each to an element of a Local, then tests the list against
 // its element declaration's fixed {value constraint}.
@@ -1458,7 +1525,7 @@ func decodeLocal(lexical []byte) (Local, error) {
 	return v, nil
 }
 
-// DecodeMidnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:58:3.
+// DecodeMidnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:60:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1502,7 +1569,7 @@ var fixedMidnight = func() [][][]DT {
 	}
 }()
 
-// decodeMidnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:58:3.
+// decodeMidnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:60:3.
 // It splits a lexical of {urn:fixedlists}LDT into its items at each run of
 // white space, maps each to an element of a Midnight, then tests the list
 // against its element declaration's fixed {value constraint}.
@@ -1552,7 +1619,7 @@ func decodeMidnight(lexical []byte) (Midnight, error) {
 	return v, nil
 }
 
-// DecodeBeside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:59:3.
+// DecodeBeside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:61:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1594,7 +1661,7 @@ var fixedBeside = func() [][][]BesideUnion {
 	}
 }()
 
-// decodeBeside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:59:3.
+// decodeBeside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:61:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Beside, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -1641,7 +1708,7 @@ func decodeBeside(lexical []byte) (Beside, error) {
 	return v, nil
 }
 
-// DecodeTime2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:60:3.
+// DecodeTime2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:62:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1685,7 +1752,7 @@ var fixedTime2 = func() [][][]FT {
 	}
 }()
 
-// decodeTime2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:60:3.
+// decodeTime2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:62:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Time2, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -1735,7 +1802,7 @@ func decodeTime2(lexical []byte) (Time2, error) {
 	return v, nil
 }
 
-// DecodeSame is generated from element {urn:fixedlists}same declared at fixedlists.xsd:61:3.
+// DecodeSame is generated from element {urn:fixedlists}same declared at fixedlists.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1770,7 +1837,7 @@ var fixedSame = func() [][][]ID {
 	}
 }()
 
-// decodeSame is generated from element {urn:fixedlists}same declared at fixedlists.xsd:61:3.
+// decodeSame is generated from element {urn:fixedlists}same declared at fixedlists.xsd:63:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Same, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -1817,7 +1884,7 @@ func decodeSame(lexical []byte) (Same, error) {
 	return v, nil
 }
 
-// DecodeWide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:62:3.
+// DecodeWide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:64:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1847,7 +1914,7 @@ var fixedWide = func() [][][]BI {
 	}
 }()
 
-// decodeWide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:62:3.
+// decodeWide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:64:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Wide, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -1894,7 +1961,7 @@ func decodeWide(lexical []byte) (Wide, error) {
 	return v, nil
 }
 
-// DecodeEvery is generated from element {urn:fixedlists}every declared at fixedlists.xsd:63:3.
+// DecodeEvery is generated from element {urn:fixedlists}every declared at fixedlists.xsd:65:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1950,7 +2017,7 @@ var fixedEvery = func() [][][]MX {
 	}
 }()
 
-// decodeEvery is generated from element {urn:fixedlists}every declared at fixedlists.xsd:63:3.
+// decodeEvery is generated from element {urn:fixedlists}every declared at fixedlists.xsd:65:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Every, then tests the list against its element
 // declaration's fixed {value constraint}.
@@ -2012,7 +2079,7 @@ func decodeEvery(lexical []byte) (Every, error) {
 	return v, nil
 }
 
-// DecodeEa is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:66:3.
+// DecodeEa is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:68:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2038,7 +2105,7 @@ var enumerationEa = func() [][][]IS {
 	}
 }()
 
-// decodeEa is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:66:3.
+// decodeEa is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:68:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Ea, then tests the list against its enumeration
 // facet.
@@ -2085,7 +2152,7 @@ func decodeEa(lexical []byte) (Ea, error) {
 	return v, nil
 }
 
-// DecodeEn is generated from element {urn:fixedlists}en declared at fixedlists.xsd:67:3.
+// DecodeEn is generated from element {urn:fixedlists}en declared at fixedlists.xsd:69:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2118,7 +2185,7 @@ var enumerationEn = func() [][][]DS {
 	}
 }()
 
-// decodeEn is generated from element {urn:fixedlists}en declared at fixedlists.xsd:67:3.
+// decodeEn is generated from element {urn:fixedlists}en declared at fixedlists.xsd:69:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a En, then tests the list against its enumeration
 // facet.
@@ -2160,7 +2227,7 @@ func decodeEn(lexical []byte) (En, error) {
 	return v, nil
 }
 
-// DecodeEu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:68:3.
+// DecodeEu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:70:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2186,7 +2253,7 @@ var enumerationEu = func() [][][]U {
 	}
 }()
 
-// decodeEu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:68:3.
+// decodeEu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:70:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Eu, then tests the list against its enumeration
 // facet.
@@ -2233,7 +2300,7 @@ func decodeEu(lexical []byte) (Eu, error) {
 	return v, nil
 }
 
-// DecodeEm is generated from element {urn:fixedlists}em declared at fixedlists.xsd:69:3.
+// DecodeEm is generated from element {urn:fixedlists}em declared at fixedlists.xsd:71:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2261,7 +2328,7 @@ var enumerationEm = func() [][][]U {
 	}
 }()
 
-// decodeEm is generated from element {urn:fixedlists}em declared at fixedlists.xsd:69:3.
+// decodeEm is generated from element {urn:fixedlists}em declared at fixedlists.xsd:71:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Em, then tests the list against its enumeration
 // facet.
@@ -2308,7 +2375,7 @@ func decodeEm(lexical []byte) (Em, error) {
 	return v, nil
 }
 
-// DecodeEf is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:70:3.
+// DecodeEf is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:72:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2347,7 +2414,7 @@ var fixedEf = func() [][][]U {
 	}
 }()
 
-// decodeEf is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:70:3.
+// decodeEf is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:72:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Ef, tests the list against its enumeration
 // facet, then tests the list against its element declaration's fixed {value
@@ -2426,7 +2493,7 @@ func decodeEf(lexical []byte) (Ef, error) {
 	return v, nil
 }
 
-// DecodeSn is generated from element {urn:fixedlists}sn declared at fixedlists.xsd:77:3.
+// DecodeSn is generated from element {urn:fixedlists}sn declared at fixedlists.xsd:79:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2482,7 +2549,7 @@ func DecodeSn(data []byte) (Sn, error) {
 	return v, nil
 }
 
-// DecodeSp is generated from element {urn:fixedlists}sp declared at fixedlists.xsd:78:3.
+// DecodeSp is generated from element {urn:fixedlists}sp declared at fixedlists.xsd:80:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2538,7 +2605,7 @@ func DecodeSp(data []byte) (Sp, error) {
 	return v, nil
 }
 
-// DecodeSu is generated from element {urn:fixedlists}su declared at fixedlists.xsd:79:3.
+// DecodeSu is generated from element {urn:fixedlists}su declared at fixedlists.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2584,7 +2651,7 @@ func DecodeSu(data []byte) (Su, error) {
 	return v, nil
 }
 
-// DecodeTab is generated from element {urn:fixedlists}tab declared at fixedlists.xsd:80:3.
+// DecodeTab is generated from element {urn:fixedlists}tab declared at fixedlists.xsd:82:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2616,7 +2683,7 @@ func DecodeTab(data []byte) (Tab, error) {
 	}
 }
 
-// DecodeR is generated from element {urn:fixedlists}r declared at fixedlists.xsd:84:3.
+// DecodeR is generated from element {urn:fixedlists}r declared at fixedlists.xsd:86:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2711,7 +2778,7 @@ func DecodeR(data []byte) (R, error) {
 	return v, nil
 }
 
-// DecodeM is generated from element {urn:fixedlists}m declared at fixedlists.xsd:94:3.
+// DecodeM is generated from element {urn:fixedlists}m declared at fixedlists.xsd:96:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2816,7 +2883,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// DecodeKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:105:3.
+// DecodeKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2844,7 +2911,7 @@ var fixedKm = []Km{
 	{1, 2},
 }
 
-// decodeKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:105:3.
+// decodeKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:107:3.
 // It splits a lexical of {urn:fixedlists}LN into its items at each run of white
 // space, maps each to an element of a Km, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -2865,7 +2932,7 @@ func decodeKm(lexical []byte) (Km, error) {
 	return v, nil
 }
 
-// DecodeMembers is generated from element {urn:fixedlists}members declared at fixedlists.xsd:106:3.
+// DecodeMembers is generated from element {urn:fixedlists}members declared at fixedlists.xsd:108:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2938,7 +3005,7 @@ func DecodeMembers(data []byte) (Members, error) {
 	return v, nil
 }
 
-// DecodeAll is generated from element {urn:fixedlists}all declared at fixedlists.xsd:107:3.
+// DecodeAll is generated from element {urn:fixedlists}all declared at fixedlists.xsd:109:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3017,7 +3084,7 @@ func DecodeAll(data []byte) (All, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:108:3.
+// DecodeAlt is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:110:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3111,7 +3178,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:fixedlists}nest declared at fixedlists.xsd:120:3.
+// DecodeNest is generated from element {urn:fixedlists}nest declared at fixedlists.xsd:122:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3162,7 +3229,7 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
-// DecodeUa is generated from element {urn:fixedlists}ua declared at fixedlists.xsd:125:3.
+// DecodeUa is generated from element {urn:fixedlists}ua declared at fixedlists.xsd:127:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3221,7 +3288,7 @@ func DecodeUa(data []byte) (Ua, error) {
 	return v, nil
 }
 
-// DecodeUe is generated from element {urn:fixedlists}ue declared at fixedlists.xsd:126:3.
+// DecodeUe is generated from element {urn:fixedlists}ue declared at fixedlists.xsd:128:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3280,7 +3347,7 @@ func DecodeUe(data []byte) (Ue, error) {
 	return v, nil
 }
 
-// DecodeUu is generated from element {urn:fixedlists}uu declared at fixedlists.xsd:127:3.
+// DecodeUu is generated from element {urn:fixedlists}uu declared at fixedlists.xsd:129:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3339,7 +3406,7 @@ func DecodeUu(data []byte) (Uu, error) {
 	return v, nil
 }
 
-// DecodeUg is generated from element {urn:fixedlists}ug declared at fixedlists.xsd:128:3.
+// DecodeUg is generated from element {urn:fixedlists}ug declared at fixedlists.xsd:130:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3398,7 +3465,7 @@ func DecodeUg(data []byte) (Ug, error) {
 	return v, nil
 }
 
-// DecodeRefs is generated from element {urn:fixedlists}refs declared at fixedlists.xsd:131:3.
+// DecodeRefs is generated from element {urn:fixedlists}refs declared at fixedlists.xsd:133:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3491,7 +3558,7 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:fixedlists}ids declared at fixedlists.xsd:137:3.
+// DecodeIds is generated from element {urn:fixedlists}ids declared at fixedlists.xsd:139:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3552,7 +3619,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeW is generated from element {urn:fixedlists}w declared at fixedlists.xsd:148:3.
+// DecodeW is generated from element {urn:fixedlists}w declared at fixedlists.xsd:150:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3608,7 +3675,7 @@ func DecodeW(data []byte) (W, error) {
 	return v, nil
 }
 
-// DecodeDf is generated from element {urn:fixedlists}df declared at fixedlists.xsd:149:3.
+// DecodeDf is generated from element {urn:fixedlists}df declared at fixedlists.xsd:151:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3629,7 +3696,7 @@ func DecodeDf(data []byte) (Df, error) {
 	return v, nil
 }
 
-// decodeDf is generated from element {urn:fixedlists}df declared at fixedlists.xsd:149:3.
+// decodeDf is generated from element {urn:fixedlists}df declared at fixedlists.xsd:151:3.
 // It splits a lexical of {urn:fixedlists}LN into its items at each run of white
 // space, then maps each to an element of a Df.
 func decodeDf(lexical []byte) (Df, error) {
@@ -3644,7 +3711,7 @@ func decodeDf(lexical []byte) (Df, error) {
 	return v, nil
 }
 
-// DecodeFx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:150:3.
+// DecodeFx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:152:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3672,7 +3739,7 @@ var fixedFx = []Fx{
 	{1, 2},
 }
 
-// decodeFx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:150:3.
+// decodeFx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:152:3.
 // It splits a lexical of {urn:fixedlists}LN into its items at each run of white
 // space, maps each to an element of a Fx, then tests the list against its
 // element declaration's fixed {value constraint}.
@@ -3693,7 +3760,7 @@ func decodeFx(lexical []byte) (Fx, error) {
 	return v, nil
 }
 
-// DecodeMatch is generated from element {urn:fixedlists}match declared at fixedlists.xsd:151:3.
+// DecodeMatch is generated from element {urn:fixedlists}match declared at fixedlists.xsd:153:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3711,7 +3778,7 @@ func DecodeMatch(data []byte) (Match, error) {
 	return v, nil
 }
 
-// decodeMatch is generated from element {urn:fixedlists}match declared at fixedlists.xsd:151:3.
+// decodeMatch is generated from element {urn:fixedlists}match declared at fixedlists.xsd:153:3.
 // It splits a lexical of {urn:fixedlists}LN into its items at each run of white
 // space, then maps each to an element of a Match.
 func decodeMatch(lexical []byte) (Match, error) {
@@ -3726,7 +3793,7 @@ func decodeMatch(lexical []byte) (Match, error) {
 	return v, nil
 }
 
-// DecodeAny is generated from element {urn:fixedlists}any declared at fixedlists.xsd:152:3.
+// DecodeAny is generated from element {urn:fixedlists}any declared at fixedlists.xsd:154:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3806,7 +3873,7 @@ func DecodeAny(data []byte) (Any, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:fixedlists}raw declared at fixedlists.xsd:153:3.
+// DecodeRaw is generated from element {urn:fixedlists}raw declared at fixedlists.xsd:155:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6294,7 +6361,7 @@ func decodeR(r nodeReader, n *xmltree.StartElement) (R, bool) {
 
 // matchR reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element {urn:fixedlists}r
-// declared at fixedlists.xsd:84:3, parent the element holding it, as package
+// declared at fixedlists.xsd:86:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchR(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6407,7 +6474,7 @@ func decodeM(r nodeReader, n *xmltree.StartElement) (M, bool) {
 
 // matchM reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element {urn:fixedlists}m
-// declared at fixedlists.xsd:94:3, parent the element holding it, as package
+// declared at fixedlists.xsd:96:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchM(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6488,7 +6555,7 @@ func decodeMembers(r nodeReader, n *xmltree.StartElement) (Members, bool) {
 
 // matchMembers reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}members declared at fixedlists.xsd:106:3, parent the element
+// {urn:fixedlists}members declared at fixedlists.xsd:108:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMembers(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6575,7 +6642,7 @@ func decodeAll(r nodeReader, n *xmltree.StartElement) (All, bool) {
 
 // matchAll reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}all declared at fixedlists.xsd:107:3, parent the element
+// {urn:fixedlists}all declared at fixedlists.xsd:109:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6677,7 +6744,7 @@ func decodeAlt(r nodeReader, n *xmltree.StartElement) (Alt, bool) {
 
 // matchAlt reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}alt declared at fixedlists.xsd:108:3, parent the element
+// {urn:fixedlists}alt declared at fixedlists.xsd:110:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAlt(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6735,7 +6802,7 @@ func decodeNest(r nodeReader, n *xmltree.StartElement) (Nest, bool) {
 
 // matchNest reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}nest declared at fixedlists.xsd:120:3, parent the element
+// {urn:fixedlists}nest declared at fixedlists.xsd:122:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNest(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6783,7 +6850,7 @@ func decodeUa(r nodeReader, n *xmltree.StartElement) (Ua, bool) {
 
 // matchUa reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}ua declared at fixedlists.xsd:125:3, parent the element
+// {urn:fixedlists}ua declared at fixedlists.xsd:127:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchUa(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6831,7 +6898,7 @@ func decodeUe(r nodeReader, n *xmltree.StartElement) (Ue, bool) {
 
 // matchUe reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}ue declared at fixedlists.xsd:126:3, parent the element
+// {urn:fixedlists}ue declared at fixedlists.xsd:128:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchUe(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6879,7 +6946,7 @@ func decodeUu(r nodeReader, n *xmltree.StartElement) (Uu, bool) {
 
 // matchUu reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}uu declared at fixedlists.xsd:127:3, parent the element
+// {urn:fixedlists}uu declared at fixedlists.xsd:129:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchUu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -6927,7 +6994,7 @@ func decodeUg(r nodeReader, n *xmltree.StartElement) (Ug, bool) {
 
 // matchUg reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}ug declared at fixedlists.xsd:128:3, parent the element
+// {urn:fixedlists}ug declared at fixedlists.xsd:130:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchUg(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7024,7 +7091,7 @@ func decodeRefs(r nodeReader, n *xmltree.StartElement, parent idElement) (Refs, 
 
 // matchRefs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}refs declared at fixedlists.xsd:131:3, parent the element
+// {urn:fixedlists}refs declared at fixedlists.xsd:133:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchRefs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7088,7 +7155,7 @@ func decodeIds(r nodeReader, n *xmltree.StartElement, parent idElement) (Ids, bo
 
 // matchIds reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}ids declared at fixedlists.xsd:137:3, parent the element
+// {urn:fixedlists}ids declared at fixedlists.xsd:139:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchIds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7133,7 +7200,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement) (W, bool) {
 
 // matchW reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element {urn:fixedlists}w
-// declared at fixedlists.xsd:148:3, parent the element holding it, as package
+// declared at fixedlists.xsd:150:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchW(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7295,7 +7362,7 @@ func decodeAny(r nodeReader, n *xmltree.StartElement, parent idElement) (Any, bo
 
 // matchAny reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:fixedlists}any declared at fixedlists.xsd:152:3, parent the element
+// {urn:fixedlists}any declared at fixedlists.xsd:154:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAny(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -7310,7 +7377,7 @@ func matchAny(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 // its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam".
 func admitsRawChild(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:fixedlists", "ln"}, {"urn:fixedlists", "lz"}, {"urn:fixedlists", "nan"}, {"urn:fixedlists", "dz"}, {"urn:fixedlists", "lb"}, {"urn:fixedlists", "day"}, {"urn:fixedlists", "tz"}, {"urn:fixedlists", "dayEnum"}, {"urn:fixedlists", "dtd"}, {"urn:fixedlists", "ymd"}, {"urn:fixedlists", "big"}, {"urn:fixedlists", "dec"}, {"urn:fixedlists", "hex"}, {"urn:fixedlists", "toks"}, {"urn:fixedlists", "faceted"}, {"urn:fixedlists", "nil"}, {"urn:fixedlists", "lu"}, {"urn:fixedlists", "uz"}, {"urn:fixedlists", "unan"}, {"urn:fixedlists", "nanAt"}, {"urn:fixedlists", "oneAt"}, {"urn:fixedlists", "local"}, {"urn:fixedlists", "midnight"}, {"urn:fixedlists", "beside"}, {"urn:fixedlists", "time"}, {"urn:fixedlists", "same"}, {"urn:fixedlists", "wide"}, {"urn:fixedlists", "every"}, {"urn:fixedlists", "ef"}, {"urn:fixedlists", "sn"}, {"urn:fixedlists", "sp"}, {"urn:fixedlists", "su"}, {"urn:fixedlists", "tab"}, {"urn:fixedlists", "k"}, {"urn:fixedlists", "km"}, {"urn:fixedlists", "df"}, {"urn:fixedlists", "fx"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:fixedlists", "ln"}, {"urn:fixedlists", "lz"}, {"urn:fixedlists", "nan"}, {"urn:fixedlists", "dz"}, {"urn:fixedlists", "lb"}, {"urn:fixedlists", "day"}, {"urn:fixedlists", "items"}, {"urn:fixedlists", "tz"}, {"urn:fixedlists", "dayEnum"}, {"urn:fixedlists", "dtd"}, {"urn:fixedlists", "ymd"}, {"urn:fixedlists", "big"}, {"urn:fixedlists", "dec"}, {"urn:fixedlists", "hex"}, {"urn:fixedlists", "toks"}, {"urn:fixedlists", "faceted"}, {"urn:fixedlists", "nil"}, {"urn:fixedlists", "lu"}, {"urn:fixedlists", "uz"}, {"urn:fixedlists", "unan"}, {"urn:fixedlists", "nanAt"}, {"urn:fixedlists", "oneAt"}, {"urn:fixedlists", "local"}, {"urn:fixedlists", "midnight"}, {"urn:fixedlists", "beside"}, {"urn:fixedlists", "time"}, {"urn:fixedlists", "same"}, {"urn:fixedlists", "wide"}, {"urn:fixedlists", "every"}, {"urn:fixedlists", "ef"}, {"urn:fixedlists", "sn"}, {"urn:fixedlists", "sp"}, {"urn:fixedlists", "su"}, {"urn:fixedlists", "tab"}, {"urn:fixedlists", "k"}, {"urn:fixedlists", "km"}, {"urn:fixedlists", "df"}, {"urn:fixedlists", "fx"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // errUndecided is the error of each Decode function on a document it does

@@ -87,7 +87,7 @@ var (
 		{``, `true 0`, ""},
 		{``, `1 1`, "cvc-elt"},
 	}
-	// dayRows are day's, a list of xs:date fixed 2020-01-01Z.
+	// dayRows are day's and items', a list of xs:date fixed 2020-01-01Z.
 	dayRows = []row{
 		{``, ``, ""},
 		{``, `2020-01-01+00:00`, ""},
@@ -554,6 +554,7 @@ var entries = []entry{
 	entryOf("dz", DecodeDz, dzRows),
 	entryOf("lb", DecodeLb, lbRows),
 	entryOf("day", DecodeDay, dayRows),
+	entryOf("items", DecodeItems, dayRows),
 	entryOf("tz", DecodeTz, tzRows),
 	entryOf("dayEnum", DecodeDayEnum, dayEnumRows),
 	entryOf("dtd", DecodeDtd, dtdRows),

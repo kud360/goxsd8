@@ -22,136 +22,139 @@ type Lb []bool
 // Day is generated from element {urn:fixedlists}day declared at fixedlists.xsd:35:3.
 type Day []Date
 
-// Tz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:36:3.
+// Items is generated from element {urn:fixedlists}items declared at fixedlists.xsd:37:3.
+type Items []Date
+
+// Tz is generated from element {urn:fixedlists}tz declared at fixedlists.xsd:38:3.
 type Tz []Date
 
-// DayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:37:3.
+// DayEnum is generated from element {urn:fixedlists}dayEnum declared at fixedlists.xsd:39:3.
 type DayEnum []Date
 
-// Dtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:40:3.
+// Dtd is generated from element {urn:fixedlists}dtd declared at fixedlists.xsd:42:3.
 type Dtd []DayTimeDuration
 
-// Ymd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:41:3.
+// Ymd is generated from element {urn:fixedlists}ymd declared at fixedlists.xsd:43:3.
 type Ymd []YearMonthDuration
 
-// Big is generated from element {urn:fixedlists}big declared at fixedlists.xsd:42:3.
+// Big is generated from element {urn:fixedlists}big declared at fixedlists.xsd:44:3.
 type Big []big.Int
 
-// Dec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:43:3.
+// Dec is generated from element {urn:fixedlists}dec declared at fixedlists.xsd:45:3.
 type Dec []big.Rat
 
-// Hex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:44:3.
+// Hex is generated from element {urn:fixedlists}hex declared at fixedlists.xsd:46:3.
 type Hex [][]byte
 
-// Toks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:45:3.
+// Toks is generated from element {urn:fixedlists}toks declared at fixedlists.xsd:47:3.
 type Toks []string
 
-// Faceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:46:3.
+// Faceted is generated from element {urn:fixedlists}faceted declared at fixedlists.xsd:48:3.
 type Faceted []int32
 
-// Nil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:49:3.
+// Nil is generated from element {urn:fixedlists}nil declared at fixedlists.xsd:51:3.
 type Nil []int32
 
-// Lu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:52:3.
+// Lu is generated from element {urn:fixedlists}lu declared at fixedlists.xsd:54:3.
 type Lu []U
 
-// Uz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:53:3.
+// Uz is generated from element {urn:fixedlists}uz declared at fixedlists.xsd:55:3.
 type Uz []U
 
-// Unan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:54:3.
+// Unan is generated from element {urn:fixedlists}unan declared at fixedlists.xsd:56:3.
 type Unan []DS
 
-// NanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:55:3.
+// NanAt is generated from element {urn:fixedlists}nanAt declared at fixedlists.xsd:57:3.
 type NanAt []DT
 
-// OneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:56:3.
+// OneAt is generated from element {urn:fixedlists}oneAt declared at fixedlists.xsd:58:3.
 type OneAt []DT
 
-// Local is generated from element {urn:fixedlists}local declared at fixedlists.xsd:57:3.
+// Local is generated from element {urn:fixedlists}local declared at fixedlists.xsd:59:3.
 type Local []DT
 
-// Midnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:58:3.
+// Midnight is generated from element {urn:fixedlists}midnight declared at fixedlists.xsd:60:3.
 type Midnight []DT
 
-// Beside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:59:3.
+// Beside is generated from element {urn:fixedlists}beside declared at fixedlists.xsd:61:3.
 type Beside []BesideUnion
 
-// Time2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:60:3.
+// Time2 is generated from element {urn:fixedlists}time declared at fixedlists.xsd:62:3.
 type Time2 []FT
 
-// Same is generated from element {urn:fixedlists}same declared at fixedlists.xsd:61:3.
+// Same is generated from element {urn:fixedlists}same declared at fixedlists.xsd:63:3.
 type Same []ID
 
-// Wide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:62:3.
+// Wide is generated from element {urn:fixedlists}wide declared at fixedlists.xsd:64:3.
 type Wide []BI
 
-// Every is generated from element {urn:fixedlists}every declared at fixedlists.xsd:63:3.
+// Every is generated from element {urn:fixedlists}every declared at fixedlists.xsd:65:3.
 type Every []MX
 
-// Ea is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:66:3.
+// Ea is generated from element {urn:fixedlists}ea declared at fixedlists.xsd:68:3.
 type Ea []IS
 
-// En is generated from element {urn:fixedlists}en declared at fixedlists.xsd:67:3.
+// En is generated from element {urn:fixedlists}en declared at fixedlists.xsd:69:3.
 type En []DS
 
-// Eu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:68:3.
+// Eu is generated from element {urn:fixedlists}eu declared at fixedlists.xsd:70:3.
 type Eu []U
 
-// Em is generated from element {urn:fixedlists}em declared at fixedlists.xsd:69:3.
+// Em is generated from element {urn:fixedlists}em declared at fixedlists.xsd:71:3.
 type Em []U
 
-// Ef is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:70:3.
+// Ef is generated from element {urn:fixedlists}ef declared at fixedlists.xsd:72:3.
 type Ef []U
 
-// Sn is generated from element {urn:fixedlists}sn declared at fixedlists.xsd:77:3.
+// Sn is generated from element {urn:fixedlists}sn declared at fixedlists.xsd:79:3.
 type Sn struct {
 	Value []int32
 	K     *string
 }
 
-// Sp is generated from element {urn:fixedlists}sp declared at fixedlists.xsd:78:3.
+// Sp is generated from element {urn:fixedlists}sp declared at fixedlists.xsd:80:3.
 type Sp struct {
 	Value []int32
 	K     *string
 }
 
-// Su is generated from element {urn:fixedlists}su declared at fixedlists.xsd:79:3.
+// Su is generated from element {urn:fixedlists}su declared at fixedlists.xsd:81:3.
 type Su struct {
 	Value []U
 }
 
-// Tab is generated from the {type table} of element {urn:fixedlists}tab declared at fixedlists.xsd:80:3.
+// Tab is generated from the {type table} of element {urn:fixedlists}tab declared at fixedlists.xsd:82:3.
 type Tab interface {
 	isTab()
 }
 
-// TabCP is generated from {type table} alternative 1 of element {urn:fixedlists}tab declared at fixedlists.xsd:80:3.
+// TabCP is generated from {type table} alternative 1 of element {urn:fixedlists}tab declared at fixedlists.xsd:82:3.
 type TabCP struct {
 	CP CP
 }
 
 func (TabCP) isTab() {}
 
-// CP is generated from complex type {urn:fixedlists}CP declared at fixedlists.xsd:75:3.
+// CP is generated from complex type {urn:fixedlists}CP declared at fixedlists.xsd:77:3.
 type CP struct {
 	Value []int32
 	K     *string
 }
 
-// TabCN is generated from {default type definition} of element {urn:fixedlists}tab declared at fixedlists.xsd:80:3.
+// TabCN is generated from {default type definition} of element {urn:fixedlists}tab declared at fixedlists.xsd:82:3.
 type TabCN struct {
 	CN CN
 }
 
 func (TabCN) isTab() {}
 
-// CN is generated from complex type {urn:fixedlists}CN declared at fixedlists.xsd:74:3.
+// CN is generated from complex type {urn:fixedlists}CN declared at fixedlists.xsd:76:3.
 type CN struct {
 	Value []int32
 	K     *string
 }
 
-// R is generated from element {urn:fixedlists}r declared at fixedlists.xsd:84:3.
+// R is generated from element {urn:fixedlists}r declared at fixedlists.xsd:86:3.
 type R struct {
 	C  [][]int32
 	U  [][]U
@@ -159,7 +162,7 @@ type R struct {
 	Ln *Ln
 }
 
-// M is generated from element {urn:fixedlists}m declared at fixedlists.xsd:94:3.
+// M is generated from element {urn:fixedlists}m declared at fixedlists.xsd:96:3.
 type M struct {
 	C []int32
 	D *[]int32
@@ -167,45 +170,45 @@ type M struct {
 	A []int32
 }
 
-// Km is generated from element {urn:fixedlists}km declared at fixedlists.xsd:105:3.
+// Km is generated from element {urn:fixedlists}km declared at fixedlists.xsd:107:3.
 type Km []int32
 
-// Members is generated from element {urn:fixedlists}members declared at fixedlists.xsd:106:3.
+// Members is generated from element {urn:fixedlists}members declared at fixedlists.xsd:108:3.
 type Members struct {
 	K []KSubstitutionGroup
 }
 
-// KSubstitutionGroup is generated from the substitution group of element {urn:fixedlists}k declared at fixedlists.xsd:104:3.
+// KSubstitutionGroup is generated from the substitution group of element {urn:fixedlists}k declared at fixedlists.xsd:106:3.
 type KSubstitutionGroup interface {
 	isKSubstitutionGroup()
 }
 
-// KSubstitutionGroupKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:105:3.
+// KSubstitutionGroupKm is generated from element {urn:fixedlists}km declared at fixedlists.xsd:107:3.
 type KSubstitutionGroupKm struct {
 	Km Km
 }
 
 func (KSubstitutionGroupKm) isKSubstitutionGroup() {}
 
-// All is generated from element {urn:fixedlists}all declared at fixedlists.xsd:107:3.
+// All is generated from element {urn:fixedlists}all declared at fixedlists.xsd:109:3.
 type All struct {
 	C []int32
 	U *[]U
 }
 
-// Alt is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:108:3.
+// Alt is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:110:3.
 type Alt interface {
 	isAlt()
 }
 
-// AltC is generated from element {urn:fixedlists}c declared at fixedlists.xsd:111:9.
+// AltC is generated from element {urn:fixedlists}c declared at fixedlists.xsd:113:9.
 type AltC struct {
 	C []int32
 }
 
 func (AltC) isAlt() {}
 
-// AltSequence is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:108:3.
+// AltSequence is generated from element {urn:fixedlists}alt declared at fixedlists.xsd:110:3.
 type AltSequence struct {
 	S string
 	U []U
@@ -213,81 +216,81 @@ type AltSequence struct {
 
 func (AltSequence) isAlt() {}
 
-// Nest is generated from element {urn:fixedlists}nest declared at fixedlists.xsd:120:3.
+// Nest is generated from element {urn:fixedlists}nest declared at fixedlists.xsd:122:3.
 type Nest struct {
 	N []N
 }
 
-// N is generated from complex type {urn:fixedlists}N declared at fixedlists.xsd:116:3.
+// N is generated from complex type {urn:fixedlists}N declared at fixedlists.xsd:118:3.
 type N struct {
 	C *[]int32
 	S *CN
 	A []U
 }
 
-// Ua is generated from element {urn:fixedlists}ua declared at fixedlists.xsd:125:3.
+// Ua is generated from element {urn:fixedlists}ua declared at fixedlists.xsd:127:3.
 type Ua struct {
 	A []int32
 }
 
-// Ue is generated from element {urn:fixedlists}ue declared at fixedlists.xsd:126:3.
+// Ue is generated from element {urn:fixedlists}ue declared at fixedlists.xsd:128:3.
 type Ue struct {
 	A []int32
 }
 
-// Uu is generated from element {urn:fixedlists}uu declared at fixedlists.xsd:127:3.
+// Uu is generated from element {urn:fixedlists}uu declared at fixedlists.xsd:129:3.
 type Uu struct {
 	A []U
 }
 
-// Ug is generated from element {urn:fixedlists}ug declared at fixedlists.xsd:128:3.
+// Ug is generated from element {urn:fixedlists}ug declared at fixedlists.xsd:130:3.
 type Ug struct {
 	G []int32
 }
 
-// Refs is generated from element {urn:fixedlists}refs declared at fixedlists.xsd:131:3.
+// Refs is generated from element {urn:fixedlists}refs declared at fixedlists.xsd:133:3.
 type Refs struct {
 	I *string
 	F *[]string
 	J *string
 }
 
-// Ids is generated from element {urn:fixedlists}ids declared at fixedlists.xsd:137:3.
+// Ids is generated from element {urn:fixedlists}ids declared at fixedlists.xsd:139:3.
 type Ids struct {
 	P []P
 	Q []Q
 }
 
-// P is generated from element {urn:fixedlists}p declared at fixedlists.xsd:140:9.
+// P is generated from element {urn:fixedlists}p declared at fixedlists.xsd:142:9.
 type P struct {
 	C [][]string
 }
 
-// Q is generated from element {urn:fixedlists}q declared at fixedlists.xsd:141:9.
+// Q is generated from element {urn:fixedlists}q declared at fixedlists.xsd:143:9.
 type Q struct {
 	I []string
 }
 
-// W is generated from element {urn:fixedlists}w declared at fixedlists.xsd:148:3.
+// W is generated from element {urn:fixedlists}w declared at fixedlists.xsd:150:3.
 type W struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Df is generated from element {urn:fixedlists}df declared at fixedlists.xsd:149:3.
+// Df is generated from element {urn:fixedlists}df declared at fixedlists.xsd:151:3.
 type Df []int32
 
-// Fx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:150:3.
+// Fx is generated from element {urn:fixedlists}fx declared at fixedlists.xsd:152:3.
 type Fx []int32
 
-// Match is generated from element {urn:fixedlists}match declared at fixedlists.xsd:151:3.
+// Match is generated from element {urn:fixedlists}match declared at fixedlists.xsd:153:3.
 type Match []int32
 
-// Any is generated from element {urn:fixedlists}any declared at fixedlists.xsd:152:3.
+// Any is generated from element {urn:fixedlists}any declared at fixedlists.xsd:154:3.
 type Any struct {
 	Any AnyElement
 }
 
-// Raw is generated from element {urn:fixedlists}raw declared at fixedlists.xsd:153:3.
+// Raw is generated from element {urn:fixedlists}raw declared at fixedlists.xsd:155:3.
 type Raw AnyType
 
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
@@ -366,7 +369,7 @@ type DateTime struct {
 	TimezoneOffset *int16
 }
 
-// BesideUnion is generated from simple type (anonymous) declared at fixedlists.xsd:59:67.
+// BesideUnion is generated from simple type (anonymous) declared at fixedlists.xsd:61:67.
 type BesideUnion interface {
 	isBesideUnion()
 }
