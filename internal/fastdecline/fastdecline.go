@@ -75,7 +75,6 @@ const (
 	UnionNoMember
 	UnionMemberFacets
 	UnionListMember
-	UnionScopedMember
 	UnionFacet
 	UnionEnumEmpty
 	UnionEnumVariant
@@ -86,6 +85,7 @@ const (
 	UnionValueUnparsed
 	UnionValueCanonicalRefused
 	UnionValueForm
+	UnionValueScoped
 	FixedUndecided
 	FixedInvalid
 	FixedNoMapping
@@ -269,7 +269,7 @@ var labels = [...]string{
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:          "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
-	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
+	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either or of a union with such a member",
 	ConstraintFixedList:          "listWhenEmpty: a fixed {value constraint} over a list",
 	ConstraintFixedAnyType:       "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
 	ConstraintFixedMixed:         "mixedConstraint: a fixed {value constraint} over mixed content",
@@ -284,7 +284,6 @@ var labels = [...]string{
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
 	UnionMemberFacets:            "unionLeafOf: a member union with a facet of its own",
 	UnionListMember:              "unionLeafOf: a basic member of {variety} list",
-	UnionScopedMember:            "unionLeafOf: a basic member over xs:QName or xs:NOTATION",
 	UnionFacet:                   "unionLeafOf: a facet other than pattern and enumeration",
 	UnionEnumEmpty:               "unionEnumerationOf: an enumeration facet of no member",
 	UnionEnumVariant:             "unionEnumerationOf: a variant whose chain has no enumeration stage",
@@ -295,6 +294,7 @@ var labels = [...]string{
 	UnionValueUnparsed:           "foldUnionValue: an enumeration member or a fixed {value constraint} its primitive's mapping refuses",
 	UnionValueCanonicalRefused:   "foldUnionValue: an enumeration member or a fixed {value constraint} Canonical refuses",
 	UnionValueForm:               "foldUnionValue: an enumeration member or a fixed {value constraint} of a form a variant's stage does not admit",
+	UnionValueScoped:             "unionConstrainedBy: a {value constraint} no basic member ahead of one over xs:QName or xs:NOTATION accepts",
 	FixedUndecided:               "fixedChain: a fixed {value} whose validity is undecided",
 	FixedInvalid:                 "fixedChain: a fixed {value} not Datatype Valid",
 	FixedNoMapping:               "fixedChain: no governing mapping",
@@ -323,7 +323,7 @@ var labels = [...]string{
 	WildcardNoMatcher:            "attributesTo: no content matcher",
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
-	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
+	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION, or a list of either or of a union with such a member",
 	HeldSequenceChoice:           "heldSequenceOf: a held sequence's nested choice",
 	TypeTableSharedBranch:        "tabledChildOf: two branch structs of one field name",
 	AlternativeNoMatch:           "wildcardChildOf: a strict or lax wildcard with neither a match nor a name held raw",
@@ -350,7 +350,7 @@ var labels = [...]string{
 	TypeAssertionValue:           "attributeUsesOf: a {test} reading a simple content's $value",
 	TypeAssertionForm:            "attributeUsesOf: a {test} in no form xpath reads as conditions",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
-	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
+	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION, or a list of either or of a union with such a member",
 	UseFixedList:                 "constrainedMapping: an attribute use of a list with a fixed {value constraint}",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	TermSequenceWildcard:         "particleDeclaration: a wildcard at a flattened content sequence's position or inside a nested group held by its occurrence, or in a sequence of a type with an {open content}",

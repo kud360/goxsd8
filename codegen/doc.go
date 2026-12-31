@@ -1177,13 +1177,13 @@
 //     under them to an expanded name (Datatypes §3.3.18);
 //   - a simple type of {variety} union with at least one basic member
 //     (dt-basicmember), in "Simple types"' basic-member order, each a leaf
-//     type, no list and none over xs:QName's datatype struct, no union among its
-//     {member type definitions}, at any depth, having a facet in its
-//     {facets}, and whose facets are none but a pattern each of whose values
-//     regex.Translate translates and whose translations, joined, the
-//     standard-library regexp compiles, and an enumeration of at least one
-//     member, where no basic member is over bool, whose chain has no
-//     enumeration stage, each member mapping, as the union's fast function
+//     type and no list, no union among its {member type definitions}, at any
+//     depth, having a facet in its {facets}, and whose facets are none but a
+//     pattern each of whose values regex.Translate translates and whose
+//     translations, joined, the standard-library regexp compiles, and an
+//     enumeration of at least one member, where no basic member is over bool
+//     or xs:QName's datatype struct, whose chains have no stage that holds a
+//     union's enumeration, each member mapping, as the union's fast function
 //     (below) reads it, to a form that, over the Go type of each basic member
 //     of its {primitive type definition}, the sentence below on an
 //     enumeration's members admits, under that basic member's governing
@@ -1254,7 +1254,7 @@
 // xs:QName's datatype struct, by EmitScoped, the Emitter being a value.ScopedEmitter, its function passed the
 // namespace bindings in scope at the element holding the lexical (Datatypes §3.3.18), a document element's or a
 // child's own for its character content, the element carrying an attribute for its value, and, for each of a
-// list's items, the bindings its list is read under.
+// list's items or a union's basic members, the bindings its list or its union is read under.
 //
 // xs:precisionDecimal's unnamed struct, the one target codegen asks its Mapping's Emitter for, is
 //
@@ -1293,11 +1293,9 @@
 // constrained uses states a use's holds an attribute's. The constraint is the declaration's and not
 // its type's, so a type of simple content has a function for each constraint its elements have. No
 // declaration, and none of a particle or a member, is admitted with a {value constraint}, default
-// or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION shares, or a list of
-// one, whose {lexical form} resolves under the schema document's bindings (Datatypes §3.3.18), or a
-// fixed one over a list or, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
-// compares the ·initial value·, xs:anyType itself or a type of mixed content, or a fixed one the
-// paragraph on constrained uses admits of no use of the type it is read under.
+// or fixed, that the paragraph on constrained uses admits of no use of the type it is read under,
+// or with a fixed one over, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
+// compares the ·initial value·, xs:anyType itself or a type of mixed content.
 //
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
@@ -1344,51 +1342,52 @@
 // name, cvc-wildcard in full (§3.10.4.1), which meet the conditions above on a declaration and have
 // no {type table}, no {value constraint} and no {identity-constraint definitions} and whose one
 // governing type is either a leaf type, or a list the second bullet admits, that is of neither
-// role xs:IDREF nor role xs:ENTITY (below), and neither is nor has an {item type definition} over
-// xs:QName's datatype struct, or a complex type other than xs:anyType itself, of the content and
-// the uses the nested-type paragraph above admits, no element of it at any depth being
-// of a declaration with a {type table}, whose {test}s would read attributes handed down to
-// it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable answers
-// with no blocking keyword, for the locally declared type xsd.Schema.LocallyDeclaredElementType
-// gives the expanded name within the type, where it gives one (cvc-complex-type clause 5). Where a
-// wildcard in the content of such a complex type needs a match, another such declaration, or the
-// one whose type it is, may be it: the declarations of complex types that are matches of the
-// wildcards admitting them are the largest set of them each of whose types is so admitted when that
-// set's are, whichever comes first in the schema. A match is the governing declaration of a child
-// naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
-// assessed (cvc-assess-elt clause 1), and an xs:ID value of one of a simple type, or each xs:ID
-// item of a list, binds the element holding the child (below), which of a wildcard wrapper is the
-// document element, the validation root (§3.17.5.2 sic-id, key-eas clause 3), so none in a wrapper
-// breaks a cvc-id clause and the decline of xs:ID at a document element below does not apply to a
-// match, while the xs:ID and xs:IDREF values in a child of a complex type join the document's as
-// those of a nested type's element do (below). A DecodeN maps the character content of the child of
-// a match of a simple type as the fast function of its governing type maps a document element's, in
-// a function the fast file holds once however many DecodeN entries call it, that declaration's own
-// among them, and decides one of a complex type, its attributes and its content at any depth, by
-// the function that decodes a nested type's element of that type, no {nillable} admitting an
-// xsi:nil on it, which a function of the match's own calls, held once so too; it holds each raw, as
-// codec.Decode does, and never as a value of the match's type. Of a strict wildcard, and of a lax
-// one on a type whose {base type definition} is not xs:anyType, where a base's element declaration
-// can give a child no top-level declaration names a locally declared type (key-governing-type-elem
-// clauses 6 and 7, #2081), at least one declaration must be a match or one whose child the wildcard
-// holds raw: one whose expanded name the wildcard admits, which is of xs:anyType itself and meets
-// the conditions the paragraph above sets one of an element it holds raw, and whose type is validly
-// substitutable for the locally declared type as a match's is (cvc-complex-type clause 5). A child
-// naming a declaration of the second kind is held raw where it meets the conditions on attributes
-// the next sentence states, and is undecided otherwise, and one naming a declaration of neither
-// kind, or naming none, is undecided, whether codec.Decode decodes it or charges it. Of a lax
-// wildcard on a type whose {base type definition} is xs:anyType, a child naming no top-level
-// declaration is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held
-// raw where the wildcard admits its expanded name and, xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
-// names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
-// conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
-// Of such a wildcard, a child naming a top-level declaration that is no match is held raw on those
-// conditions where that declaration is of xs:anyType itself and meets the conditions the paragraph
-// above sets one, and is undecided otherwise. Of a skip wildcard, which has no match, a child the
-// wildcard admits is not assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its
-// attributes and xsi:type included (key-governing-type-elem clause 5), and is held raw, and any
-// other is undecided. The answer to whether a wildcard admits a name is fixed at generation time:
+// role xs:IDREF nor role xs:ENTITY (below), none of it, its {item type definition} and that
+// definition's basic members being over xs:QName's datatype struct, or a complex type other than
+// xs:anyType itself, of the content and the uses the nested-type paragraph above admits, no element
+// of it at any depth being of a declaration with a {type table}, whose {test}s would read
+// attributes handed down to it, and, of either kind, is validly substitutable, as
+// xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared type
+// xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
+// (cvc-complex-type clause 5). Where a wildcard in the content of such a complex type needs a
+// match, another such declaration, or the one whose type it is, may be it: the declarations of
+// complex types that are matches of the wildcards admitting them are the largest set of them each
+// of whose types is so admitted when that set's are, whichever comes first in the schema. A match
+// is the governing declaration of a child naming it (key-governing-ed clause 3,
+// cvc-resolve-instance), against which the child is strictly assessed (cvc-assess-elt clause 1),
+// and an xs:ID value of one of a simple type, or each xs:ID item of a list, binds the element
+// holding the child (below), which of a wildcard wrapper is the document element, the validation
+// root (§3.17.5.2 sic-id, key-eas clause 3), so none in a wrapper breaks a cvc-id clause and the
+// decline of xs:ID at a document element below does not apply to a match, while the xs:ID and
+// xs:IDREF values in a child of a complex type join the document's as those of a nested type's
+// element do (below). A DecodeN maps the character content of the child of a match of a simple type
+// as the fast function of its governing type maps a document element's, in a function the fast file
+// holds once however many DecodeN entries call it, that declaration's own among them, and decides
+// one of a complex type, its attributes and its content at any depth, by the function that decodes
+// a nested type's element of that type, no {nillable} admitting an xsi:nil on it, which a function
+// of the match's own calls, held once so too; it holds each raw, as codec.Decode does, and never as
+// a value of the match's type. Of a strict wildcard, and of a lax one on a type whose {base type
+// definition} is not xs:anyType, where a base's element declaration can give a child no top-level
+// declaration names a locally declared type (key-governing-type-elem clauses 6 and 7, #2081), at
+// least one declaration must be a match or one whose child the wildcard holds raw: one whose
+// expanded name the wildcard admits, which is of xs:anyType itself and meets the conditions the
+// paragraph above sets one of an element it holds raw, and whose type is validly substitutable for
+// the locally declared type as a match's is (cvc-complex-type clause 5). A child naming a
+// declaration of the second kind is held raw where it meets the conditions on attributes the next
+// sentence states, and is undecided otherwise, and one naming a declaration of neither kind, or
+// naming none, is undecided, whether codec.Decode decodes it or charges it. Of a lax wildcard on a
+// type whose {base type definition} is xs:anyType, a child naming no top-level declaration is laxly
+// assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held raw where the wildcard
+// admits its expanded name and, xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it
+// carries no attribute a top-level attribute declaration names, xsi:nil among them
+// (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and, conservatively, no other
+// attribute in the XML Schema Instance namespace, and undecided otherwise. Of such a wildcard, a
+// child naming a top-level declaration that is no match is held raw on those conditions where that
+// declaration is of xs:anyType itself and meets the conditions the paragraph above sets one, and is
+// undecided otherwise. Of a skip wildcard, which has no match, a child the wildcard admits is not
+// assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its attributes and xsi:type
+// included (key-governing-type-elem clause 5), and is held raw, and any other is undecided. The
+// answer to whether a wildcard admits a name is fixed at generation time:
 // xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
 // whether the name is no {disallowed names} member and its namespace name is one the {namespace
 // constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
@@ -1521,30 +1520,34 @@
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
-// definition}, is over xs:QName's datatype struct, a {lexical form} resolving under the schema
-// document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or it is
-// fixed and the use's type is a list; or it is fixed and its {value} is not one the next sentence
-// admits; or the use's own {lexical form} is not its declaration's, both being fixed. The {value}
-// of a fixed one is admitted, of a special type, whatever it is; of any other atomic type, where
-// it is decided valid against that type and folds to a form the stage that holds a value to it
-// (below) admits; and, of a union, where the first basic member, in basic-member order, that it is
-// not decided invalid against is one it is decided valid against, and it folds to a form that such
-// a stage of every basic member of that member's {primitive type definition} admits. Where the
-// attribute is absent, its element nilled or not, and its use's field then holds the constraint's
-// value, a DecodeN maps the {lexical form} by the function it maps a present one's normalized
-// value by, and that value meets each test a present one's does, of an xs:ENTITY (cvc-simple-type
-// clause 3), of cvc-id and, as a node a {fields} member selects, of a unique, a key and a keyref
-// (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each below. A default constraint
-// adds no check on a present attribute. Of a fixed one, a last stage of the mapping, after the
-// Emitter's function and every stage of the type's own, whatever the type, rejects a value not
-// equal or identical to its {value}, the use's own (cvc-au) or its declaration's (cvc-attribute
-// clause 4), folded to its canonical form at generation time, and compares the two as an
-// enumeration of the type compares a value with a member (below), or, over bool, by Go's ==, and
-// of a union as the paragraph below on its fast function states, so 01 is decided of a fixed 1
-// over xs:integer, and -0, which the field then holds, of a fixed 0 over xs:double. Over a special
-// type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), so that no one form
-// of the {value} stands for it, that stage admits the constraint's {lexical form} byte for byte
-// and leaves any other value undecided, 01 of a fixed 1 among them, which codec.Decode decodes.
+// definition}, is over xs:QName's datatype struct, which xs:NOTATION shares, or that {item type
+// definition} is a union with a basic member over it, a {lexical form} resolving under the schema
+// document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or, for
+// that reason, the use's type is a union with such a basic member and the ValidDefault of
+// value.NewValueSpace decides the {lexical form} valid against no basic member ahead of the first
+// such one, in basic-member order; or it is fixed and the use's type is a list; or it is fixed and
+// its {value} is not one the next sentence admits; or the use's own {lexical form} is not its
+// declaration's, both being fixed. The {value} of a fixed one is admitted, of a special type,
+// whatever it is; of any other atomic type, where it is decided valid against that type and folds
+// to a form the stage that holds a value to it (below) admits; and, of a union, where the first
+// basic member, in basic-member order, that it is not decided invalid against is one it is decided
+// valid against, and it folds to a form that such a stage of every basic member of that member's
+// {primitive type definition} admits. Where the attribute is absent, its element nilled or not,
+// and its use's field then holds the constraint's value, a DecodeN maps the {lexical form} by the
+// function it maps a present one's normalized value by, and that value meets each test a present
+// one's does, of an xs:ENTITY (cvc-simple-type clause 3), of cvc-id and, as a node a {fields}
+// member selects, of a unique, a key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint
+// clause 3's Note), each below. A default constraint adds no check on a present attribute. Of a
+// fixed one, a last stage of the mapping, after the Emitter's function and every stage of the
+// type's own, whatever the type, rejects a value not equal or identical to its {value}, the use's
+// own (cvc-au) or its declaration's (cvc-attribute clause 4), folded to its canonical form at
+// generation time, and compares the two as an enumeration of the type compares a value with a
+// member (below), or, over bool, by Go's ==, and of a union as the paragraph below on its fast
+// function states, so 01 is decided of a fixed 1 over xs:integer, and -0, which the field then
+// holds, of a fixed 0 over xs:double. Over a special type, whose lexical mapping is no function
+// (Datatypes §3.2.1.2, §3.2.2.2), so that no one form of the {value} stands for it, that stage
+// admits the constraint's {lexical form} byte for byte and leaves any other value undecided, 01 of
+// a fixed 1 among them, which codec.Decode decodes.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
 // empty or simple content, or of element-only or mixed content whose term is a sequence, an all or
@@ -1561,24 +1564,24 @@
 // cvc-assess-attr). Where that declaration's {type definition} is a leaf type, or a list the second
 // bullet admits, but one over xs:QName's datatype struct, a list of one, or a list of a union that
 // xsd_gen.go declares no interface for, as where the types of top-level attribute declarations
-// alone hold it, or that has a basic member over xs:precisionDecimal's datatype struct, whose
-// facets and Emit function, or its {item type definition}'s or that union's basic members', meet
-// every condition the paragraph on facets below sets on a simple type, a DecodeN maps the
-// attribute's normalized value as it maps a use's of that type, holds the attribute raw where that
-// mapping accepts the value, never what it maps it to, and is undecided where it rejects it
-// (cvc-attribute clause 3). A default {value constraint} adds no check on a present attribute. Of a
-// fixed one, the last stage the paragraph above on constrained uses states holds the value to it
-// (clause 4), so " 05" is held of a fixed 5 over xs:int. Each xs:ENTITY value that mapping gives
+// alone hold it, or that has a basic member over xs:QName's or xs:precisionDecimal's datatype
+// struct, whose facets and Emit function, or its {item type definition}'s or that union's basic
+// members', meet every condition the paragraph on facets below sets on a simple type, a DecodeN
+// maps the attribute's normalized value as it maps a use's of that type, holds the attribute raw
+// where that mapping accepts the value, never what it maps it to, and is undecided where it rejects
+// it (cvc-attribute clause 3). A default {value constraint} adds no check on a present attribute.
+// Of a fixed one, the last stage the paragraph above on constrained uses states holds the value to
+// it (clause 4), so " 05" is held of a fixed 5 over xs:int. Each xs:ENTITY value that mapping gives
 // must name an unparsed entity, as a use's must (below), and each xs:ID and xs:IDREF value it gives
-// joins those of the document's leaves in deciding cvc-id (below), by what the mapping
-// gives and not the raw value held. An attribute any other declaration names is undecided,
-// though the wildcard's type keeps its DecodeN, whichever of these the declaration has:
-// a union, or a list the second bullet does not admit; a type over xs:QName's datatype struct, or a
-// list of one; a list of a union the sentence above excepts; a facet or an Emit function that
-// paragraph declines a simple type for; or a fixed {value constraint} the paragraph above on
-// constrained uses admits of no use of that type. Any other attribute is decided by its namespace
-// name alone, so a match of a lax or strict wildcard no top-level declaration names is held raw, as
-// codec.Decode decodes it, uncharged.
+// joins those of the document's leaves in deciding cvc-id (below), by what the mapping gives and
+// not the raw value held. An attribute any other declaration names is undecided, though the
+// wildcard's type keeps its DecodeN, whichever of these the declaration has: a union, or a list the
+// second bullet does not admit; a type over xs:QName's datatype struct, or a list of one; a list of
+// a union the sentence above excepts; a facet or an Emit function that paragraph declines a simple
+// type for; or a fixed {value constraint} the paragraph above on constrained uses admits of no use
+// of that type. Any other attribute is decided by its namespace name alone, so a match of a lax or
+// strict wildcard no top-level declaration names is held raw, as codec.Decode decodes it,
+// uncharged.
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function, or of one a particle or a
 // member names, is admitted, over its element, the document element or the child that declaration
@@ -1926,27 +1929,28 @@
 // that is a datatype struct.
 //
 // The fast function of a union maps its character content by the chain of each basic member in turn, in basic-member order,
-// the chain an atomic simple type's fast function is, and takes the first that accepts it, its ·active basic member·
-// (Datatypes §2.4.1.3, cvc-datatype-valid clause 2.3): a chain rejecting it with an *xsderr.Error, its Emitter's function's
-// or a stage's of the member's own facets alike, moves on to the next member, as codec's runtime path does, any other error
-// of a chain leaves the document undecided, and every chain rejecting it rejects it (clause 2.3). It then matches the
-// content, normalized by that member's whiteSpace stage, against the union's pattern of each derivation step in turn
-// (clause 1, cvc-pattern-valid), and then tests that member's value against the union's enumeration (clause 3,
-// cvc-enumeration-valid), neither stage moving on to a later member, so a value either fails is rejected. Each member of
-// the enumeration is read at generation time under its own ·active basic member·, the first basic member the ValidDefault
-// of value.NewValueSpace decides it valid against (src-enumeration-value), normalized by that member's whiteSpace and
-// mapped and folded by the Parse and Canonical of the mapping of that member's {primitive type definition}, and a value is
-// equal to a member only of its own basic member's {primitive type definition} (Datatypes §2.2.1, §2.2.2), compared as that
-// basic member's enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member 1.0 read
-// under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it. Of an
-// element or an attribute of a fixed {value constraint} the paragraphs above admit, it last tests that member's value
-// against the constraint's {value}, moving on to no later member either: the {value} is read at generation time as a member
-// of the enumeration is, a value of a basic member of another {primitive type definition} than the {value}'s fails it, and
-// any other is compared with it as with a member, or, over bool, by Go's ==, so true fails a fixed 1 over a union of xs:int
-// and xs:boolean, and 1 meets a fixed 1.0 over one of xs:int and xs:decimal. A DecodeN maps the character content of a
-// child, the normalized value of an attribute or simple content whose type is such a union as the union's fast function
-// maps a document element's, in a function the fast file holds once for each {value} and rule of a fixed {value constraint}
-// over it, and once for none, however many DecodeN entries call it.
+// the chain an atomic simple type's fast function is, one over xs:QName's datatype struct called with the bindings the
+// union's own function takes, and takes the first that accepts it, its ·active basic member· (Datatypes §2.4.1.3,
+// cvc-datatype-valid clause 2.3): a chain rejecting it with an *xsderr.Error, its Emitter's function's or a stage's of the
+// member's own facets alike, moves on to the next member, as codec's runtime path does, any other error of a chain leaves
+// the document undecided, and every chain rejecting it rejects it (clause 2.3). It then matches the content, normalized by
+// that member's whiteSpace stage, against the union's pattern of each derivation step in turn (clause 1,
+// cvc-pattern-valid), and then tests that member's value against the union's enumeration (clause 3, cvc-enumeration-valid),
+// neither stage moving on to a later member, so a value either fails is rejected. Each member of the enumeration is read at
+// generation time under its own ·active basic member·, the first basic member the ValidDefault of value.NewValueSpace
+// decides it valid against (src-enumeration-value), normalized by that member's whiteSpace and mapped and folded by the
+// Parse and Canonical of the mapping of that member's {primitive type definition}, and a value is equal to a member only of
+// its own basic member's {primitive type definition} (Datatypes §2.2.1, §2.2.2), compared as that basic member's
+// enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member 1.0 read under
+// xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it. Of an element or
+// an attribute of a fixed {value constraint} the paragraphs above admit, it last tests that member's value against the
+// constraint's {value}, moving on to no later member either: the {value} is read at generation time as a member of the
+// enumeration is, a value of a basic member of another {primitive type definition} than the {value}'s fails it, and any
+// other is compared with it as with a member, or, over bool, by Go's ==, so true fails a fixed 1 over a union of xs:int and
+// xs:boolean, and 1 meets a fixed 1.0 over one of xs:int and xs:decimal. A DecodeN maps the character content of a child,
+// the normalized value of an attribute or simple content whose type is such a union as the union's fast function maps a
+// document element's, in a function the fast file holds once for each {value} and rule of a fixed {value constraint} over
+// it, and once for none, however many DecodeN entries call it.
 //
 // The fast file holds each Emitter's function, an Emit, EmitScoped or EmitAppend one, once as its own function however many fast
 // functions call it, under the file's one import block. So an Emitter's function counts as one its Emitter does not emit where
