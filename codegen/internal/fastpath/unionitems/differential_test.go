@@ -207,14 +207,16 @@ var (
 // The rows of the wildcards.
 var (
 	// anyRows are any's, whose strict wildcard's matches hold each of l, la,
-	// su, sn and nest, and anyHeld those of the documents codec.Decode decodes
-	// that name lr and lb, whose items may be xs:IDREF values, and u, of union
-	// type, no match of which is. The last two of anyRows are decided where an
-	// item's role is read as none, or, for lb, as its union's first variant's.
+	// lx, su, sn and nest, and anyHeld those of the documents codec.Decode
+	// decodes that name lr and lb, whose items may be xs:IDREF values, and u, of
+	// union type, no match of which is. The last two of anyRows are decided
+	// where an item's union is read as of no role, or, for lb, as of its first
+	// variant's alone.
 	anyRows = []row{
 		{``, `<l>1 true</l>`, ""},
 		{``, `<l/>`, ""},
 		{``, `<la>1 5</la>`, ""},
+		{``, `<lx>1 a</lx>`, ""},
 		{``, `<su>true</su>`, ""},
 		{``, `<nest><u>1</u></nest>`, ""},
 		{``, `<l>1 x</l>`, "cvc-type"},
@@ -228,27 +230,45 @@ var (
 		{``, `<lb>a1</lb>`, ""},
 		{``, `<u>true</u>`, ""},
 	}
+	// pairsRows are pairs', each of whose n holds one child of a strict wildcard.
+	// An xs:ID item binds n: the last is decided where a match's item is read as
+	// of no role.
+	pairsRows = []row{
+		{``, `<n><lx>1 a</lx></n><n><lx>1 b</lx></n>`, ""},
+		{``, `<n><lx>a a</lx></n>`, ""},
+		{``, `<n><lx>1 a</lx></n><n><lx>1 a</lx></n>`, "cvc-id"},
+	}
 	oneRows = []row{
 		{``, `<l>1 true</l>`, ""},
 		{``, `<c>1</c>`, ""},
 		{``, `<l>x</l>`, "cvc-type"},
 	}
-	// wRows are w's, whose lax {attribute wildcard} has one match, h, and wHeld
-	// those of the documents codec.Decode decodes that name g, whose union
-	// xsd_gen.go declares no interface for, hf, fixed, hr, whose items may be
-	// xs:IDREF values, and hu, of union type.
+	// rawRows are raw's, of xs:anyType itself, an element x of which no
+	// declaration names. The last two are decided where a match's item is read as
+	// of no role.
+	rawRows = []row{
+		{``, `<x><lx>1 a</lx></x><x><lx>1 b</lx></x>`, ""},
+		{``, `<x t:hr="1 a"><lx>1 a</lx></x>`, ""},
+		{``, `<x><lx>1 a</lx></x><x><lx>1 a</lx></x>`, "cvc-id"},
+		{``, `<x t:hr="1 q"/>`, "cvc-id"},
+	}
+	// wRows are w's, whose lax {attribute wildcard} has the matches h and hr, a
+	// list whose items may be xs:IDREF values, and wHeld those of the documents
+	// codec.Decode decodes that name g, whose union xsd_gen.go declares no
+	// interface for, hf, fixed, and hu, of union type. The last of wRows is
+	// decided where an item of hr is read as of no role.
 	wRows = []row{
 		{`t:h="1 true"`, ``, ""},
 		{`t:h=""`, ``, ""},
 		{`t:h="1 x"`, ``, "cvc-attribute"},
 		{`t:g="1 x"`, ``, "cvc-attribute"},
 		{`t:hf="1 1"`, ``, "cvc-attribute"},
+		{`t:hr="1 2"`, ``, ""},
 		{`t:hr="1 q"`, ``, "cvc-id"},
 	}
 	wHeld = []row{
 		{`t:g="1 true"`, ``, ""},
 		{`t:hf="01 true"`, ``, ""},
-		{`t:hr="1 2"`, ``, ""},
 		{`t:hu="true"`, ``, ""},
 	}
 )
@@ -282,6 +302,7 @@ var options = []codec.Option{
 	codec.WithBranches[E](EInt(0), EString("")),
 	codec.WithBranches[P](PInt(0), PBoolean(false)),
 	codec.WithBranches[D](DDate{}, DPrecisionDecimal{}, DString("")),
+	codec.WithBranches[LxUnion](LxUnionInt(0), LxUnionID("")),
 	codec.WithBranches[LaUnion](LaUnionBoolean(false), LaUnionInt(0)),
 	codec.WithBranches[CBValueUnion](CBValueUnionInt(0), CBValueUnionBoolean(false)),
 	codec.WithBranches[KSubstitutionGroup](KSubstitutionGroupKl{}, KSubstitutionGroupKs{}),
@@ -326,7 +347,8 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []row, he
 }
 
 // entries are the entries of unionitems.xsd's declarations, in its order, but
-// kl's, ks's and u's. lr and lb have none.
+// kl's, ks's and u's. lr, lb and lx, lists whose items may be of role xs:ID or
+// xs:IDREF, have none.
 var entries = []entry{
 	entryOf("l", DecodeL, lRows),
 	entryOf("ld", DecodeLd, ldRows),
@@ -353,7 +375,9 @@ var entries = []entry{
 	entryOf("nest", DecodeNest, nestRows),
 	entryOf("tab", DecodeTab, tabRows),
 	entryOf("any", DecodeAny, anyRows, anyHeld...),
+	entryOf("pairs", DecodePairs, pairsRows),
 	entryOf("one", DecodeOne, oneRows),
+	entryOf("raw", DecodeRaw, rawRows),
 	entryOf("w", DecodeW, wRows, wHeld...),
 }
 

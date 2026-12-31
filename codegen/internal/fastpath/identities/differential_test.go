@@ -28,7 +28,7 @@ func parseSchema(t testing.TB) *xsd.Schema {
 // "early" tests a reference as it is read, against the ID values read so far;
 // "member" has the idTable's bind accept a value it already holds, whichever
 // element binds it; "valued" has it refuse one, whichever element binds it;
-// "refless" has identityTest record no xs:IDREF; "selfish" records the content of an
+// "refless" has roleTest record no xs:IDREF; "selfish" records the content of an
 // element of simple content on that element and not on its parent; "minted" has
 // a nillableChild pass its content's function a new element in place of its own
 // parent; "occurring" has each occurrence of a held sequence mint an element of
