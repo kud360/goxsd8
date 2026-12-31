@@ -233,21 +233,22 @@ var (
 		{``, `<c>1</c>`, ""},
 		{``, `<l>x</l>`, "cvc-type"},
 	}
-	// wRows are w's, whose lax {attribute wildcard} has one match, h, and wHeld
-	// those of the documents codec.Decode decodes that name g, whose union
-	// xsd_gen.go declares no interface for, hf, fixed, hr, whose items may be
-	// xs:IDREF values, and hu, of union type.
+	// wRows are w's, whose lax {attribute wildcard} has the matches h and hf, the
+	// second fixed 1 true, and wHeld those of the documents codec.Decode decodes
+	// that name g, whose union xsd_gen.go declares no interface for, hr, whose items
+	// may be xs:IDREF values, and hu, of union type.
 	wRows = []row{
 		{`t:h="1 true"`, ``, ""},
 		{`t:h=""`, ``, ""},
 		{`t:h="1 x"`, ``, "cvc-attribute"},
 		{`t:g="1 x"`, ``, "cvc-attribute"},
+		{`t:hf="01 true"`, ``, ""},
 		{`t:hf="1 1"`, ``, "cvc-attribute"},
+		{`t:hf="1"`, ``, "cvc-attribute"},
 		{`t:hr="1 q"`, ``, "cvc-id"},
 	}
 	wHeld = []row{
 		{`t:g="1 true"`, ``, ""},
-		{`t:hf="01 true"`, ``, ""},
 		{`t:hr="1 2"`, ``, ""},
 		{`t:hu="true"`, ``, ""},
 	}

@@ -456,7 +456,7 @@ var idHeldRows = []documentRow{
 }
 
 // wildRows are wild's documents: declared matches of an {attribute wildcard}
-// beside i of xs:ID and r of xs:IDREFS.
+// beside i of xs:ID and r of xs:IDREFS, that of fixed a list fixed 1 2.
 var wildRows = []documentRow{
 	{` h:ints="1 2" h:years="2020 2021Z"`, ``, "", nil},
 	{` h:ints="" h:years=""`, ``, "", nil},
@@ -464,6 +464,8 @@ var wildRows = []documentRow{
 	{` i="a" h:refs="a a"`, ``, "", nil},
 	{` h:ids="a b" h:refs="b a"`, ``, "", nil},
 	{` h:ents="a b"`, ``, "", []string{"a", "b"}},
+	{` h:fixed="01 2"`, ``, "", nil},
+	{` h:fixed="2 1"`, ``, "cvc-attribute", nil},
 	{` h:ints="1 x"`, ``, "cvc-attribute", nil},
 	{` h:years="2020 x"`, ``, "cvc-attribute", nil},
 	// These four fail under itemless, and the first three under first.
@@ -751,22 +753,14 @@ func FuzzDecode(f *testing.F) {
 	})
 }
 
-// TestDecodeUndecided pins the documents codec.Decode decodes and an entry
-// leaves undecided: a declared match of an {attribute wildcard} whose type is a
-// list fixed 1 2, or one of xs:QName.
+// TestDecodeUndecided pins a document codec.Decode decodes and an entry leaves
+// undecided: a declared match of an {attribute wildcard} whose type is a list of
+// xs:QName.
 func TestDecodeUndecided(t *testing.T) {
 	schema := parseSchema(t)
-	for _, tc := range []struct {
-		local string
-		row   documentRow
-	}{
-		{"wild", documentRow{attributes: ` h:fixed="1 2"`}},
-		{"wild", documentRow{attributes: ` h:names="h:a"`}},
-	} {
-		doc := document(tc.local, tc.row)
-		e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == tc.local })]
-		if decided, outcome := e.check(t, schema, doc); decided || outcome != "" {
-			t.Errorf("%q: decided %t, codec.Decode's outcome %q, want undecided and codec.Decode decoding it", doc, decided, outcome)
-		}
+	doc := document("wild", documentRow{attributes: ` h:names="h:a"`})
+	e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == "wild" })]
+	if decided, outcome := e.check(t, schema, doc); decided || outcome != "" {
+		t.Errorf("%q: decided %t, codec.Decode's outcome %q, want undecided and codec.Decode decoding it", doc, decided, outcome)
 	}
 }

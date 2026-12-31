@@ -2752,7 +2752,7 @@ func DecodeWild(data []byte) (Wild, error) {
 						}
 						v.R = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "names"}, [2]string{"urn:heldlists", "fixed"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "names"}:
 						return zero, errUndecided
 					case [2]string{"urn:heldlists", "ints"}:
 						if _, err := decodeKidsA([]byte(a.Value())); err != nil {
@@ -2793,6 +2793,11 @@ func DecodeWild(data []byte) (Wild, error) {
 							if !r.HasUnparsedEntity(item) {
 								return zero, errUndecided
 							}
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:heldlists", "fixed"}:
+						if _, err := decodeWildAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
@@ -6564,6 +6569,34 @@ func decodeWildAnyAttribute(lexical []byte) ([]struct {
 	return v, nil
 }
 
+// fixedWildAnyAttribute2 holds, as its one member, the {value} of an attribute
+// declaration's fixed {value constraint}, which decodeWildAnyAttribute2 holds a
+// list to, mapped to a list of the type that function returns at code
+// generation time.
+var fixedWildAnyAttribute2 = [][]int32{
+	{1, 2},
+}
+
+// decodeWildAnyAttribute2 splits a lexical into its items at each run of white
+// space, maps each to an element of the list it returns, then tests the list
+// against its attribute declaration's fixed {value constraint}.
+func decodeWildAnyAttribute2(lexical []byte) ([]int32, error) {
+	v := make([]int32, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNumsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(fixedWildAnyAttribute2, func(m []int32) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", lexical)
+	}
+	return v, nil
+}
+
 // decodeNestedWildN decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type NestedWildN nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -6575,7 +6608,7 @@ func decodeNestedWildN(r nodeReader, n *xmltree.StartElement, parent idElement) 
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "names"}, [2]string{"urn:heldlists", "fixed"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "names"}:
 			return zero, false
 		case [2]string{"urn:heldlists", "ints"}:
 			if _, err := decodeKidsA([]byte(a.Value())); err != nil {
@@ -6616,6 +6649,11 @@ func decodeNestedWildN(r nodeReader, n *xmltree.StartElement, parent idElement) 
 				if !r.HasUnparsedEntity(item) {
 					return zero, false
 				}
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:heldlists", "fixed"}:
+			if _, err := decodeWildAnyAttribute2([]byte(a.Value())); err != nil {
+				return zero, false
 			}
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:

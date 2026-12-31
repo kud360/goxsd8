@@ -61,7 +61,6 @@ const (
 	UniqueFieldXSI
 	UniqueFieldWildcard
 	ConstraintScoped
-	ConstraintFixedList
 	ConstraintFixedAnyType
 	ConstraintFixedMixed
 	AtomicUnion
@@ -72,8 +71,6 @@ const (
 	ListUnionItemIDREF
 	ListUnionItemENTITY
 	ListWhiteSpace
-	ListUnionEnumeration
-	ListStampEnumeration
 	ListFacet
 	UnionNoMember
 	UnionMemberFacets
@@ -93,17 +90,18 @@ const (
 	FixedInvalid
 	FixedNoMapping
 	FixedUnparsed
-	EnumNoMapping
-	EnumNoCanonical
-	EnumItemUndecided
-	EnumItemInvalid
-	EnumItemUnparsed
-	EnumCanonicalRefused
+	ListStamp
+	ListPrecisionDecimal
+	ListValueNoMapping
+	ListValueNoCanonical
+	ListValueUnparsed
+	ListValueCanonicalRefused
+	ListValueUndecided
+	ListValueInvalid
 	NameListItemInvalid
 	MemberFormNotBoolean
 	MemberFormNotDecimal
 	MemberFormNotInteger
-	MemberFormUncovered
 	MemberFormOutOfRange
 	PatternUntranslated
 	PatternUncompiled
@@ -151,7 +149,6 @@ const (
 	TypeAssertionForm
 	UseXSI
 	UseConstraintScoped
-	UseFixedList
 	UseFixedTwice
 	UnionUseID
 	UnionUseIDREF
@@ -282,7 +279,6 @@ var labels = [...]string{
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:          "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
 	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
-	ConstraintFixedList:          "listWhenEmpty: a fixed {value constraint} over a list",
 	ConstraintFixedAnyType:       "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
 	ConstraintFixedMixed:         "mixedConstraint: a fixed {value constraint} over mixed content",
 	AtomicUnion:                  "atomicLeaf: a simple type of {variety} union",
@@ -293,8 +289,6 @@ var labels = [...]string{
 	ListUnionItemIDREF:           "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:IDREF",
 	ListUnionItemENTITY:          "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:ENTITY",
 	ListWhiteSpace:               "listLeafOf: a whiteSpace facet other than collapse",
-	ListUnionEnumeration:         "listLeafOf: an enumeration facet over an {item type definition} of {variety} union",
-	ListStampEnumeration:         "listLeafOf: an enumeration facet over stamp stages",
 	ListFacet:                    "listLeafOf: a facet of another kind",
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
 	UnionMemberFacets:            "unionLeafOf: a member union with a facet of its own",
@@ -303,28 +297,29 @@ var labels = [...]string{
 	UnionFacet:                   "unionLeafOf: a facet other than pattern and enumeration",
 	UnionEnumEmpty:               "unionEnumerationOf: an enumeration facet of no member",
 	UnionEnumVariant:             "unionEnumerationOf: a variant whose chain has no enumeration stage",
-	UnionValueUndecided:          "foldUnionValue: an enumeration member or a fixed {value constraint} whose validity against a basic member is undecided",
-	UnionValueInvalid:            "foldUnionValue: an enumeration member or a fixed {value constraint} no basic member accepts",
-	UnionValueNoMapping:          "foldUnionValue: an enumeration member or a fixed {value constraint} whose primitive has no mapping",
-	UnionValueNoCanonical:        "foldUnionValue: an enumeration member or a fixed {value constraint} whose primitive mapping has no Canonical",
-	UnionValueUnparsed:           "foldUnionValue: an enumeration member or a fixed {value constraint} its primitive's mapping refuses",
-	UnionValueCanonicalRefused:   "foldUnionValue: an enumeration member or a fixed {value constraint} Canonical refuses",
-	UnionValueForm:               "foldUnionValue: an enumeration member or a fixed {value constraint} of a form a variant's stage does not admit",
-	FixedUndecided:               "fixedChain: a fixed {value} whose validity is undecided",
-	FixedInvalid:                 "fixedChain: a fixed {value} not Datatype Valid",
+	UnionValueUndecided:          "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, whose validity against a basic member is undecided",
+	UnionValueInvalid:            "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, no basic member accepts",
+	UnionValueNoMapping:          "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, whose primitive has no mapping",
+	UnionValueNoCanonical:        "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, whose primitive mapping has no Canonical",
+	UnionValueUnparsed:           "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, its primitive's mapping refuses",
+	UnionValueCanonicalRefused:   "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, Canonical refuses",
+	UnionValueForm:               "foldUnionValue: an enumeration member or a fixed {value constraint}, or an item of a list's, of a form a variant's stage does not admit",
+	FixedUndecided:               "fixedValid: a fixed {value} whose validity is undecided",
+	FixedInvalid:                 "fixedValid: a fixed {value} not Datatype Valid",
 	FixedNoMapping:               "fixedChain: no governing mapping",
 	FixedUnparsed:                "fixedChain: a fixed {value} the mapping refuses",
-	EnumNoMapping:                "enumStageOf: no governing mapping of the item",
-	EnumNoCanonical:              "enumStageOf: an item mapping with no Canonical",
-	EnumItemUndecided:            "enumStageOf: a member's item whose validity is undecided",
-	EnumItemInvalid:              "enumStageOf: a member's item not Datatype Valid",
-	EnumItemUnparsed:             "enumStageOf: a member's item the mapping refuses",
-	EnumCanonicalRefused:         "enumStageOf: a member's item Canonical refuses",
+	ListStamp:                    "listStageOf: an enumeration facet or a fixed {value constraint} of a list over stamp stages",
+	ListPrecisionDecimal:         "listStageOf: an enumeration facet or a fixed {value constraint} of a list over precisionDecimal stages",
+	ListValueNoMapping:           "enumStageOf: no governing mapping of the item",
+	ListValueNoCanonical:         "enumStageOf: an item mapping with no Canonical",
+	ListValueUnparsed:            "enumStageOf: an item of an enumeration member or a fixed {value constraint} the mapping refuses",
+	ListValueCanonicalRefused:    "enumStageOf: an item of an enumeration member or a fixed {value constraint} Canonical refuses",
+	ListValueUndecided:           "foldItems: an item of an enumeration member or a fixed {value constraint} whose validity is undecided",
+	ListValueInvalid:             "foldItems: an item of an enumeration member or a fixed {value constraint} not Datatype Valid",
 	NameListItemInvalid:          "nameListEnumerationOf: a member's item not decided Datatype Valid",
 	MemberFormNotBoolean:         "memberForm: a boolean member of no canonical form",
 	MemberFormNotDecimal:         "memberForm: a big.Rat member not a canonical decimal",
 	MemberFormNotInteger:         "memberForm: an integer member not a canonical integer",
-	MemberFormUncovered:          "memberForm: a target of no member form",
 	MemberFormOutOfRange:         "memberForm: a sized integer member outside its width",
 	PatternUntranslated:          "patternOf: a value regex.Translate refuses",
 	PatternUncompiled:            "patternOf: a join regexp.Compile refuses",
@@ -372,7 +367,6 @@ var labels = [...]string{
 	TypeAssertionForm:            "attributeUsesOf: a {test} in no form xpath reads as conditions",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
-	UseFixedList:                 "constrainedMapping: an attribute use of a list with a fixed {value constraint}",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",

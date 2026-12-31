@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The golden of the fast path over a fixed {value constraint} of list type and
+     over an enumeration of a list of a union: a list is held to a {value} of as
+     many items, each equal or each identical to the item at its position (cvc-elt
+     clause 5.2.2.2.2, cvc-au, cvc-attribute clause 4, cvc-enumeration-valid,
+     Datatypes §2.2.1, §2.2.2). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:f="urn:fixedlists" targetNamespace="urn:fixedlists" elementFormDefault="qualified">
+
+  <!-- The lists of a leaf type. -->
+  <xs:simpleType name="LN"><xs:list itemType="xs:int"/></xs:simpleType>
+  <xs:simpleType name="LD"><xs:list itemType="xs:double"/></xs:simpleType>
+  <xs:simpleType name="LT"><xs:list itemType="xs:date"/></xs:simpleType>
+  <xs:simpleType name="LI"><xs:list itemType="xs:ID"/></xs:simpleType>
+  <!-- The union types, in basic-member order, and the lists over them. -->
+  <xs:simpleType name="U"><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  <xs:simpleType name="LU"><xs:list itemType="f:U"/></xs:simpleType>
+  <xs:simpleType name="DS"><xs:union memberTypes="xs:double xs:string"/></xs:simpleType>
+  <xs:simpleType name="LDS"><xs:list itemType="f:DS"/></xs:simpleType>
+  <xs:simpleType name="DT"><xs:union memberTypes="xs:double xs:dateTime"/></xs:simpleType>
+  <xs:simpleType name="LDT"><xs:list itemType="f:DT"/></xs:simpleType>
+  <xs:simpleType name="FT"><xs:union memberTypes="xs:float xs:time"/></xs:simpleType>
+  <xs:simpleType name="ID"><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType>
+  <xs:simpleType name="BI"><xs:union memberTypes="xs:byte xs:int"/></xs:simpleType>
+  <xs:simpleType name="IS"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+  <!-- Members of other Go types, two of one ·primitive· among them. -->
+  <xs:simpleType name="MX"><xs:union memberTypes="xs:integer xs:duration xs:dayTimeDuration xs:hexBinary xs:string"/></xs:simpleType>
+
+  <!-- The roots of a list of a leaf type: the fixed value alone, behind the type's
+       own enumeration, and behind its length and pattern facets. -->
+  <xs:element name="ln" type="f:LN" fixed="1 2"/>
+  <xs:element name="lz" type="f:LN" fixed=""/>
+  <xs:element name="nan" type="f:LD" fixed="NaN 0"/>
+  <xs:element name="dz" type="f:LD" fixed=""/>
+  <xs:element name="lb" fixed="1 false"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>
+  <xs:element name="day" type="f:LT" fixed="2020-01-01Z"/>
+  <xs:element name="tz" type="f:LT" fixed=""/>
+  <xs:element name="dayEnum" fixed="2020-01-01Z">
+    <xs:simpleType><xs:restriction base="f:LT"><xs:enumeration value="2020-01-01Z"/><xs:enumeration value="2021-01-01Z"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="dtd" fixed="P1D PT1S"><xs:simpleType><xs:list itemType="xs:dayTimeDuration"/></xs:simpleType></xs:element>
+  <xs:element name="ymd" fixed="P1Y P1M"><xs:simpleType><xs:list itemType="xs:yearMonthDuration"/></xs:simpleType></xs:element>
+  <xs:element name="big" fixed="1 20000000000000000000"><xs:simpleType><xs:list itemType="xs:integer"/></xs:simpleType></xs:element>
+  <xs:element name="dec" fixed="1.50 2"><xs:simpleType><xs:list itemType="xs:decimal"/></xs:simpleType></xs:element>
+  <xs:element name="hex" fixed="0a ff"><xs:simpleType><xs:list itemType="xs:hexBinary"/></xs:simpleType></xs:element>
+  <xs:element name="toks" type="xs:NMTOKENS" fixed=" a  b "/>
+  <xs:element name="faceted" fixed="1 2">
+    <xs:simpleType><xs:restriction base="f:LN"><xs:maxLength value="2"/><xs:pattern value="[0-9 ]*"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="nil" type="f:LN" nillable="true" fixed="1 2"/>
+
+  <!-- The roots of a list of a union. -->
+  <xs:element name="lu" type="f:LU" fixed="1 true"/>
+  <xs:element name="uz" type="f:LU" fixed=""/>
+  <xs:element name="unan" type="f:LDS" fixed="NaN 0"/>
+  <xs:element name="nanAt" type="f:LDT" fixed="NaN 2020-01-01T12:00:00Z"/>
+  <xs:element name="oneAt" type="f:LDT" fixed="1 2020-01-01T12:00:00Z"/>
+  <xs:element name="local" type="f:LDT" fixed="NaN 2020-01-01T12:00:00"/>
+  <xs:element name="midnight" type="f:LDT" fixed="NaN 2020-01-02T00:00:00Z"/>
+  <xs:element name="beside" fixed="0 NaN"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:integer xs:double"/></xs:simpleType></xs:list></xs:simpleType></xs:element>
+  <xs:element name="time" fixed="NaN 00:00:00Z"><xs:simpleType><xs:list itemType="f:FT"/></xs:simpleType></xs:element>
+  <xs:element name="same" fixed="1 2"><xs:simpleType><xs:list itemType="f:ID"/></xs:simpleType></xs:element>
+  <xs:element name="wide" fixed="300 1"><xs:simpleType><xs:list itemType="f:BI"/></xs:simpleType></xs:element>
+  <xs:element name="every" fixed="7 P1D 0a x"><xs:simpleType><xs:list itemType="f:MX"/></xs:simpleType></xs:element>
+
+  <!-- An enumeration of a list of a union, and one ahead of a fixed value. -->
+  <xs:element name="ea"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="f:IS"/></xs:simpleType><xs:enumeration value="1 a"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="en"><xs:simpleType><xs:restriction base="f:LDS"><xs:enumeration value="NaN 0"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="eu"><xs:simpleType><xs:restriction base="f:LU"><xs:enumeration value="1 true"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="em"><xs:simpleType><xs:restriction base="f:LU"><xs:enumeration value="1 true"/><xs:enumeration value=""/><xs:enumeration value="false"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="ef" fixed="1 true"><xs:simpleType><xs:restriction base="f:LU"><xs:enumeration value="0"/><xs:enumeration value="1 true"/></xs:restriction></xs:simpleType></xs:element>
+
+  <!-- Simple content: of a list of each, under a pattern and an enumeration of the content's own,
+       and of the types a {type table} selects. -->
+  <xs:complexType name="CN"><xs:simpleContent><xs:extension base="f:LN"><xs:attribute name="k"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="CP"><xs:simpleContent><xs:restriction base="f:CN"><xs:pattern value="[0-9] [0-9]"/><xs:enumeration value="1 2"/><xs:enumeration value="3 4"/></xs:restriction></xs:simpleContent></xs:complexType>
+  <xs:complexType name="CU"><xs:simpleContent><xs:extension base="f:LU"/></xs:simpleContent></xs:complexType>
+  <xs:element name="sn" type="f:CN" fixed="1 2"/>
+  <xs:element name="sp" type="f:CP" fixed="1 2"/>
+  <xs:element name="su" type="f:CU" fixed="1 true"/>
+  <xs:element name="tab" type="f:CN" fixed="1 2"><xs:alternative test="@k = 'b'" type="f:CP"/></xs:element>
+
+  <!-- The particles: repeated, nillable, by <element ref>, a group's member, an all's, a choice's
+       alternative's, and in a nested type. m's are of one type under two constraints and none. -->
+  <xs:element name="r">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="f:LN" fixed="1 2" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="u" type="f:LU" fixed="1 true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="n" type="f:LN" fixed="1 2" nillable="true" minOccurs="0"/>
+        <xs:element ref="f:ln" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="m">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="f:LN" fixed="1 2"/>
+        <xs:element name="d" type="f:LN" fixed="3" minOccurs="0"/>
+        <xs:element name="e" type="f:LN" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="a" type="f:LN" fixed="1 2"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="k" abstract="true"/>
+  <xs:element name="km" type="f:LN" fixed="1 2" substitutionGroup="f:k"/>
+  <xs:element name="members"><xs:complexType><xs:sequence><xs:element ref="f:k" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="f:LN" fixed="1 2"/><xs:element name="u" type="f:LU" fixed="1 true" minOccurs="0"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="f:LN" fixed="1 2"/>
+        <xs:sequence><xs:element name="s" type="xs:string"/><xs:element name="u" type="f:LU" fixed="1 true"/></xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="c" type="f:LN" fixed="1 2" minOccurs="0"/><xs:element name="s" type="f:CN" fixed="1 2" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="a" type="f:LU" fixed="1 true"/>
+  </xs:complexType>
+  <xs:element name="nest"><xs:complexType><xs:sequence><xs:element name="n" type="f:N" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+
+  <!-- The uses, of a use's own {value constraint} but ug's, its declaration's alone. -->
+  <xs:attribute name="g" type="f:LN" fixed="1 2"/>
+  <xs:attribute name="gu" type="f:LU" fixed="1 true"/>
+  <xs:element name="ua"><xs:complexType><xs:attribute name="a" type="f:LN" fixed="1 2"/></xs:complexType></xs:element>
+  <xs:element name="ue"><xs:complexType><xs:attribute name="a" type="f:LN" fixed=""/></xs:complexType></xs:element>
+  <xs:element name="uu"><xs:complexType><xs:attribute name="a" type="f:LU" fixed="1 true"/></xs:complexType></xs:element>
+  <xs:element name="ug"><xs:complexType><xs:attribute ref="f:g"/></xs:complexType></xs:element>
+
+  <!-- The identity roles: a supplied list of xs:IDREFS refers, and one of xs:ID binds each item. -->
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:sequence><xs:element name="i" type="xs:ID" minOccurs="0"/><xs:element name="f" type="xs:IDREFS" fixed="a b" minOccurs="0"/></xs:sequence>
+      <xs:attribute name="j" type="xs:ID"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:sequence><xs:element name="c" type="f:LI" fixed="a b" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+        <xs:element name="q" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:attribute name="i" type="f:LI" fixed="c d"/></xs:complexType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- An {attribute wildcard} admitting g and gu; a strict wildcard admitting df and fx, which their
+       {value constraint}s keep from being its matches; and an element of xs:anyType itself. -->
+  <xs:element name="w"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
+  <xs:element name="df" type="f:LN" default="1 2"/>
+  <xs:element name="fx" type="f:LN" fixed="1 2"/>
+  <xs:element name="match" type="f:LN"/>
+  <xs:element name="any"><xs:complexType><xs:sequence><xs:any/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="raw"/>
+</xs:schema>
