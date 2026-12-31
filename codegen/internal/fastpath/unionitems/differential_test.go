@@ -209,9 +209,9 @@ var (
 	// anyRows are any's, whose strict wildcard's matches hold each of l, la,
 	// lx, su, sn and nest, and anyHeld those of the documents codec.Decode
 	// decodes that name lr and lb, whose items may be xs:IDREF values, and u, of
-	// union type, no match of which is (#4961, #5014). The last two of anyRows
-	// are decided where matchContentOf asks no xs:IDREF of an item's union, or,
-	// for lb, whether the first variant of a role is of it.
+	// union type, no match of which is. The last two of anyRows are decided
+	// where an item's union is read as of no role, or, for lb, as of its first
+	// variant's alone.
 	anyRows = []row{
 		{``, `<l>1 true</l>`, ""},
 		{``, `<l/>`, ""},

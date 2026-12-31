@@ -13733,8 +13733,8 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 // listLeafOf returns the listLeaf of st, a simple type of {variety} list, and
 // the zero Condition, where the package doc's "# The Emitter seam" admits st:
 // its {item type definition} is a union unionLeafOf admits under b or any other
-// type memberLeaf does, whatever its identity roles, which each caller tests;
-// patternOf compiles each of its pattern facets, lengthLimitOf reads each of
+// type memberLeaf does, whatever the identity roles of either; patternOf
+// compiles each of its pattern facets, lengthLimitOf reads each of
 // its length, minLength and maxLength facets, and enumStageOf maps each member
 // of its enumeration facet, or, where its item's leaf is scoped, over xs:QName
 // or xs:NOTATION, nameListEnumerationOf resolves each, which declines st where
@@ -13860,8 +13860,8 @@ var errUnionUnclaimed = errors.New("the walk claimed no variant names for the un
 // member, by goshape.BasicMembers' walk, the one unionType names the variants
 // by; facetedMember finds no facet on a union among its {member type
 // definitions}, whose stages that walk does not keep; no basic member is a
-// list, and atomicLeaf admits each under b, whatever its identity role, which
-// its callers test, a member atomicLeaf declines declining st on atomicLeaf's
+// list, and atomicLeaf admits each under b, whatever its identity role,
+// a member atomicLeaf declines declining st on atomicLeaf's
 // Condition, and a member whose leaf is scoped, over xs:QName or xs:NOTATION,
 // on UnionScopedMember; patternOf compiles each of its pattern facets;
 // unionEnumerationOf folds its enumeration facet; and any other facet kind, an
@@ -14548,10 +14548,9 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 // leafMapping or of an attributeWildcard's match, and the zero Condition: a
 // listValue where td is a simple type of {variety} list that listLeafOf
 // admits under b, and otherwise an atomicValue where memberLeaf does,
-// whatever the identity role, which each caller tests. Any other td is
-// declined on the Condition of the one it calls, a union among them
-// (memberLeaf). {variety} is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception.
+// whatever its identity roles. Any other td is declined on the Condition
+// of the one it calls, a union among them (memberLeaf). {variety}
+// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) leafValueOf(td xsd.TypeDefinition, b value.Backend) (leafValue, fastdecline.Condition, error) {
 	if st, isSimple := td.(*xsd.SimpleType); isSimple {
 		variety, err := st.Variety(e.schema)

@@ -41,13 +41,15 @@ const (
 )
 
 // The mutations of codegen's fast.go the rows below name, each by its word:
-// "lexical" has unionLeaf's roleTests bind or refer to the value whichever
-// variant is active, in place of a type assertion's; "first" has unionLeaf's
-// plays read the first variant of a role alone; "holds" drops holdsRole's
-// unionChild arm; and "use", "content", "read" and "child" each drop the
-// roleTests of a union's value at one site: useStore, simpleContent.store,
-// contentRead and elementCases. A comment names the mutations the one row after
-// it, or the rows it counts, fail under.
+// "lexical" has unionLeaf's roleTests test the lexical in every variant's role,
+// with no type assertion; "first" has unionLeaf's plays read the first variant
+// of a role alone; "itemless" has listValue's roleTests render none of a union's;
+// "selfish" records simple content on its own element and not on its parent; and
+// "use", "content", "read" and "child" each drop the roleTests of a union's
+// value at one site: useStore, simpleContent.store, contentRead and
+// elementCases, each decode function's self then marked as used. A comment names
+// some of the mutations the one row after it fails under, not every one. With
+// holdsRole's unionChild arm dropped this package does not compile.
 
 // roleEntries are the entries of unions.xsd whose document element holds a
 // union, or a list of one, with a basic member of role xs:ID, xs:IDREF or
@@ -92,7 +94,7 @@ var roleEntries = []entry{
 		{`><c/><r/></roleDefault>`, "", decided},
 		{`><c>b</c><r>b</r></roleDefault>`, "", decided},
 		{`><c>b</c><r>1</r></roleDefault>`, "", decided},
-		// "holds" and "child".
+		// "child".
 		{`><c>b</c><r/></roleDefault>`, "cvc-id", ""},
 	}, intIDBranches, intRefBranches),
 	roleEntryOf("roleRef", DecodeRoleRef, []row{
@@ -107,12 +109,12 @@ var roleEntries = []entry{
 	}, idRefBranches),
 	roleEntryOf("roleBothChild", DecodeRoleBothChild, []row{
 		{`><c>a1</c></roleBothChild>`, "", decided},
-		// "first" and "holds".
+		// "first" and "child".
 		{`><c>b1</c></roleBothChild>`, "cvc-id", ""},
 	}, idRefBranches),
 	roleEntryOf("roleBothItem", DecodeRoleBothItem, []row{
 		{`><c>a1 a2</c></roleBothItem>`, "", decided},
-		// "first" and "holds".
+		// "first" and "itemless".
 		{`><c>a1 b1</c></roleBothItem>`, "cvc-id", ""},
 	}, idRefBranches),
 	roleEntryOf("roleNestedUse", DecodeRoleNestedUse, []row{
@@ -127,32 +129,33 @@ var roleEntries = []entry{
 		{`><n><c>1 a</c></n><n><c>1 b</c></n></roleNestedItem>`, "", decided},
 		// One element binds a twice.
 		{`><n><c>a a</c></n></roleNestedItem>`, "", decided},
+		// "itemless".
 		{`><n><c>1 a</c></n><n><c>1 a</c></n></roleNestedItem>`, "cvc-id", ""},
 	}, intIDBranches),
 	roleEntryOf("roleNestedAlt", DecodeRoleNestedAlt, []row{
 		{`><n><c>a</c></n><n><c>b</c></n><n><s>a</s></n></roleNestedAlt>`, "", decided},
 		{`><n><c>1</c></n><n><c>1</c></n></roleNestedAlt>`, "", decided},
-		// "holds" and "child".
+		// "child".
 		{`><n><c>a</c></n><n><c>a</c></n></roleNestedAlt>`, "cvc-id", ""},
 	}, intIDBranches, codec.WithBranches[RoleAltType](RoleAltTypeC{}, RoleAltTypeS{})),
 	roleEntryOf("roleNestedHead", DecodeRoleNestedHead, []row{
 		{`><n><roleHeadId>a</roleHeadId></n><n><roleHeadString>a</roleHeadString></n></roleNestedHead>`, "", decided},
-		// "holds" and "child".
+		// "child".
 		{`><n><roleHeadId>a</roleHeadId></n><n><roleHeadId>a</roleHeadId></n></roleNestedHead>`, "cvc-id", ""},
 	}, intIDBranches, codec.WithBranches[RoleHeadSubstitutionGroup](RoleHeadSubstitutionGroupRoleHeadId{}, RoleHeadSubstitutionGroupRoleHeadString{})),
 	roleEntryOf("roleNestedNil", DecodeRoleNestedNil, []row{
 		{`xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><n><c>a</c></n><n><c xsi:nil="true"/></n><n><c>1</c></n></roleNestedNil>`, "", decided},
-		// "holds" and "read".
+		// "read".
 		{`><n><c>a</c></n><n><c>a</c></n></roleNestedNil>`, "cvc-id", ""},
 	}, intIDBranches, codec.WithBranches[Nillable[IntId, struct{}]](Nilled[IntId, struct{}]{}, Content[IntId, struct{}]{})),
 	roleEntryOf("roleNestedTable", DecodeRoleNestedTable, []row{
 		{`><n><t>a</t></n><n><t>1</t></n><n><t>1</t></n></roleNestedTable>`, "", decided},
-		// "holds" and "read".
+		// "read".
 		{`><n><t>a</t></n><n><t>a</t></n></roleNestedTable>`, "cvc-id", ""},
 	}, intIDBranches, codec.WithBranches[T](TInt{}, TIntId{})),
 	roleEntryOf("roleNestedContent", DecodeRoleNestedContent, []row{
 		// Simple content binds the element holding its element (cvc-id, its third
-		// example), n here: binding v refuses the first.
+		// example), n here: "selfish".
 		{`><n><v>a</v><v>a</v></n></roleNestedContent>`, "", decided},
 		{`><n><v>1</v></n><n><v>1</v></n></roleNestedContent>`, "", decided},
 		// "content".
