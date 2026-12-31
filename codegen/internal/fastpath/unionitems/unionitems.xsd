@@ -19,7 +19,7 @@
   <xs:simpleType name="P"><xs:restriction base="t:U"><xs:pattern value="[0-9]+"/></xs:restriction></xs:simpleType>
   <!-- Members of datatype structs, of PrecisionDecimal and of an xs:string. -->
   <xs:simpleType name="D"><xs:union memberTypes="xs:date xs:precisionDecimal xs:string"/></xs:simpleType>
-  <!-- Members of an identity role, whose lists and simple content get no fast function. -->
+  <!-- Members of an identity role, whose lists get no fast function at a document element. -->
   <xs:simpleType name="R"><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType>
   <xs:simpleType name="LR"><xs:list itemType="t:R"/></xs:simpleType>
   <xs:simpleType name="LB">
@@ -43,6 +43,7 @@
   <xs:element name="la"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean xs:int"/></xs:simpleType></xs:list></xs:simpleType></xs:element>
   <xs:element name="lr" type="t:LR"/>
   <xs:element name="lb" type="t:LB"/>
+  <xs:element name="lx"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>
 
   <!-- The particles: a repeated child, one of a declaration's own type by <element ref>, one beside
        a child of the item's union, a group's member and a choice's alternative. -->
@@ -91,10 +92,23 @@
   <xs:element name="tab" type="t:CA"><xs:alternative test="@k = 'b'" type="t:CB"/></xs:element>
 
   <!-- A strict wildcard, alone and in a choice, whose matches are the elements above with no {value
-       constraint}: a list of a union, simple content of one, and neither a union nor lr or lb. -->
+       constraint}: a list of a union, simple content of one, and neither a union nor lr or lb.
+       Each n of pairs holds one such child. -->
   <xs:element name="u" type="t:U"/>
   <xs:element name="any"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="pairs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType><xs:sequence><xs:any namespace="##targetNamespace" notQName="t:any t:one t:pairs t:nest t:raw"/></xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="one"><xs:complexType><xs:choice><xs:element name="c" type="xs:int"/><xs:any notQName="t:c"/></xs:choice></xs:complexType></xs:element>
+
+  <!-- xs:anyType itself, which holds a declared child and a declared attribute raw. -->
+  <xs:element name="raw" type="xs:anyType"/>
 
   <!-- A lax {attribute wildcard}. No element and no use reaches the type of g, so xsd_gen.go
        declares no interface for its items; that of h is reached. -->

@@ -1177,8 +1177,7 @@
 //     under them to an expanded name (Datatypes §3.3.18);
 //   - a simple type of {variety} union with at least one basic member
 //     (dt-basicmember), in "Simple types"' basic-member order, each a leaf
-//     type, no list and none over xs:QName's datatype struct, that neither
-//     is nor derives from xs:ID, xs:IDREF or xs:ENTITY, no union among its
+//     type, no list and none over xs:QName's datatype struct, no union among its
 //     {member type definitions}, at any depth, having a facet in its
 //     {facets}, and whose facets are none but a pattern each of whose values
 //     regex.Translate translates and whose translations, joined, the
@@ -1198,13 +1197,13 @@
 //     no {attribute wildcard} but where the {attribute wildcard} paragraph below admits one, and
 //     whose content is either empty ({variety} empty), simple ({variety} simple), its {simple type
 //     definition} (§3.4.2.2 dcl.ctd.ctsc) a leaf type, a list the second bullet admits or a union
-//     the third does, that, of the declaration's own type, neither is nor derives from xs:ID or
-//     xs:IDREF, nor has an {item type definition} that does, or element-only or mixed, with an
-//     {open content} only as the {open content} paragraph below admits one, its content particle's
-//     term, a model group here and below being written inline or named by a <group ref>, whose own
-//     {min occurs} and {max occurs} are then the particle's (§3.7.2 declare-namedModelGroup),
-//     either a sequence or an all, each of any number of particles, none included, README's
-//     order.xsd holding one, or a choice holding one or more particles, the particle, whatever its
+//     the third does, that, of the declaration's own type, is of neither role xs:ID nor role
+//     xs:IDREF (below), or element-only or mixed, with an {open content} only as the {open
+//     content} paragraph below admits one, its content particle's term, a model group
+//     here and below being written inline or named by a <group ref>, whose own {min occurs}
+//     and {max occurs} are then the particle's (§3.7.2 declare-namedModelGroup), either
+//     a sequence or an all, each of any number of particles, none included, README's order.xsd
+//     holding one, or a choice holding one or more particles, the particle, whatever its
 //     occurrence, spliced, held by its occurrence or flattened ("# Particles"), but only of a type
 //     xsd.Schema.ContentMatcher answers true for, since codec.Decode decodes no document of any
 //     other, and, where it is flattened, only with no particle of its model group having a model
@@ -1230,11 +1229,11 @@
 //     declarations") but of xs:anyType itself, as codec.Decode declines one that is, each meeting
 //     the conditions above on a declaration, its one governing type, or each of those the paragraph
 //     on {type table}s below reads, a leaf type, or a list the second bullet admits, which for an
-//     <element ref>, and for each declaration in a head's place, neither is nor derives from xs:ID
-//     or xs:IDREF, nor has an {item type definition} that does, a union the third bullet admits,
-//     xs:anyType itself (§3.4.7 any-type-itself), its element held raw (below), or a nested type
-//     (below), no two branch structs of a choice holding such a model group particle having as many
-//     fields, of one name at each position, two that codec.Decode may decline as of one shape, but
+//     <element ref>, and for each declaration in a head's place, is of neither role xs:ID nor
+//     role xs:IDREF (below), a union the third bullet admits, xs:anyType itself (§3.4.7
+//     any-type-itself), its element held raw (below), or a nested type (below), no two
+//     branch structs of a choice holding such a model group particle having as many fields,
+//     of one name at each position, two that codec.Decode may decline as of one shape, but
 //     where two fields at one position hold choices' interfaces of unequal numbers of branch
 //     structs, or one of which holds a branch struct that so matches none of the other's, or a
 //     sequence's or an all's wildcard (below), or, of a choice that is the type's whole content, a
@@ -1344,11 +1343,11 @@
 // declarations whose expanded name the wildcard admits, as xsd.Schema.ContentMatcher attributes the
 // name, cvc-wildcard in full (§3.10.4.1), which meet the conditions above on a declaration and have
 // no {type table}, no {value constraint} and no {identity-constraint definitions} and whose one
-// governing type is either a leaf type, or a list the second bullet admits, that neither is nor
-// derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is
-// nor has one over xs:QName's datatype struct, or a complex type other than xs:anyType itself, of
-// the content and the uses the nested-type paragraph above admits, no element of it at any depth
-// being of a declaration with a {type table}, whose {test}s would read attributes handed down to
+// governing type is either a leaf type, or a list the second bullet admits, that is of neither
+// role xs:IDREF nor role xs:ENTITY (below), and neither is nor has an {item type definition} over
+// xs:QName's datatype struct, or a complex type other than xs:anyType itself, of the content and
+// the uses the nested-type paragraph above admits, no element of it at any depth being
+// of a declaration with a {type table}, whose {test}s would read attributes handed down to
 // it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable answers
 // with no blocking keyword, for the locally declared type xsd.Schema.LocallyDeclaredElementType
 // gives the expanded name within the type, where it gives one (cvc-complex-type clause 5). Where a
@@ -1569,12 +1568,11 @@
 // mapping accepts the value, never what it maps it to, and is undecided where it rejects it
 // (cvc-attribute clause 3). A default {value constraint} adds no check on a present attribute. Of a
 // fixed one, the last stage the paragraph above on constrained uses states holds the value to it
-// (clause 4), so " 05" is held of a fixed 5 over xs:int. A type that is or derives from xs:ENTITY
-// must have the value, and a list of one each of its items, name an unparsed entity, as a use's
-// must (below). The value of a match whose type is or derives from xs:ID or xs:IDREF, or each item
-// of one of a list of either, joins those of the document's leaves in deciding cvc-id (below), by
-// what the mapping gives and not the raw value held. An attribute any other declaration names is
-// undecided, though the wildcard's type keeps its DecodeN, whichever of these the declaration has:
+// (clause 4), so " 05" is held of a fixed 5 over xs:int. Each xs:ENTITY value that mapping gives
+// must name an unparsed entity, as a use's must (below), and each xs:ID and xs:IDREF value it gives
+// joins those of the document's leaves in deciding cvc-id (below), by what the mapping
+// gives and not the raw value held. An attribute any other declaration names is undecided,
+// though the wildcard's type keeps its DecodeN, whichever of these the declaration has:
 // a union, or a list the second bullet does not admit; a type over xs:QName's datatype struct, or a
 // list of one; a list of a union the sentence above excepts; a facet or an Emit function that
 // paragraph declines a simple type for; or a fixed {value constraint} the paragraph above on
@@ -1672,8 +1670,8 @@
 // element declaration's governing types"), one an xsi:type alone can name among them, meets the
 // conditions a particle of it in the declaration's place must, those on an inline declaration's
 // where there are two or more, a document element's being those on a particle of its own type,
-// and, of a document element, neither it nor its {simple type definition} or {item type
-// definition} is or derives from xs:ID or xs:IDREF where a table slot holds it; where no two
+// and, of a document element, neither it nor its {simple type definition} is of role xs:ID
+// or xs:IDREF (below), nor it a union of role xs:ENTITY, where a table slot holds it; where no two
 // branch structs of the interface over them have a field of one name, two that codec.Decode may
 // decline as of one shape; and where it is not nillable, but for one of a single governing type
 // and no slot of xs:error, since codec.Decode decodes no document of any other. A {test} of any
@@ -1713,19 +1711,22 @@
 // have one whiteSpace facet, of {value} preserve, replace or collapse, and no other facet but a length, minLength and
 // maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose translations,
 // joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among
-// them, and an enumeration. A declaration whose type, or whose list type's {item type definition}, is or derives from xs:ID
-// or xs:IDREF, xs:IDREFS among them, gets no fast function, since each such value of a document element breaks cvc-id clause
-// 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside the validation root, and an IDREF
-// finds no ID. A leaf type of a complex type's attribute use or particle, or the {item type definition} of a list of one,
-// may be or derive from either where the complex-type bullet and the nested-type paragraph above admit it, and its DecodeN
+// them, and an enumeration. A simple type is of role xs:ID, xs:IDREF or xs:ENTITY where it is or derives from that type,
+// is a list whose {item type definition} is of that role, as xs:IDREFS and xs:ENTITIES are, or is a union with
+// a basic member that is or derives from that type, so a union may be of several. A declaration of a simple type of role
+// xs:ID or xs:IDREF, or of a union of role xs:ENTITY, gets no fast function; an xs:ID or xs:IDREF value of a document
+// element breaks cvc-id clause 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside
+// the validation root, and an IDREF finds no ID. The type of a complex type's attribute use, particle or simple content
+// may be of either role where the complex-type bullet and the nested-type paragraph above admit it, and its DecodeN
 // decides cvc-id (cvc-elt clause 7) as codec's runtime path does, over the whole document, each item of a list a value of
-// its own: an ID value of an attribute binds the attribute's element, and one of the content of a child of simple type or of
-// simple content binds the element holding that child (§3.17.5.2 iib-binding clause 2), a nilled child having no value; a
-// document one of whose ID values binds two elements (clause 2), or one of whose IDREF values equals no ID value that binds
-// one (clause 1), wherever in the document it stands, is undecided. A leaf type, a simple type or a list's {item type
-// definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be a name the
-// HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that read the document reports true
-// for, the Reader codec's runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
+// its own, and a value or an item of a union an ID, an IDREF or an ENTITY value only where its ·active basic
+// member· is or derives from that type (Structures §3.16.4 key-vtype): an ID value of an attribute binds the
+// attribute's element, and one of the content of a child of simple type or of simple content binds the element
+// holding that child (§3.17.5.2 iib-binding clause 2), a nilled child having no value; a document one of whose
+// ID values binds two elements (clause 2), or one of whose IDREF values equals no ID value that binds one (clause
+// 1), wherever in the document it stands, is undecided. Each ENTITY value must be a name the HasUnparsedEntity
+// of the Reader of package github.com/kud360/goxsd8/parser/xmltree that read the document reports true for,
+// the Reader codec's runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
 // reports false for being undecided. A simple type over bool must have no facet but a whiteSpace collapse and a pattern each
 // of whose values regex.Translate translates and whose translations, joined, the standard-library regexp compiles; one over
 // a duration datatype struct none but a whiteSpace collapse, such a pattern, an enumeration, and a minInclusive,

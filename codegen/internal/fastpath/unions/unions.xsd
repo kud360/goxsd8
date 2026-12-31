@@ -321,4 +321,77 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+
+  <!-- Unions with a basic member of role xs:ID, xs:IDREF or xs:ENTITY. A value, and
+       each item of a list, is of the role of its ·active basic member· alone (Structures
+       §3.16.4 key-vtype). roles_test.go holds their rows. -->
+  <xs:simpleType name="integerId"><xs:union memberTypes="xs:integer xs:boolean xs:ID"/></xs:simpleType>
+  <xs:simpleType name="nameId"><xs:union memberTypes="xs:NCName xs:ID"/></xs:simpleType>
+  <xs:simpleType name="intId"><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType>
+  <xs:simpleType name="intRef"><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType>
+  <xs:simpleType name="intEntity"><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType>
+  <xs:simpleType name="aId"><xs:restriction base="xs:ID"><xs:pattern value="a.*"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="idRef"><xs:union memberTypes="aId xs:IDREF"/></xs:simpleType>
+  <xs:simpleType name="notZ"><xs:restriction base="xs:ID"><xs:assertion test="$value ne 'z'"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="notZString"><xs:union memberTypes="notZ xs:string"/></xs:simpleType>
+  <xs:simpleType name="intIds"><xs:list itemType="intId"/></xs:simpleType>
+  <xs:simpleType name="intRefs"><xs:list itemType="intRef"/></xs:simpleType>
+  <xs:simpleType name="intEntities"><xs:list itemType="intEntity"/></xs:simpleType>
+  <xs:complexType name="intIdContent"><xs:simpleContent><xs:extension base="intId"/></xs:simpleContent></xs:complexType>
+  <xs:complexType name="intRefContent"><xs:simpleContent><xs:extension base="intRef"/></xs:simpleContent></xs:complexType>
+
+  <!-- A use, and a repeated child, of role xs:ID beside an xs:IDREF. -->
+  <xs:element name="roleUse"><xs:complexType><xs:attribute name="a" type="integerId"/><xs:attribute name="r" type="xs:IDREF"/></xs:complexType></xs:element>
+  <xs:element name="roleKids"><xs:complexType><xs:sequence><xs:element name="c" type="integerId" maxOccurs="unbounded"/></xs:sequence><xs:attribute name="r" type="xs:IDREF"/></xs:complexType></xs:element>
+  <xs:element name="roleName"><xs:complexType><xs:attribute name="a" type="nameId"/><xs:attribute name="r" type="xs:IDREF"/></xs:complexType></xs:element>
+  <xs:element name="roleNotZ"><xs:complexType><xs:attribute name="a" type="notZString"/><xs:attribute name="r" type="xs:IDREF"/></xs:complexType></xs:element>
+  <xs:element name="roleFixed"><xs:complexType><xs:attribute name="a" type="intId" fixed="a"/><xs:attribute name="r" type="xs:IDREF"/></xs:complexType></xs:element>
+  <xs:element name="roleDefault"><xs:complexType><xs:sequence><xs:element name="c" type="intId" default="a"/><xs:element name="r" type="intRef" default="a"/></xs:sequence></xs:complexType></xs:element>
+  <!-- The document's one xs:IDREF a union's, and unions and lists of both roles. -->
+  <xs:element name="roleRef"><xs:complexType><xs:attribute name="r" type="intRef"/></xs:complexType></xs:element>
+  <xs:element name="roleBoth"><xs:complexType><xs:attribute name="a" type="idRef"/></xs:complexType></xs:element>
+  <xs:element name="roleBothChild"><xs:complexType><xs:sequence><xs:element name="c" type="idRef"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleBothItem"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="idRef"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <!-- Repeated nested types: each n holds an xs:ID value of a use, a list's item, a choice's
+       alternative, a substitution group's member, a nillable child or one of a {type table}. -->
+  <xs:element name="roleHead" abstract="true"/>
+  <xs:element name="roleHeadId" type="intId" substitutionGroup="roleHead"/>
+  <xs:element name="roleHeadString" type="xs:string" substitutionGroup="roleHead"/>
+  <xs:complexType name="roleUseType"><xs:attribute name="a" type="intId"/><xs:attribute name="l" type="intIds"/></xs:complexType>
+  <xs:complexType name="roleItemType"><xs:sequence><xs:element name="c" type="intIds"/></xs:sequence></xs:complexType>
+  <xs:complexType name="roleAltType"><xs:choice><xs:element name="c" type="intId"/><xs:element name="s" type="xs:string"/></xs:choice></xs:complexType>
+  <xs:complexType name="roleHeadType"><xs:sequence><xs:element ref="roleHead"/></xs:sequence></xs:complexType>
+  <xs:complexType name="roleNilType"><xs:sequence><xs:element name="c" type="intId" nillable="true"/></xs:sequence></xs:complexType>
+  <xs:complexType name="roleTableType">
+    <xs:sequence>
+      <xs:element name="t" type="xs:anySimpleType"><xs:alternative test="@x = 'b'" type="xs:int"/><xs:alternative type="intId"/></xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="roleContentType"><xs:sequence><xs:element name="v" type="intIdContent" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  <xs:element name="roleNestedUse"><xs:complexType><xs:sequence><xs:element name="n" type="roleUseType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedItem"><xs:complexType><xs:sequence><xs:element name="n" type="roleItemType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedAlt"><xs:complexType><xs:sequence><xs:element name="n" type="roleAltType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedHead"><xs:complexType><xs:sequence><xs:element name="n" type="roleHeadType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedNil"><xs:complexType><xs:sequence><xs:element name="n" type="roleNilType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedTable"><xs:complexType><xs:sequence><xs:element name="n" type="roleTableType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="roleNestedContent"><xs:complexType><xs:sequence><xs:element name="n" type="roleContentType" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+  <!-- An xs:IDREF value of a list's item, in a use and in a child, and of simple content. -->
+  <xs:element name="roleRefs">
+    <xs:complexType>
+      <xs:sequence><xs:element name="c" type="intRefs" minOccurs="0"/><xs:element name="v" type="intRefContent" minOccurs="0"/></xs:sequence>
+      <xs:attribute name="i" type="xs:ID"/>
+      <xs:attribute name="l" type="intRefs"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- xs:ENTITY: a use, a child and a list's item, a list's at the document element, and simple
+       content's there. -->
+  <xs:element name="roleEntity">
+    <xs:complexType>
+      <xs:sequence><xs:element name="c" type="intEntity" minOccurs="0"/></xs:sequence>
+      <xs:attribute name="a" type="intEntity"/>
+      <xs:attribute name="l" type="intEntities"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="roleEntities" type="intEntities"/>
+  <xs:element name="roleEntityContent"><xs:complexType><xs:simpleContent><xs:extension base="intEntity"/></xs:simpleContent></xs:complexType></xs:element>
 </xs:schema>

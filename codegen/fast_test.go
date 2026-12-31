@@ -598,9 +598,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard match list of IDREF alone", restrictList("xs:IDREF", "") + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
-		// The union's role is its first variant's, xs:ID's, which a match may have.
+		// The union's first variant is of role xs:ID, which a match may have, and
+		// its second of xs:IDREF or xs:ENTITY, which none may.
 		{"wildcard match list of union of ID and IDREF alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID xs:IDREF"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
-		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
+		{"wildcard match list of union of ID and ENTITY alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID xs:ENTITY"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child fixed", elementOnlyDecl("", `<xs:element name="i" type="xs:yearMonthDuration" maxOccurs="unbounded" fixed="P0M"/>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="'a' = @x" type="xs:short"/></xs:element>`, attribute), strict.New()},
@@ -655,7 +656,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to IDREF", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", `<xs:element ref="i" minOccurs="0"/>`, ""), strict.New()},
 		{"ref to type-tabled element", `<xs:element name="t" type="xs:boolean"><xs:alternative test="'a' = @x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>` + elementOnlyDecl("", `<xs:element ref="t"/>`, ""), strict.New()},
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
-		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:IDREF"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable ID element", `<xs:element name="b" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
 		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
 		{"nested reaches itself, beside a child that declines", `<xs:complexType name="D"><xs:sequence>` + child + `</xs:sequence><xs:assert test="true()"/></xs:complexType><xs:complexType name="T"><xs:sequence><xs:element name="c" type="T" minOccurs="0"/><xs:element name="d" type="D"/></xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="r" type="T"/>`, "") + `<xs:element name="s" type="T"/>`, strict.New()},
@@ -1988,8 +1988,8 @@ func TestFastSpecialBackends(t *testing.T) {
 // last declining on the assertion's Condition; boa, dta and yma are restrictions of xs:boolean, xs:dayTimeDuration and xs:yearMonthDuration by an assertion,
 // ymbz, ymez, ymlz and ymuz declare the P0M of a bound, of an enumeration, of a list's and of a union's, and dyu is a union of the two duration types, of one
 // primitive, whose enumeration's P1D the second refuses; scu carries a unique over its repeated child's simple content, of a union; each element from scuid to
-// scidr holds simple content, scun its child: scuid's, scuidr's, scuent's and scun's of a union of an xs:int and then a basic member of role xs:ID, xs:IDREF,
-// xs:ENTITY and xs:ID, scid's of xs:ID and scidr's of xs:IDREF; scfw's and, in its child n, nsfw's has an {attribute wildcard}, under a unique whose field
+// scidr holds simple content: scuid's and scuidr's of a union of an xs:int and then a basic member of role xs:ID and xs:IDREF, scue's of UEI, a union of an
+// xs:ENTITY and an xs:ID, scid's of xs:ID and scidr's of xs:IDREF; scfw's and, in its child n, nsfw's has an {attribute wildcard}, under a unique whose field
 // selects an attribute of it; pdle is a list root of xs:precisionDecimal with an enumeration, and pdum a unique over a repeated child of it. Each element from
 // vqd to vym has empty content and one constrained attribute use, declining on its row's Condition: vqd, vqf and vnd one of xs:QName, by default and required
 // and fixed, and of an enumerated xs:NOTATION by default; vuf ecu's of a use; vutw one fixed 2 of the declaration gufix, of a union, fixed 1; vtw one fixed 01
@@ -1998,12 +1998,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // enumeration, which its {facets} then hold ahead of it. Each element from uid to uq is a union root declining on its row's Condition: uid, uidr and uent a
 // basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
 // restricts with a pattern; ub an enumeration over an xs:boolean variant; uf the member 1.5 of xs:int's ·primitive·, which its enumeration stage does not
-// admit; uq an xs:QName member. Each element from ucid to ucq holds a union child c declining on its row's Condition: ucid, ucidr and ucent a basic member of
-// role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but ucid, ucl an xs:NMTOKENS member and ucq an xs:QName one; urf's, urfr's and trf's particles
-// refer to ub, uidr and tab, a union with that enumeration, one with an xs:IDREF basic member and an element with a {type table}. Each element from uaid to
-// uakr has, itself or on its child, a use of an attribute a of a union type, declining on its row's Condition: uaid, of empty content, a basic member of role
-// xs:ID after an xs:int one, uaidr, of a sequence, one of xs:IDREF ahead of one of xs:ID, the first in basic-member order naming the Condition, uaent, of a
-// choice, one of xs:ENTITY after an xs:int one, uann's child n, of the nested type UAN, one of xs:ID; ual an xs:NMTOKENS member and uaq an xs:QName one; uamt's
+// admit; uq an xs:QName member. Each of ucl and ucq holds a union child c declining on its row's Condition: ucl an xs:NMTOKENS member and ucq an xs:QName
+// one; urf's and trf's particles refer to ub and tab, a union with that enumeration and an element with a {type table}. Each element from ual to uakr has,
+// itself or on its child, a use of an attribute a of a union type, declining on its row's Condition: ual an xs:NMTOKENS member and uaq an xs:QName one; uamt's
 // repeated child c, of UAT, under a unique over its @a, and uakr, of UAT itself, under a key over its @a and a keyref to it, a use of a union carrying no leaf
 // for either to compare. ql, a list of xs:QName with an enumeration, qe, a restriction of xs:QName with an enumeration, and ne, a restriction of xs:NOTATION
 // with an enumeration naming the declared notation png, each get a DecodeN; qa, a restriction of xs:QName with an assertion, declines on it, and nt, of
@@ -2065,9 +2062,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // second nested level: xuc in a choice, xuf in a flattened choice, and xus in a choice and an optional sequence its content sequence holds and in each member
 // of the group its <element ref> names. Each element from grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its content
 // sequence, is an alternative, to the sequence group GS, that repeats, so held in a choice's branch struct. Each element from gsi on reaches an <element ref>
-// to the head of a substitution group declared from ih to ym, one of whose members brings its Condition: gsi's im is of xs:ID, gsr's rm of xs:IDREF, gsl's lm
-// is nillable, which itself gets a DecodeN, gsk's km carries by reference the key gsk's own keyref refers to, and gsy's ym is of a union with an xs:ID basic
-// member, where the head is none of these. Each element from ocn to oct has an {open content}, itself or in its child t: ocn's and ocm's strict, admitting no
+// to the head of a substitution group declared from ih to km, one of whose members brings its Condition: gsi's im is of xs:ID, gsr's rm of xs:IDREF, gsl's lm
+// is nillable, which itself gets a DecodeN, and gsk's km carries by reference the key that gsk's own keyref refers to, where the head is none of these.
+// Each element from ocn to oct has an {open content}, of its own type or of the type of its child t: ocn's and ocm's strict, each admitting no
 // top-level declaration's name; och's beside a held sequence, oca's a held all and ocf's a flattened sequence; ocu's and ocv's lax, under a unique whose
 // selector reaches its children; and ocw's, ocs's and oct's skip, of {mode} interleave, suffix and interleave, beside a sequence holding a wildcard, itself, in
 // a choice and by <group ref>, each of which TermSequenceWildcard declines. ocb's and ocd's child t is of a type whose content particle's term is an all: ocb's
@@ -2077,8 +2074,8 @@ func TestFastSpecialBackends(t *testing.T) {
 // choice, whose three branch structs each have one field Choice; and caq's, cav's, by <group ref>, and cay's a sequence whose second particle has a {value
 // constraint} of its Condition, a default one over xs:QName and a fixed one over ecu's union and over xs:anyType itself. Each element from ltd on is of a list
 // type or holds a list in a field, and declines on its row's Condition: ltd and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's
-// <element ref> name; lvd's and lvdr's simple content is one of each; lu, a fixed root, and luf's fixed use are of a list of a union, and luid's child, luidr's
-// use, lucr's child and the root luent of a list of a union of an xs:int and then a basic member of role xs:ID, xs:IDREF, xs:IDREF and xs:ENTITY; ls's child is
+// <element ref> name; lvd's and lvdr's simple content is one of each; lu, a fixed root, and luf's fixed use are of a list of a union, and the
+// root lue, which the particle of lrue refers to by an <element ref>, is of a list of UEI, the union of an xs:ENTITY and then an xs:ID; ls's child is
 // a list of xs:dateTimeStamp with an enumeration, and la's a list with an assertion; ltf's use of a list is fixed, lt2's fixed to another value than its
 // declaration's, which UseFixedTwice would name were it asked first, and lq's a list of xs:QName with a default; lk is under a unique over its repeated list
 // child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple content are a list of xs:QName with a default {value
@@ -2145,11 +2142,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="scu"><xs:complexType><xs:sequence><xs:element name="n" type="SCU" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i93"><xs:selector xpath="n"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:simpleType name="UID"><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType>
   <xs:simpleType name="UIDR"><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType>
-  <xs:simpleType name="UENT"><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType>
   <xs:element name="scuid"><xs:complexType><xs:simpleContent><xs:extension base="UID"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="scuidr"><xs:complexType><xs:simpleContent><xs:extension base="UIDR"/></xs:simpleContent></xs:complexType></xs:element>
-  <xs:element name="scuent"><xs:complexType><xs:simpleContent><xs:extension base="UENT"/></xs:simpleContent></xs:complexType></xs:element>
-  <xs:element name="scun"><xs:complexType><xs:sequence><xs:element name="n" maxOccurs="unbounded"><xs:complexType><xs:simpleContent><xs:extension base="UID"/></xs:simpleContent></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:simpleType name="UEI"><xs:union memberTypes="xs:ENTITY xs:ID"/></xs:simpleType>
+  <xs:element name="scue"><xs:complexType><xs:simpleContent><xs:extension base="UEI"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:complexType name="SCI"><xs:simpleContent><xs:extension base="xs:ID"/></xs:simpleContent></xs:complexType>
   <xs:complexType name="SCR"><xs:simpleContent><xs:extension base="xs:IDREF"/></xs:simpleContent></xs:complexType>
   <xs:element name="scid" type="SCI"/>
@@ -2197,19 +2193,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ub"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:enumeration value="true"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uf"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType><xs:enumeration value="1.5"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uq"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element>
-  <xs:element name="ucid"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:ID xs:int"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="ucidr"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="ucent"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ucl"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:NMTOKENS"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ucq"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="urf"><xs:complexType><xs:sequence><xs:element ref="ub"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="urfr"><xs:complexType><xs:sequence><xs:element ref="uidr"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="trf"><xs:complexType><xs:sequence><xs:element ref="tab"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="uaid"><xs:complexType><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
-  <xs:element name="uaidr"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:IDREF xs:ID"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
-  <xs:element name="uaent"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/></xs:choice><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
-  <xs:complexType name="UAN"><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType></xs:attribute></xs:complexType>
-  <xs:element name="uann"><xs:complexType><xs:sequence><xs:element name="n" type="UAN"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ual"><xs:complexType><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:NMTOKENS"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
   <xs:element name="uaq"><xs:complexType><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
   <xs:complexType name="UAT"><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:attribute></xs:complexType>
@@ -2378,13 +2365,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="lm" type="xs:boolean" substitutionGroup="lh" nillable="true"/>
   <xs:element name="kh" type="xs:boolean"/>
   <xs:element name="km" type="xs:boolean" substitutionGroup="kh"><xs:key ref="i44"/></xs:element>
-  <xs:element name="yh" type="xs:anySimpleType"/>
-  <xs:element name="ym" substitutionGroup="yh"><xs:simpleType><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType></xs:element>
   <xs:element name="gsi"><xs:complexType><xs:sequence><xs:element ref="ih"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="gsr"><xs:complexType><xs:sequence><xs:element ref="rh"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="gsl"><xs:complexType><xs:sequence><xs:element ref="lh"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="gsk"><xs:complexType><xs:sequence><xs:element ref="kh"/></xs:sequence></xs:complexType><xs:key name="i44"><xs:selector xpath="*"/><xs:field xpath="."/></xs:key><xs:keyref name="i95" refer="i44"><xs:selector xpath="*"/><xs:field xpath="."/></xs:keyref></xs:element>
-  <xs:element name="gsy"><xs:complexType><xs:sequence><xs:element ref="yh"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="OCN"><xs:openContent><xs:any namespace="urn:none" processContents="strict"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:complexType name="OCF"><xs:openContent><xs:any processContents="lax"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ocn" type="OCN"/>
@@ -2424,10 +2408,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="lvdr" type="LVR"/>
   <xs:element name="lu" fixed="1 true"><xs:simpleType><xs:list itemType="UB"/></xs:simpleType></xs:element>
   <xs:element name="luf"><xs:complexType><xs:attribute name="f" fixed="1 true"><xs:simpleType><xs:list itemType="UB"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
-  <xs:element name="luid"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="UID"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="luidr"><xs:complexType><xs:attribute name="a"><xs:simpleType><xs:list itemType="UIDR"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
-  <xs:element name="lucr"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="UIDR"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="luent"><xs:simpleType><xs:list itemType="UENT"/></xs:simpleType></xs:element>
+  <xs:element name="lue"><xs:simpleType><xs:list itemType="UEI"/></xs:simpleType></xs:element>
+  <xs:element name="lrue"><xs:complexType><xs:sequence><xs:element ref="lue"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ls"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:dateTimeStamp"/></xs:simpleType><xs:enumeration value="2020-01-01T00:00:00Z"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="la"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:restriction base="LN"><xs:assertion test="true()"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ltf"><xs:complexType><xs:attribute name="f" type="LN" fixed="1 2"/></xs:complexType></xs:element>
@@ -2497,10 +2479,9 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "dyu"}, Condition: fastdecline.UnionValueForm},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
 		{Element: xsd.QName{Local: "scu"}, Condition: fastdecline.UniqueMemberTypes},
-		{Element: xsd.QName{Local: "scuid"}, Condition: fastdecline.UnionContentID},
-		{Element: xsd.QName{Local: "scuidr"}, Condition: fastdecline.UnionContentIDREF},
-		{Element: xsd.QName{Local: "scuent"}, Condition: fastdecline.UnionContentENTITY},
-		{Element: xsd.QName{Local: "scun"}, Condition: fastdecline.UnionContentID},
+		{Element: xsd.QName{Local: "scuid"}, Condition: fastdecline.RootValueID},
+		{Element: xsd.QName{Local: "scuidr"}, Condition: fastdecline.RootValueIDREF},
+		{Element: xsd.QName{Local: "scue"}, Condition: fastdecline.RootValueID},
 		{Element: xsd.QName{Local: "scid"}, Condition: fastdecline.RootValueID},
 		{Element: xsd.QName{Local: "scidr"}, Condition: fastdecline.RootValueIDREF},
 		{Element: xsd.QName{Local: "scfw"}, Condition: fastdecline.UniqueFieldWildcard},
@@ -2542,18 +2523,10 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionValueForm},
 		{Element: xsd.QName{Local: "uq"}, Condition: fastdecline.UnionScopedMember},
-		{Element: xsd.QName{Local: "ucid"}, Condition: fastdecline.UnionChildID},
-		{Element: xsd.QName{Local: "ucidr"}, Condition: fastdecline.UnionChildIDREF},
-		{Element: xsd.QName{Local: "ucent"}, Condition: fastdecline.UnionChildENTITY},
 		{Element: xsd.QName{Local: "ucl"}, Condition: fastdecline.UnionListMember},
 		{Element: xsd.QName{Local: "ucq"}, Condition: fastdecline.UnionScopedMember},
 		{Element: xsd.QName{Local: "urf"}, Condition: fastdecline.UnionEnumVariant},
-		{Element: xsd.QName{Local: "urfr"}, Condition: fastdecline.UnionChildIDREF},
 		{Element: xsd.QName{Local: "trf"}, Condition: fastdecline.TypeTableForm},
-		{Element: xsd.QName{Local: "uaid"}, Condition: fastdecline.UnionUseID},
-		{Element: xsd.QName{Local: "uaidr"}, Condition: fastdecline.UnionUseIDREF},
-		{Element: xsd.QName{Local: "uaent"}, Condition: fastdecline.UnionUseENTITY},
-		{Element: xsd.QName{Local: "uann"}, Condition: fastdecline.UnionUseID},
 		{Element: xsd.QName{Local: "ual"}, Condition: fastdecline.UnionListMember},
 		{Element: xsd.QName{Local: "uaq"}, Condition: fastdecline.UnionScopedMember},
 		{Element: xsd.QName{Local: "uamt"}, Condition: fastdecline.UniqueMemberTypes},
@@ -2660,12 +2633,10 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "grs"}, Condition: fastdecline.SequenceRepeatedInBranch},
 		{Element: xsd.QName{Local: "im"}, Condition: fastdecline.RootID},
 		{Element: xsd.QName{Local: "rm"}, Condition: fastdecline.RootIDREF},
-		{Element: xsd.QName{Local: "ym"}, Condition: fastdecline.UnionMemberID},
 		{Element: xsd.QName{Local: "gsi"}, Condition: fastdecline.LeafChildID},
 		{Element: xsd.QName{Local: "gsr"}, Condition: fastdecline.LeafChildIDREF},
 		{Element: xsd.QName{Local: "gsl"}, Condition: fastdecline.SumMemberNillable},
 		{Element: xsd.QName{Local: "gsk"}, Condition: fastdecline.KeyrefBelow},
-		{Element: xsd.QName{Local: "gsy"}, Condition: fastdecline.UnionChildID},
 		{Element: xsd.QName{Local: "ocn"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "ocm"}, Condition: fastdecline.OpenContentNoMatch},
 		{Element: xsd.QName{Local: "och"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
@@ -2698,10 +2669,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "lvdr"}, Condition: fastdecline.RootValueIDREF},
 		{Element: xsd.QName{Local: "lu"}, Condition: fastdecline.ConstraintFixedList},
 		{Element: xsd.QName{Local: "luf"}, Condition: fastdecline.UseFixedList},
-		{Element: xsd.QName{Local: "luid"}, Condition: fastdecline.ListUnionItemID},
-		{Element: xsd.QName{Local: "luidr"}, Condition: fastdecline.ListUnionItemIDREF},
-		{Element: xsd.QName{Local: "lucr"}, Condition: fastdecline.ListUnionItemIDREF},
-		{Element: xsd.QName{Local: "luent"}, Condition: fastdecline.ListUnionItemENTITY},
+		{Element: xsd.QName{Local: "lue"}, Condition: fastdecline.RootListItemID},
+		{Element: xsd.QName{Local: "lrue"}, Condition: fastdecline.LeafChildID},
 		{Element: xsd.QName{Local: "ls"}, Condition: fastdecline.ListStampEnumeration},
 		{Element: xsd.QName{Local: "la"}, Condition: fastdecline.ListFacet},
 		{Element: xsd.QName{Local: "ltf"}, Condition: fastdecline.UseFixedList},
@@ -2934,15 +2903,19 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 // of an xsi:type alone, for the abstract default, whose content codec.Decode
 // binds no branch for; and fxd as the {value constraint} is no integer's. Each
 // from rid to rsi is a root that may be of xs:ID or xs:IDREF, or of simple
-// content of it. uni carries a unique, as unc does over its child, unl over
-// the child of its own child's all, unh over its content choice's alternative
-// and unm over the ref to a head that has no table and whose member unt has,
-// pic is a particle that has a table and carries one, and smn a head whose
-// member is nillable.
+// content of it, and each from rui to rue one that may be of a union of an
+// xs:int and then a basic member of role xs:ID, xs:IDREF and xs:ENTITY. uni
+// carries a unique, as unc does over its child, unl over the child of its own
+// child's all, unh over its content choice's alternative and unm over the ref
+// to a head that has no table and whose member unt has, pic is a particle that
+// has a table and carries one, and smn a head whose member is nillable.
 func TestFastDeclinesTypeTables(t *testing.T) {
 	const x = ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" test="@xsi:noNamespaceSchemaLocation='x'"`
 	tabled := func(name, attrs, alternatives string) string {
 		return `<xs:element name="` + name + `" ` + attrs + `>` + alternatives + `</xs:element>`
+	}
+	tabledUnion := func(name, member string) string {
+		return tabled(name, `type="xs:anySimpleType"`, `<xs:alternative test="@k='a'" type="xs:int"/><xs:alternative><xs:simpleType><xs:union memberTypes="xs:int `+member+`"/></xs:simpleType></xs:alternative>`)
 	}
 	holds := func(name, content string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + content + `</xs:sequence></xs:complexType></xs:element>`
@@ -2981,6 +2954,7 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		tabled("rir", `type="xs:anySimpleType"`, `<xs:alternative`+x+` type="xs:IDREFS"/>`)+
 		tabled("ris", `type="xs:ID"`, `<xs:alternative`+x+` type="xs:error"/>`)+
 		tabled("rsi", `type="xs:anyType"`, `<xs:alternative test="@k='a'" type="SD"/>`)+
+		tabledUnion("rui", "xs:ID")+tabledUnion("rur", "xs:IDREF")+tabledUnion("rue", "xs:ENTITY")+
 		tabled("uni", `type="T"`, `<xs:alternative test="@k='a'" type="T2"/>`+fmt.Sprintf(unique, "u1"))+
 		`<xs:element name="unc"><xs:complexType><xs:sequence><xs:element ref="mix"/></xs:sequence></xs:complexType>`+fmt.Sprintf(unique, "u2")+`</xs:element>`+
 		`<xs:element name="unl"><xs:complexType><xs:sequence><xs:element name="c"><xs:complexType><xs:all><xs:element ref="mix"/></xs:all></xs:complexType></xs:element></xs:sequence></xs:complexType>`+fmt.Sprintf(unique, "u4")+`</xs:element>`+
@@ -3020,6 +2994,9 @@ func TestFastDeclinesTypeTables(t *testing.T) {
 		{"rir", fastdecline.RootListItemIDREF},
 		{"ris", fastdecline.LeafChildID},
 		{"rsi", fastdecline.RootValueID},
+		{"rui", fastdecline.UnionMemberID},
+		{"rur", fastdecline.UnionMemberIDREF},
+		{"rue", fastdecline.UnionMemberENTITY},
 		{"uni", fastdecline.UniqueTypeTable},
 		{"unc", fastdecline.UniqueTypeTable},
 		{"unl", fastdecline.UniqueTypeTable},
@@ -5833,6 +5810,8 @@ func TestEmitFastAliasedUnion(t *testing.T) {
 		return `<xs:simpleType` + name + `><xs:restriction base="xs:int"/></xs:simpleType>`
 	}
 	const c = `<xs:element name="c" type="u"/>`
+	// roles holds a child of u, one of l, a list of it, and a use of u.
+	const roles = `<xs:sequence>` + c + `<xs:element name="d" type="l"/></xs:sequence><xs:attribute name="a" type="u"/>`
 	for _, tc := range []struct {
 		name string
 		// shared is s.xsd's body, and b what b.xsd holds after its include of
@@ -5861,6 +5840,10 @@ func TestEmitFastAliasedUnion(t *testing.T) {
 			want: []string{"type UDate = a.UDate", "type Date struct {"}, fast: []string{decodeE, decodeO}},
 		{name: "a datatype struct b names not", shared: union("u", "xs:date xs:boolean") + e, b: ob(c),
 			want: []string{"type UDate = a.UDate"}, absent: []string{"type Date"}, fast: []string{decodeE, decodeO}},
+		{name: "a union of all three roles", shared: union("u", "xs:ENTITY xs:ID xs:IDREF") + `<xs:simpleType name="l"><xs:list itemType="u"/></xs:simpleType><xs:element name="e"><xs:complexType>` + roles + `</xs:complexType></xs:element>`,
+			b:    `<xs:element name="ob"><xs:complexType>` + roles + `</xs:complexType></xs:element>`,
+			want: []string{"type UENTITY = a.UENTITY", "type UID = a.UID", "type UIDREF = a.UIDREF"},
+			fast: []string{decodeE, decodeO, strings.Repeat("\t", 6) + "if u, is := s.(UENTITY); is {", strings.Repeat("\t", 4) + "if u, is := s.(UID); is {", strings.Repeat("\t", 5) + "if u, is := item.(UIDREF); is {"}},
 		// c takes u from a and v from b.
 		{name: "two owners", shared: union("u", "xs:int xs:boolean") + e,
 			more: []schemaDoc{

@@ -193,8 +193,8 @@ var wildStrictRows = []contentRow{
 	{`<a>1</a><o:su>true</o:su>`, ""},
 	{`<a>1</a><o:lu>1 x</o:lu>`, "cvc-type"},
 	{`<a>1</a><o:su>x</o:su>`, "cvc-complex-type"},
-	// unionMapping answering noIdentity, where listLeafOf does not ask unionRole,
-	// decides it and wildStrictHeld's.
+	// unionLeaf's plays and roleTests answering of no role decides it and
+	// wildStrictHeld's.
 	{`<a>1</a><o:lr>b</o:lr>`, "cvc-id"},
 }
 
