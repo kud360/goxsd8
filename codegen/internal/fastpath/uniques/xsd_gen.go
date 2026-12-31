@@ -508,6 +508,241 @@ type NSequence struct {
 	C int32
 }
 
+// Qns is generated from element {urn:uniques}qns declared at uniques.xsd:1021:3.
+type Qns struct {
+	Item []QnT
+}
+
+// QnT is generated from complex type {urn:uniques}qnT declared at uniques.xsd:962:3.
+type QnT struct {
+	Q *QName
+}
+
+// Nots is generated from element {urn:uniques}nots declared at uniques.xsd:1033:3.
+type Nots struct {
+	Item []ImageAttT
+}
+
+// ImageAttT is generated from complex type {urn:uniques}imageAttT declared at uniques.xsd:966:3.
+type ImageAttT struct {
+	N *QName
+}
+
+// Bigs is generated from element {urn:uniques}bigs declared at uniques.xsd:1045:3.
+type Bigs struct {
+	Item []BigT
+}
+
+// BigT is generated from complex type {urn:uniques}bigT declared at uniques.xsd:970:3.
+type BigT struct {
+	I *big.Int
+}
+
+// Decs is generated from element {urn:uniques}decs declared at uniques.xsd:1057:3.
+type Decs struct {
+	Item []DecT
+}
+
+// Qref is generated from element {urn:uniques}qref declared at uniques.xsd:1069:3.
+type Qref struct {
+	Item []QnT
+	Ref  []QnT
+}
+
+// Iref is generated from element {urn:uniques}iref declared at uniques.xsd:1086:3.
+type Iref struct {
+	Item []BigT
+	Ref  []BigT
+}
+
+// Trio is generated from element {urn:uniques}trio declared at uniques.xsd:1103:3.
+type Trio struct {
+	Item []TrioT
+}
+
+// TrioT is generated from complex type {urn:uniques}trioT declared at uniques.xsd:974:3.
+type TrioT struct {
+	Q *QName
+	I *big.Int
+	D *big.Rat
+}
+
+// Manyq is generated from element {urn:uniques}manyq declared at uniques.xsd:1117:3.
+type Manyq struct {
+	G []QnamesT
+}
+
+// QnamesT is generated from complex type {urn:uniques}qnamesT declared at uniques.xsd:991:3.
+type QnamesT struct {
+	E []QName
+}
+
+// Manyi is generated from element {urn:uniques}manyi declared at uniques.xsd:1129:3.
+type Manyi struct {
+	G []BigsT
+}
+
+// BigsT is generated from complex type {urn:uniques}bigsT declared at uniques.xsd:997:3.
+type BigsT struct {
+	E []big.Int
+}
+
+// Manyd is generated from element {urn:uniques}manyd declared at uniques.xsd:1141:3.
+type Manyd struct {
+	G []DecsT
+}
+
+// DecsT is generated from complex type {urn:uniques}decsT declared at uniques.xsd:1003:3.
+type DecsT struct {
+	E []big.Rat
+}
+
+// Nilq is generated from element {urn:uniques}nilq declared at uniques.xsd:1153:3.
+type Nilq struct {
+	C []Nillable[QName, struct{}]
+}
+
+// Nili is generated from element {urn:uniques}nili declared at uniques.xsd:1165:3.
+type Nili struct {
+	C []Nillable[big.Int, struct{}]
+}
+
+// Nild is generated from element {urn:uniques}nild declared at uniques.xsd:1177:3.
+type Nild struct {
+	C []Nillable[big.Rat, struct{}]
+}
+
+// Twice is generated from element {urn:uniques}twice declared at uniques.xsd:1189:3.
+type Twice struct {
+	A HoldT
+	B HoldT
+}
+
+// HoldT is generated from complex type {urn:uniques}holdT declared at uniques.xsd:1009:3.
+type HoldT struct {
+	T big.Rat
+}
+
+// Alti is generated from element {urn:uniques}alti declared at uniques.xsd:1202:3.
+type Alti struct {
+	Choice []AltiChoice
+}
+
+// AltiChoice is generated from element {urn:uniques}alti declared at uniques.xsd:1202:3.
+type AltiChoice interface {
+	isAltiChoice()
+}
+
+// AltiChoiceT is generated from element {urn:uniques}t declared at uniques.xsd:1205:9.
+type AltiChoiceT struct {
+	T big.Int
+}
+
+func (AltiChoiceT) isAltiChoice() {}
+
+// AltiChoiceS is generated from element {urn:uniques}s declared at uniques.xsd:1206:9.
+type AltiChoiceS struct {
+	S string
+}
+
+func (AltiChoiceS) isAltiChoice() {}
+
+// Flati is generated from element {urn:uniques}flati declared at uniques.xsd:1215:3.
+type Flati struct {
+	Choice []FlatiChoice
+}
+
+// FlatiChoice is generated from element {urn:uniques}flati declared at uniques.xsd:1215:3.
+type FlatiChoice interface {
+	isFlatiChoice()
+}
+
+// FlatiChoiceT is generated from element {urn:uniques}t declared at uniques.xsd:1218:9.
+type FlatiChoiceT struct {
+	T big.Int
+}
+
+func (FlatiChoiceT) isFlatiChoice() {}
+
+// FlatiChoiceS is generated from element {urn:uniques}s declared at uniques.xsd:1219:9.
+type FlatiChoiceS struct {
+	S string
+}
+
+func (FlatiChoiceS) isFlatiChoice() {}
+
+// Head is generated from element {urn:uniques}head declared at uniques.xsd:1228:3.
+type Head big.Int
+
+// Tail is generated from element {urn:uniques}tail declared at uniques.xsd:1229:3.
+type Tail big.Int
+
+// Subi is generated from element {urn:uniques}subi declared at uniques.xsd:1231:3.
+type Subi struct {
+	Head []HeadSubstitutionGroup
+}
+
+// HeadSubstitutionGroup is generated from the substitution group of element {urn:uniques}head declared at uniques.xsd:1228:3.
+type HeadSubstitutionGroup interface {
+	isHeadSubstitutionGroup()
+}
+
+// HeadSubstitutionGroupHead is generated from element {urn:uniques}head declared at uniques.xsd:1228:3.
+type HeadSubstitutionGroupHead struct {
+	Head Head
+}
+
+func (HeadSubstitutionGroupHead) isHeadSubstitutionGroup() {}
+
+// HeadSubstitutionGroupTail is generated from element {urn:uniques}tail declared at uniques.xsd:1229:3.
+type HeadSubstitutionGroupTail struct {
+	Tail Tail
+}
+
+func (HeadSubstitutionGroupTail) isHeadSubstitutionGroup() {}
+
+// Supd is generated from element {urn:uniques}supd declared at uniques.xsd:1243:3.
+type Supd struct {
+	Item []SuppliedT
+}
+
+// SuppliedT is generated from complex type {urn:uniques}suppliedT declared at uniques.xsd:980:3.
+type SuppliedT struct {
+	D big.Rat
+	I big.Int
+}
+
+// Vald is generated from element {urn:uniques}vald declared at uniques.xsd:1256:3.
+type Vald struct {
+	Item []AmountsT
+}
+
+// AmountsT is generated from complex type {urn:uniques}amountsT declared at uniques.xsd:985:3.
+type AmountsT struct {
+	Value big.Rat
+}
+
+// Fari is generated from element {urn:uniques}fari declared at uniques.xsd:1268:3.
+type Fari struct {
+	G []FariT
+}
+
+// FariT is generated from complex type {urn:uniques}fariT declared at uniques.xsd:1015:3.
+type FariT struct {
+	H []BigT
+}
+
+// Uflt is generated from element {urn:uniques}uflt declared at uniques.xsd:1284:3.
+type Uflt struct {
+	Item FloatT
+	Ref  []FloatT
+}
+
+// FloatT is generated from complex type {urn:uniques}floatT declared at uniques.xsd:1280:3.
+type FloatT struct {
+	F *float32
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {
@@ -555,3 +790,29 @@ func (AUnionInt) isAUnion() {}
 type AUnionBoolean bool
 
 func (AUnionBoolean) isAUnion() {}
+
+// QName is generated from datatype {http://www.w3.org/2001/XMLSchema}QName.
+// Space is the namespace name, "" for none.
+type QName struct {
+	Space string
+	Local string
+}
+
+// Nillable is generated for nillable elements: a nilled element or one with content.
+type Nillable[T, A any] interface {
+	isNillable(T, A)
+}
+
+// Nilled is generated for nillable elements: a nilled element, with no character or element children, holding its attributes (cvc-elt 3.2.3).
+type Nilled[T, A any] struct {
+	Attributes A
+}
+
+func (Nilled[T, A]) isNillable(T, A) {}
+
+// Content is generated for nillable elements: an element that is not nilled, holding its content.
+type Content[T, A any] struct {
+	Content T
+}
+
+func (Content[T, A]) isNillable(T, A) {}

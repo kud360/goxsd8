@@ -243,6 +243,15 @@ var besideRows = []contentRow{
 	{`<g><t>1</t></g><m><g><t>1</t><t>1</t></g></m>`, charged},
 }
 
+// numbersRows are numbers' contents, two's with a t of xs:decimal: the first
+// fails where the two g share one set of key-sequences, and where a key is
+// rounded; the second where only the first g is tested, and where a key is the t
+// as the Reader reports it.
+var numbersRows = []contentRow{
+	{`<g><t>1</t><t>1.00000000000000000000000000001</t></g><g><t>1.0</t></g>`, ""},
+	{`<g><t>1</t></g><g><t>1.0</t><t>1</t></g>`, charged},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -345,6 +354,7 @@ var entries = []entry{
 	entryOf("leaves", DecodeLeaves, leavesRows, `<s>1</s>`, `<v a="1">x</v>`, `<v>x</v>`),
 	entryOf("app", DecodeApp, appRows, `<i>1</i>`, `<i/>`),
 	entryOf("beside", DecodeBeside, besideRows, `<g><t>1</t></g>`, `<g><t>1</t><t>1</t></g>`, `<m><g><t>1</t></g></m>`, `<m><g><t>1</t><t>1</t></g></m>`),
+	entryOf("numbers", DecodeNumbers, numbersRows, `<g><t>1</t><t>1.0</t></g>`, `<g><t>1.0</t></g>`, `<g><t>01</t><t>2</t></g>`, `<g/>`),
 }
 
 // sharedLetters are the letters of shared's and sharedkey's words.

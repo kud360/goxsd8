@@ -9,6 +9,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"slices"
 	"unicode/utf8"
 )
@@ -2406,6 +2407,70 @@ func DecodeBeside(data []byte) (Beside, error) {
 	return v, nil
 }
 
+// DecodeNumbers is generated from element {urn:childkeys}numbers declared at childkeys.xsd:409:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNumbers(data []byte) (Numbers, error) {
+	var zero, v Numbers
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childkeys", "numbers"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childkeys", "g"):
+				particle = 0
+				s, ok := decodeNumbersG(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique {urn:childkeys}numbers.g read so far: a second member of one
+					// leaves the document undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[string]bool{}
+					for _, t1 := range s.T {
+						k := (*big.Rat)(&t1).RatString()
+						if unique0[k] {
+							return zero, errUndecided
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseGT is the function an Emitter writes for string.
 func parseGT(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -3435,6 +3500,104 @@ func decodeInnerG(r nodeReader, n *xmltree.StartElement) (InnerG, bool) {
 			}
 		case *xmltree.EndElement:
 			depth--
+		}
+	}
+	return v, true
+}
+
+// parseNumbersG is the function an Emitter writes for big.Rat.
+func parseNumbersG(lexical []byte) (big.Rat, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return big.Rat{}, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	var v big.Rat
+	if _, ok := v.SetString(string(lexical[start:])); !ok {
+		return big.Rat{}, fmt.Errorf("big.Rat does not read %q", lexical[start:])
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil
+}
+
+// decodeNumbersGT collapses the whiteSpace of a lexical, then maps it to a
+// value of type big.Rat.
+func decodeNumbersGT(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseNumbersG(normalized)
+	return big.Rat(v), err
+}
+
+// decodeNumbersG decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NumbersG nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NumbersG, for an element it
+// does not decide, its caller then reading r no further.
+func decodeNumbersG(r nodeReader, n *xmltree.StartElement) (NumbersG, bool) {
+	var zero, v NumbersG
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childkeys", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeNumbersGT(content)
+				if err != nil {
+					return zero, false
+				}
+				v.T = append(v.T, s)
+			}
 		}
 	}
 	return v, true
