@@ -1519,8 +1519,8 @@ type entryContent interface {
 	// site returns the elementSite of the document element of this content,
 	// named name, and the zero Condition, which uniqueStageOf reads; or, of an
 	// elementOnly, a choiceContent and a flattenedContent, the first Condition
-	// childSites declines their children on, of a wildcardContent, whose
-	// child's name a wildcard admits, UniqueWildcard, and of a tableRoot
+	// childSites declines their children on, of a wildcardContent what
+	// wildcardSite answers of its decision, and of a tableRoot
 	// UniqueTypeTable. An anyTypeRoot's elementSite is raw, for uniqueStageOf
 	// to decline.
 	site(name xsd.QName) (elementSite, fastdecline.Condition)
@@ -4381,9 +4381,11 @@ func (c wildcardContent) match() wildcardChild {
 // holders returns n, whose field holds the child raw.
 func (wildcardContent) holders(n string) []string { return []string{n} }
 
-// site answers UniqueWildcard.
-func (wildcardContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return wildcardSite()
+// site answers a complex document element of no attribute use and no
+// attributeWildcard, wildcardContentOf admitting neither, and of no child
+// element, and what wildcardSite answers of c's decision.
+func (c wildcardContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{name: name, complex: true}, wildcardSite(c.decision)
 }
 
 // reached returns matchFunctions' functions of c's decision.
@@ -4570,10 +4572,15 @@ func (skipWildcard) matchList() matchSet             { return matchSet{} }
 func (c skipWildcard) namespaceNames() namespaceTest { return c.raw.namespaces }
 func (skipWildcard) isWildcardDecision()             {}
 
-// wildcardSite answers UniqueWildcard, the site of a wildcardContent and of a
-// wildcardChild.
-func wildcardSite() (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueWildcard
+// wildcardSite returns the zero Condition of a skipWildcard, whose child gives
+// a unique, a key or a keyref no elementSite, as the package doc's "# The
+// Emitter seam" states, and UniqueWildcard of any other wildcardDecision, a
+// closed sum, so that the assertion is STYLE T2's sealed-sum exception.
+func wildcardSite(d wildcardDecision) fastdecline.Condition {
+	if _, isSkip := d.(skipWildcard); isSkip {
+		return 0
+	}
+	return fastdecline.UniqueWildcard
 }
 
 // rawChild is the name test a laxWildcard or a skipWildcard makes of a child it
@@ -12423,8 +12430,8 @@ func (e *emitter) builtinLeaf(local string, b value.Backend) (leafStages, fastde
 // whether its type has an {attribute wildcard}; raw, whether its content is held raw, an
 // anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site lists; nillable, the
 // wrap of its declaration, whose Nillable its field, or the DecodeN's result, holds, nil where
-// that is not nillable; and children, the elements its content admits, as childSites orders
-// them, each a level below it.
+// that is not nillable; and children, the elements its content admits, a skipWildcard's child
+// not among them, as childSites orders them, each a level below it.
 type elementSite struct {
 	name     xsd.QName
 	keys     []xsd.QName
@@ -12439,23 +12446,23 @@ type elementSite struct {
 	children []elementSite
 }
 
-// childSites returns the elementSite of each element children admit, in
-// {particles} order, a group's at its place and a substitution group's members
-// in group order, and the zero Condition; or nil and the first Condition other
-// than it that a child declines a unique or a key on. children are the
-// particles of one struct, or an openContent's child, within the path from the
-// parent's content value to that struct, mixed whether the content is mixed,
-// each field then holding a MixedChild, and levels as soloChild.site takes it,
-// which no group, alternative or member lowers, none being a nested type. By
-// its arm: a soloChild gives its one element, at its field; a sumChild one per
-// member, under the member's own expanded name and never the head's for being
-// its member (XPath 2.0 §3.2.1.2: a name test is not satisfied by an element of
-// another name, whatever substitution group it is in), each in its branch
-// struct; a choiceSlot those of its alternatives, each in its branch struct; a
-// sequenceSlot those of the struct S its field holds, which is no arm of an
-// interface; and a wildcardChild, whose child has whatever name the wildcard
-// admits, UniqueWildcard. contentParticle is a closed sum, so the switch is
-// STYLE T2's sealed-sum exception.
+// childSites returns the elementSite of each element children admit but a
+// skipWildcard's child, in {particles} order, a group's at its place and a
+// substitution group's members in group order, and the zero Condition; or nil
+// and the first Condition other than it that a child declines a unique or a key
+// on. children are the particles of one struct, or an openContent's child,
+// within the path from the parent's content value to that struct, mixed whether
+// the content is mixed, each field then holding a MixedChild, and levels as
+// soloChild.site takes it, which no group, alternative or member lowers, none
+// being a nested type. By its arm: a soloChild gives its one element, at its
+// field; a sumChild one per member, under the member's own expanded name and
+// never the head's for being its member (XPath 2.0 §3.2.1.2: a name test is not
+// satisfied by an element of another name, whatever substitution group it is
+// in), each in its branch struct; a choiceSlot those of its alternatives, each
+// in its branch struct; a sequenceSlot those of the struct S its field holds,
+// which is no arm of an interface; and a wildcardChild none, on what
+// wildcardSite answers of its decision. contentParticle is a closed sum, so the
+// switch is STYLE T2's sealed-sum exception.
 func childSites(children []contentParticle, within []nodeStep, mixed bool, levels int) ([]elementSite, fastdecline.Condition) {
 	var sites []elementSite
 	for _, p := range children {
@@ -12479,7 +12486,7 @@ func childSites(children []contentParticle, within []nodeStep, mixed bool, level
 		case sequenceSlot:
 			below, declined = childSites(c.item.children, slices.Concat(within, []nodeStep{c.step()}), mixed, levels)
 		case wildcardChild:
-			_, declined = wildcardSite()
+			declined = wildcardSite(c.decision)
 		}
 		if declined != 0 {
 			return nil, declined
@@ -12789,39 +12796,40 @@ func (useNode) isUniqueNode()      {}
 // uniqueStageOf returns the uniqueStage of each unique and key among decl's
 // {identity-constraint definitions}, in their order, that the decode function
 // reading an element of decl tests, each holding the keyrefStage of each keyref
-// among them that refers to it and has a target, as the package doc's paragraph on
-// uniques, keys and keyrefs states; and the zero Condition, where the package
-// doc's "# The Emitter seam" admits each: the {referenced key} of each keyref,
-// resolved before any member is walked, so that a keyref may precede its key,
-// is a unique or a key among them (fastdecline.KeyrefElsewhere); site, which it
-// asks after that alone, answers the elementSite of an element of decl, a
-// document element or a child, its steps none and its nillable decl's wrap, which
-// a wildcardContent, a tableRoot, a tabledChild and content a wildcard or
-// a tabled declaration's particle stands in, at any depth, do not
-// (fastdecline.UniqueWildcard, fastdecline.UniqueTypeTable), of which holdsRaw
-// reports false (fastdecline.UniqueRawContent) and holdsKey does of the
-// {referenced key} of each keyref (fastdecline.KeyrefBelow), whose node table
-// would otherwise hold entries of its descendants' (§3.11.5 sic-key); icpath compiles its
-// {selector} and each of its {fields}; fieldNode admits each {fields} member at
-// each element the selector selects; of a key, no {fields} member can select an
+// among them that refers to it and has a target, as the package doc's paragraph
+// on uniques, keys and keyrefs states; and the zero Condition, where the
+// package doc's "# The Emitter seam" admits each: the {referenced key} of each
+// keyref, resolved before any member is walked, so that a keyref may precede
+// its key, is a unique or a key among them (fastdecline.KeyrefElsewhere); site,
+// which it asks after that alone, answers the elementSite of an element of
+// decl, a document element or a child, its steps none and its nillable decl's
+// wrap, which a wildcardContent of a strict or a lax wildcard, a tableRoot, a
+// tabledChild and content such a wildcard or a tabled declaration's particle
+// stands in, at any depth, do not (fastdecline.UniqueWildcard,
+// fastdecline.UniqueTypeTable), of which holdsRaw reports false
+// (fastdecline.UniqueRawContent) and holdsKey does of the {referenced key} of
+// each keyref (fastdecline.KeyrefBelow), whose node table would otherwise hold
+// entries of its descendants' (§3.11.5 sic-key); icpath compiles its {selector}
+// and each of its {fields}; fieldNode admits each {fields} member at each
+// element the selector selects; of a key, no {fields} member can select an
 // element of a nillable declaration (fastdecline.UniqueKeyNillable), and at
 // each uniqueTarget that uniqueTarget.full reports false of, opening finds a
 // step (fastdecline.UniqueKeyHeldShort); where a unique's or a key's selector
-// selects two sites, or one its steps repeat to, every node a {fields} member can
-// select is of one leaf, that leaf's simple type one by identity
+// selects two sites, or one its steps repeat to, every node a {fields} member
+// can select is of one leaf, that leaf's simple type one by identity
 // (fastdecline.UniqueMemberTypes); where a keyref with a full target refers to
 // a unique or a key, every node the i-th {fields} member of either can select
 // is of one leaf, that leaf's simple type one by identity
-// (fastdecline.KeyrefMemberTypes); in either case, that leaf's Go type is
-// bool, a sized integer or string (fastdecline.UniqueMemberGoType); and, where
-// the stage compares key-sequences, its members not nil, no such leaf is of a
+// (fastdecline.KeyrefMemberTypes); in either case, that leaf's Go type is bool,
+// a sized integer or string (fastdecline.UniqueMemberGoType); and, where the
+// stage compares key-sequences, its members not nil, no such leaf is of a
 // special type (fastdecline.UniqueMemberSpecial), whose lexical mapping is no
 // function (Datatypes §3.2.1.2, §3.2.2.2), so that no Go == of its string
 // decides whether two values are equal: codec's runtime path leaves two whose
-// lexicals differ undecided. Any other member declines decl on the Condition
-// of the first test it fails, in that order, the last four tested of a unique
-// or a key once it and every keyref referring to it are walked. It gives a
-// unique or a key a stage only where a keyref with a target refers to it, or
+// lexicals differ undecided. Any other member declines decl on the Condition of
+// the first test it fails, in that order, the last four tested of a unique or a
+// key once it and every keyref referring to it are walked. It gives a unique or
+// a key a stage only where a keyref with a target refers to it, or
 // uniqueTarget.tests reports true of one of its targets; a unique or a keyref
 // has a target only at an element at which each {fields} member can select a
 // node, since any other is no member of the qualified node set, or one can

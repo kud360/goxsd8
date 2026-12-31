@@ -244,7 +244,7 @@ var labels = [...]string{
 	UniqueNestedDeep:             "site: a nested type below the second nested level",
 	UniqueTypeTable:              "site: an element of a declaration with a {type table}",
 	TypeTableNumeral:             "numberTestOf: a numeral xs:double's mapping refuses or renders no canonical form of",
-	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
+	UniqueWildcard:               "wildcardSite: a child a strict or a lax wildcard admits",
 	ScaleValues:                  "scaleLimitOf: a {value} not of one member",
 	ScaleUnparsed:                "scaleLimitOf: a {value} that is no decimal integer",
 	DigitsValues:                 "digitsOf: a {value} other than one lexical",
