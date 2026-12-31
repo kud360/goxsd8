@@ -2,6 +2,7 @@ package uniques
 
 import (
 	"errors"
+	"math/big"
 	"reflect"
 	"slices"
 	"strings"
@@ -831,6 +832,278 @@ var nhaRows = []contentRow{
 // nhaValid and nhaInvalid are nhaRows' valid and invalid contents.
 const nhaValid, nhaInvalid = 1, 2
 
+// The rows from udec's to fari's compare values of xs:QName, xs:NOTATION,
+// xs:integer and xs:decimal. A pair written ==, equal in value and not in
+// lexical form, fails where the key is the text as the Reader reports it, and a
+// pair written !=, distinct in value, where the key is lossy: the local name of
+// an xs:QName, the Int64 of an xs:integer, the FloatString(6) of an xs:decimal.
+
+// udecRows are udec's contents, one item of decT, whose optional @d is of
+// xs:decimal, under the unique dk, then ref+ of decT under the keyref dkr to it.
+var udecRows = []contentRow{
+	// ==: keyed by its text, a ref matches no item.
+	{`<item d="1"/><ref d="1.0"/><ref d="+01"/>`, ""},
+	// !=: a lossy key decides it, a false accept.
+	{`<item d="1"/><ref d="1.00000000000000000000000000001"/>`, "cvc-identity-constraint"},
+	{`<item/><ref d="0"/>`, "cvc-identity-constraint"},
+}
+
+// udecValid and udecInvalid are udecRows' valid and invalid contents.
+const udecValid, udecInvalid = 1, 2
+
+// qnsRows are qns's contents, item+ of qnT, whose optional @q is of xs:QName,
+// under the unique qnsU over @q.
+var qnsRows = []contentRow{
+	{`<item xmlns:p="urn:a" q="p:x"/><item xmlns:p="urn:a" q="p:y"/>`, ""},
+	// !=, and one lexical form in two values.
+	{`<item xmlns:p="urn:a" q="p:x"/><item xmlns:p="urn:b" q="p:x"/>`, ""},
+	// !=: x in the default namespace, urn:uniques, and in none.
+	{`<item q="x"/><u:item xmlns="" xmlns:u="urn:uniques" q="x"/>`, ""},
+	{`<item/><item/>`, ""},
+	// ==: one value under two prefixes.
+	{`<item xmlns:p="urn:a" q="p:x"/><item xmlns:s="urn:a" q="s:x"/>`, "cvc-identity-constraint"},
+	// ==: one value with no prefix and with one.
+	{`<item q="x"/><item xmlns:s="urn:uniques" q="s:x"/>`, "cvc-identity-constraint"},
+}
+
+// qnsValid and qnsInvalid are qnsRows' valid and invalid contents.
+const qnsValid, qnsInvalid = 4, 2
+
+// notsRows are nots's contents, item+ of imageAttT, whose optional @n is of an
+// xs:NOTATION enumerating u:png and u:gif, under the unique notsU over @n.
+var notsRows = []contentRow{
+	{`<item n="png"/><item n="gif"/>`, ""},
+	// ==.
+	{`<item n="png"/><item xmlns:p="urn:uniques" n="p:png"/>`, "cvc-identity-constraint"},
+}
+
+// notsValid and notsInvalid are notsRows' valid and invalid contents.
+const notsValid, notsInvalid = 1, 1
+
+// bigsRows are bigs's contents, item+ of bigT, whose optional @i is of
+// xs:integer, under the unique bigsU over @i.
+var bigsRows = []contentRow{
+	// !=.
+	{`<item i="1"/><item i="18446744073709551617"/><item/><item/>`, ""},
+	{`<item i="1"/><item i="-1"/>`, ""},
+	// ==, in this and each row below.
+	{`<item i="1"/><item i="01"/>`, "cvc-identity-constraint"},
+	{`<item i="18446744073709551617"/><item i="+18446744073709551617"/>`, "cvc-identity-constraint"},
+	{`<item i="0"/><item i="-0"/>`, "cvc-identity-constraint"},
+}
+
+// bigsValid and bigsInvalid are bigsRows' valid and invalid contents.
+const bigsValid, bigsInvalid = 2, 3
+
+// decsRows are decs's contents, item+ of decT, under the unique decsU over @d.
+var decsRows = []contentRow{
+	// !=.
+	{`<item d="1"/><item d="1.00000000000000000000000000001"/><item/><item/>`, ""},
+	{`<item d="1"/><item d="-1.0"/>`, ""},
+	// ==, in this and each row below.
+	{`<item d="1.0"/><item d="1"/>`, "cvc-identity-constraint"},
+	{`<item d=".50"/><item d="0.5"/>`, "cvc-identity-constraint"},
+	{`<item d="0"/><item d="-0.0"/>`, "cvc-identity-constraint"},
+}
+
+// decsValid and decsInvalid are decsRows' valid and invalid contents.
+const decsValid, decsInvalid = 2, 3
+
+// qrefRows are qref's contents, item+ of qnT under the key qrefK over @q, then
+// ref* of qnT under the keyref qrefR to it.
+var qrefRows = []contentRow{
+	// ==: keyed by its text, the ref matches no item.
+	{`<item xmlns:p="urn:a" q="p:x"/><ref xmlns:s="urn:a" q="s:x"/>`, ""},
+	// !=: a lossy key decides it, a false accept.
+	{`<item xmlns:p="urn:a" q="p:x"/><ref xmlns:p="urn:b" q="p:x"/>`, "cvc-identity-constraint"},
+	{`<item xmlns:p="urn:a" q="p:x"/><item xmlns:s="urn:a" q="s:x"/>`, "cvc-identity-constraint"},
+}
+
+// qrefValid and qrefInvalid are qrefRows' valid and invalid contents.
+const qrefValid, qrefInvalid = 1, 2
+
+// irefRows are iref's contents, item+ of bigT under the key irefK over @i, then
+// ref* of bigT under the keyref irefR to it.
+var irefRows = []contentRow{
+	// ==: keyed by its text, a ref matches no item.
+	{`<item i="1"/><item i="18446744073709551617"/><ref i="01"/><ref i="+18446744073709551617"/>`, ""},
+	// !=: a lossy key decides it, a false accept.
+	{`<item i="1"/><ref i="18446744073709551617"/>`, "cvc-identity-constraint"},
+	{`<item i="1"/><item/>`, "cvc-identity-constraint"},
+}
+
+// irefValid and irefInvalid are irefRows' valid and invalid contents.
+const irefValid, irefInvalid = 1, 2
+
+// trioRows are trio's contents, item+ of trioT, whose optional @q, @i and @d are
+// of xs:QName, xs:integer and xs:decimal, under the unique trioU over the three.
+var trioRows = []contentRow{
+	// Equal but for one field each, != in it.
+	{`<item xmlns:p="urn:a" q="p:x" i="1" d="1"/><item xmlns:p="urn:b" q="p:x" i="1" d="1"/>`, ""},
+	{`<item q="x" i="1" d="1"/><item q="x" i="18446744073709551617" d="1"/>`, ""},
+	{`<item q="x" i="1" d="1"/><item q="x" i="1" d="1.00000000000000000000000000001"/>`, ""},
+	// ==, in each field.
+	{`<item xmlns:p="urn:a" q="p:x" i="1" d="1"/><item xmlns:s="urn:a" q="s:x" i="01" d="1.0"/>`, "cvc-identity-constraint"},
+}
+
+// trioValid and trioInvalid are trioRows' valid and invalid contents.
+const trioValid, trioInvalid = 3, 1
+
+// manyqRows are manyq's contents, many's with e of xs:QName: a field that can
+// select two nodes, whose value countSource reads.
+var manyqRows = []contentRow{
+	// !=.
+	{`<g><e xmlns:p="urn:a">p:x</e></g><g><e xmlns:p="urn:b">p:x</e></g><g/><g/>`, ""},
+	// ==.
+	{`<g><e xmlns:p="urn:a">p:x</e></g><g><e xmlns:s="urn:a">s:x</e></g>`, "cvc-identity-constraint"},
+	// Two e of one g (clause 3).
+	{`<g><e xmlns:p="urn:a">p:x</e><e xmlns:p="urn:a">p:y</e></g>`, "cvc-identity-constraint"},
+}
+
+// manyqValid and manyqInvalid are manyqRows' valid and invalid contents.
+const manyqValid, manyqInvalid = 1, 2
+
+// manyiRows are manyi's contents, many's with e of xs:integer: a field that can
+// select two nodes, whose value countSource reads.
+var manyiRows = []contentRow{
+	// !=.
+	{`<g><e>1</e></g><g><e>18446744073709551617</e></g><g/><g/>`, ""},
+	// ==.
+	{`<g><e>1</e></g><g><e>01</e></g>`, "cvc-identity-constraint"},
+	// Two e of one g (clause 3).
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+}
+
+// manyiValid and manyiInvalid are manyiRows' valid and invalid contents.
+const manyiValid, manyiInvalid = 1, 2
+
+// manydRows are manyd's contents, many's with e of xs:decimal: a field that can
+// select two nodes, whose value countSource reads.
+var manydRows = []contentRow{
+	// !=.
+	{`<g><e>1</e></g><g><e>1.00000000000000000000000000001</e></g><g/><g/>`, ""},
+	// ==.
+	{`<g><e>1.0</e></g><g><e>1</e></g>`, "cvc-identity-constraint"},
+	// Two e of one g (clause 3).
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+}
+
+// manydValid and manydInvalid are manydRows' valid and invalid contents.
+const manydValid, manydInvalid = 1, 2
+
+// nilqRows are nilq's contents, c* of a nillable xs:QName, under the unique nilqU over
+// u:c and its own value.
+var nilqRows = []contentRow{
+	// !=, two nilled c among them, which have no value and are no member.
+	{`<c xmlns:p="urn:a">p:x</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c xmlns:p="urn:b">p:x</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>`, ""},
+	// ==, a nilled c between them.
+	{`<c xmlns:p="urn:a">p:x</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c xmlns:s="urn:a">s:x</c>`, "cvc-identity-constraint"},
+}
+
+// nilqValid and nilqInvalid are nilqRows' valid and invalid contents.
+const nilqValid, nilqInvalid = 1, 1
+
+// niliRows are nili's contents, c* of a nillable xs:integer, under the unique niliU over
+// u:c and its own value.
+var niliRows = []contentRow{
+	// !=, two nilled c among them, which have no value and are no member.
+	{`<c>1</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>18446744073709551617</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>`, ""},
+	// A nilled c beside one of the zero value.
+	{`<c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>0</c>`, ""},
+	// ==, a nilled c between them.
+	{`<c>1</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>01</c>`, "cvc-identity-constraint"},
+}
+
+// niliValid and niliInvalid are niliRows' valid and invalid contents.
+const niliValid, niliInvalid = 2, 1
+
+// nildRows are nild's contents, c* of a nillable xs:decimal, under the unique nildU over
+// u:c and its own value.
+var nildRows = []contentRow{
+	// !=, two nilled c among them, which have no value and are no member.
+	{`<c>1</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>1.00000000000000000000000000001</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>`, ""},
+	// A nilled c beside one of the zero value.
+	{`<c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>0.0</c>`, ""},
+	// ==, a nilled c between them.
+	{`<c>1</c><c xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/><c>1.0</c>`, "cvc-identity-constraint"},
+}
+
+// nildValid and nildInvalid are nildRows' valid and invalid contents.
+const nildValid, nildInvalid = 2, 1
+
+// twiceRows are twice's contents, a then b, each of holdT, whose one t is of
+// xs:decimal, under the unique twiceU over .//u:t and its own value: one particle
+// at two places, which counted by particle and not by path gives twiceU no stage.
+var twiceRows = []contentRow{
+	{`<a><t>1</t></a><b><t>2</t></b>`, ""},
+	{`<a><t>1</t></a><b><t>1.0</t></b>`, "cvc-identity-constraint"},
+}
+
+// twiceValid and twiceInvalid are twiceRows' valid and invalid contents.
+const twiceValid, twiceInvalid = 1, 1
+
+// altiRows are alti's contents, (t | s)+, t of xs:integer, under the unique altiU
+// over u:t and its own value, held in a choice's alternative.
+var altiRows = []contentRow{
+	{`<t>1</t><s>1</s><t>18446744073709551617</t><s>1</s>`, ""},
+	{`<t>1</t><s>1</s><t>01</t>`, "cvc-identity-constraint"},
+}
+
+// altiValid and altiInvalid are altiRows' valid and invalid contents.
+const altiValid, altiInvalid = 1, 1
+
+// flatiRows are flati's contents, (t{1,2} | s)+, a choice "# Particles" flattens,
+// t of xs:integer, under the unique flatiU over u:t and its own value.
+var flatiRows = []contentRow{
+	{`<t>1</t><t>18446744073709551617</t><s>1</s>`, ""},
+	{`<t>1</t><t>01</t>`, "cvc-identity-constraint"},
+}
+
+// flatiValid and flatiInvalid are flatiRows' valid and invalid contents.
+const flatiValid, flatiInvalid = 1, 1
+
+// subiRows are subi's contents, <element ref> to head, whose group tail is in, each
+// of xs:integer and held as a type declared over big.Int, under the unique subiU
+// over u:head|u:tail and its own value.
+var subiRows = []contentRow{
+	{`<head>1</head><tail>18446744073709551617</tail>`, ""},
+	{`<head>1</head><tail>01</tail>`, "cvc-identity-constraint"},
+}
+
+// subiValid and subiInvalid are subiRows' valid and invalid contents.
+const subiValid, subiInvalid = 1, 1
+
+// supdRows are supd's contents, item+ of suppliedT, whose @d is of xs:decimal,
+// default 1.0, and @i of xs:integer, fixed 7, under the unique supdU over both.
+var supdRows = []contentRow{
+	{`<item/><item d="2" i="07"/>`, ""},
+	// ==, a supplied value and one the document spells.
+	{`<item/><item d="1" i="07"/>`, "cvc-identity-constraint"},
+}
+
+// supdValid and supdInvalid are supdRows' valid and invalid contents.
+const supdValid, supdInvalid = 1, 1
+
+// valdRows are vald's contents, item+ of amountsT, simple content of xs:decimal,
+// under the unique valdU over u:item and its own value.
+var valdRows = []contentRow{
+	{`<item>1</item><item>1.00000000000000000000000000001</item>`, ""},
+	{`<item>1</item><item>1.0</item>`, "cvc-identity-constraint"},
+}
+
+// valdValid and valdInvalid are valdRows' valid and invalid contents.
+const valdValid, valdInvalid = 1, 1
+
+// fariRows are fari's contents, g+ of fariT, h* of bigT, under the unique fariU over
+// u:g/u:h, a second level of nested type, and its @i.
+var fariRows = []contentRow{
+	{`<g><h i="1"/></g><g><h i="18446744073709551617"/></g>`, ""},
+	{`<g><h i="1"/></g><g><h i="01"/></g>`, "cvc-identity-constraint"},
+}
+
+// fariValid and fariInvalid are fariRows' valid and invalid contents.
+const fariValid, fariInvalid = 1, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -920,6 +1193,7 @@ var entries = []entry{
 	entryOf("kref", DecodeKref, krefRows, krefValid, krefInvalid),
 	entryOf("uref", DecodeUref, urefRows, urefValid, urefInvalid),
 	entryOf("kfirst", DecodeKfirst, kfirstRows, kfirstValid, kfirstInvalid),
+	entryOf("udec", DecodeUdec, udecRows, udecValid, udecInvalid),
 	entryOf("many", DecodeMany, manyRows, manyValid, manyInvalid),
 	entryOf("solo", DecodeSolo, soloRows, soloValid, soloInvalid),
 	entryOf("alt", DecodeAlt, altRows, altValid, altInvalid),
@@ -949,6 +1223,26 @@ var entries = []entry{
 	entryOf("hkshort", DecodeHkshort, hkshortRows, hkshortValid, hkshortInvalid),
 	entryOf("hbf", DecodeHbf, hbfRows, hbfValid, hbfInvalid),
 	entryOf("nha", DecodeNha, nhaRows, nhaValid, nhaInvalid),
+	entryOf("qns", DecodeQns, qnsRows, qnsValid, qnsInvalid),
+	entryOf("nots", DecodeNots, notsRows, notsValid, notsInvalid),
+	entryOf("bigs", DecodeBigs, bigsRows, bigsValid, bigsInvalid),
+	entryOf("decs", DecodeDecs, decsRows, decsValid, decsInvalid),
+	entryOf("qref", DecodeQref, qrefRows, qrefValid, qrefInvalid),
+	entryOf("iref", DecodeIref, irefRows, irefValid, irefInvalid),
+	entryOf("trio", DecodeTrio, trioRows, trioValid, trioInvalid),
+	entryOf("manyq", DecodeManyq, manyqRows, manyqValid, manyqInvalid),
+	entryOf("manyi", DecodeManyi, manyiRows, manyiValid, manyiInvalid),
+	entryOf("manyd", DecodeManyd, manydRows, manydValid, manydInvalid),
+	entryOf("nilq", DecodeNilq, nilqRows, nilqValid, nilqInvalid, codec.WithBranches[Nillable[QName, struct{}]](Nilled[QName, struct{}]{}, Content[QName, struct{}]{})),
+	entryOf("nili", DecodeNili, niliRows, niliValid, niliInvalid, codec.WithBranches[Nillable[big.Int, struct{}]](Nilled[big.Int, struct{}]{}, Content[big.Int, struct{}]{})),
+	entryOf("nild", DecodeNild, nildRows, nildValid, nildInvalid, codec.WithBranches[Nillable[big.Rat, struct{}]](Nilled[big.Rat, struct{}]{}, Content[big.Rat, struct{}]{})),
+	entryOf("twice", DecodeTwice, twiceRows, twiceValid, twiceInvalid),
+	entryOf("alti", DecodeAlti, altiRows, altiValid, altiInvalid, codec.WithBranches[AltiChoice](AltiChoiceT{}, AltiChoiceS{})),
+	entryOf("flati", DecodeFlati, flatiRows, flatiValid, flatiInvalid, codec.WithBranches[FlatiChoice](FlatiChoiceT{}, FlatiChoiceS{})),
+	entryOf("subi", DecodeSubi, subiRows, subiValid, subiInvalid, codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupTail{})),
+	entryOf("supd", DecodeSupd, supdRows, supdValid, supdInvalid),
+	entryOf("vald", DecodeVald, valdRows, valdValid, valdInvalid),
+	entryOf("fari", DecodeFari, fariRows, fariValid, fariInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

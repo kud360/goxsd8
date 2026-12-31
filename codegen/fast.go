@@ -1519,8 +1519,8 @@ type entryContent interface {
 	// site returns the elementSite of the document element of this content,
 	// named name, and the zero Condition, which uniqueStageOf reads; or, of an
 	// elementOnly, a choiceContent and a flattenedContent, the first Condition
-	// childSites declines their children on, of a wildcardContent, whose
-	// child's name a wildcard admits, UniqueWildcard, and of a tableRoot
+	// childSites declines their children on, of a wildcardContent what
+	// wildcardSite answers of its decision, and of a tableRoot
 	// UniqueTypeTable. An anyTypeRoot's elementSite is raw, for uniqueStageOf
 	// to decline.
 	site(name xsd.QName) (elementSite, fastdecline.Condition)
@@ -4381,9 +4381,11 @@ func (c wildcardContent) match() wildcardChild {
 // holders returns n, whose field holds the child raw.
 func (wildcardContent) holders(n string) []string { return []string{n} }
 
-// site answers UniqueWildcard.
-func (wildcardContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return wildcardSite()
+// site answers a complex document element of no attribute use and no
+// attributeWildcard, wildcardContentOf admitting neither, and of no child
+// element, and what wildcardSite answers of c's decision.
+func (c wildcardContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{name: name, complex: true}, wildcardSite(c.decision)
 }
 
 // reached returns matchFunctions' functions of c's decision.
@@ -4570,10 +4572,15 @@ func (skipWildcard) matchList() matchSet             { return matchSet{} }
 func (c skipWildcard) namespaceNames() namespaceTest { return c.raw.namespaces }
 func (skipWildcard) isWildcardDecision()             {}
 
-// wildcardSite answers UniqueWildcard, the site of a wildcardContent and of a
-// wildcardChild.
-func wildcardSite() (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueWildcard
+// wildcardSite returns the zero Condition of a skipWildcard, whose child gives
+// a unique, a key or a keyref no elementSite, as the package doc's "# The
+// Emitter seam" states, and UniqueWildcard of any other wildcardDecision, a
+// closed sum, so that the assertion is STYLE T2's sealed-sum exception.
+func wildcardSite(d wildcardDecision) fastdecline.Condition {
+	if _, isSkip := d.(skipWildcard); isSkip {
+		return 0
+	}
+	return fastdecline.UniqueWildcard
 }
 
 // rawChild is the name test a laxWildcard or a skipWildcard makes of a child it
@@ -12423,8 +12430,8 @@ func (e *emitter) builtinLeaf(local string, b value.Backend) (leafStages, fastde
 // whether its type has an {attribute wildcard}; raw, whether its content is held raw, an
 // anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site lists; nillable, the
 // wrap of its declaration, whose Nillable its field, or the DecodeN's result, holds, nil where
-// that is not nillable; and children, the elements its content admits, as childSites orders
-// them, each a level below it.
+// that is not nillable; and children, the elements its content admits, a skipWildcard's child
+// not among them, as childSites orders them, each a level below it.
 type elementSite struct {
 	name     xsd.QName
 	keys     []xsd.QName
@@ -12439,23 +12446,23 @@ type elementSite struct {
 	children []elementSite
 }
 
-// childSites returns the elementSite of each element children admit, in
-// {particles} order, a group's at its place and a substitution group's members
-// in group order, and the zero Condition; or nil and the first Condition other
-// than it that a child declines a unique or a key on. children are the
-// particles of one struct, or an openContent's child, within the path from the
-// parent's content value to that struct, mixed whether the content is mixed,
-// each field then holding a MixedChild, and levels as soloChild.site takes it,
-// which no group, alternative or member lowers, none being a nested type. By
-// its arm: a soloChild gives its one element, at its field; a sumChild one per
-// member, under the member's own expanded name and never the head's for being
-// its member (XPath 2.0 §3.2.1.2: a name test is not satisfied by an element of
-// another name, whatever substitution group it is in), each in its branch
-// struct; a choiceSlot those of its alternatives, each in its branch struct; a
-// sequenceSlot those of the struct S its field holds, which is no arm of an
-// interface; and a wildcardChild, whose child has whatever name the wildcard
-// admits, UniqueWildcard. contentParticle is a closed sum, so the switch is
-// STYLE T2's sealed-sum exception.
+// childSites returns the elementSite of each element children admit but a
+// skipWildcard's child, in {particles} order, a group's at its place and a
+// substitution group's members in group order, and the zero Condition; or nil
+// and the first Condition other than it that a child declines a unique or a key
+// on. children are the particles of one struct, or an openContent's child,
+// within the path from the parent's content value to that struct, mixed whether
+// the content is mixed, each field then holding a MixedChild, and levels as
+// soloChild.site takes it, which no group, alternative or member lowers, none
+// being a nested type. By its arm: a soloChild gives its one element, at its
+// field; a sumChild one per member, under the member's own expanded name and
+// never the head's for being its member (XPath 2.0 §3.2.1.2: a name test is not
+// satisfied by an element of another name, whatever substitution group it is
+// in), each in its branch struct; a choiceSlot those of its alternatives, each
+// in its branch struct; a sequenceSlot those of the struct S its field holds,
+// which is no arm of an interface; and a wildcardChild none, on what
+// wildcardSite answers of its decision. contentParticle is a closed sum, so the
+// switch is STYLE T2's sealed-sum exception.
 func childSites(children []contentParticle, within []nodeStep, mixed bool, levels int) ([]elementSite, fastdecline.Condition) {
 	var sites []elementSite
 	for _, p := range children {
@@ -12479,7 +12486,7 @@ func childSites(children []contentParticle, within []nodeStep, mixed bool, level
 		case sequenceSlot:
 			below, declined = childSites(c.item.children, slices.Concat(within, []nodeStep{c.step()}), mixed, levels)
 		case wildcardChild:
-			_, declined = wildcardSite()
+			declined = wildcardSite(c.decision)
 		}
 		if declined != 0 {
 			return nil, declined
@@ -12709,16 +12716,83 @@ var xsiAttributes = []xsd.QName{
 // package doc's "# The Emitter seam" states: ic, the unique or key; targets, the
 // element sites the {selector} selects, in selections' order, of a key each one,
 // and of a unique each at which every {fields} member selects a node or one can
-// select two; members, the Go type of the leaf each {fields} member selects, in
-// {fields} order, nil where the stage tests no two members' key-sequences
+// select two; members, the key of each {fields} member's values, in {fields}
+// order, nil where the stage tests no two members' key-sequences
 // (cvc-identity-constraint clause 4.1 or 4.2.2) and no target of keyrefs is full;
 // and keyrefs, the stage of each keyref whose {referenced key} is ic, in
 // {identity-constraint definitions} order. Only uniqueStageOf constructs one.
 type uniqueStage struct {
 	ic      xsd.IdentityConstraint
 	targets []uniqueTarget
-	members []reflect.Type
+	members []memberKey
 	keyrefs []keyrefStage
+}
+
+// memberKey is the form a stage holds the values one {fields} member selects in,
+// as a map key or a field of one: a Go type whose == holds of two of them exactly
+// where the package doc's "# The Emitter seam" calls the values equal. It is a
+// valueKey, an integerKey or a decimalKey, sealed by isMemberKey, the sealed sum
+// STYLE T2 allows a schema-closed set. Only memberKeyOf constructs one.
+type memberKey interface {
+	isMemberKey()
+	// goType returns that Go type's source.
+	goType() string
+	// of renders value, an addressable expression or the dereference of a
+	// pointer, of the leaf's Go type or a type declared over it, as that type.
+	of(value string) string
+}
+
+// valueKey is a value held as itself, of the comparable Go type target.
+type valueKey struct{ target reflect.Type }
+
+// integerKey is a big.Int held as its base-10 string, which two values share
+// exactly where Cmp gives 0.
+type integerKey struct{}
+
+// decimalKey is a big.Rat held as its RatString, which two values share exactly
+// where Cmp gives 0, a big.Rat being held in lowest terms.
+type decimalKey struct{}
+
+func (valueKey) isMemberKey()   {}
+func (integerKey) isMemberKey() {}
+func (decimalKey) isMemberKey() {}
+
+func (k valueKey) goType() string { return goSource(k.target) }
+func (integerKey) goType() string { return "string" }
+func (decimalKey) goType() string { return "string" }
+
+func (k valueKey) of(value string) string { return fmt.Sprintf("%s(%s)", k.goType(), value) }
+func (integerKey) of(value string) string {
+	return fmt.Sprintf("(*big.Int)(%s).String()", addressOf(value))
+}
+func (decimalKey) of(value string) string {
+	return fmt.Sprintf("(*big.Rat)(%s).RatString()", addressOf(value))
+}
+
+// addressOf renders the address of value, an addressable expression or the
+// dereference of a pointer, whose address is that pointer.
+func addressOf(value string) string {
+	if pointer, isDeref := strings.CutPrefix(value, "*"); isDeref {
+		return pointer
+	}
+	return "&" + value
+}
+
+// memberKeyOf returns the memberKey of a leaf whose Go type is target, and true,
+// for each Go type the package doc's "# The Emitter seam" admits of a compared
+// {fields} member, xs:QName's datatype struct, which xs:NOTATION shares, among
+// them; and false for any other, one that is comparable, as float64 is, included.
+func memberKeyOf(target reflect.Type) (memberKey, bool) {
+	qname, isStruct := goshape.AtomicQName.Struct()
+	switch {
+	case sizedOrBool(target), target == reflect.TypeFor[string](), isStruct && target == qname:
+		return valueKey{target}, true
+	case target == reflect.TypeFor[big.Int]():
+		return integerKey{}, true
+	case target == reflect.TypeFor[big.Rat]():
+		return decimalKey{}, true
+	}
+	return nil, false
 }
 
 // keyrefStage is the stage the same function runs, once every target of the
@@ -12789,39 +12863,40 @@ func (useNode) isUniqueNode()      {}
 // uniqueStageOf returns the uniqueStage of each unique and key among decl's
 // {identity-constraint definitions}, in their order, that the decode function
 // reading an element of decl tests, each holding the keyrefStage of each keyref
-// among them that refers to it and has a target, as the package doc's paragraph on
-// uniques, keys and keyrefs states; and the zero Condition, where the package
-// doc's "# The Emitter seam" admits each: the {referenced key} of each keyref,
-// resolved before any member is walked, so that a keyref may precede its key,
-// is a unique or a key among them (fastdecline.KeyrefElsewhere); site, which it
-// asks after that alone, answers the elementSite of an element of decl, a
-// document element or a child, its steps none and its nillable decl's wrap, which
-// a wildcardContent, a tableRoot, a tabledChild and content a wildcard or
-// a tabled declaration's particle stands in, at any depth, do not
-// (fastdecline.UniqueWildcard, fastdecline.UniqueTypeTable), of which holdsRaw
-// reports false (fastdecline.UniqueRawContent) and holdsKey does of the
-// {referenced key} of each keyref (fastdecline.KeyrefBelow), whose node table
-// would otherwise hold entries of its descendants' (§3.11.5 sic-key); icpath compiles its
-// {selector} and each of its {fields}; fieldNode admits each {fields} member at
-// each element the selector selects; of a key, no {fields} member can select an
+// among them that refers to it and has a target, as the package doc's paragraph
+// on uniques, keys and keyrefs states; and the zero Condition, where the
+// package doc's "# The Emitter seam" admits each: the {referenced key} of each
+// keyref, resolved before any member is walked, so that a keyref may precede
+// its key, is a unique or a key among them (fastdecline.KeyrefElsewhere); site,
+// which it asks after that alone, answers the elementSite of an element of
+// decl, a document element or a child, its steps none and its nillable decl's
+// wrap, which a wildcardContent of a strict or a lax wildcard, a tableRoot, a
+// tabledChild and content such a wildcard or a tabled declaration's particle
+// stands in, at any depth, do not (fastdecline.UniqueWildcard,
+// fastdecline.UniqueTypeTable), of which holdsRaw reports false
+// (fastdecline.UniqueRawContent) and holdsKey does of the {referenced key} of
+// each keyref (fastdecline.KeyrefBelow), whose node table would otherwise hold
+// entries of its descendants' (§3.11.5 sic-key); icpath compiles its {selector}
+// and each of its {fields}; fieldNode admits each {fields} member at each
+// element the selector selects; of a key, no {fields} member can select an
 // element of a nillable declaration (fastdecline.UniqueKeyNillable), and at
 // each uniqueTarget that uniqueTarget.full reports false of, opening finds a
 // step (fastdecline.UniqueKeyHeldShort); where a unique's or a key's selector
-// selects two sites, or one its steps repeat to, every node a {fields} member can
-// select is of one leaf, that leaf's simple type one by identity
+// selects two sites, or one its steps repeat to, every node a {fields} member
+// can select is of one leaf, that leaf's simple type one by identity
 // (fastdecline.UniqueMemberTypes); where a keyref with a full target refers to
 // a unique or a key, every node the i-th {fields} member of either can select
 // is of one leaf, that leaf's simple type one by identity
-// (fastdecline.KeyrefMemberTypes); in either case, that leaf's Go type is
-// bool, a sized integer or string (fastdecline.UniqueMemberGoType); and, where
-// the stage compares key-sequences, its members not nil, no such leaf is of a
+// (fastdecline.KeyrefMemberTypes); in either case, memberKeyOf gives that
+// leaf's Go type a memberKey (fastdecline.UniqueMemberGoType); and, where the
+// stage compares key-sequences, its members not nil, no such leaf is of a
 // special type (fastdecline.UniqueMemberSpecial), whose lexical mapping is no
 // function (Datatypes §3.2.1.2, §3.2.2.2), so that no Go == of its string
 // decides whether two values are equal: codec's runtime path leaves two whose
-// lexicals differ undecided. Any other member declines decl on the Condition
-// of the first test it fails, in that order, the last four tested of a unique
-// or a key once it and every keyref referring to it are walked. It gives a
-// unique or a key a stage only where a keyref with a target refers to it, or
+// lexicals differ undecided. Any other member declines decl on the Condition of
+// the first test it fails, in that order, the last four tested of a unique or a
+// key once it and every keyref referring to it are walked. It gives a unique or
+// a key a stage only where a keyref with a target refers to it, or
 // uniqueTarget.tests reports true of one of its targets; a unique or a keyref
 // has a target only at an element at which each {fields} member can select a
 // node, since any other is no member of the qualified node set, or one can
@@ -12970,16 +13045,16 @@ func uniqueStageOf(decl xsd.ElementDeclaration, site func() (elementSite, fastde
 			if !many[j] && !compared {
 				continue
 			}
-			var members []reflect.Type
+			var members []memberKey
 			for f := range population {
 				if len(population[f]) == 0 {
 					continue
 				}
-				target := population[f][0].leaf.target
-				if target != reflect.TypeFor[string]() && !sizedOrBool(target) {
+				key, ok := memberKeyOf(population[f][0].leaf.target)
+				if !ok {
 					return nil, fastdecline.UniqueMemberGoType
 				}
-				members = append(members, target)
+				members = append(members, key)
 			}
 			if compared || slices.ContainsFunc(u.targets, uniqueTarget.full) {
 				if slices.ContainsFunc(population, func(ls []*leafStages) bool { return len(ls) > 0 && ls[0].simple.IsSpecial() }) {
@@ -13114,19 +13189,18 @@ func fieldNode(fx icpath.Expr, t elementSite) ([]uniqueField, []*leafStages, fas
 // source renders u, the i-th of its declaration's stages, as the statements
 // uniqueTests' caller runs on root, the variable holding the value of the element
 // that declaration governs, once it is read, an element that fails one returning
-// undecided: where u's members are not nil, the set uniqueI, a
-// map from the key-sequence of each member of the qualified node set found so
-// far, of u's one member's Go type or, of two or more, a struct uniqueIKey of
-// a field per {fields} member in order, to true, used for membership alone and
-// never ranged over (STYLE D2); then the statements of each target
-// uniqueTarget.tests reports true of, in order, as uniqueTarget.source renders
-// them; then those of each of u's keyrefs, in order, as keyrefStage.source
-// renders them, once set holds every member's.
+// undecided: where u's members are not nil, the set uniqueI, a map from the
+// key-sequence of each member of the qualified node set found so far, of the Go type
+// of u's one memberKey or, of two or more, a struct uniqueIKey of a field per
+// {fields} member in order, to true, used for membership alone and never ranged over
+// (STYLE D2); then the statements of each target uniqueTarget.tests reports true of,
+// in order, as uniqueTarget.source renders them; then those of each of u's keyrefs,
+// in order, as keyrefStage.source renders them, once set holds every member's.
 func (u uniqueStage) source(i int, root, undecided string) string {
 	var b strings.Builder
 	set, key := fmt.Sprintf("unique%d", i), ""
 	if u.members != nil {
-		key = goSource(u.members[0])
+		key = u.members[0].goType()
 		clause := "4.1"
 		if isKey(u.ic) {
 			clause = "4.2.2"
@@ -13136,7 +13210,7 @@ func (u uniqueStage) source(i int, root, undecided string) string {
 			b.WriteString(indented(commentLines(fmt.Sprintf("%s is a key-sequence of the %s %s, a field per {fields} member.", key, u.ic.Category(), u.ic.Name().String()))))
 			fmt.Fprintf(&b, "\ttype %s struct {\n", key)
 			for j, m := range u.members {
-				fmt.Fprintf(&b, "\t\tm%d %s\n", j, goSource(m))
+				fmt.Fprintf(&b, "\t\tm%d %s\n", j, m.goType())
 			}
 			b.WriteString("\t}\n")
 		}
@@ -13155,11 +13229,11 @@ func (u uniqueStage) source(i int, root, undecided string) string {
 }
 
 // source renders r, a keyref of the uniqueStage whose set is set, keyed by
-// key, of the Go types members, as the statements testing each of its
-// targets, reached from the variable root, in order, as uniqueTarget.source
-// renders them, an element that fails one returning undecided, led by the comment
-// naming set where one of them is full, and so reads it.
-func (r keyrefStage) source(members []reflect.Type, root, set, key, undecided string) string {
+// key, of members, as the statements testing each of its targets, reached from
+// the variable root, in order, as uniqueTarget.source renders them, an element
+// that fails one returning undecided, led by the comment naming set where one of
+// them is full, and so reads it.
+func (r keyrefStage) source(members []memberKey, root, set, key, undecided string) string {
 	var b strings.Builder
 	if slices.ContainsFunc(r.targets, uniqueTarget.full) {
 		b.WriteString(indented(commentLines(fmt.Sprintf("Each member of the qualified node set of the keyref %s must have a key-sequence %s holds: one of no member of the node table of its {referenced key} leaves the document undecided (cvc-identity-constraint clause 4.3).", r.ic.Name().String(), set))))
@@ -13176,8 +13250,8 @@ func indented(lines string) string {
 }
 
 // source renders the statements testing each element t reaches, a target of
-// ic, reached from the variable root, whose set is set, keyed by key, of the
-// Go types members, as the package doc's paragraph on uniques, keys and
+// ic, reached from the variable root, whose set is set, keyed by key, of
+// members, as the package doc's paragraph on uniques, keys and
 // keyrefs states, t.tests reporting true of it where ic is a unique or a key,
 // and t full or t.counts true where it is a keyref. walkSource renders t's
 // steps, so a t whose test reads no value of the element binds none. Of a key,
@@ -13191,11 +13265,11 @@ func indented(lines string) string {
 // particle on its steps, or an optional attribute use, holds one: of a key, an
 // element with one absent leaves the document undecided (clause 4.2.1), and of
 // a unique or a keyref, it is skipped. Where members are not nil, each present
-// node's value is converted to its member's Go type, the key-sequence it then
+// node's value is rendered as its member's memberKey, the key-sequence it then
 // looks up in set: of a unique or a key, an element holding one already
 // returning undecided, any other adding it; of a keyref, an element holding
 // one set lacks returning them (clause 4.3).
-func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, root, set, key, undecided string) string {
+func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []memberKey, root, set, key, undecided string) string {
 	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", ic.Name().String()))) + "\treturn " + undecided + "\n"
 	if !t.full() {
 		if isKey(ic) {
@@ -13214,9 +13288,9 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 	var present, values []string
 	counts := ""
 	for j, nodes := range t.fields {
-		member := ""
+		var member memberKey
 		if members != nil {
-			member = goSource(members[j])
+			member = members[j]
 		}
 		if counted(nodes) || slices.ContainsFunc(nodes, uniqueField.wrapped) {
 			count, found := countSource(j, nodes, cur, member, undecided, isKey(ic))
@@ -13247,7 +13321,9 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 			if pointed {
 				value = "*" + at
 			}
-			values = append(values, fmt.Sprintf("%s(%s)", member, value))
+			if member != nil {
+				values = append(values, member.of(value))
+			}
 		}
 	}
 	if t.counts() {
@@ -13291,23 +13367,23 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 // j can select at the element whose value is cur, and present, the variable
 // true where the member's value is read, "" where none is declared: where
 // counted reports true of nodes, foundJ, whether one is found so far, a second
-// returning undecided (cvc-identity-constraint clause 3); where member, a Go
-// type's source, is not "", mJ, the value of the one found, converted to it,
-// which means nothing while present is false. present is foundJ, or, where one
-// of nodes is a nillableNode and member is not "", valuedJ, since a nilled one
-// is found and has no value. Where member is "", no node's value is read, so a
-// node of any leaf, or of none, is counted; and where moreover nodes are not
-// counted, foundJ is declared only where key holds, the identity constraint
-// being a key, whose guard reads it. uniqueNode is a sealed sum, so the switch
-// is STYLE T2's sealed-sum exception.
-func countSource(j int, nodes []uniqueField, cur, member, undecided string, key bool) (source, present string) {
+// returning undecided (cvc-identity-constraint clause 3); where member is not
+// nil, mJ, the value of the one found, rendered as member, which means nothing
+// while present is false. present is foundJ, or, where one of nodes is a
+// nillableNode and member is not nil, valuedJ, since a nilled one is found and
+// has no value. Where member is nil, no node's value is read, so a node of any
+// leaf, or of none, is counted; and where moreover nodes are not counted,
+// foundJ is declared only where key holds, the identity constraint being a key,
+// whose guard reads it. uniqueNode is a sealed sum, so the switch is STYLE T2's
+// sealed-sum exception.
+func countSource(j int, nodes []uniqueField, cur string, member memberKey, undecided string, key bool) (source, present string) {
 	count := counted(nodes)
-	if !count && member == "" && !key {
+	if !count && member == nil && !key {
 		return "", ""
 	}
 	found, valued := fmt.Sprintf("found%d", j), fmt.Sprintf("valued%d", j)
 	present = found
-	if member != "" && slices.ContainsFunc(nodes, uniqueField.nillable) {
+	if member != nil && slices.ContainsFunc(nodes, uniqueField.nillable) {
 		present = valued
 	}
 	var b strings.Builder
@@ -13317,8 +13393,8 @@ func countSource(j int, nodes []uniqueField, cur, member, undecided string, key 
 	if present == valued {
 		fmt.Fprintf(&b, "\t%s := false\n", valued)
 	}
-	if member != "" {
-		fmt.Fprintf(&b, "\tvar m%d %s\n", j, member)
+	if member != nil {
+		fmt.Fprintf(&b, "\tvar m%d %s\n", j, member.goType())
 	}
 	// finds is the statements of a node found, and reads those reading its
 	// value, an expression.
@@ -13330,10 +13406,10 @@ func countSource(j int, nodes []uniqueField, cur, member, undecided string, key 
 		finds += fmt.Sprintf("\t%s = true\n", found)
 	}
 	reads := func(value string) string {
-		if member == "" {
+		if member == nil {
 			return ""
 		}
-		read := fmt.Sprintf("\tm%d = %s(%s)\n", j, member, value)
+		read := fmt.Sprintf("\tm%d = %s\n", j, member.of(value))
 		if present == valued {
 			read += fmt.Sprintf("\t%s = true\n", valued)
 		}
@@ -13341,19 +13417,19 @@ func countSource(j int, nodes []uniqueField, cur, member, undecided string, key 
 	}
 	for _, f := range nodes {
 		u, isUse := f.node.(useNode)
-		value, open, shut := walkSource(cur, f.steps, "f", member != "" || isUse && u.use.optional())
+		value, open, shut := walkSource(cur, f.steps, "f", member != nil || isUse && u.use.optional())
 		b.WriteString(open)
 		switch node := f.node.(type) {
 		case plainNode:
 			b.WriteString(finds + reads(value))
 		case nillableNode:
 			b.WriteString(finds)
-			if member != "" {
+			if member != nil {
 				at, _, _ := walkSource("c."+contentField, node.value, "", true)
 				fmt.Fprintf(&b, "\tif c, ok := %s.(%s); ok {\n%s\t}\n", value, node.wrap.contentArm(), reads(at))
 			}
 		case useNode:
-			b.WriteString(node.source(value, finds, reads, member != ""))
+			b.WriteString(node.source(value, finds, reads, member != nil))
 		}
 		b.WriteString(shut)
 	}
