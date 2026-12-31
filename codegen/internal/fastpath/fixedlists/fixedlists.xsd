@@ -22,6 +22,13 @@
   <xs:simpleType name="ID"><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType>
   <xs:simpleType name="BI"><xs:union memberTypes="xs:byte xs:int"/></xs:simpleType>
   <xs:simpleType name="IS"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+  <!-- Unions with a member of each identity role, and the lists over them. -->
+  <xs:simpleType name="RI"><xs:union memberTypes="xs:int xs:ID"/></xs:simpleType>
+  <xs:simpleType name="LRI"><xs:list itemType="f:RI"/></xs:simpleType>
+  <xs:simpleType name="RR"><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType>
+  <xs:simpleType name="LRR"><xs:list itemType="f:RR"/></xs:simpleType>
+  <xs:simpleType name="RE"><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType>
+  <xs:simpleType name="LRE"><xs:list itemType="f:RE"/></xs:simpleType>
   <!-- Members of other Go types, two of one ·primitive· among them. -->
   <xs:simpleType name="MX"><xs:union memberTypes="xs:integer xs:duration xs:dayTimeDuration xs:hexBinary xs:string"/></xs:simpleType>
 
@@ -124,6 +131,8 @@
   <!-- The uses, of a use's own {value constraint} but ug's, its declaration's alone. -->
   <xs:attribute name="g" type="f:LN" fixed="1 2"/>
   <xs:attribute name="gu" type="f:LU" fixed="1 true"/>
+  <xs:attribute name="gi" type="f:LRI" fixed="1 a"/>
+  <xs:attribute name="gr" type="f:LRR" fixed="1 a"/>
   <xs:element name="ua"><xs:complexType><xs:attribute name="a" type="f:LN" fixed="1 2"/></xs:complexType></xs:element>
   <xs:element name="ue"><xs:complexType><xs:attribute name="a" type="f:LN" fixed=""/></xs:complexType></xs:element>
   <xs:element name="uu"><xs:complexType><xs:attribute name="a" type="f:LU" fixed="1 true"/></xs:complexType></xs:element>
@@ -144,8 +153,32 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <!-- The same of a union's items, by the member each selects: roles' c and e, fixed and enumerated,
+       bind the p holding them, as its a does itself, and f and r refer; ent and enp are fixed to a
+       list naming an unparsed entity and to one naming none, and een enumerates both. -->
+  <xs:element name="roles">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="c" type="f:LRI" fixed="1 a" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="e" minOccurs="0"><xs:simpleType><xs:restriction base="f:LRI"><xs:enumeration value="1 a"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:element>
+              <xs:element name="f" type="f:LRR" fixed="1 a" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="a" type="f:LRI" default="3"/>
+            <xs:attribute name="r" type="f:LRR"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="q" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:attribute name="i" type="f:LRI" fixed="1 b"/></xs:complexType></xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ent" type="f:LRE" fixed="1 q"/>
+  <xs:element name="enp" type="f:LRE" fixed="1 p"/>
+  <xs:element name="een"><xs:simpleType><xs:restriction base="f:LRE"><xs:enumeration value="1 q"/><xs:enumeration value="1 p"/></xs:restriction></xs:simpleType></xs:element>
 
-  <!-- An {attribute wildcard} admitting g and gu; a strict wildcard admitting df and fx, which their
+  <!-- An {attribute wildcard} admitting g, gu, gi and gr; a strict wildcard admitting df and fx, which their
        {value constraint}s keep from being its matches; and an element of xs:anyType itself. -->
   <xs:element name="w"><xs:complexType><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
   <xs:element name="df" type="f:LN" default="1 2"/>

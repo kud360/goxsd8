@@ -34,9 +34,10 @@ type row struct {
 }
 
 // document is the document whose element, local in urn:fixedlists, holds r,
-// its start tag binding the prefixes f, to urn:fixedlists, and xsi.
+// its start tag binding the prefixes f, to urn:fixedlists, and xsi, behind a DTD
+// that declares one unparsed entity, q.
 func document(local string, r row) []byte {
-	return []byte(`<` + local + ` xmlns="urn:fixedlists" xmlns:f="urn:fixedlists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ` + r.attrs + `>` + r.content + `</` + local + `>`)
+	return []byte(`<!DOCTYPE ` + local + ` [<!NOTATION n SYSTEM "n"><!ENTITY q SYSTEM "q" NDATA n>]><` + local + ` xmlns="urn:fixedlists" xmlns:f="urn:fixedlists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ` + r.attrs + `>` + r.content + `</` + local + `>`)
 }
 
 // The roots of a list of a leaf type.
@@ -438,17 +439,59 @@ var (
 		{``, `<p><c/></p><p><c/></p>`, "cvc-id"},
 		{``, `<q/><q/>`, "cvc-id"},
 	}
+	// rolesRows are roles', whose lists are of a union's items, an a of xs:int or
+	// xs:ID in c, fixed 1 a, and e, of the members 1 a and 2, or of xs:int or
+	// xs:IDREF in f, fixed 1 a, and r.
+	rolesRows = []row{
+		{``, `<p><c/><f/></p><q/>`, ""},
+		{``, `<p><c>01 a</c><c/><e>1 a</e></p><p a="b" r="1 a"/>`, ""},
+		{``, `<p><e>2</e></p><p><e>2</e></p>`, ""},
+		{``, `<p a="a"><f>01 a</f></p>`, ""},
+		{``, `<p><c>1 b</c></p>`, "cvc-elt"},
+		{``, `<p><e>1 b</e></p>`, "cvc-type"},
+		{``, `<q i="1 a"/>`, "cvc-au"},
+		// Each decided where the items of a fixed or an enumerated list of a union
+		// are read as of no role.
+		{``, `<p><c/></p><p><c/></p>`, "cvc-id"},
+		{``, `<p><e>1 a</e></p><p a="a"/>`, "cvc-id"},
+		{``, `<p><f/></p>`, "cvc-id"},
+		{``, `<q/><q/>`, "cvc-id"},
+	}
+	// entRows are ent's, a list of xs:int | xs:ENTITY fixed 1 q, and enpRows
+	// enp's, fixed 1 p, which names no entity. The second of enpRows is decided
+	// where a supplied list's items are not tested.
+	entRows = []row{
+		{``, ``, ""},
+		{``, `01 q`, ""},
+		{``, `1 1`, "cvc-elt"},
+	}
+	enpRows = []row{
+		{``, `1 1`, "cvc-elt"},
+		{``, ``, "cvc-type"},
+		{``, `1 p`, "cvc-type"},
+	}
+	// eenRows are een's, of the members 1 q and 1 p. The last is decided where an
+	// enumerated list's items are not tested.
+	eenRows = []row{
+		{``, `01 q`, ""},
+		{``, `1 p`, "cvc-type"},
+	}
 )
 
 // The rows of the wildcards.
 var (
-	// wRows are w's, whose {attribute wildcard} has the matches g and gu.
+	// wRows are w's, whose {attribute wildcard} has the matches g, gu, gi and
+	// gr, the last two fixed 1 a, a an xs:ID value of gi, binding w, and an
+	// xs:IDREF value of gr.
 	wRows = []row{
 		{`f:g="01 2"`, ``, ""},
 		{`f:gu="01 true"`, ``, ""},
 		{`f:g="2 1"`, ``, "cvc-attribute"},
 		{`f:gu="1 1"`, ``, "cvc-attribute"},
 		{`f:gu="1"`, ``, "cvc-attribute"},
+		{`f:gi="1 a" f:gr="01 a"`, ``, ""},
+		{`f:gr="2 a"`, ``, "cvc-attribute"},
+		{`f:gr="1 a"`, ``, "cvc-id"},
 	}
 	// anyRows are any's, whose strict wildcard's match is an element of a list of
 	// no {value constraint}, and anyHeld those codec.Decode decodes of df, a list
@@ -462,13 +505,15 @@ var (
 		{``, `<df>3</df>`, ""},
 		{``, `<fx>01 2</fx>`, ""},
 	}
-	// rawRows are raw's, an element of xs:anyType itself, in which g and gu govern
-	// an attribute at any depth, and rawHeld one codec.Decode decodes of fx, no
+	// rawRows are raw's, an element of xs:anyType itself, in which g, gu, gi and gr
+	// govern an attribute at any depth, and rawHeld one codec.Decode decodes of fx, no
 	// wildcard's match.
 	rawRows = []row{
 		{`f:g="01 2"`, `<x f:gu="01 true"/>`, ""},
 		{``, `<x f:g="2 1"/>`, "cvc-attribute"},
 		{``, `<x><x f:gu="1 1"/></x>`, "cvc-attribute"},
+		{``, `<x f:gi="1 a"/><x f:gr="1 a"/>`, ""},
+		{``, `<x f:gi="1 a"/><x f:gi="1 a"/>`, "cvc-id"},
 	}
 	rawHeld = []row{
 		{``, `<fx>01 2</fx>`, ""},
@@ -505,6 +550,9 @@ var options = []codec.Option{
 	codec.WithBranches[ID](IDInt(0), IDDecimal{}),
 	codec.WithBranches[BI](BIByte(0), BIInt(0)),
 	codec.WithBranches[IS](ISInt(0), ISString("")),
+	codec.WithBranches[RI](RIInt(0), RIID("")),
+	codec.WithBranches[RR](RRInt(0), RRIDREF("")),
+	codec.WithBranches[RE](REInt(0), REENTITY("")),
 	codec.WithBranches[MX](MXInteger{}, MXDuration{}, MXDayTimeDuration{}, MXHexBinary(nil), MXString("")),
 	codec.WithBranches[BesideUnion](BesideUnionInteger{}, BesideUnionDouble(0)),
 	codec.WithBranches[Tab](TabCP{}, TabCN{}),
@@ -581,6 +629,9 @@ var entries = []entry{
 	entryOf("eu", DecodeEu, euRows),
 	entryOf("em", DecodeEm, emRows),
 	entryOf("ef", DecodeEf, efRows),
+	entryOf("ent", DecodeEnt, entRows),
+	entryOf("enp", DecodeEnp, enpRows),
+	entryOf("een", DecodeEen, eenRows),
 	entryOf("nil", DecodeNil, nilRows),
 	entryOf("sn", DecodeSn, snRows),
 	entryOf("sp", DecodeSp, spRows),
@@ -598,6 +649,7 @@ var entries = []entry{
 	entryOf("ug", DecodeUg, ugRows),
 	entryOf("refs", DecodeRefs, refsRows),
 	entryOf("ids", DecodeIds, idsRows),
+	entryOf("roles", DecodeRoles, rolesRows),
 	entryOf("w", DecodeW, wRows),
 	entryOf("any", DecodeAny, anyRows, anyHeld...),
 	entryOf("raw", DecodeRaw, rawRows, rawHeld...),

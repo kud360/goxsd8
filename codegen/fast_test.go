@@ -2074,16 +2074,16 @@ func TestFastSpecialBackends(t *testing.T) {
 // whose second particle has a {value constraint} of its Condition, a default one over xs:QName and a fixed one over ecu's union and over xs:anyType itself.
 // Each element from ltd on is of a list type or holds a list in a field, and declines on its row's Condition: ltd and ltdr, roots of a list of xs:ID and of
 // xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple content is one of each; the root lue, which the particle of lrue refers to
-// by an <element ref>, is of a list of UEI, the union of an xs:ENTITY and then an xs:ID; ls's child is a list of xs:dateTimeStamp with an enumeration, lsf's
-// use a fixed one and lsu a list of a union with such a variant and an enumeration none of it; lpf, fixed, and lpu's fixed child are the same of
-// xs:precisionDecimal; lyf is fixed to a list holding ymlz's P0M, lud, a list of a union of xs:int and xs:decimal, to one holding 2.5, whose form the first's
-// stage does not admit, and lfk is under a unique over its repeated child of a fixed list; la's child is a list with an assertion; lt2's is fixed to another
-// value than its declaration's, and lq's a list of xs:QName with a default; lk is under a unique over its repeated list child, and lkr under a key over its use
-// of xs:NMTOKENS and a keyref to it; and lcq's child and lvq's simple content are a list of xs:QName with a default {value constraint}. as and each element
-// from asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its {attribute wildcard} alone admits, of asl one of a
-// list type, of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf compiles; and asp's second of two is in no form
-// read, its first in one. vutw's and lt2's uses are not conforming, since each differs in {value} from its declaration, gufix and lfix (Structures §3.5.6
-// au-props-correct clause 3), and each is gap-accepted.
+// by an <element ref>, is of a list of UEI, the union of an xs:ENTITY and then an xs:ID, and the root lurf, fixed, of a list of UIDR; ls's child is a list of
+// xs:dateTimeStamp with an enumeration, lsf's use a fixed one and lsu a list of a union with such a variant and an enumeration none of it; lpf, fixed, and
+// lpu's fixed child are the same of xs:precisionDecimal; lyf is fixed to a list holding ymlz's P0M, lud, a list of a union of xs:int and xs:decimal, to one
+// holding 2.5, whose form the first's stage does not admit, and lfk is under a unique over its repeated child of a fixed list; la's child is a list with an
+// assertion; lt2's is fixed to another value than its declaration's, and lq's a list of xs:QName with a default; lk is under a unique over its repeated list
+// child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; and lcq's child and lvq's simple content are a list of xs:QName with a default
+// {value constraint}. as and each element from asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its {attribute
+// wildcard} alone admits, of asl one of a list type, of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf compiles;
+// and asp's second of two is in no form read, its first in one. vutw's and lt2's uses are not conforming, since each differs in {value} from its declaration,
+// gufix and lfix (Structures §3.5.6 au-props-correct clause 3), and each is gap-accepted.
 //
 // GAP(xsd): clause 3 is not decided for a list or union {type definition}, since value's sharedMapping refuses both
 // varieties and checkAttributeUseValueConstraint accepts an undecided answer, #2087.
@@ -2405,6 +2405,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="lvd" type="LVI"/>
   <xs:element name="lvdr" type="LVR"/>
   <xs:element name="lue"><xs:simpleType><xs:list itemType="UEI"/></xs:simpleType></xs:element>
+  <xs:element name="lurf" fixed="1 a"><xs:simpleType><xs:list itemType="UIDR"/></xs:simpleType></xs:element>
   <xs:element name="lrue"><xs:complexType><xs:sequence><xs:element ref="lue"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ls"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:dateTimeStamp"/></xs:simpleType><xs:enumeration value="2020-01-01T00:00:00Z"/></xs:restriction></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="lsf"><xs:complexType><xs:attribute name="f" fixed="2020-01-01T00:00:00Z"><xs:simpleType><xs:list itemType="xs:dateTimeStamp"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
@@ -2665,6 +2666,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "lvd"}, Condition: fastdecline.RootValueID},
 		{Element: xsd.QName{Local: "lvdr"}, Condition: fastdecline.RootValueIDREF},
 		{Element: xsd.QName{Local: "lue"}, Condition: fastdecline.RootListItemID},
+		{Element: xsd.QName{Local: "lurf"}, Condition: fastdecline.RootListItemIDREF},
 		{Element: xsd.QName{Local: "lrue"}, Condition: fastdecline.LeafChildID},
 		{Element: xsd.QName{Local: "ls"}, Condition: fastdecline.ListStamp},
 		{Element: xsd.QName{Local: "lsf"}, Condition: fastdecline.ListStamp},
