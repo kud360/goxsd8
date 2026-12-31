@@ -233,7 +233,10 @@ type OneAny struct {
 
 func (OneAny) isOne() {}
 
-// W is generated from element {urn:unionitems}w declared at unionitems.xsd:117:3.
+// Raw is generated from element {urn:unionitems}raw declared at unionitems.xsd:111:3.
+type Raw AnyType
+
+// W is generated from element {urn:unionitems}w declared at unionitems.xsd:120:3.
 type W struct {
 	AnyAttribute []AnyAttribute
 }

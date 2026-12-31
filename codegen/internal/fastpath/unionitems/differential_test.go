@@ -243,6 +243,15 @@ var (
 		{``, `<c>1</c>`, ""},
 		{``, `<l>x</l>`, "cvc-type"},
 	}
+	// rawRows are raw's, of xs:anyType itself, an element x of which no
+	// declaration names. The last two are decided where a match's item is read as
+	// of no role.
+	rawRows = []row{
+		{``, `<x><lx>1 a</lx></x><x><lx>1 b</lx></x>`, ""},
+		{``, `<x t:hr="1 a"><lx>1 a</lx></x>`, ""},
+		{``, `<x><lx>1 a</lx></x><x><lx>1 a</lx></x>`, "cvc-id"},
+		{``, `<x t:hr="1 q"/>`, "cvc-id"},
+	}
 	// wRows are w's, whose lax {attribute wildcard} has the matches h and hr, a
 	// list whose items may be xs:IDREF values, and wHeld those of the documents
 	// codec.Decode decodes that name g, whose union xsd_gen.go declares no
@@ -368,6 +377,7 @@ var entries = []entry{
 	entryOf("any", DecodeAny, anyRows, anyHeld...),
 	entryOf("pairs", DecodePairs, pairsRows),
 	entryOf("one", DecodeOne, oneRows),
+	entryOf("raw", DecodeRaw, rawRows),
 	entryOf("w", DecodeW, wRows, wHeld...),
 }
 

@@ -100,12 +100,15 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element name="n" maxOccurs="unbounded">
-          <xs:complexType><xs:sequence><xs:any namespace="##targetNamespace" notQName="t:any t:one t:pairs t:nest"/></xs:sequence></xs:complexType>
+          <xs:complexType><xs:sequence><xs:any namespace="##targetNamespace" notQName="t:any t:one t:pairs t:nest t:raw"/></xs:sequence></xs:complexType>
         </xs:element>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="one"><xs:complexType><xs:choice><xs:element name="c" type="xs:int"/><xs:any notQName="t:c"/></xs:choice></xs:complexType></xs:element>
+
+  <!-- xs:anyType itself, which holds a declared child and a declared attribute raw. -->
+  <xs:element name="raw" type="xs:anyType"/>
 
   <!-- A lax {attribute wildcard}. No element and no use reaches the type of g, so xsd_gen.go
        declares no interface for its items; that of h is reached. -->
