@@ -34,7 +34,7 @@
   </xs:complexType>
   <xs:element name="cpx" type="C"/>
   <xs:element name="cas">
-    <xs:complexType><xs:sequence><xs:element name="q" type="xs:int"/></xs:sequence><xs:assert test="q gt 0"/></xs:complexType>
+    <xs:complexType><xs:sequence><xs:element name="q" type="xs:int"/></xs:sequence><xs:assert test="0 lt q"/></xs:complexType>
   </xs:element>
   <xs:attribute name="n" type="xs:int"/>
   <xs:element name="two">

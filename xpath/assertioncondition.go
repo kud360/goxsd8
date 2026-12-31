@@ -8,48 +8,51 @@ import (
 )
 
 // This file reads a compiled assertion {test} as a conjunction of conditions
-// on E's attributes and on how many element children of a name E has, which
-// package codegen renders as Go, on the terms facetcondition.go reads an
-// assertions facet's: it exports the conditions and never the compiled tree. An
-// attribute may be absent, over which a comparison is false (xpath20.md §3.5.1,
-// §3.5.2) and fn:not of it true, so fn:not is [AssertionCondition.Negated] and
-// never the complementary [Comparator].
+// on E's attributes, on how many element children of a name E has and on their
+// typed values, which package codegen renders as Go, on the terms
+// facetcondition.go reads an assertions facet's: it exports the conditions and
+// never the compiled tree. An attribute or a child may be absent, over which a
+// comparison is false (xpath20.md §3.5.1, §3.5.2) and fn:not of it true, so
+// fn:not is [AssertionCondition.Negated] and never the complementary
+// [Comparator].
 
 // Conditions reads t as a conjunction, every member of which must hold; the
 // second result is zero exactly when t was read, and otherwise says what it
 // holds that was not. r must be the resolver t was compiled under. Its consumer
 // is codegen, whose fast functions run no XPath.
 //
-// t is read where it is a conjunction by `and`, nested or parenthesized, of
-// members each of which is one of these forms, op being a general or a value
-// comparison operator, or fn:not over one, at any depth:
+// t is read where it is one of these forms, op being a general or a value
+// comparison operator, or an `and`, an `or` or an fn:not over them, nested to any
+// depth. Each member of a top-level `and` is a condition of its own; `p or q` is
+// an [AssertionDisjunction]; and an `and` below an `or` or an fn:not is the
+// negation of the disjunction of its members' negations:
 //
 //   - `@a`, `exists(@a)` or, as its negation, `empty(@a)`, an
 //     [AttributePresence];
 //   - `@x op n` or `@x mod m op n`, x being or deriving from xs:integer, m and
 //     n IntegerLiterals and m not zero, an [AttributeInteger];
+//   - `@s = 'lit'` or `@s eq 'lit'`, the {primitive type definition} of s being
+//     xs:string or xs:anyURI, an [AttributeText];
 //   - `@x op @y`, both being or deriving from xs:integer, an [AttributePair];
 //   - `a`, `exists(a)` or, as its negation, `empty(a)`, `count(a) op n` or
 //     `count(a) mod m op n`, a [ChildCount], a being a child element step of a
 //     QName, `./a` too, and m and n as above;
+//   - `a op n` or `a mod m op n`, a a child element step whose children's typed
+//     value is or derives from xs:integer, m and n as above, a [ChildInteger];
+//   - `a = 'lit'` or `a eq 'lit'`, a a child element step whose children's typed
+//     value is of a type as s's above, a [ChildText];
 //   - `@x op count(a)` or `count(a) op @x`, x and a as above, an
 //     [AttributeChildCount].
 func (t AssertionTest) Conditions(r xsd.TypeResolver) ([]AssertionCondition, AssertionUnread) {
 	if t.root == nil {
 		return nil, AssertionOther
 	}
-	member := ctaIntegerSubject(r).assertionCondition
-	conditions, read := ctaConditions(t.root, member)
+	is := ctaAssertionSubjects{integer: ctaIntegerSubject(r), text: ctaStringSubject(r)}
+	conditions, read := ctaConditions(t.root, is.condition)
 	if read {
 		return conditions, 0
 	}
-	var unread []ctaExpr
-	for _, x := range ctaConjuncts(t.root, nil) {
-		if _, read := ctaConditions(x, member); !read {
-			unread = append(unread, x)
-		}
-	}
-	return nil, ctaAssertionUnread(unread)
+	return nil, ctaAssertionUnread(is.unread(t.root, nil))
 }
 
 // AssertionCondition is one member of the conjunction [AssertionTest.Conditions]
@@ -59,19 +62,22 @@ type AssertionCondition struct {
 	form    AssertionForm
 }
 
-// Negated reports whether the condition holds exactly where its form does not,
-// over an absent attribute and over no child of the name too.
+// Negated reports whether the condition holds exactly where its form is false,
+// over an absent attribute and over no child of the name too. Where the form
+// raises an error, so does the condition, negated or not, and does not hold.
 func (c AssertionCondition) Negated() bool { return c.negated }
 
 // Form is the form, without the negation.
 func (c AssertionCondition) Form() AssertionForm { return c.form }
 
 // AssertionForm is what an [AssertionCondition] tests: an [AttributePresence],
-// an [AttributeInteger], an [AttributePair], a [ChildCount] or an
-// [AttributeChildCount], sealed. Each is TOTAL over E's attributes and element
-// children: it is true or false, raises nothing, and is false over an absent
-// attribute it reads. An attribute a {value constraint} supplies is no absent
-// one ([TypedAttributes]).
+// an [AttributeInteger], an [AttributeText], an [AttributePair], a [ChildCount],
+// an [AttributeChildCount], a [ChildInteger], a [ChildText] or an
+// [AssertionDisjunction], sealed. Over E's attributes and element children a form
+// is true, is false or raises an error, of which its arm's doc says when; one
+// that says nothing of an error raises none. The value of an attribute or of a
+// child is its typed value, and an attribute a {value constraint} supplies is no
+// absent one ([TypedAttributes]).
 type AssertionForm interface{ assertionForm() }
 
 // AttributePresence holds where E has the attribute, whatever its value, the
@@ -147,20 +153,71 @@ func (c AttributeChildCount) Child() xsd.QName { return c.child }
 // of the two operands exchanged.
 func (c AttributeChildCount) Comparator() Comparator { return c.op }
 
-func (AttributePresence) assertionForm()   {}
-func (AttributeInteger) assertionForm()    {}
-func (AttributePair) assertionForm()       {}
-func (ChildCount) assertionForm()          {}
-func (AttributeChildCount) assertionForm() {}
+// ChildInteger holds where the value of one of E's element children of one
+// ·expanded name· satisfies an [IntegerCondition], a ·nilled· child having no
+// value. Where it is [ChildInteger.Single], it raises over two or more values.
+type ChildInteger struct {
+	name   xsd.QName
+	single bool
+	of     IntegerCondition
+}
+
+// Name is the children's ·expanded name·, as [ChildCount.Name] is.
+func (c ChildInteger) Name() xsd.QName { return c.name }
+
+// Single reports whether the {test} takes at most one value of the children: of
+// a value comparison (xpath20.md §3.5.1) and of any comparison over `mod`,
+// whose operands are each at most one item (§3.4).
+func (c ChildInteger) Single() bool { return c.single }
+
+// Of is the condition, its x one child's value.
+func (c ChildInteger) Of() IntegerCondition { return c.of }
+
+// ChildText holds where the value of one of E's element children of one
+// ·expanded name· is the operand, code point by code point. A ·nilled· child and
+// two or more values are to it as to a [ChildInteger].
+type ChildText struct {
+	name    xsd.QName
+	single  bool
+	operand string
+}
+
+// Name is the children's ·expanded name·, as [ChildCount.Name] is.
+func (c ChildText) Name() xsd.QName { return c.name }
+
+// Single reports whether the {test} takes at most one value of the children, as
+// `eq` does and `=` does not.
+func (c ChildText) Single() bool { return c.single }
+
+// Operand is the string the StringLiteral denotes.
+func (c ChildText) Operand() string { return c.operand }
+
+// AssertionDisjunction is true where one of its members holds, else raises where
+// one of them does, else is false.
+type AssertionDisjunction struct{ members []AssertionCondition }
+
+// Members is a copy of the two or more members, in written order.
+func (d AssertionDisjunction) Members() []AssertionCondition { return slices.Clone(d.members) }
+
+func (AttributePresence) assertionForm()    {}
+func (AttributeInteger) assertionForm()     {}
+func (AttributeText) assertionForm()        {}
+func (AttributePair) assertionForm()        {}
+func (ChildCount) assertionForm()           {}
+func (AttributeChildCount) assertionForm()  {}
+func (ChildInteger) assertionForm()         {}
+func (ChildText) assertionForm()            {}
+func (AssertionDisjunction) assertionForm() {}
 
 // AssertionUnread is why an [AssertionTest] was not read as conditions: the
-// first of its constants, in their order, that describes a member of the
-// conjunction in no form [AssertionTest.Conditions] reads, whatever else that
-// member and the others hold. A comparison by an operator that does not compare
-// its operands' types, `a = 5` over an xs:string child a, and a path from the
-// document root raise an error whatever their operands hold, and the member is
-// described as though it held none of those operands. The zero AssertionUnread
-// is a {test} that was read.
+// first of its constants, in their order, that describes a member in no form
+// [AssertionTest.Conditions] reads, a member being the {test} itself or, at any
+// depth, an operand of its `and`, `or` and fn:not, and none of the three itself,
+// whatever else that member and the others hold. A comparison by an operator that
+// does not compare its operands' types, `a = 5` over an xs:string child a, and a
+// path from the document root raise an error whatever their operands hold, and
+// the member is described as though it held none of those operands. The zero
+// AssertionUnread is a {test} that was read.
 type AssertionUnread uint8
 
 const (
@@ -173,9 +230,9 @@ const (
 	// AssertionValue is a member reading a `$value` of simple content.
 	AssertionValue
 	// AssertionOther is every other member in no form [AssertionTest.Conditions]
-	// reads: fn:in-scope-prefixes, the context item, `or`, fn:not over a
-	// conjunction, a constant on a comparison's left, a comparison of an
-	// attribute whose type is no integer type, an untyped one's among them,
+	// reads: fn:in-scope-prefixes, the context item, a constant on a
+	// comparison's left, a comparison of an attribute whose type is no integer
+	// type, an untyped one's among them, but the equality of an [AttributeText],
 	// `$value` of any other content, a path from the document root, and a
 	// comparison by an operator that does not compare its operands' types.
 	AssertionOther
@@ -223,16 +280,85 @@ func ctaReadsBoundValue(n ctaNode) bool {
 	return false
 }
 
-// assertionCondition reads x, no ctaNot, as one of [AssertionTest.Conditions]'
-// forms under negated, is being ctaIntegerSubject's.
-func (is ctaSubject) assertionCondition(x ctaExpr, negated bool) (AssertionCondition, bool) {
+// ctaAssertionSubjects is the types whose values [AssertionTest.Conditions]'
+// forms compare: integer, ctaIntegerSubject's, and text, ctaStringSubject's.
+type ctaAssertionSubjects struct{ integer, text ctaSubject }
+
+// condition reads x, no ctaNot, as [AssertionTest.Conditions] states, under
+// negated: an `or` as the disjunction of its operands, an `and` as the negation
+// of the disjunction of its operands' negations, and any other x by member.
+func (is ctaAssertionSubjects) condition(x ctaExpr, negated bool) (AssertionCondition, bool) {
+	switch x := x.(type) {
+	case ctaOr:
+		return is.disjunction(x.operands, false, negated)
+	case ctaAnd:
+		return is.disjunction(x.operands, true, !negated)
+	}
+	return is.member(x, negated)
+}
+
+// disjunction reads operands, each negated where complemented, as an
+// [AssertionDisjunction] under negated, ok false where condition reads one of
+// them false.
+func (is ctaAssertionSubjects) disjunction(operands []ctaExpr, complemented, negated bool) (condition AssertionCondition, ok bool) {
+	members := make([]AssertionCondition, len(operands))
+	for i, o := range operands {
+		m, read := is.condition(ctaUnderNot(o, complemented))
+		if !read {
+			return AssertionCondition{}, false
+		}
+		members[i] = m
+	}
+	return AssertionCondition{negated: negated, form: AssertionDisjunction{members}}, true
+}
+
+// unread appends to into each operand of x, at any depth of ctaAnd, ctaOr and
+// ctaNot and in written order, that member does not read, x itself where it is
+// none of the three.
+func (is ctaAssertionSubjects) unread(x ctaExpr, into []ctaExpr) []ctaExpr {
+	var operands []ctaExpr
+	switch x := x.(type) {
+	case ctaNot:
+		return is.unread(x.operand, into)
+	case ctaAnd:
+		operands = x.operands
+	case ctaOr:
+		operands = x.operands
+	default:
+		if _, read := is.member(x, false); read {
+			return into
+		}
+		return append(into, x)
+	}
+	for _, o := range operands {
+		into = is.unread(o, into)
+	}
+	return into
+}
+
+// member reads x, no ctaNot, ctaAnd or ctaOr, as one of
+// [AssertionTest.Conditions]' forms under negated.
+func (is ctaAssertionSubjects) member(x ctaExpr, negated bool) (AssertionCondition, bool) {
 	if effective, isValue := x.(ctaEffectiveBoolean); isValue {
 		return ctaPresenceCondition(effective.operand, negated)
 	}
+	op, left, right, compares := ctaComparisonOf(x)
+	if !compares {
+		return AssertionCondition{}, false
+	}
+	_, single := x.(ctaValueCompare)
 	var form func(IntegerCondition) AssertionForm
 	integer, read := ctaIntegerCondition(x, false, func(v ctaValue) bool {
-		if name, isInteger := is.attribute(v); isInteger {
+		if name, isInteger := is.integer.attribute(v); isInteger {
 			form = func(of IntegerCondition) AssertionForm { return AttributeInteger{name: name, of: of} }
+			return true
+		}
+		if name, isInteger := is.integer.child(v); isInteger {
+			// `mod` is defined over one item a side (xpath20.md §3.4), whatever
+			// the comparison.
+			form = func(of IntegerCondition) AssertionForm {
+				return ChildInteger{name: name, single: single || of.modulus != nil, of: of}
+			}
 			return true
 		}
 		name, isCount := ctaChildCount(v)
@@ -242,12 +368,27 @@ func (is ctaSubject) assertionCondition(x ctaExpr, negated bool) (AssertionCondi
 	if read {
 		return AssertionCondition{negated: negated, form: form(integer)}, true
 	}
-	op, left, right, compares := ctaComparisonOf(x)
-	if !compares {
-		return AssertionCondition{}, false
+	if operand, constant := ctaStringConstant(right); constant {
+		text, read := is.equality(op, left, operand, single)
+		return AssertionCondition{negated: negated, form: text}, read
 	}
-	pair, read := is.pair(Comparator{op}, left, right)
+	pair, read := is.integer.pair(Comparator{op}, left, right)
 	return AssertionCondition{negated: negated, form: pair}, read
+}
+
+// equality reads the comparison by op of left with the StringLiteral denoting
+// operand, a value comparison where single, as an [AttributeText] or a
+// [ChildText]. An attribute step selects one item at most, so of it the two kinds
+// of comparison are one.
+func (is ctaAssertionSubjects) equality(op ctaComparator, left ctaValue, operand string, single bool) (AssertionForm, bool) {
+	if op != ctaEqual {
+		return nil, false
+	}
+	if name, isText := is.text.attribute(left); isText {
+		return AttributeText{name: name, operand: operand}, true
+	}
+	name, isText := is.text.child(left)
+	return ChildText{name: name, single: single, operand: operand}, isText
 }
 
 // pair reads the comparison by op of two operands neither of which is a
@@ -281,6 +422,16 @@ func ctaChildCount(v ctaValue) (name xsd.QName, ok bool) {
 // an attribute step of a type is admits.
 func (is ctaSubject) attribute(v ctaValue) (name xsd.QName, ok bool) {
 	step, isTyped := v.(ctaTypedAttr)
+	if !isTyped || !is(step.st) {
+		return xsd.QName{}, false
+	}
+	return step.name, true
+}
+
+// child is the ·expanded name· of the children v reads, ok true where v is a
+// child element step of a type is admits.
+func (is ctaSubject) child(v ctaValue) (name xsd.QName, ok bool) {
+	step, isTyped := v.(ctaTypedChild)
 	if !isTyped || !is(step.st) {
 		return xsd.QName{}, false
 	}

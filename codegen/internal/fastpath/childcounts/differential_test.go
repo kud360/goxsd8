@@ -36,12 +36,15 @@ func element(local, open, content string) string {
 }
 
 // The children the rows string together, each of a value of its own but a0,
-// whose value is no truth, and an, which is nilled: a, b and x in no namespace,
-// and ca, k and k2 in childcounts.xsd's.
+// whose value is no truth, an, which is nilled, and ae and te, which hold no
+// character: a, b, t and x in no namespace, and the others in childcounts.xsd's.
 const (
 	a0 = `<a>0</a>`
 	a  = `<a>1</a>`
 	a2 = `<a>2</a>`
+	a3 = `<a>3</a>`
+	a4 = `<a>4</a>`
+	ae = `<a/>`
 	b  = `<b>3</b>`
 	b2 = `<b>4</b>`
 	an = `<a xsi:nil="true"/>`
@@ -49,6 +52,14 @@ const (
 	x  = `<x/>`
 	k  = `<c:k>6</c:k>`
 	k2 = `<c:k>7</c:k>`
+	h  = `<c:h>1</c:h>`
+	h2 = `<c:h>2</c:h>`
+	m2 = `<c:m>2</c:m>`
+	tx = `<t>x</t>`
+	ty = `<t>y</t>`
+	te = `<t/>`
+	wx = `<c:w>x</c:w>`
+	wy = `<c:w>y</c:w>`
 
 	nilled = ` xsi:nil="true"`
 )
@@ -94,6 +105,31 @@ const (
 	// inherited drops a base type's {test}, and own the derived type's.
 	inherited = "the base type's {test} dropped"
 	own       = "the derived type's {test} dropped"
+	// firstOnly reads the value of the first child of the name alone.
+	firstOnly = "the first child's value alone"
+	// existential reads a comparison that takes one value as one that some
+	// value satisfies.
+	existential = "gt, eq or mod read as existential"
+	// settled reads a member raising an error as false under fn:not.
+	settled = "a raise read as false"
+	// absorbed reads a {test} as raising wherever a member of it does.
+	absorbed = "a raise read as the whole {test}'s"
+	// zeroed reads a nilled child as the integer 0.
+	zeroed = "a nilled child reads as zero"
+	// numbered counts children where a comparison takes one value.
+	numbered = "children counted in place of values"
+	// ahead runs a {test} at the start tag.
+	ahead = "the {test} run at the start tag"
+	// unsupplied reads no {value constraint}'s value of a child.
+	unsupplied = "a child's default not read"
+	// narrowed reads a value through an integer type that does not hold it.
+	narrowed = "the value narrowed"
+	// raw compares the lexical in place of the value, and normalized a string
+	// as a token.
+	raw        = "the lexical compared"
+	normalized = "the value normalized"
+	// unmatched reads no value of a child a wildcard takes.
+	unmatched = "a wildcard's match not read"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -108,8 +144,8 @@ type row struct {
 	guard                string
 }
 
-// rows are issue #5016's acceptance rows, and one of each outcome of every other
-// content a decode function reads, in childcounts.xsd's order.
+// rows are the acceptance rows of issues #5016 and #5048, and one of each outcome
+// of every other content a decode function reads, in childcounts.xsd's order.
 var rows = []row{
 	{"equal", ` x="2"`, a + a2, true, regression},
 	{"equal", ` x="0"`, "", true, regression},
@@ -223,6 +259,160 @@ var rows = []row{
 	{"tabled", "", a, true, regression},
 	{"tabled", ` kind="two"`, a + a2, true, regression},
 	{"tabled", ` kind="two"`, a, false, dropped},
+
+	{"anyOver", "", a2, true, ahead},
+	{"anyOver", "", a + a2, true, firstOnly},
+	{"anyOver", "", a, false, dropped},
+	{"anyOver", "", "", false, dropped},
+	{"oneOver", "", a2, true, ahead},
+	{"oneOver", "", a + a2, false, existential},
+	{"oneOver", "", "", false, dropped},
+	{"noneOver", "", a, true, regression},
+	{"noneOver", "", "", true, complemented},
+	{"noneOver", "", a + a2, false, complemented},
+	{"notOneOver", "", "", true, complemented},
+	{"notOneOver", "", a, true, regression},
+	{"notOneOver", "", a + a2, false, settled},
+	{"notOneOver", "", a + a, false, settled},
+	{"evenOne", "", a2, true, ahead},
+	{"evenOne", "", a2 + a4, false, existential},
+	{"evenOne", "", "", false, dropped},
+	{"notEvenOne", "", a, true, regression},
+	{"notEvenOne", "", "", true, complemented},
+	{"notEvenOne", "", a + a3, false, settled},
+	{"countOver", "", a + a2, true, firstOnly},
+	{"countOver", "", a + a, false, dropped},
+	{"countOver", "", a2, false, dropped},
+
+	{"voidUnder", "", an, false, zeroed},
+	{"voidUnder", "", an + a0, true, regression},
+	{"voidNoneUnder", "", an, true, zeroed},
+	{"voidNoneUnder", "", an + a0, false, dropped},
+	{"voidOneOver", "", an + a2, true, numbered},
+	{"voidOneOver", "", a2 + an, true, numbered},
+	{"voidOneOver", "", a2 + a2, false, existential},
+	{"voidOneOver", "", an, false, dropped},
+
+	{"fallback", "", ae, true, unsupplied},
+	{"fallback", "", "", false, dropped},
+	{"voidFallback", "", ae, true, unsupplied},
+	{"voidFallback", "", an, false, dropped},
+	{"textFallback", "", te, true, unsupplied},
+	{"textFallback", "", "", false, dropped},
+
+	{"anyText", "", tx, true, ahead},
+	{"anyText", "", ty + tx, true, firstOnly},
+	{"anyText", "", ty, false, dropped},
+	{"anyText", "", "", false, dropped},
+	{"anyText", "", `<t> x </t>`, false, normalized},
+	{"anyText", "", `<t>x<!--c--></t>`, true, regression},
+	{"noText", "", "", true, complemented},
+	{"noText", "", ty, true, regression},
+	{"noText", "", ty + tx, false, complemented},
+	{"oneText", "", tx, true, ahead},
+	{"oneText", "", tx + tx, false, existential},
+	{"oneText", "", "", false, dropped},
+	{"notOneText", "", "", true, complemented},
+	{"notOneText", "", ty, true, regression},
+	{"notOneText", "", ty + ty, false, settled},
+	{"kinds", "", `<t> x </t>`, true, raw},
+	{"kinds", "", `<u>x</u>`, true, regression},
+	{"kinds", "", ty, false, dropped},
+	{"attrText", ` s="x"`, "", true, regression},
+	{"attrText", ` s="y"`, "", false, dropped},
+	{"attrText", "", "", false, dropped},
+	{"notAttrText", ` s="y"`, "", true, regression},
+	{"notAttrText", "", "", true, complemented},
+	{"notAttrText", ` s="x"`, "", false, dropped},
+	{"attrURI", "", "", true, regression},
+	{"attrURI", ` s=" x "`, "", true, raw},
+	{"attrURI", ` s="y"`, "", false, dropped},
+
+	{"either", "", a, true, regression},
+	{"either", "", b, true, regression},
+	{"either", "", "", false, dropped},
+	{"neither", "", "", true, regression},
+	{"neither", "", a + a2, false, settled},
+	{"neither", "", b, false, dropped},
+	{"notBothLast", "", a + a2, true, absorbed},
+	{"notBothLast", "", a + a2 + b, false, settled},
+	{"notBothLast", "", a2 + b, false, dropped},
+	{"notBothFirst", "", a + a2, true, absorbed},
+	{"notBothFirst", "", a + a2 + b, false, settled},
+	{"eitherLast", "", a + a2 + b, true, absorbed},
+	{"eitherLast", "", a + a2, false, existential},
+	{"eitherFirst", "", a + a2 + b, true, absorbed},
+	{"eitherFirst", "", a2, true, ahead},
+	{"grouped", ` x="4"`, a + a2, true, absorbed},
+	{"grouped", ` x="4"`, "", false, dropped},
+	{"grouped", ` x="1"`, a2, true, regression},
+	{"grouped", "", a + a2, true, absorbed},
+	{"grouped", "", a + a2 + b, false, existential},
+
+	{"bigs", "", a + `<a>18446744073709551615</a>`, true, narrowed},
+	{"bigs", "", `<a>18446744073709551614</a>`, false, dropped},
+	{"longs", "", `<a>18446744073709551615</a>`, true, narrowed},
+	{"longs", "", a, false, dropped},
+	{"tagged", "", a + `<a x="0">2</a>`, true, firstOnly},
+	{"tagged", "", `<a x="2">1</a>`, false, dropped},
+	{"voidTagged", "", an + `<a x="2">1</a>`, true, regression},
+	{"voidTagged", "", an + `<a x="0">2</a>`, false, dropped},
+
+	{"skipOver", "", a2, true, regression},
+	{"skipOver", "", a2 + x, true, regression},
+	{"skipOver", "", a, false, dropped},
+	{"laxOver", "", k + k2, true, unmatched},
+	{"laxOver", "", x + k2, true, unmatched},
+	{"laxOver", "", k + k, false, dropped},
+	{"laxText", "", wy + wx, true, unmatched},
+	{"laxText", "", wy + wy, false, dropped},
+	{"laxTagged", "", `<c:g>2</c:g>`, true, regression},
+	{"laxTagged", "", `<c:g>1</c:g>`, false, dropped},
+	{"laxLocalOver", "", a2, true, regression},
+	{"laxLocalOver", "", a, false, dropped},
+	{"twiceOver", "", a + b + a2, true, firstOnly},
+	{"twiceOver", "", a2 + b + a, true, regression},
+	{"twiceOver", "", a + b, false, dropped},
+	{"openOver", "", k + k2, true, unmatched},
+	{"openOver", "", x + k, false, dropped},
+	{"headedOver", "", h + h2, true, firstOnly},
+	{"headedOver", "", m2, false, head},
+
+	{"pickOver", "", a2, true, regression},
+	{"pickOver", "", b, true, regression},
+	{"pickOver", "", a, false, sealedDrops},
+	{"runPickOver", "", a + b + a2 + b, true, firstOnly},
+	{"runPickOver", "", b + b2, false, dropped},
+	{"heldOver", "", a + b + a2 + b, true, firstOnly},
+	{"heldOver", "", a + b, false, dropped},
+	{"flatOver", "", a + a2, true, firstOnly},
+	{"flatOver", "", a, false, dropped},
+	{"allOver", "", a + b + a2, true, firstOnly},
+	{"allOver", "", b + a, false, dropped},
+	{"mixedOver", "", "p" + a + "q" + a2 + "r", true, firstOnly},
+	{"mixedOver", "", "2" + a, false, dropped},
+	{"chain", "", a2, true, regression},
+	{"chain", "", a2 + `<c:chain>` + a + a2 + `</c:chain>`, true, depthless},
+	{"chain", "", a + `<c:chain>` + a2 + `</c:chain>`, false, depthless},
+	{"chain", "", a2 + `<c:chain>` + a + `</c:chain>`, false, dropped},
+
+	{"ownOver", "", `<c:ownOver>2</c:ownOver>`, true, depthless},
+	{"ownOver", "", `<c:ownOver>1</c:ownOver>`, false, dropped},
+
+	{"selectOne", "", a + a2, true, firstOnly},
+	{"selectOne", "", `<a kind="2">1</a>`, false, dropped},
+	{"selectTwo", "", a + `<a kind="small">2</a>`, true, firstOnly},
+	{"selectTwo", "", `<a kind="small">1</a>` + a2, true, firstOnly},
+	{"selectTwo", "", a + `<a kind="small">1</a>`, false, dropped},
+
+	{"nilAnyOver", "", a2, true, regression},
+	{"nilAnyOver", nilled, "", false, unvoided},
+	{"nilNoneOver", "", a2, false, dropped},
+	{"nilNoneOver", nilled, "", true, regression},
+	{"nilOneText", nilled, "", false, unvoided},
+	{"nilOneText", "", tx, true, regression},
+	{"nilNotOneText", nilled, "", true, regression},
+	{"nilNotOneText", "", tx, false, dropped},
 }
 
 // outcome names err, codec.Decode's error: "" for none, the Rule of its first
@@ -276,13 +466,17 @@ func nils[T, A any]() codec.Option {
 
 // The codec.WithBranches of the other sealed interfaces the entries reach.
 var (
-	headBranches     = codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{})
-	pickBranches     = codec.WithBranches[Pick](PickA{}, PickB{})
-	heldPickBranches = codec.WithBranches[HeldPickChoice](HeldPickChoiceA{}, HeldPickChoiceB{})
-	runPickBranches  = codec.WithBranches[RunPickChoice](RunPickChoiceSequence{}, RunPickChoiceB{})
-	flatBranches     = codec.WithBranches[FlatSequence](FlatSequenceA{}, FlatSequenceB{})
-	tabledBranches   = codec.WithBranches[Tabled](TabledTwo{}, TabledFree{})
-	nilPickBranches  = codec.WithBranches[NilPick](NilPickA{}, NilPickB{})
+	headBranches        = codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{})
+	pickBranches        = codec.WithBranches[Pick](PickA{}, PickB{})
+	heldPickBranches    = codec.WithBranches[HeldPickChoice](HeldPickChoiceA{}, HeldPickChoiceB{})
+	runPickBranches     = codec.WithBranches[RunPickChoice](RunPickChoiceSequence{}, RunPickChoiceB{})
+	flatBranches        = codec.WithBranches[FlatSequence](FlatSequenceA{}, FlatSequenceB{})
+	tabledBranches      = codec.WithBranches[Tabled](TabledTwo{}, TabledFree{})
+	pickOverBranches    = codec.WithBranches[PickOver](PickOverA{}, PickOverB{})
+	runPickOverBranches = codec.WithBranches[RunPickOverChoice](RunPickOverChoiceSequence{}, RunPickOverChoiceB{})
+	flatOverBranches    = codec.WithBranches[FlatOverSequence](FlatOverSequenceA{}, FlatOverSequenceB{})
+	selectTwoBranches   = codec.WithBranches[SelectTwoA](SelectTwoASmallKinded{}, SelectTwoAKinded{})
+	nilPickBranches     = codec.WithBranches[NilPick](NilPickA{}, NilPickB{})
 )
 
 // entries are the entries of childcounts.xsd's elements but h, m and k, of xs:int,
@@ -335,12 +529,91 @@ var entries = []entry{
 	entryOf("nilSimpleNever", DecodeNilSimpleNever, nils[NilSimpleNever, struct{}]()),
 	entryOf("tabled", DecodeTabled, tabledBranches),
 	entryOf("matched", DecodeMatched),
+	entryOf("anyOver", DecodeAnyOver),
+	entryOf("oneOver", DecodeOneOver),
+	entryOf("noneOver", DecodeNoneOver),
+	entryOf("notOneOver", DecodeNotOneOver),
+	entryOf("evenOne", DecodeEvenOne),
+	entryOf("notEvenOne", DecodeNotEvenOne),
+	entryOf("countOver", DecodeCountOver),
+	entryOf("voidUnder", DecodeVoidUnder, nils[int32, struct{}]()),
+	entryOf("voidNoneUnder", DecodeVoidNoneUnder, nils[int32, struct{}]()),
+	entryOf("voidOneOver", DecodeVoidOneOver, nils[int32, struct{}]()),
+	entryOf("fallback", DecodeFallback),
+	entryOf("voidFallback", DecodeVoidFallback, nils[int32, struct{}]()),
+	entryOf("textFallback", DecodeTextFallback),
+	entryOf("anyText", DecodeAnyText),
+	entryOf("noText", DecodeNoText),
+	entryOf("oneText", DecodeOneText),
+	entryOf("notOneText", DecodeNotOneText),
+	entryOf("kinds", DecodeKinds),
+	entryOf("attrText", DecodeAttrText),
+	entryOf("notAttrText", DecodeNotAttrText),
+	entryOf("attrURI", DecodeAttrURI),
+	entryOf("either", DecodeEither),
+	entryOf("neither", DecodeNeither),
+	entryOf("notBothLast", DecodeNotBothLast),
+	entryOf("notBothFirst", DecodeNotBothFirst),
+	entryOf("eitherLast", DecodeEitherLast),
+	entryOf("eitherFirst", DecodeEitherFirst),
+	entryOf("grouped", DecodeGrouped),
+	entryOf("bigs", DecodeBigs),
+	entryOf("longs", DecodeLongs),
+	entryOf("tagged", DecodeTagged),
+	entryOf("voidTagged", DecodeVoidTagged, nils[VoidTaggedA, VoidTaggedAAttributes]()),
+	entryOf("skipOver", DecodeSkipOver),
+	entryOf("laxOver", DecodeLaxOver),
+	entryOf("laxText", DecodeLaxText),
+	entryOf("laxTagged", DecodeLaxTagged),
+	entryOf("laxLocalOver", DecodeLaxLocalOver),
+	entryOf("twiceOver", DecodeTwiceOver),
+	entryOf("openOver", DecodeOpenOver),
+	entryOf("headedOver", DecodeHeadedOver, headBranches),
+	entryOf("pickOver", DecodePickOver, pickOverBranches),
+	entryOf("runPickOver", DecodeRunPickOver, runPickOverBranches),
+	entryOf("heldOver", DecodeHeldOver),
+	entryOf("flatOver", DecodeFlatOver, flatOverBranches),
+	entryOf("allOver", DecodeAllOver),
+	entryOf("mixedOver", DecodeMixedOver),
+	entryOf("chain", DecodeChain),
+	entryOf("ownOver", DecodeOwnOver),
+	entryOf("selectOne", DecodeSelectOne),
+	entryOf("selectTwo", DecodeSelectTwo, selectTwoBranches),
+	entryOf("nilAnyOver", DecodeNilAnyOver, nils[NilAnyOver, struct{}]()),
+	entryOf("nilNoneOver", DecodeNilNoneOver, nils[NilNoneOver, struct{}]()),
+	entryOf("nilOneText", DecodeNilOneText, nils[NilOneText, struct{}]()),
+	entryOf("nilNotOneText", DecodeNilNotOneText, nils[NilNotOneText, struct{}]()),
 	entryOf("nest", DecodeNest,
 		nils[int32, struct{}](), headBranches, pickBranches, heldPickBranches,
 		runPickBranches, flatBranches, nils[NilNone, struct{}](), nils[NilA, struct{}](),
 		nils[NilEqual, NilEqualAttributes](), nils[NilPick, struct{}](), nilPickBranches, nils[NilHeldPick, NilHeldPickAttributes](),
 		nils[NilSole, struct{}](), nils[NilBare, struct{}](), nils[NilSimple, struct{}](),
 		nils[NilSimpleNever, struct{}](), tabledBranches),
+	entryOf("nestValues", DecodeNestValues,
+		nils[int32, struct{}](), headBranches,
+		nils[VoidTaggedA, VoidTaggedAAttributes](),
+		pickOverBranches,
+		runPickOverBranches,
+		flatOverBranches,
+		selectTwoBranches,
+		nils[NilAnyOver, struct{}](),
+		nils[NilNoneOver, struct{}](),
+		nils[NilOneText, struct{}](),
+		nils[NilNotOneText, struct{}](),
+	),
+}
+
+// nestOf is the local name of the element whose child of the local name local the
+// tests decode it as: nestValues of anyOver and each entry behind it, and nest of
+// any other.
+func nestOf(local string) string {
+	at := func(local string) int {
+		return slices.IndexFunc(entries, func(e entry) bool { return e.local == local })
+	}
+	if at(local) >= at("anyOver") {
+		return "nestValues"
+	}
+	return "nest"
 }
 
 // entryNamed is the entry of the element local.
@@ -372,26 +645,26 @@ func checkRow(t *testing.T, schema *xsd.Schema, e entry, doc string, valid bool)
 }
 
 // TestRows holds each row's element, as the document element and as the child of
-// nest, to codec.Decode.
+// its nestOf, to codec.Decode.
 func TestRows(t *testing.T) {
 	schema := parseSchema(t)
 	for _, r := range rows {
 		t.Run(r.local+": "+r.guard, func(t *testing.T) {
 			checkRow(t, schema, entryNamed(t, r.local), element(r.local, bindings+r.open, r.content), r.valid)
-			checkRow(t, schema, entryNamed(t, "nest"), element("nest", bindings, element(r.local, r.open, r.content)), r.valid)
+			checkRow(t, schema, entryNamed(t, nestOf(r.local)), element(nestOf(r.local), bindings, element(r.local, r.open, r.content)), r.valid)
 		})
 	}
 }
 
 // TestRowsMatched holds each row's element of a type a wildcard's match may
-// have, one not nillable and of no {type table}, as the child of matched's
-// strict wildcard, held raw, to codec.Decode: a decode function run on a match
-// tests its type's {assertions} too.
+// have, one not nillable and of no {type table}, its own or a child's, as the
+// child of matched's strict wildcard, held raw, to codec.Decode: a decode
+// function run on a match tests its type's {assertions} too.
 func TestRowsMatched(t *testing.T) {
 	schema := parseSchema(t)
 	n := 0
 	for _, r := range rows {
-		if r.local == "tabled" || len(r.local) > 3 && r.local[:3] == "nil" && r.local != "nilPresent" && r.local != "nilOne" {
+		if r.local == "tabled" || strings.HasPrefix(r.local, "select") || len(r.local) > 3 && r.local[:3] == "nil" && r.local != "nilPresent" && r.local != "nilOne" {
 			continue
 		}
 		n++
@@ -413,6 +686,39 @@ func TestLaxLocal(t *testing.T) {
 	}
 }
 
+// TestUnread pins the documents holding a child whose value a {test} reads and
+// that a wildcard takes, but by no match of a simple type: no entry decides one,
+// in either order of the two children, and codec.Decode decodes one exactly where
+// decodes says. A skip wildcard's child, and a lax one's that no top-level
+// declaration governs, is not assessed, so codec.Decode leaves cvc-complex-type
+// clause 6 undecided; and g, of simple content, is a match whose function gives
+// no value.
+func TestUnread(t *testing.T) {
+	const g, g2 = `<c:g>1</c:g>`, `<c:g>2</c:g>`
+	schema := parseSchema(t)
+	for _, r := range []struct {
+		local, content string
+		decodes        bool
+	}{
+		{"skipOver", a + a2, false},
+		{"skipOver", a2 + a, false},
+		{"laxLocalOver", a + a2, false},
+		{"laxLocalOver", a2 + a, false},
+		{"laxTagged", g + g2, true},
+		{"laxTagged", g2 + g, true},
+	} {
+		for _, place := range []struct{ local, doc string }{
+			{r.local, element(r.local, bindings, r.content)},
+			{nestOf(r.local), element(nestOf(r.local), bindings, element(r.local, "", r.content))},
+		} {
+			decided, codecs := entryNamed(t, place.local).check(t, schema, []byte(place.doc))
+			if decided || (codecs == "") != r.decodes || codecs == "cvc-assertion" {
+				t.Errorf("%q: %s's entry decides it: %t; codec.Decode's outcome is %q", place.doc, place.local, decided, codecs)
+			}
+		}
+	}
+}
+
 // words returns every string of at most n of letters, "" first.
 func words(letters []string, n int) []string {
 	all, last := []string{""}, []string{""}
@@ -428,33 +734,52 @@ func words(letters []string, n int) []string {
 	return all
 }
 
-// TestWords holds each entry but nest's and matched's, as the document element
-// and as the child of nest, to codec.Decode over every word of at most three
-// children, under no attribute, x of 1 and xsi:nil, or the kind tabled's table
-// tests: DecodeN decides exactly the documents codec.Decode decodes, to its
-// values, but that the two whose wildcard is lax leave undecided a child of no
-// match it does not hold raw: one TestLaxLocal's comment describes, and one
+// wordsOf returns the words TestWords reads as the content of the element local:
+// of nest's children, at most three of a, b, an and k; and of nestValues', whose
+// {test}s read values, at most two of the children whose value local's does, of
+// two values each, and of others.
+func wordsOf(local string) []string {
+	if nestOf(local) == "nest" {
+		return words([]string{a, b, an, k}, 3)
+	}
+	switch local {
+	case "laxOver", "openOver":
+		return words([]string{k, k2, b}, 2)
+	case "headedOver":
+		return words([]string{h, h2, m2}, 2)
+	case "anyText", "noText", "oneText", "notOneText", "kinds", "textFallback", "nilOneText", "nilNotOneText":
+		return words([]string{tx, ty, te}, 2)
+	}
+	return words([]string{a, a2, b, an}, 2)
+}
+
+// TestWords holds each entry but nest's, nestValues' and matched's, as the
+// document element and as the child of its nestOf, to codec.Decode over every word
+// wordsOf gives it, under no attribute, x of 1 and xsi:nil, or the kind tabled's
+// table tests: DecodeN decides exactly the documents codec.Decode decodes, to its
+// values, but that those whose wildcard is lax leave undecided a child of no
+// match they do not hold raw: one TestLaxLocal's comment describes, and one
 // carrying xsi:nil.
 func TestWords(t *testing.T) {
 	schema := parseSchema(t)
-	nest := entryNamed(t, "nest")
 	decodes, charged := 0, 0
 	for _, e := range entries {
+		nest := entryNamed(t, nestOf(e.local))
 		opens := []string{"", ` x="1"`, nilled}
 		switch e.local {
-		case "nest", "matched":
+		case "nest", "nestValues", "matched":
 			continue
 		case "tabled":
 			opens = []string{"", ` kind="two"`}
 		}
 		for _, open := range opens {
-			for _, word := range words([]string{a, b, an, k}, 3) {
+			for _, word := range wordsOf(e.local) {
 				for _, place := range []struct {
 					entry
 					doc string
 				}{
 					{e, element(e.local, bindings+open, word)},
-					{nest, element("nest", bindings, element(e.local, open, word))},
+					{nest, element(nest.local, bindings, element(e.local, open, word))},
 				} {
 					decided, codecs := place.check(t, schema, []byte(place.doc))
 					if decided != (codecs == "") && (decided || !strings.HasPrefix(e.local, "lax")) {

@@ -990,7 +990,7 @@ var chainDecls = [4]string{
 	`<xs:element name="z"><xs:complexType><xs:sequence><xs:any notQName="z y as"/></xs:sequence></xs:complexType></xs:element>`,
 	`<xs:element name="x"><xs:complexType><xs:sequence><xs:any notQName="z x as"/></xs:sequence></xs:complexType></xs:element>`,
 	`<xs:element name="y"><xs:complexType><xs:sequence><xs:any notQName="z x y"/></xs:sequence></xs:complexType></xs:element>`,
-	`<xs:element name="as"><xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="p gt 3"/></xs:complexType></xs:element>`,
+	`<xs:element name="as"><xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="3 lt p"/></xs:complexType></xs:element>`,
 }
 
 // deepChain returns chainDecls with each wildcard moved three nested types down,
@@ -2168,13 +2168,15 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="asx"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="m" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="data(n/m) instance of xs:int*"/></xs:complexType></xs:element>
   <xs:element name="asd"><xs:complexType><xs:attribute name="x" type="xs:date"/><xs:assert test="@x lt current-date()"/></xs:complexType></xs:element>
   <xs:element name="asc"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x eq count(.//a)"/></xs:complexType></xs:element>
-  <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="a gt 1"/></xs:complexType></xs:element>
+  <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="1 lt a"/></xs:complexType></xs:element>
+  <xs:element name="asm"><xs:complexType><xs:sequence><xs:element name="a"><xs:complexType mixed="true"><xs:sequence><xs:element name="t" type="xs:int" minOccurs="0"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="a = 'x'"/></xs:complexType></xs:element>
+  <xs:element name="asy"><xs:complexType><xs:sequence><xs:element name="a" type="xs:anyType"/></xs:sequence><xs:assert test="a = 'x'"/></xs:complexType></xs:element>
   <xs:element name="asg"><xs:complexType><xs:sequence><xs:element name="a"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="a/b"/></xs:complexType></xs:element>
   <xs:element name="asn"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence><xs:assert test="count(b) = 1 and .//b"/></xs:complexType></xs:element>
   <xs:element name="asv"><xs:complexType><xs:simpleContent><xs:extension base="xs:integer"><xs:assert test="$value gt 5"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="asi"><xs:complexType><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>
   <xs:element name="ass"><xs:complexType><xs:attribute name="x"/><xs:assert test="@x > 300"/></xs:complexType></xs:element>
-  <xs:element name="asp"><xs:complexType><xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/><xs:assert test="@x = 4 or @x = 5"/></xs:complexType></xs:element>
+  <xs:element name="asp"><xs:complexType><xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/><xs:assert test="@x = 4 or 5 = @x"/></xs:complexType></xs:element>
   <xs:attribute name="gfix" type="xs:int" fixed="1"/>
   <xs:attribute name="gufix" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:attribute>
   <xs:element name="vqd"><xs:complexType><xs:attribute name="a" type="xs:QName" default="xs:int"/></xs:complexType></xs:element>
@@ -2514,6 +2516,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "asd"}, Condition: fastdecline.TypeAssertionCurrentDate},
 		{Element: xsd.QName{Local: "asc"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "ast"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asm"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asy"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asg"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asn"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asv"}, Condition: fastdecline.TypeAssertionValue},
@@ -3526,9 +3530,10 @@ func TestTestConditionOfUnknown(t *testing.T) {
 // of a complex type's {assertions} bring to a fast file whose every other type
 // brings neither: each row's holds its present lines and none of its absent
 // ones, and type-checks with xsd_gen.go. The rows of a count compared with a
-// constant call integerOf, that of a wildcard wrapper the only one to; a count
-// or a sized integer beside an integer attribute reads math/big and calls no
-// integerOf; and a presence neither.
+// constant call integerOf, that of a wildcard wrapper the only one to, as does
+// the row of a child's integer value, inside an `or` too; a count or a sized
+// integer beside an integer attribute reads math/big and calls no integerOf; and a
+// presence and a string, a child's or an attribute's, neither.
 func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	const (
 		reads = "func integerOf(lexical string) *big.Int {"
@@ -3551,6 +3556,11 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		{"empty content's count beside an attribute", emptyDecl(attributeOf("xs:integer", "@x = count(a)")), []string{big}, []string{"integerOf("}},
 		{"sized attributes", emptyDecl(attributeOf("xs:int", "@x = @x")), []string{big}, []string{"integerOf("}},
 		{"attribute presence", emptyDecl(attributeOf("xs:int", "@x")), nil, []string{"integerOf(", big}},
+		{"attribute text", emptyDecl(attributeOf("xs:string", "@x = 'v'")), nil, []string{"integerOf(", big}},
+		{"child value", elementOnlyDecl("", some, `<xs:assert test="a gt 1"/>`), []string{reads, big}, nil},
+		{"child value under or", elementOnlyDecl("", some, attributeOf("xs:string", "@x = 'v' or a = 1")), []string{reads, big}, nil},
+		{"attributes compared under or", emptyDecl(attributeOf("xs:int", "@x = @x or not(@x)")), []string{big}, []string{"integerOf("}},
+		{"child text", elementOnlyDecl("", `<xs:element name="a" type="xs:string"/>`, `<xs:assert test="a eq 'v'"/>`), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -3560,6 +3570,32 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 			assertLines(t, fastFileName, fast, tc.present, tc.absent)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// TestJoinTests pins joinTests' two duties beside joining: that no operand is
+// repeated, one below an operand of the same op among them, which go vet reports,
+// and that an operand of the other op keeps its parentheses and one of no operand
+// its truth.
+func TestJoinTests(t *testing.T) {
+	of := func(op string, tests ...goTest) goTest { return joinTests(op, tests) }
+	x, y, z := goTestOf("x"), goTestOf("y"), goTestOf("z")
+	for _, tc := range []struct {
+		got  goTest
+		want string
+	}{
+		{of("||", x, y, x), "x || y"},
+		{of("||", x, of("||", y, x)), "x || y"},
+		{of("&&", goTestOf("x", "y"), y, z), "x && y && z"},
+		{of("||", goTestOf("x", "y"), z), "(x && y) || z"},
+		{of("&&", of("||", x, y), of("||", x, y)), "(x || y)"},
+		{of("||", x, goTestOf()), "x || true"},
+		{of("&&", x, goTestOf()), "x"},
+		{of("&&"), "true"},
+	} {
+		if got := tc.got.source(); got != tc.want {
+			t.Errorf("joinTests renders %s, want %s", got, tc.want)
+		}
 	}
 }
 

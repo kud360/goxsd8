@@ -2016,9 +2016,12 @@
 // or a union's fast function, must accept each attribute's normalized value, an absent constrained
 // use's as stated above among them, and each child's character content, and each {test} of its
 // type's {assertions} must be true of its attributes so read, an absent constrained use's among
-// them, and of how many element children of a name it has, whichever particle, wildcard or {open
-// content} each is for, a nilled child among them, and of a nilled element none (clause 6,
-// cvc-assertion). Of simple content, the document element must hold no element, and the stages and
+// them, and of its element children, whichever particle, wildcard or {open content} each is for: of
+// how many of a name it has, a nilled child among them, of the value its fast function gives each of
+// a name that is not nilled, and of a nilled element none (clause 6, cvc-assertion); but where a
+// {test} reads the value of a child of a name, one of that name that a wildcard or an {open content}
+// takes is undecided unless it names a match whose type is simple, a child held raw having no value
+// read off it. Of simple content, the document element must hold no element, and the stages and
 // the Emitter's function of its {simple type definition}, a leaf type, or a list's or a union's
 // fast function, must accept its character content whole, white space included, a comment or a
 // processing instruction in it dividing nothing (cvc-complex-type clause 1.2, key-iv), N's value

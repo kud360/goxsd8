@@ -14,9 +14,10 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"unicode/utf8"
 )
 
-// DecodeEqual is generated from element {urn:childcounts}equal declared at childcounts.xsd:184:3.
+// DecodeEqual is generated from element {urn:childcounts}equal declared at childcounts.xsd:414:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -93,7 +94,7 @@ func DecodeEqual(data []byte) (Equal, error) {
 	return v, nil
 }
 
-// DecodeGreater is generated from element {urn:childcounts}greater declared at childcounts.xsd:185:3.
+// DecodeGreater is generated from element {urn:childcounts}greater declared at childcounts.xsd:415:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -170,7 +171,7 @@ func DecodeGreater(data []byte) (Greater, error) {
 	return v, nil
 }
 
-// DecodeLess is generated from element {urn:childcounts}less declared at childcounts.xsd:186:3.
+// DecodeLess is generated from element {urn:childcounts}less declared at childcounts.xsd:416:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -247,7 +248,7 @@ func DecodeLess(data []byte) (Less, error) {
 	return v, nil
 }
 
-// DecodeAtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:187:3.
+// DecodeAtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:417:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -331,7 +332,7 @@ func DecodeAtMost(data []byte) (AtMost, error) {
 	return v, nil
 }
 
-// DecodeUnequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:188:3.
+// DecodeUnequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:418:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -408,7 +409,7 @@ func DecodeUnequal(data []byte) (Unequal, error) {
 	return v, nil
 }
 
-// DecodePresent is generated from element {urn:childcounts}present declared at childcounts.xsd:189:3.
+// DecodePresent is generated from element {urn:childcounts}present declared at childcounts.xsd:419:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -475,7 +476,7 @@ func DecodePresent(data []byte) (Present, error) {
 	return v, nil
 }
 
-// DecodeLone is generated from element {urn:childcounts}lone declared at childcounts.xsd:190:3.
+// DecodeLone is generated from element {urn:childcounts}lone declared at childcounts.xsd:420:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -565,7 +566,7 @@ func DecodeLone(data []byte) (Lone, error) {
 	return v, nil
 }
 
-// DecodeNilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:191:3.
+// DecodeNilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:421:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -622,7 +623,7 @@ func DecodeNilPresent(data []byte) (NilPresent, error) {
 	return v, nil
 }
 
-// DecodeNilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:192:3.
+// DecodeNilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:422:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -679,7 +680,7 @@ func DecodeNilOne(data []byte) (NilOne, error) {
 	return v, nil
 }
 
-// DecodeNone is generated from element {urn:childcounts}none declared at childcounts.xsd:193:3.
+// DecodeNone is generated from element {urn:childcounts}none declared at childcounts.xsd:423:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -746,7 +747,7 @@ func DecodeNone(data []byte) (None, error) {
 	return v, nil
 }
 
-// DecodeLocal is generated from element {urn:childcounts}local declared at childcounts.xsd:194:3.
+// DecodeLocal is generated from element {urn:childcounts}local declared at childcounts.xsd:424:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -813,7 +814,7 @@ func DecodeLocal(data []byte) (Local, error) {
 	return v, nil
 }
 
-// DecodeTarget is generated from element {urn:childcounts}target declared at childcounts.xsd:195:3.
+// DecodeTarget is generated from element {urn:childcounts}target declared at childcounts.xsd:425:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -880,7 +881,7 @@ func DecodeTarget(data []byte) (Target, error) {
 	return v, nil
 }
 
-// DecodeSkips is generated from element {urn:childcounts}skips declared at childcounts.xsd:196:3.
+// DecodeSkips is generated from element {urn:childcounts}skips declared at childcounts.xsd:426:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -957,7 +958,7 @@ func DecodeSkips(data []byte) (Skips, error) {
 	return v, nil
 }
 
-// DecodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:197:3.
+// DecodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:427:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -975,7 +976,7 @@ func DecodeK(data []byte) (K, error) {
 	return v, nil
 }
 
-// decodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:197:3.
+// decodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:427:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a K, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1000,7 +1001,7 @@ func decodeK(lexical []byte) (K, error) {
 	return K(v), err
 }
 
-// AppendK is generated from element {urn:childcounts}k declared at childcounts.xsd:197:3.
+// AppendK is generated from element {urn:childcounts}k declared at childcounts.xsd:427:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1016,7 +1017,7 @@ func AppendK(dst []byte, v K) ([]byte, error) {
 	return append(out, "</k>"...), nil
 }
 
-// decodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// decodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:432:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a H, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1041,7 +1042,7 @@ func decodeH(lexical []byte) (H, error) {
 	return H(v), err
 }
 
-// decodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:203:3.
+// decodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:433:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a M, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1066,7 +1067,14 @@ func decodeM(lexical []byte) (M, error) {
 	return M(v), err
 }
 
-// DecodeLaxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:198:3.
+// decodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:453:3.
+// It maps a lexical of xs:string to a W.
+func decodeW(lexical []byte) (W, error) {
+	v, err := parseW(lexical)
+	return W(v), err
+}
+
+// DecodeLaxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:428:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1149,7 +1157,7 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 	return v, nil
 }
 
-// DecodeLaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:199:3.
+// DecodeLaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:429:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1231,7 +1239,7 @@ func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 	return v, nil
 }
 
-// DecodeTwice is generated from element {urn:childcounts}twice declared at childcounts.xsd:200:3.
+// DecodeTwice is generated from element {urn:childcounts}twice declared at childcounts.xsd:430:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1317,7 +1325,7 @@ func DecodeTwice(data []byte) (Twice, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:childcounts}open declared at childcounts.xsd:201:3.
+// DecodeOpen is generated from element {urn:childcounts}open declared at childcounts.xsd:431:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1393,7 +1401,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// DecodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:432:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1411,7 +1419,7 @@ func DecodeH(data []byte) (H, error) {
 	return v, nil
 }
 
-// AppendH is generated from element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// AppendH is generated from element {urn:childcounts}h declared at childcounts.xsd:432:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1427,7 +1435,7 @@ func AppendH(dst []byte, v H) ([]byte, error) {
 	return append(out, "</h>"...), nil
 }
 
-// DecodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:203:3.
+// DecodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:433:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1445,7 +1453,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// AppendM is generated from element {urn:childcounts}m declared at childcounts.xsd:203:3.
+// AppendM is generated from element {urn:childcounts}m declared at childcounts.xsd:433:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1461,7 +1469,7 @@ func AppendM(dst []byte, v M) ([]byte, error) {
 	return append(out, "</m>"...), nil
 }
 
-// DecodeHeaded is generated from element {urn:childcounts}headed declared at childcounts.xsd:204:3.
+// DecodeHeaded is generated from element {urn:childcounts}headed declared at childcounts.xsd:434:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1551,7 +1559,7 @@ func DecodeHeaded(data []byte) (Headed, error) {
 	return v, nil
 }
 
-// DecodeSole is generated from element {urn:childcounts}sole declared at childcounts.xsd:205:3.
+// DecodeSole is generated from element {urn:childcounts}sole declared at childcounts.xsd:435:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1618,7 +1626,7 @@ func DecodeSole(data []byte) (Sole, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:childcounts}pick declared at childcounts.xsd:206:3.
+// DecodePick is generated from element {urn:childcounts}pick declared at childcounts.xsd:436:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1705,7 +1713,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeHeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:207:3.
+// DecodeHeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:437:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1802,7 +1810,7 @@ func DecodeHeldPick(data []byte) (HeldPick, error) {
 	return v, nil
 }
 
-// DecodeRunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:208:3.
+// DecodeRunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:438:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1915,7 +1923,7 @@ func DecodeRunPick(data []byte) (RunPick, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:childcounts}held declared at childcounts.xsd:209:3.
+// DecodeHeld is generated from element {urn:childcounts}held declared at childcounts.xsd:439:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2002,7 +2010,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:childcounts}flat declared at childcounts.xsd:210:3.
+// DecodeFlat is generated from element {urn:childcounts}flat declared at childcounts.xsd:440:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2090,7 +2098,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeAll is generated from element {urn:childcounts}all declared at childcounts.xsd:211:3.
+// DecodeAll is generated from element {urn:childcounts}all declared at childcounts.xsd:441:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2169,7 +2177,7 @@ func DecodeAll(data []byte) (All, error) {
 	return v, nil
 }
 
-// DecodeHeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:212:3.
+// DecodeHeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:442:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2256,7 +2264,7 @@ func DecodeHeldAll(data []byte) (HeldAll, error) {
 	return v, nil
 }
 
-// DecodeBare is generated from element {urn:childcounts}bare declared at childcounts.xsd:213:3.
+// DecodeBare is generated from element {urn:childcounts}bare declared at childcounts.xsd:443:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2297,7 +2305,7 @@ func DecodeBare(data []byte) (Bare, error) {
 	return v, nil
 }
 
-// DecodeBareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:214:3.
+// DecodeBareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:444:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2338,7 +2346,7 @@ func DecodeBareNever(data []byte) (BareNever, error) {
 	return v, nil
 }
 
-// DecodeBareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:215:3.
+// DecodeBareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:445:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2389,7 +2397,7 @@ func DecodeBareEqual(data []byte) (BareEqual, error) {
 	return v, nil
 }
 
-// DecodeSimple is generated from element {urn:childcounts}simple declared at childcounts.xsd:216:3.
+// DecodeSimple is generated from element {urn:childcounts}simple declared at childcounts.xsd:446:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2436,7 +2444,7 @@ func DecodeSimple(data []byte) (Simple, error) {
 	return v, nil
 }
 
-// DecodeSimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:217:3.
+// DecodeSimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:447:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2483,7 +2491,7 @@ func DecodeSimpleNever(data []byte) (SimpleNever, error) {
 	return v, nil
 }
 
-// DecodeMixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:218:3.
+// DecodeMixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:448:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2559,7 +2567,7 @@ func DecodeMixed(data []byte) (Mixed, error) {
 	return v, nil
 }
 
-// DecodeQuiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:219:3.
+// DecodeQuiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:449:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2608,7 +2616,7 @@ func DecodeQuiet(data []byte) (Quiet, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:childcounts}deep declared at childcounts.xsd:220:3.
+// DecodeDeep is generated from element {urn:childcounts}deep declared at childcounts.xsd:450:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2665,7 +2673,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeOwn is generated from element {urn:childcounts}own declared at childcounts.xsd:221:3.
+// DecodeOwn is generated from element {urn:childcounts}own declared at childcounts.xsd:451:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2732,7 +2740,7 @@ func DecodeOwn(data []byte) (Own, error) {
 	return v, nil
 }
 
-// DecodeExtended is generated from element {urn:childcounts}extended declared at childcounts.xsd:222:3.
+// DecodeExtended is generated from element {urn:childcounts}extended declared at childcounts.xsd:452:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2816,7 +2824,4158 @@ func DecodeExtended(data []byte) (Extended, error) {
 	return v, nil
 }
 
-// DecodeNilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:226:3.
+// DecodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:453:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeW(data []byte) (W, error) {
+	var zero W
+	lexical, _, _, ok := rootContent(data, "urn:childcounts", "w")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeW(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeG is generated from element {urn:childcounts}g declared at childcounts.xsd:454:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeG(data []byte) (G, error) {
+	var zero, v G
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "g", [2]string{"", "kind"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "kind"}:
+						s, err := parseG([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Kind = &s
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	s, err := decodeEqualA(content)
+	if err != nil {
+		return zero, errUndecided
+	}
+	v.Value = s
+	return v, nil
+}
+
+// DecodeAnyOver is generated from element {urn:childcounts}anyOver declared at childcounts.xsd:455:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAnyOver(data []byte) (AnyOver, error) {
+	var zero, v AnyOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "anyOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOneOver is generated from element {urn:childcounts}oneOver declared at childcounts.xsd:456:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOneOver(data []byte) (OneOver, error) {
+	var zero, v OneOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "oneOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a gt 1" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNoneOver is generated from element {urn:childcounts}noneOver declared at childcounts.xsd:457:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoneOver(data []byte) (NoneOver, error) {
+	var zero, v NoneOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "noneOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a > 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNotOneOver is generated from element {urn:childcounts}notOneOver declared at childcounts.xsd:458:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotOneOver(data []byte) (NotOneOver, error) {
+	var zero, v NotOneOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notOneOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a gt 1)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEvenOne is generated from element {urn:childcounts}evenOne declared at childcounts.xsd:459:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEvenOne(data []byte) (EvenOne, error) {
+	var zero, v EvenOne
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "evenOne"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a mod 2 = 0" (cvc-assertion).
+	if !(len(values0) == 1 && new(big.Int).Rem(values0[0], integerOf("2")).Cmp(integerOf("0")) == 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNotEvenOne is generated from element {urn:childcounts}notEvenOne declared at childcounts.xsd:460:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotEvenOne(data []byte) (NotEvenOne, error) {
+	var zero, v NotEvenOne
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notEvenOne"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a mod 2 = 0)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(new(big.Int).Rem(values0[0], integerOf("2")).Cmp(integerOf("0")) == 0))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeCountOver is generated from element {urn:childcounts}countOver declared at childcounts.xsd:461:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCountOver(data []byte) (CountOver, error) {
+	var zero, v CountOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "countOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "count(a) = 2 and a > 1" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("2")) == 0 && slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	// The {test} is "a < 9" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("9")) < 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeVoidUnder is generated from element {urn:childcounts}voidUnder declared at childcounts.xsd:462:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoidUnder(data []byte) (VoidUnder, error) {
+	var zero, v VoidUnder
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "voidUnder"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a < 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) < 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeVoidNoneUnder is generated from element {urn:childcounts}voidNoneUnder declared at childcounts.xsd:463:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoidNoneUnder(data []byte) (VoidNoneUnder, error) {
+	var zero, v VoidNoneUnder
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "voidNoneUnder"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a < 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) < 0 }))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeVoidOneOver is generated from element {urn:childcounts}voidOneOver declared at childcounts.xsd:464:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoidOneOver(data []byte) (VoidOneOver, error) {
+	var zero, v VoidOneOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "voidOneOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a gt 1" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFallback is generated from element {urn:childcounts}fallback declared at childcounts.xsd:465:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFallback(data []byte) (Fallback, error) {
+	var zero, v Fallback
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "fallback"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("5")
+				}
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeVoidFallback is generated from element {urn:childcounts}voidFallback declared at childcounts.xsd:466:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoidFallback(data []byte) (VoidFallback, error) {
+	var zero, v VoidFallback
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "voidFallback"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeVoidFallbackANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTextFallback is generated from element {urn:childcounts}textFallback declared at childcounts.xsd:467:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTextFallback(data []byte) (TextFallback, error) {
+	var zero, v TextFallback
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "textFallback"):
+			case depth == 1 && particle == -1 && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("x")
+				}
+				s, err := decodeTextFallbackT(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "t = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAnyText is generated from element {urn:childcounts}anyText declared at childcounts.xsd:468:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAnyText(data []byte) (AnyText, error) {
+	var zero, v AnyText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "anyText"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "t = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNoText is generated from element {urn:childcounts}noText declared at childcounts.xsd:469:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoText(data []byte) (NoText, error) {
+	var zero, v NoText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "noText"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(t = 'x')" (cvc-assertion).
+	if !(!(slices.Contains(values0, "x"))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOneText is generated from element {urn:childcounts}oneText declared at childcounts.xsd:470:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOneText(data []byte) (OneText, error) {
+	var zero, v OneText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "oneText"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "t eq 'x'" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0] == "x") {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNotOneText is generated from element {urn:childcounts}notOneText declared at childcounts.xsd:471:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotOneText(data []byte) (NotOneText, error) {
+	var zero, v NotOneText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notOneText"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(t eq 'x')" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0] == "x"))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeKinds is generated from element {urn:childcounts}kinds declared at childcounts.xsd:472:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeKinds(data []byte) (Kinds, error) {
+	var zero, v Kinds
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	// values1 holds the value of each child of the expanded name "u", a
+	// nilled one having none, and unread1 how many of them no case has read.
+	var values1 []string
+	var unread1 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "u" {
+				unread1++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "kinds"):
+			case depth == 1 && particle == -1 && admitted(n, "", "t"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "u"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeKindsT(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = &s
+			case 1:
+				s, err := decodeKindsU(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values1 = append(values1, string(s))
+				unread1--
+				v.U = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	if unread1 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "t = 'x' or u = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x") || slices.Contains(values1, "x")) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAttrText is generated from element {urn:childcounts}attrText declared at childcounts.xsd:473:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAttrText(data []byte) (AttrText, error) {
+	var zero, v AttrText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "attrText", [2]string{"", "s"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "s"}:
+						s, err := parseW([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.S = &s
+					}
+				}
+				// The {test} is "@s = 'x'" (cvc-assertion).
+				if !(v.S != nil && *v.S == "x") {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeNotAttrText is generated from element {urn:childcounts}notAttrText declared at childcounts.xsd:474:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotAttrText(data []byte) (NotAttrText, error) {
+	var zero, v NotAttrText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notAttrText", [2]string{"", "s"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "s"}:
+						s, err := parseW([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.S = &s
+					}
+				}
+				// The {test} is "not(@s = 'x')" (cvc-assertion).
+				if !(!(v.S != nil && *v.S == "x")) {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeAttrURI is generated from element {urn:childcounts}attrURI declared at childcounts.xsd:475:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAttrURI(data []byte) (AttrURI, error) {
+	var zero, v AttrURI
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "attrURI", [2]string{"", "s"}):
+				// hasF is true once an attribute matched the use of the field F,
+				// whose {value constraint} supplies the value of an absent one
+				// (sic-attrDefault).
+				var hasS bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "s"}:
+						s, err := decodeKindsU([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.S = s
+						hasS = true
+					}
+				}
+				if !hasS {
+					s, err := decodeKindsU([]byte("x"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.S = s
+				}
+				// The {test} is "@s eq 'x'" (cvc-assertion).
+				if !(v.S == "x") {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeEither is generated from element {urn:childcounts}either declared at childcounts.xsd:476:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEither(data []byte) (Either, error) {
+	var zero, v Either
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// counted1 is how many children of the expanded name "b" the element has.
+	var counted1 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted1++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "either"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	// The {test} is "a or b" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0 || big.NewInt(int64(counted1)).Cmp(integerOf("0")) > 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNeither is generated from element {urn:childcounts}neither declared at childcounts.xsd:477:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNeither(data []byte) (Neither, error) {
+	var zero, v Neither
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "neither"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a gt 1 or b)" (cvc-assertion).
+	if !((len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) && !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0)) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNotBothLast is generated from element {urn:childcounts}notBothLast declared at childcounts.xsd:478:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotBothLast(data []byte) (NotBothLast, error) {
+	var zero, v NotBothLast
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notBothLast"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(b and a gt 1)" (cvc-assertion).
+	if !(!(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) || len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNotBothFirst is generated from element {urn:childcounts}notBothFirst declared at childcounts.xsd:479:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotBothFirst(data []byte) (NotBothFirst, error) {
+	var zero, v NotBothFirst
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "notBothFirst"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a gt 1 and b)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0)) || !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0)) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEitherLast is generated from element {urn:childcounts}eitherLast declared at childcounts.xsd:480:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEitherLast(data []byte) (EitherLast, error) {
+	var zero, v EitherLast
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "eitherLast"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "b or a gt 1" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0 || (len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0)) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEitherFirst is generated from element {urn:childcounts}eitherFirst declared at childcounts.xsd:481:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEitherFirst(data []byte) (EitherFirst, error) {
+	var zero, v EitherFirst
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "eitherFirst"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a gt 1 or b" (cvc-assertion).
+	if !((len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) || big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeGrouped is generated from element {urn:childcounts}grouped declared at childcounts.xsd:482:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGrouped(data []byte) (Grouped, error) {
+	var zero, v Grouped
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// counted1 is how many children of the expanded name "b" the element has.
+	var counted1 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted1++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "grouped", [2]string{"", "x"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "x"}:
+						s, err := decodeEqualA([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.X = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "(@x > 3 and count(a) gt 0) or (a gt 1 or not(@x or b))" (cvc-assertion).
+	if !((v.X != nil && big.NewInt(int64(*v.X)).Cmp(integerOf("3")) > 0 && big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) || (len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) || (!(v.X != nil) && !(big.NewInt(int64(counted1)).Cmp(integerOf("0")) > 0))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeBigs is generated from element {urn:childcounts}bigs declared at childcounts.xsd:483:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBigs(data []byte) (Bigs, error) {
+	var zero, v Bigs
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "bigs"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualX(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, (*big.Int)(&s))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 18446744073709551614" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("18446744073709551614")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLongs is generated from element {urn:childcounts}longs declared at childcounts.xsd:484:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLongs(data []byte) (Longs, error) {
+	var zero, v Longs
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "longs"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeLongsA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, new(big.Int).SetUint64(uint64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 18446744073709551614" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("18446744073709551614")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTagged is generated from element {urn:childcounts}tagged declared at childcounts.xsd:485:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTagged(data []byte) (Tagged, error) {
+	var zero, v Tagged
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "tagged"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{"", "x"}):
+				particle = 0
+				s, ok := decodeTaggedA(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeVoidTagged is generated from element {urn:childcounts}voidTagged declared at childcounts.xsd:486:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoidTagged(data []byte) (VoidTagged, error) {
+	var zero, v VoidTagged
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "voidTagged"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{"", "x"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeVoidTaggedANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case Content[VoidTaggedA, VoidTaggedAAttributes]:
+					values0 = append(values0, big.NewInt(int64(e.Content.Value)))
+					unread0--
+				case Nilled[VoidTaggedA, VoidTaggedAAttributes]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "not(a > 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSkipOver is generated from element {urn:childcounts}skipOver declared at childcounts.xsd:487:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSkipOver(data []byte) (SkipOver, error) {
+	var zero, v SkipOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "skipOver"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9):
+				particle = 1
+				s, ok := decodeSkipsAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLaxOver is generated from element {urn:childcounts}laxOver declared at childcounts.xsd:488:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxOver(data []byte) (LaxOver, error) {
+	var zero, v LaxOver
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}k", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "laxOver"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "k"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+					x, err := decodeK([]byte(s.Content.Text))
+					if err != nil {
+						return zero, errUndecided
+					}
+					values0 = append(values0, big.NewInt(int64(x)))
+					unread0--
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				x := K(s)
+				v.K = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "k > 6" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("6")) > 0 })) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLaxText is generated from element {urn:childcounts}laxText declared at childcounts.xsd:489:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxText(data []byte) (LaxText, error) {
+	var zero, v LaxText
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}w", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "laxText"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "w"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w" {
+					x, err := decodeW([]byte(s.Content.Text))
+					if err != nil {
+						return zero, errUndecided
+					}
+					values0 = append(values0, string(x))
+					unread0--
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				x := W(s)
+				v.W = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "w = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLaxTagged is generated from element {urn:childcounts}laxTagged declared at childcounts.xsd:490:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxTagged(data []byte) (LaxTagged, error) {
+	var zero, v LaxTagged
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}g", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "g" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "laxTagged"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "g", [2]string{"", "kind"}):
+				particle = 0
+				s, ok := decodeG(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.G = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "g":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "g > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLaxLocalOver is generated from element {urn:childcounts}laxLocalOver declared at childcounts.xsd:491:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxLocalOver(data []byte) (LaxLocalOver, error) {
+	var zero, v LaxLocalOver
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "laxLocalOver"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxLocalAny(n):
+				particle = 1
+				s, ok := decodeLaxLocalAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwiceOver is generated from element {urn:childcounts}twiceOver declared at childcounts.xsd:492:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwiceOver(data []byte) (TwiceOver, error) {
+	var zero, v TwiceOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "twiceOver"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "", "a"):
+				particle = 2
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = s
+			case 2:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A2 = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, errUndecided
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOpenOver is generated from element {urn:childcounts}openOver declared at childcounts.xsd:493:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOpenOver(data []byte) (OpenOver, error) {
+	var zero, v OpenOver
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}k", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "openOver"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "k"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
+				return zero, errUndecided
+			case depth == 1 && admitsLaxesAny(n):
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+					x, err := decodeK([]byte(s.Content.Text))
+					if err != nil {
+						return zero, errUndecided
+					}
+					values0 = append(values0, big.NewInt(int64(x)))
+					unread0--
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				x := K(s)
+				v.K = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "k > 6" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("6")) > 0 })) {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeHeadedOver is generated from element {urn:childcounts}headedOver declared at childcounts.xsd:494:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHeadedOver(data []byte) (HeadedOver, error) {
+	var zero, v HeadedOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}h", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "h" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "headedOver"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.H) < 9) && admitted(n, "urn:childcounts", "h"):
+				member = 0
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.H) < 9) && admitted(n, "urn:childcounts", "m"):
+				member = 1
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch member {
+				case 0:
+					s, err := decodeEqualA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					values0 = append(values0, big.NewInt(int64(s)))
+					unread0--
+					var b HSubstitutionGroupH
+					b.H = H(s)
+					v.H = append(v.H, b)
+				case 1:
+					s, err := decodeEqualA(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					var b HSubstitutionGroupM
+					b.M = M(s)
+					v.H = append(v.H, b)
+				}
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "h > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodePickOver is generated from element {urn:childcounts}pickOver declared at childcounts.xsd:495:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePickOver(data []byte) (PickOver, error) {
+	var zero, v PickOver
+	// bI holds the branch struct of the alternative at index I.
+	var b0 PickOverA
+	var b1 PickOverB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "pickOver"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				b0.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1 or b" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }) || big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeRunPickOver is generated from element {urn:childcounts}runPickOver declared at childcounts.xsd:496:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRunPickOver(data []byte) (RunPickOver, error) {
+	var zero, v RunPickOver
+	// bI holds the branch struct of the alternative at index I.
+	var b0 RunPickOverChoiceSequence
+	var b1 RunPickOverChoiceB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "runPickOver"):
+			case depth == 1 && particle == 0 && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && len(v.Choice)+1 < 3 && admitted(n, "", "a"):
+				switch particle {
+				case 1:
+					v.Choice = append(v.Choice, b0)
+				case 2:
+					v.Choice = append(v.Choice, b1)
+				case 0:
+					return zero, errUndecided
+				}
+				particle = 0
+			case depth == 1 && len(v.Choice)+1 < 3 && admitted(n, "", "b"):
+				switch particle {
+				case 1:
+					v.Choice = append(v.Choice, b0)
+				case 2:
+					v.Choice = append(v.Choice, b1)
+				case 0:
+					return zero, errUndecided
+				}
+				particle = 2
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				b0.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.B = s
+			case 2:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 1:
+		v.Choice = append(v.Choice, b0)
+	case 2:
+		v.Choice = append(v.Choice, b1)
+	case 0:
+		return zero, errUndecided
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeHeldOver is generated from element {urn:childcounts}heldOver declared at childcounts.xsd:497:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHeldOver(data []byte) (HeldOver, error) {
+	var zero, v HeldOver
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HeldOverSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "heldOver"):
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 3 && admitted(n, "", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HeldOverSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				occurrence.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.B = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, errUndecided
+	}
+	if particle >= 1 {
+		v.Sequence = append(v.Sequence, occurrence)
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFlatOver is generated from element {urn:childcounts}flatOver declared at childcounts.xsd:498:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFlatOver(data []byte) (FlatOver, error) {
+	var zero, v FlatOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// least is the least number of occurrences the children fill.
+	var least int
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "flatOver"):
+			case depth == 1 && admitted(n, "", "a"):
+				least++
+				particle = 0
+			case depth == 1 && admitted(n, "", "b"):
+				if particle < 0 || particle >= 1 {
+					least++
+				}
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				var item FlatOverSequenceA
+				item.A = s
+				v.Sequence = append(v.Sequence, item)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				var item FlatOverSequenceB
+				item.B = s
+				v.Sequence = append(v.Sequence, item)
+			}
+		}
+	}
+	if least > 2 {
+		return zero, errUndecided
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAllOver is generated from element {urn:childcounts}allOver declared at childcounts.xsd:499:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAllOver(data []byte) (AllOver, error) {
+	var zero, v AllOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "allOver"):
+			case depth == 1 && len(v.A) < 2 && admitted(n, "", "a"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMixedOver is generated from element {urn:childcounts}mixedOver declared at childcounts.xsd:500:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMixedOver(data []byte) (MixedOver, error) {
+	var zero, v MixedOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "mixedOver"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				v.A = append(v.A, m)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeChain is generated from element {urn:childcounts}chain declared at childcounts.xsd:501:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChain(data []byte) (Chain, error) {
+	var zero, v Chain
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "chain"):
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childcounts", "chain"):
+				particle = 1
+				s, ok := decodeChain2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Chain = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOwnOver is generated from element {urn:childcounts}ownOver declared at childcounts.xsd:502:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOwnOver(data []byte) (OwnOver, error) {
+	var zero, v OwnOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}ownOver", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "ownOver" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "ownOver"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "ownOver"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.OwnOver = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "ownOver > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSelectOne is generated from element {urn:childcounts}selectOne declared at childcounts.xsd:503:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSelectOne(data []byte) (SelectOne, error) {
+	var zero, v SelectOne
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "selectOne"):
+				handed = nil
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && n.Name().Space() == "" && n.Name().Local() == "a":
+				particle = 0
+				s, ok := decodeSelectOneASelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSelectTwo is generated from element {urn:childcounts}selectTwo declared at childcounts.xsd:504:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSelectTwo(data []byte) (SelectTwo, error) {
+	var zero, v SelectTwo
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "selectTwo"):
+				handed = nil
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && n.Name().Space() == "" && n.Name().Local() == "a":
+				particle = 0
+				s, ok := decodeSelectTwoASelected(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				switch e := s.(type) {
+				case SelectTwoASmallKinded:
+					values0 = append(values0, big.NewInt(int64(e.SmallKinded.Value)))
+					unread0--
+				case SelectTwoAKinded:
+					values0 = append(values0, big.NewInt(int64(e.Kinded.Value)))
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:508:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2905,7 +7064,7 @@ func DecodeNilNone(data []byte) (Nillable[NilNone, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:227:3.
+// DecodeNilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:509:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2994,7 +7153,7 @@ func DecodeNilA(data []byte) (Nillable[NilA, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:228:3.
+// DecodeNilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:510:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3103,7 +7262,7 @@ func DecodeNilEqual(data []byte) (Nillable[NilEqual, NilEqualAttributes], error)
 	return w, nil
 }
 
-// DecodeNilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:229:3.
+// DecodeNilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:511:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3212,7 +7371,7 @@ func DecodeNilPick(data []byte) (Nillable[NilPick, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:230:3.
+// DecodeNilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:512:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3341,7 +7500,7 @@ func DecodeNilHeldPick(data []byte) (Nillable[NilHeldPick, NilHeldPickAttributes
 	return w, nil
 }
 
-// DecodeNilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:231:3.
+// DecodeNilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:513:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3430,7 +7589,7 @@ func DecodeNilSole(data []byte) (Nillable[NilSole, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:232:3.
+// DecodeNilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:514:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3493,7 +7652,7 @@ func DecodeNilBare(data []byte) (Nillable[NilBare, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:233:3.
+// DecodeNilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:515:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3562,7 +7721,7 @@ func DecodeNilSimple(data []byte) (Nillable[NilSimple, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:234:3.
+// DecodeNilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:516:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3631,7 +7790,383 @@ func DecodeNilSimpleNever(data []byte) (Nillable[NilSimpleNever, struct{}], erro
 	return w, nil
 }
 
-// DecodeTabled is generated from element {urn:childcounts}tabled declared at childcounts.xsd:249:3.
+// DecodeNilAnyOver is generated from element {urn:childcounts}nilAnyOver declared at childcounts.xsd:517:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilAnyOver(data []byte) (Nillable[NilAnyOver, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilAnyOver, struct{}]
+	var v NilAnyOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "nilAnyOver", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					// The {test} is "a > 1" (cvc-assertion).
+					if !(false) {
+						return zero, errUndecided
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilAnyOver, struct{}]{Attributes: v}
+					continue
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if w == nil {
+		if unread0 != 0 {
+			return zero, errUndecided
+		}
+		// The {test} is "a > 1" (cvc-assertion).
+		if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+			return zero, errUndecided
+		}
+		w = Content[NilAnyOver, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNilNoneOver is generated from element {urn:childcounts}nilNoneOver declared at childcounts.xsd:518:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilNoneOver(data []byte) (Nillable[NilNoneOver, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilNoneOver, struct{}]
+	var v NilNoneOver
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "nilNoneOver", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilNoneOver, struct{}]{Attributes: v}
+					continue
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if w == nil {
+		if unread0 != 0 {
+			return zero, errUndecided
+		}
+		// The {test} is "not(a > 1)" (cvc-assertion).
+		if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+			return zero, errUndecided
+		}
+		w = Content[NilNoneOver, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNilOneText is generated from element {urn:childcounts}nilOneText declared at childcounts.xsd:519:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilOneText(data []byte) (Nillable[NilOneText, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilOneText, struct{}]
+	var v NilOneText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "nilOneText", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					// The {test} is "t eq 'x'" (cvc-assertion).
+					if !(false) {
+						return zero, errUndecided
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilOneText, struct{}]{Attributes: v}
+					continue
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if w == nil {
+		if unread0 != 0 {
+			return zero, errUndecided
+		}
+		// The {test} is "t eq 'x'" (cvc-assertion).
+		if !(len(values0) == 1 && values0[0] == "x") {
+			return zero, errUndecided
+		}
+		w = Content[NilOneText, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNilNotOneText is generated from element {urn:childcounts}nilNotOneText declared at childcounts.xsd:520:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilNotOneText(data []byte) (Nillable[NilNotOneText, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilNotOneText, struct{}]
+	var v NilNotOneText
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "nilNotOneText", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilNotOneText, struct{}]{Attributes: v}
+					continue
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if w == nil {
+		if unread0 != 0 {
+			return zero, errUndecided
+		}
+		// The {test} is "not(t eq 'x')" (cvc-assertion).
+		if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0] == "x"))) {
+			return zero, errUndecided
+		}
+		w = Content[NilNotOneText, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeTabled is generated from element {urn:childcounts}tabled declared at childcounts.xsd:535:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3663,7 +8198,7 @@ func DecodeTabled(data []byte) (Tabled, error) {
 	}
 }
 
-// DecodeMatched is generated from element {urn:childcounts}matched declared at childcounts.xsd:250:3.
+// DecodeMatched is generated from element {urn:childcounts}matched declared at childcounts.xsd:536:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3739,7 +8274,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:childcounts}nest declared at childcounts.xsd:255:3.
+// DecodeNest is generated from element {urn:childcounts}nest declared at childcounts.xsd:541:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4155,6 +8690,486 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
+// DecodeNestValues is generated from element {urn:childcounts}nestValues declared at childcounts.xsd:593:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestValues(data []byte) (NestValues, error) {
+	var zero, v NestValues
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	// handed is the [inherited attributes] of the document element's children.
+	var handed []namedAttribute
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "nestValues"):
+				handed = nil
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "anyOver"):
+				particle = 0
+				s, ok := decodeAnyOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.AnyOver = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childcounts", "oneOver"):
+				particle = 1
+				s, ok := decodeOneOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OneOver = &s
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:childcounts", "noneOver"):
+				particle = 2
+				s, ok := decodeNoneOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NoneOver = &s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:childcounts", "notOneOver"):
+				particle = 3
+				s, ok := decodeNotOneOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotOneOver = &s
+				continue
+			case depth == 1 && particle <= 3 && admitted(n, "urn:childcounts", "evenOne"):
+				particle = 4
+				s, ok := decodeEvenOne(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.EvenOne = &s
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:childcounts", "notEvenOne"):
+				particle = 5
+				s, ok := decodeNotEvenOne(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotEvenOne = &s
+				continue
+			case depth == 1 && particle <= 5 && admitted(n, "urn:childcounts", "countOver"):
+				particle = 6
+				s, ok := decodeCountOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.CountOver = &s
+				continue
+			case depth == 1 && particle <= 6 && admitted(n, "urn:childcounts", "voidUnder"):
+				particle = 7
+				s, ok := decodeVoidUnder(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.VoidUnder = &s
+				continue
+			case depth == 1 && particle <= 7 && admitted(n, "urn:childcounts", "voidNoneUnder"):
+				particle = 8
+				s, ok := decodeVoidNoneUnder(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.VoidNoneUnder = &s
+				continue
+			case depth == 1 && particle <= 8 && admitted(n, "urn:childcounts", "voidOneOver"):
+				particle = 9
+				s, ok := decodeVoidOneOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.VoidOneOver = &s
+				continue
+			case depth == 1 && particle <= 9 && admitted(n, "urn:childcounts", "fallback"):
+				particle = 10
+				s, ok := decodeFallback(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Fallback = &s
+				continue
+			case depth == 1 && particle <= 10 && admitted(n, "urn:childcounts", "voidFallback"):
+				particle = 11
+				s, ok := decodeVoidFallback(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.VoidFallback = &s
+				continue
+			case depth == 1 && particle <= 11 && admitted(n, "urn:childcounts", "textFallback"):
+				particle = 12
+				s, ok := decodeTextFallback(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.TextFallback = &s
+				continue
+			case depth == 1 && particle <= 12 && admitted(n, "urn:childcounts", "anyText"):
+				particle = 13
+				s, ok := decodeAnyText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.AnyText = &s
+				continue
+			case depth == 1 && particle <= 13 && admitted(n, "urn:childcounts", "noText"):
+				particle = 14
+				s, ok := decodeNoText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NoText = &s
+				continue
+			case depth == 1 && particle <= 14 && admitted(n, "urn:childcounts", "oneText"):
+				particle = 15
+				s, ok := decodeOneText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OneText = &s
+				continue
+			case depth == 1 && particle <= 15 && admitted(n, "urn:childcounts", "notOneText"):
+				particle = 16
+				s, ok := decodeNotOneText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotOneText = &s
+				continue
+			case depth == 1 && particle <= 16 && admitted(n, "urn:childcounts", "kinds"):
+				particle = 17
+				s, ok := decodeKinds(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Kinds = &s
+				continue
+			case depth == 1 && particle <= 17 && admitted(n, "urn:childcounts", "attrText", [2]string{"", "s"}):
+				particle = 18
+				s, ok := decodeAttrText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.AttrText = &s
+				continue
+			case depth == 1 && particle <= 18 && admitted(n, "urn:childcounts", "notAttrText", [2]string{"", "s"}):
+				particle = 19
+				s, ok := decodeNotAttrText(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotAttrText = &s
+				continue
+			case depth == 1 && particle <= 19 && admitted(n, "urn:childcounts", "attrURI", [2]string{"", "s"}):
+				particle = 20
+				s, ok := decodeAttrURI(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.AttrURI = &s
+				continue
+			case depth == 1 && particle <= 20 && admitted(n, "urn:childcounts", "either"):
+				particle = 21
+				s, ok := decodeEither(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Either = &s
+				continue
+			case depth == 1 && particle <= 21 && admitted(n, "urn:childcounts", "neither"):
+				particle = 22
+				s, ok := decodeNeither(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Neither = &s
+				continue
+			case depth == 1 && particle <= 22 && admitted(n, "urn:childcounts", "notBothLast"):
+				particle = 23
+				s, ok := decodeNotBothLast(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotBothLast = &s
+				continue
+			case depth == 1 && particle <= 23 && admitted(n, "urn:childcounts", "notBothFirst"):
+				particle = 24
+				s, ok := decodeNotBothFirst(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NotBothFirst = &s
+				continue
+			case depth == 1 && particle <= 24 && admitted(n, "urn:childcounts", "eitherLast"):
+				particle = 25
+				s, ok := decodeEitherLast(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.EitherLast = &s
+				continue
+			case depth == 1 && particle <= 25 && admitted(n, "urn:childcounts", "eitherFirst"):
+				particle = 26
+				s, ok := decodeEitherFirst(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.EitherFirst = &s
+				continue
+			case depth == 1 && particle <= 26 && admitted(n, "urn:childcounts", "grouped", [2]string{"", "x"}):
+				particle = 27
+				s, ok := decodeGrouped(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Grouped = &s
+				continue
+			case depth == 1 && particle <= 27 && admitted(n, "urn:childcounts", "bigs"):
+				particle = 28
+				s, ok := decodeBigs(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Bigs = &s
+				continue
+			case depth == 1 && particle <= 28 && admitted(n, "urn:childcounts", "longs"):
+				particle = 29
+				s, ok := decodeLongs(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Longs = &s
+				continue
+			case depth == 1 && particle <= 29 && admitted(n, "urn:childcounts", "tagged"):
+				particle = 30
+				s, ok := decodeTagged(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Tagged = &s
+				continue
+			case depth == 1 && particle <= 30 && admitted(n, "urn:childcounts", "voidTagged"):
+				particle = 31
+				s, ok := decodeVoidTagged(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.VoidTagged = &s
+				continue
+			case depth == 1 && particle <= 31 && admitted(n, "urn:childcounts", "skipOver"):
+				particle = 32
+				s, ok := decodeSkipOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.SkipOver = &s
+				continue
+			case depth == 1 && particle <= 32 && admitted(n, "urn:childcounts", "laxOver"):
+				particle = 33
+				s, ok := decodeLaxOver(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.LaxOver = &s
+				continue
+			case depth == 1 && particle <= 33 && admitted(n, "urn:childcounts", "laxText"):
+				particle = 34
+				s, ok := decodeLaxText(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.LaxText = &s
+				continue
+			case depth == 1 && particle <= 34 && admitted(n, "urn:childcounts", "laxTagged"):
+				particle = 35
+				s, ok := decodeLaxTagged(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.LaxTagged = &s
+				continue
+			case depth == 1 && particle <= 35 && admitted(n, "urn:childcounts", "laxLocalOver"):
+				particle = 36
+				s, ok := decodeLaxLocalOver(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.LaxLocalOver = &s
+				continue
+			case depth == 1 && particle <= 36 && admitted(n, "urn:childcounts", "twiceOver"):
+				particle = 37
+				s, ok := decodeTwiceOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.TwiceOver = &s
+				continue
+			case depth == 1 && particle <= 37 && admitted(n, "urn:childcounts", "openOver"):
+				particle = 38
+				s, ok := decodeOpenOver(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenOver = &s
+				continue
+			case depth == 1 && particle <= 38 && admitted(n, "urn:childcounts", "headedOver"):
+				particle = 39
+				s, ok := decodeHeadedOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.HeadedOver = &s
+				continue
+			case depth == 1 && particle <= 39 && admitted(n, "urn:childcounts", "pickOver"):
+				particle = 40
+				s, ok := decodePickOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.PickOver = s
+				continue
+			case depth == 1 && particle <= 40 && admitted(n, "urn:childcounts", "runPickOver"):
+				particle = 41
+				s, ok := decodeRunPickOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.RunPickOver = &s
+				continue
+			case depth == 1 && particle <= 41 && admitted(n, "urn:childcounts", "heldOver"):
+				particle = 42
+				s, ok := decodeHeldOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.HeldOver = &s
+				continue
+			case depth == 1 && particle <= 42 && admitted(n, "urn:childcounts", "flatOver"):
+				particle = 43
+				s, ok := decodeFlatOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.FlatOver = &s
+				continue
+			case depth == 1 && particle <= 43 && admitted(n, "urn:childcounts", "allOver"):
+				particle = 44
+				s, ok := decodeAllOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.AllOver = &s
+				continue
+			case depth == 1 && particle <= 44 && admitted(n, "urn:childcounts", "mixedOver"):
+				particle = 45
+				s, ok := decodeMixedOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.MixedOver = &s
+				continue
+			case depth == 1 && particle <= 45 && admitted(n, "urn:childcounts", "chain"):
+				particle = 46
+				s, ok := decodeChain(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Chain = &s
+				continue
+			case depth == 1 && particle <= 46 && admitted(n, "urn:childcounts", "ownOver"):
+				particle = 47
+				s, ok := decodeOwnOver(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OwnOver = &s
+				continue
+			case depth == 1 && particle <= 47 && admitted(n, "urn:childcounts", "selectOne"):
+				particle = 48
+				s, ok := decodeSelectOne(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.SelectOne = &s
+				continue
+			case depth == 1 && particle <= 48 && admitted(n, "urn:childcounts", "selectTwo"):
+				particle = 49
+				s, ok := decodeSelectTwo(r, n, handed)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.SelectTwo = &s
+				continue
+			case depth == 1 && particle <= 49 && admitted(n, "urn:childcounts", "nilAnyOver", [2]string{xsiNamespace, "nil"}):
+				particle = 50
+				s, ok := decodeNestValuesNilAnyOverNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NilAnyOver = s
+				continue
+			case depth == 1 && particle <= 50 && admitted(n, "urn:childcounts", "nilNoneOver", [2]string{xsiNamespace, "nil"}):
+				particle = 51
+				s, ok := decodeNestValuesNilNoneOverNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NilNoneOver = s
+				continue
+			case depth == 1 && particle <= 51 && admitted(n, "urn:childcounts", "nilOneText", [2]string{xsiNamespace, "nil"}):
+				particle = 52
+				s, ok := decodeNestValuesNilOneTextNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NilOneText = s
+				continue
+			case depth == 1 && particle <= 52 && admitted(n, "urn:childcounts", "nilNotOneText", [2]string{xsiNamespace, "nil"}):
+				particle = 53
+				s, ok := decodeNestValuesNilNotOneTextNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.NilNotOneText = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseEqual is the function an Emitter writes for big.Int.
 func parseEqual(lexical []byte) (big.Int, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -4428,6 +9443,21 @@ func canonicalK(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
 }
 
+// parseW is the function an Emitter writes for string.
+func parseW(lexical []byte) (string, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	for i := 0; i < len(lexical); {
+		r, size := utf8.DecodeRune(lexical[i:])
+		// Each character must be an XML 1.0 [2] Char.
+		if r == utf8.RuneError && size == 1 || !(r == 0x9 || r == 0xA || r == 0xD || r >= 0x20 && r <= 0xD7FF || r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF) {
+			return "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q holds a byte at offset %d that starts no XML 1.0 Char, so it is not in the lexical space of xs:%s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, i, "string")
+		}
+		i += size
+	}
+	return string(lexical), nil
+}
+
 // decodeLaxesAny decodes, from the start tag n the reader r has just read
 // through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -4541,6 +9571,115 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchOwn)
 	case [2]string{"urn:childcounts", "extended"}:
 		return holdMatch(r, n, parent, matchExtended)
+	case [2]string{"urn:childcounts", "w"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeW(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:childcounts", "g"}:
+		return holdMatch(r, n, parent, matchG)
+	case [2]string{"urn:childcounts", "anyOver"}:
+		return holdMatch(r, n, parent, matchAnyOver)
+	case [2]string{"urn:childcounts", "oneOver"}:
+		return holdMatch(r, n, parent, matchOneOver)
+	case [2]string{"urn:childcounts", "noneOver"}:
+		return holdMatch(r, n, parent, matchNoneOver)
+	case [2]string{"urn:childcounts", "notOneOver"}:
+		return holdMatch(r, n, parent, matchNotOneOver)
+	case [2]string{"urn:childcounts", "evenOne"}:
+		return holdMatch(r, n, parent, matchEvenOne)
+	case [2]string{"urn:childcounts", "notEvenOne"}:
+		return holdMatch(r, n, parent, matchNotEvenOne)
+	case [2]string{"urn:childcounts", "countOver"}:
+		return holdMatch(r, n, parent, matchCountOver)
+	case [2]string{"urn:childcounts", "voidUnder"}:
+		return holdMatch(r, n, parent, matchVoidUnder)
+	case [2]string{"urn:childcounts", "voidNoneUnder"}:
+		return holdMatch(r, n, parent, matchVoidNoneUnder)
+	case [2]string{"urn:childcounts", "voidOneOver"}:
+		return holdMatch(r, n, parent, matchVoidOneOver)
+	case [2]string{"urn:childcounts", "fallback"}:
+		return holdMatch(r, n, parent, matchFallback)
+	case [2]string{"urn:childcounts", "voidFallback"}:
+		return holdMatch(r, n, parent, matchVoidFallback)
+	case [2]string{"urn:childcounts", "textFallback"}:
+		return holdMatch(r, n, parent, matchTextFallback)
+	case [2]string{"urn:childcounts", "anyText"}:
+		return holdMatch(r, n, parent, matchAnyText)
+	case [2]string{"urn:childcounts", "noText"}:
+		return holdMatch(r, n, parent, matchNoText)
+	case [2]string{"urn:childcounts", "oneText"}:
+		return holdMatch(r, n, parent, matchOneText)
+	case [2]string{"urn:childcounts", "notOneText"}:
+		return holdMatch(r, n, parent, matchNotOneText)
+	case [2]string{"urn:childcounts", "kinds"}:
+		return holdMatch(r, n, parent, matchKinds)
+	case [2]string{"urn:childcounts", "attrText"}:
+		return holdMatch(r, n, parent, matchAttrText)
+	case [2]string{"urn:childcounts", "notAttrText"}:
+		return holdMatch(r, n, parent, matchNotAttrText)
+	case [2]string{"urn:childcounts", "attrURI"}:
+		return holdMatch(r, n, parent, matchAttrURI)
+	case [2]string{"urn:childcounts", "either"}:
+		return holdMatch(r, n, parent, matchEither)
+	case [2]string{"urn:childcounts", "neither"}:
+		return holdMatch(r, n, parent, matchNeither)
+	case [2]string{"urn:childcounts", "notBothLast"}:
+		return holdMatch(r, n, parent, matchNotBothLast)
+	case [2]string{"urn:childcounts", "notBothFirst"}:
+		return holdMatch(r, n, parent, matchNotBothFirst)
+	case [2]string{"urn:childcounts", "eitherLast"}:
+		return holdMatch(r, n, parent, matchEitherLast)
+	case [2]string{"urn:childcounts", "eitherFirst"}:
+		return holdMatch(r, n, parent, matchEitherFirst)
+	case [2]string{"urn:childcounts", "grouped"}:
+		return holdMatch(r, n, parent, matchGrouped)
+	case [2]string{"urn:childcounts", "bigs"}:
+		return holdMatch(r, n, parent, matchBigs)
+	case [2]string{"urn:childcounts", "longs"}:
+		return holdMatch(r, n, parent, matchLongs)
+	case [2]string{"urn:childcounts", "tagged"}:
+		return holdMatch(r, n, parent, matchTagged)
+	case [2]string{"urn:childcounts", "voidTagged"}:
+		return holdMatch(r, n, parent, matchVoidTagged)
+	case [2]string{"urn:childcounts", "skipOver"}:
+		return holdMatch(r, n, parent, matchSkipOver)
+	case [2]string{"urn:childcounts", "laxOver"}:
+		return holdMatch(r, n, parent, matchLaxOver)
+	case [2]string{"urn:childcounts", "laxText"}:
+		return holdMatch(r, n, parent, matchLaxText)
+	case [2]string{"urn:childcounts", "laxTagged"}:
+		return holdMatch(r, n, parent, matchLaxTagged)
+	case [2]string{"urn:childcounts", "laxLocalOver"}:
+		return holdMatch(r, n, parent, matchLaxLocalOver)
+	case [2]string{"urn:childcounts", "twiceOver"}:
+		return holdMatch(r, n, parent, matchTwiceOver)
+	case [2]string{"urn:childcounts", "openOver"}:
+		return holdMatch(r, n, parent, matchOpenOver)
+	case [2]string{"urn:childcounts", "headedOver"}:
+		return holdMatch(r, n, parent, matchHeadedOver)
+	case [2]string{"urn:childcounts", "pickOver"}:
+		return holdMatch(r, n, parent, matchPickOver)
+	case [2]string{"urn:childcounts", "runPickOver"}:
+		return holdMatch(r, n, parent, matchRunPickOver)
+	case [2]string{"urn:childcounts", "heldOver"}:
+		return holdMatch(r, n, parent, matchHeldOver)
+	case [2]string{"urn:childcounts", "flatOver"}:
+		return holdMatch(r, n, parent, matchFlatOver)
+	case [2]string{"urn:childcounts", "allOver"}:
+		return holdMatch(r, n, parent, matchAllOver)
+	case [2]string{"urn:childcounts", "mixedOver"}:
+		return holdMatch(r, n, parent, matchMixedOver)
+	case [2]string{"urn:childcounts", "chain"}:
+		return holdMatch(r, n, parent, matchChain)
+	case [2]string{"urn:childcounts", "ownOver"}:
+		return holdMatch(r, n, parent, matchOwnOver)
 	case [2]string{"urn:childcounts", "nilNone"}:
 		return holdMatch(r, n, parent, matchNilNone)
 	case [2]string{"urn:childcounts", "nilA"}:
@@ -4559,6 +9698,14 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchNilSimple)
 	case [2]string{"urn:childcounts", "nilSimpleNever"}:
 		return holdMatch(r, n, parent, matchNilSimpleNever)
+	case [2]string{"urn:childcounts", "nilAnyOver"}:
+		return holdMatch(r, n, parent, matchNilAnyOver)
+	case [2]string{"urn:childcounts", "nilNoneOver"}:
+		return holdMatch(r, n, parent, matchNilNoneOver)
+	case [2]string{"urn:childcounts", "nilOneText"}:
+		return holdMatch(r, n, parent, matchNilOneText)
+	case [2]string{"urn:childcounts", "nilNotOneText"}:
+		return holdMatch(r, n, parent, matchNilNotOneText)
 	case [2]string{"urn:childcounts", "matched"}:
 		return holdMatch(r, n, parent, matchMatched)
 	}
@@ -4573,7 +9720,7 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 // its expanded name, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam".
 func admitsLaxesAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:childcounts", "tabled"}, {"urn:childcounts", "nest"}}, [2]string{n.Name().Space(), n.Name().Local()}))
+	return !(slices.Contains([][2]string{{"urn:childcounts", "selectOne"}, {"urn:childcounts", "selectTwo"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "nest"}, {"urn:childcounts", "nestValues"}}, [2]string{n.Name().Space(), n.Name().Local()}))
 }
 
 // decodeLaxLocalAny decodes, from the start tag n the reader r has just read
@@ -4594,7 +9741,7 @@ func decodeLaxLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement) 
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsLaxLocalAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "selectOne"}, {"urn:childcounts", "selectTwo"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"urn:childcounts", "nestValues"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
 }
 
 // decodeDeepA decodes, from the start tag n the reader r has just read through
@@ -4650,9 +9797,555 @@ func decodeDeepA(r nodeReader, n *xmltree.StartElement) (DeepA, bool) {
 	return v, true
 }
 
-// parseTwo returns lexical as a string, unchanged.
-func parseTwo(lexical []byte) (string, error) {
+// parseG returns lexical as a string, unchanged.
+func parseG(lexical []byte) (string, error) {
 	return string(lexical), nil
+}
+
+// decodeVoidFallbackANillable decodes, from the start tag n the reader r has
+// just read through its end tag, a child of a nillable element declaration,
+// nilled or not, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam". It answers ok false, and the nil Nillable[int32,
+// struct{}], for a child it does not decide, its caller then reading r no
+// further.
+func decodeVoidFallbackANillable(r nodeReader, n *xmltree.StartElement) (Nillable[int32, struct{}], bool) {
+	var zero Nillable[int32, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[int32, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	if len(content) == 0 {
+		content = []byte("5")
+	}
+	s, err := decodeEqualA(content)
+	if err != nil {
+		return zero, false
+	}
+	var c Content[int32, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeTextFallbackT maps a lexical to a value of type string, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeTextFallbackT(lexical []byte) (string, error) {
+	var zero string
+	v, err := parseW(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if v != "x" {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// decodeKindsT collapses the whiteSpace of a lexical, then maps it to a value
+// of type string.
+func decodeKindsT(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseW(normalized)
+	return string(v), err
+}
+
+// parseKinds is the function an Emitter writes for string.
+func parseKinds(lexical []byte) (string, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	for i := 0; i < len(lexical); {
+		r, size := utf8.DecodeRune(lexical[i:])
+		// Each character must be an XML 1.0 [2] Char.
+		if r == utf8.RuneError && size == 1 || !(r == 0x9 || r == 0xA || r == 0xD || r >= 0x20 && r <= 0xD7FF || r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF) {
+			return "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q holds a byte at offset %d that starts no XML 1.0 Char, so it is not in the lexical space of xs:%s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, i, "anyURI")
+		}
+		i += size
+	}
+	return string(lexical), nil
+}
+
+// decodeKindsU collapses the whiteSpace of a lexical, then maps it to a value
+// of type string.
+func decodeKindsU(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseKinds(normalized)
+	return string(v), err
+}
+
+// parseLongs is the function an Emitter writes for uint64.
+func parseLongs(lexical []byte) (uint64, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no uint64 holds its value", lexical)
+		}
+	}
+	limit := uint64(18446744073709551615)
+	if negative {
+		limit = 0
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of uint64", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	return uint64(magnitude), nil
+}
+
+// decodeLongsA collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type uint64, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeLongsA(lexical []byte) (uint64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero uint64
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseLongs(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "18446744073709551615") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 18446744073709551615, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return uint64(v), err
+}
+
+// decodeTaggedA decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type TaggedA nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero TaggedA, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTaggedA(r nodeReader, n *xmltree.StartElement) (TaggedA, bool) {
+	var zero, v TaggedA
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeEqualA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeEqualA(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeVoidTaggedA decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidTaggedA nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidTaggedA, for an element
+// it does not decide, its caller then reading r no further.
+func decodeVoidTaggedA(r nodeReader, n *xmltree.StartElement) (VoidTaggedA, bool) {
+	var zero, v VoidTaggedA
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeEqualA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeEqualA(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeVoidTaggedANillable decodes, from the start tag n the reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[VoidTaggedA,
+// VoidTaggedAAttributes], for a child it does not decide, its caller then
+// reading r no further.
+func decodeVoidTaggedANillable(r nodeReader, n *xmltree.StartElement) (Nillable[VoidTaggedA, VoidTaggedAAttributes], bool) {
+	var zero Nillable[VoidTaggedA, VoidTaggedAAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v VoidTaggedAAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{"", "x"}:
+				s, err := decodeEqualA([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				v.X = &s
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[VoidTaggedA, VoidTaggedAAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeVoidTaggedA(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[VoidTaggedA, VoidTaggedAAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeG decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type G nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero G, for an element it does not decide, its
+// caller then reading r no further.
+func decodeG(r nodeReader, n *xmltree.StartElement) (G, bool) {
+	var zero, v G
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseG([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeEqualA(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeChain2 decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Chain2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Chain2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeChain2(r nodeReader, n *xmltree.StartElement) (Chain2, bool) {
+	var zero, v Chain2
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childcounts", "chain"):
+				particle = 1
+				s, ok := decodeChain2(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Chain = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeKinded decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Kinded nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Kinded, for an element it does not
+// decide, its caller then reading r no further.
+func decodeKinded(r nodeReader, n *xmltree.StartElement) (Kinded, bool) {
+	var zero, v Kinded
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseG([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeEqualA(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeSelectOneASelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element a by the type its declaration's {type
+// table} selects, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam". It answers ok false, and the zero Kinded, for an
+// element it does not decide, its caller then reading r no further.
+func decodeSelectOneASelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (Kinded, bool) {
+	var zero Kinded
+	switch {
+	case attributeIs(n, inherited, "", "kind", "bad"):
+		// The {test} is "@kind = 'bad'" (key-cta-ta-select).
+		return zero, false
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "", "a", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKinded(r, n)
+		if !ok {
+			return zero, false
+		}
+		return s, true
+	}
+}
+
+// decodeSmallKindedValue collapses the whiteSpace of a lexical, matches it
+// against xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeSmallKindedValue(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseEqual2(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "5") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 5, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
+// decodeSmallKinded decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type SmallKinded nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero SmallKinded, for an element
+// it does not decide, its caller then reading r no further.
+func decodeSmallKinded(r nodeReader, n *xmltree.StartElement) (SmallKinded, bool) {
+	var zero, v SmallKinded
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "kind"}:
+			s, err := parseG([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Kind = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeSmallKindedValue(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeSelectTwoASelected decodes, from the start tag n the reader r has just
+// read through its end tag, an element a by the type its declaration's {type
+// table} selects, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam". It answers ok false, and the zero SelectTwoA, for
+// an element it does not decide, its caller then reading r no further.
+func decodeSelectTwoASelected(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (SelectTwoA, bool) {
+	var zero SelectTwoA
+	switch {
+	case attributeIs(n, inherited, "", "kind", "small"):
+		// The {test} is "@kind = 'small'" (key-cta-ta-select).
+		if !admitted(n, "", "a", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeSmallKinded(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SelectTwoASmallKinded
+		v.SmallKinded = s
+		return v, true
+	default:
+		// The {default type definition}'s type is selected (key-cta-select clause 2).
+		if !admitted(n, "", "a", [2]string{"", "kind"}) {
+			return zero, false
+		}
+		s, ok := decodeKinded(r, n)
+		if !ok {
+			return zero, false
+		}
+		var v SelectTwoAKinded
+		v.Kinded = s
+		return v, true
+	}
 }
 
 // decodeTwo decodes, from the start tag n the reader r has just read through
@@ -4665,7 +10358,7 @@ func decodeTwo(r nodeReader, n *xmltree.StartElement) (Two, bool) {
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{"", "kind"}:
-			s, err := parseTwo([]byte(a.Value()))
+			s, err := parseG([]byte(a.Value()))
 			if err != nil {
 				return zero, false
 			}
@@ -4737,7 +10430,7 @@ func decodeFree(r nodeReader, n *xmltree.StartElement) (Free, bool) {
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{"", "kind"}:
-			s, err := parseTwo([]byte(a.Value()))
+			s, err := parseG([]byte(a.Value()))
 			if err != nil {
 				return zero, false
 			}
@@ -4939,6 +10632,115 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchOwn)
 	case [2]string{"urn:childcounts", "extended"}:
 		return holdMatch(r, n, parent, matchExtended)
+	case [2]string{"urn:childcounts", "w"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeW(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:childcounts", "g"}:
+		return holdMatch(r, n, parent, matchG)
+	case [2]string{"urn:childcounts", "anyOver"}:
+		return holdMatch(r, n, parent, matchAnyOver)
+	case [2]string{"urn:childcounts", "oneOver"}:
+		return holdMatch(r, n, parent, matchOneOver)
+	case [2]string{"urn:childcounts", "noneOver"}:
+		return holdMatch(r, n, parent, matchNoneOver)
+	case [2]string{"urn:childcounts", "notOneOver"}:
+		return holdMatch(r, n, parent, matchNotOneOver)
+	case [2]string{"urn:childcounts", "evenOne"}:
+		return holdMatch(r, n, parent, matchEvenOne)
+	case [2]string{"urn:childcounts", "notEvenOne"}:
+		return holdMatch(r, n, parent, matchNotEvenOne)
+	case [2]string{"urn:childcounts", "countOver"}:
+		return holdMatch(r, n, parent, matchCountOver)
+	case [2]string{"urn:childcounts", "voidUnder"}:
+		return holdMatch(r, n, parent, matchVoidUnder)
+	case [2]string{"urn:childcounts", "voidNoneUnder"}:
+		return holdMatch(r, n, parent, matchVoidNoneUnder)
+	case [2]string{"urn:childcounts", "voidOneOver"}:
+		return holdMatch(r, n, parent, matchVoidOneOver)
+	case [2]string{"urn:childcounts", "fallback"}:
+		return holdMatch(r, n, parent, matchFallback)
+	case [2]string{"urn:childcounts", "voidFallback"}:
+		return holdMatch(r, n, parent, matchVoidFallback)
+	case [2]string{"urn:childcounts", "textFallback"}:
+		return holdMatch(r, n, parent, matchTextFallback)
+	case [2]string{"urn:childcounts", "anyText"}:
+		return holdMatch(r, n, parent, matchAnyText)
+	case [2]string{"urn:childcounts", "noText"}:
+		return holdMatch(r, n, parent, matchNoText)
+	case [2]string{"urn:childcounts", "oneText"}:
+		return holdMatch(r, n, parent, matchOneText)
+	case [2]string{"urn:childcounts", "notOneText"}:
+		return holdMatch(r, n, parent, matchNotOneText)
+	case [2]string{"urn:childcounts", "kinds"}:
+		return holdMatch(r, n, parent, matchKinds)
+	case [2]string{"urn:childcounts", "attrText"}:
+		return holdMatch(r, n, parent, matchAttrText)
+	case [2]string{"urn:childcounts", "notAttrText"}:
+		return holdMatch(r, n, parent, matchNotAttrText)
+	case [2]string{"urn:childcounts", "attrURI"}:
+		return holdMatch(r, n, parent, matchAttrURI)
+	case [2]string{"urn:childcounts", "either"}:
+		return holdMatch(r, n, parent, matchEither)
+	case [2]string{"urn:childcounts", "neither"}:
+		return holdMatch(r, n, parent, matchNeither)
+	case [2]string{"urn:childcounts", "notBothLast"}:
+		return holdMatch(r, n, parent, matchNotBothLast)
+	case [2]string{"urn:childcounts", "notBothFirst"}:
+		return holdMatch(r, n, parent, matchNotBothFirst)
+	case [2]string{"urn:childcounts", "eitherLast"}:
+		return holdMatch(r, n, parent, matchEitherLast)
+	case [2]string{"urn:childcounts", "eitherFirst"}:
+		return holdMatch(r, n, parent, matchEitherFirst)
+	case [2]string{"urn:childcounts", "grouped"}:
+		return holdMatch(r, n, parent, matchGrouped)
+	case [2]string{"urn:childcounts", "bigs"}:
+		return holdMatch(r, n, parent, matchBigs)
+	case [2]string{"urn:childcounts", "longs"}:
+		return holdMatch(r, n, parent, matchLongs)
+	case [2]string{"urn:childcounts", "tagged"}:
+		return holdMatch(r, n, parent, matchTagged)
+	case [2]string{"urn:childcounts", "voidTagged"}:
+		return holdMatch(r, n, parent, matchVoidTagged)
+	case [2]string{"urn:childcounts", "skipOver"}:
+		return holdMatch(r, n, parent, matchSkipOver)
+	case [2]string{"urn:childcounts", "laxOver"}:
+		return holdMatch(r, n, parent, matchLaxOver)
+	case [2]string{"urn:childcounts", "laxText"}:
+		return holdMatch(r, n, parent, matchLaxText)
+	case [2]string{"urn:childcounts", "laxTagged"}:
+		return holdMatch(r, n, parent, matchLaxTagged)
+	case [2]string{"urn:childcounts", "laxLocalOver"}:
+		return holdMatch(r, n, parent, matchLaxLocalOver)
+	case [2]string{"urn:childcounts", "twiceOver"}:
+		return holdMatch(r, n, parent, matchTwiceOver)
+	case [2]string{"urn:childcounts", "openOver"}:
+		return holdMatch(r, n, parent, matchOpenOver)
+	case [2]string{"urn:childcounts", "headedOver"}:
+		return holdMatch(r, n, parent, matchHeadedOver)
+	case [2]string{"urn:childcounts", "pickOver"}:
+		return holdMatch(r, n, parent, matchPickOver)
+	case [2]string{"urn:childcounts", "runPickOver"}:
+		return holdMatch(r, n, parent, matchRunPickOver)
+	case [2]string{"urn:childcounts", "heldOver"}:
+		return holdMatch(r, n, parent, matchHeldOver)
+	case [2]string{"urn:childcounts", "flatOver"}:
+		return holdMatch(r, n, parent, matchFlatOver)
+	case [2]string{"urn:childcounts", "allOver"}:
+		return holdMatch(r, n, parent, matchAllOver)
+	case [2]string{"urn:childcounts", "mixedOver"}:
+		return holdMatch(r, n, parent, matchMixedOver)
+	case [2]string{"urn:childcounts", "chain"}:
+		return holdMatch(r, n, parent, matchChain)
+	case [2]string{"urn:childcounts", "ownOver"}:
+		return holdMatch(r, n, parent, matchOwnOver)
 	case [2]string{"urn:childcounts", "nilNone"}:
 		return holdMatch(r, n, parent, matchNilNone)
 	case [2]string{"urn:childcounts", "nilA"}:
@@ -4957,6 +10759,14 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchNilSimple)
 	case [2]string{"urn:childcounts", "nilSimpleNever"}:
 		return holdMatch(r, n, parent, matchNilSimpleNever)
+	case [2]string{"urn:childcounts", "nilAnyOver"}:
+		return holdMatch(r, n, parent, matchNilAnyOver)
+	case [2]string{"urn:childcounts", "nilNoneOver"}:
+		return holdMatch(r, n, parent, matchNilNoneOver)
+	case [2]string{"urn:childcounts", "nilOneText"}:
+		return holdMatch(r, n, parent, matchNilOneText)
+	case [2]string{"urn:childcounts", "nilNotOneText"}:
+		return holdMatch(r, n, parent, matchNilNotOneText)
 	case [2]string{"urn:childcounts", "matched"}:
 		return holdMatch(r, n, parent, matchMatched)
 	}
@@ -4967,7 +10777,7 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsMatchedAny(n *xmltree.StartElement) bool {
-	return slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()})
+	return slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeEqual decodes, from the start tag n the reader r has just read through
@@ -8128,9 +13938,4202 @@ func decodeNestNilSimpleNeverNillable(r nodeReader, n *xmltree.StartElement) (Ni
 	return c, true
 }
 
+// decodeAnyOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AnyOver nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero AnyOver, for an element it does not
+// decide, its caller then reading r no further.
+func decodeAnyOver(r nodeReader, n *xmltree.StartElement) (AnyOver, bool) {
+	var zero, v AnyOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOneOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type OneOver nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero OneOver, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOneOver(r nodeReader, n *xmltree.StartElement) (OneOver, bool) {
+	var zero, v OneOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a gt 1" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNoneOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NoneOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NoneOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeNoneOver(r nodeReader, n *xmltree.StartElement) (NoneOver, bool) {
+	var zero, v NoneOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a > 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNotOneOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotOneOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotOneOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotOneOver(r nodeReader, n *xmltree.StartElement) (NotOneOver, bool) {
+	var zero, v NotOneOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a gt 1)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeEvenOne decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type EvenOne nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero EvenOne, for an element it does not
+// decide, its caller then reading r no further.
+func decodeEvenOne(r nodeReader, n *xmltree.StartElement) (EvenOne, bool) {
+	var zero, v EvenOne
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a mod 2 = 0" (cvc-assertion).
+	if !(len(values0) == 1 && new(big.Int).Rem(values0[0], integerOf("2")).Cmp(integerOf("0")) == 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNotEvenOne decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotEvenOne nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotEvenOne, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotEvenOne(r nodeReader, n *xmltree.StartElement) (NotEvenOne, bool) {
+	var zero, v NotEvenOne
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a mod 2 = 0)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(new(big.Int).Rem(values0[0], integerOf("2")).Cmp(integerOf("0")) == 0))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeCountOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type CountOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero CountOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeCountOver(r nodeReader, n *xmltree.StartElement) (CountOver, bool) {
+	var zero, v CountOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "count(a) = 2 and a > 1" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("2")) == 0 && slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	// The {test} is "a < 9" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("9")) < 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVoidUnder decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidUnder nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidUnder, for an element it
+// does not decide, its caller then reading r no further.
+func decodeVoidUnder(r nodeReader, n *xmltree.StartElement) (VoidUnder, bool) {
+	var zero, v VoidUnder
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a < 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) < 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVoidNoneUnder decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidNoneUnder nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidNoneUnder, for an
+// element it does not decide, its caller then reading r no further.
+func decodeVoidNoneUnder(r nodeReader, n *xmltree.StartElement) (VoidNoneUnder, bool) {
+	var zero, v VoidNoneUnder
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a < 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) < 0 }))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVoidOneOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidOneOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidOneOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeVoidOneOver(r nodeReader, n *xmltree.StartElement) (VoidOneOver, bool) {
+	var zero, v VoidOneOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilPresentANillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a gt 1" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeFallback decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Fallback nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Fallback, for an element it
+// does not decide, its caller then reading r no further.
+func decodeFallback(r nodeReader, n *xmltree.StartElement) (Fallback, bool) {
+	var zero, v Fallback
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("5")
+				}
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVoidFallback decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidFallback nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidFallback, for an element
+// it does not decide, its caller then reading r no further.
+func decodeVoidFallback(r nodeReader, n *xmltree.StartElement) (VoidFallback, bool) {
+	var zero, v VoidFallback
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeVoidFallbackANillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case Content[int32, struct{}]:
+					values0 = append(values0, big.NewInt(int64(e.Content)))
+					unread0--
+				case Nilled[int32, struct{}]:
+					unread0--
+				}
+				v.A = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTextFallback decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type TextFallback nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero TextFallback, for an element
+// it does not decide, its caller then reading r no further.
+func decodeTextFallback(r nodeReader, n *xmltree.StartElement) (TextFallback, bool) {
+	var zero, v TextFallback
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("x")
+				}
+				s, err := decodeTextFallbackT(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "t = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAnyText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AnyText nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero AnyText, for an element it does not
+// decide, its caller then reading r no further.
+func decodeAnyText(r nodeReader, n *xmltree.StartElement) (AnyText, bool) {
+	var zero, v AnyText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "t = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNoText decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type NoText nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero NoText, for an element it does not
+// decide, its caller then reading r no further.
+func decodeNoText(r nodeReader, n *xmltree.StartElement) (NoText, bool) {
+	var zero, v NoText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(t = 'x')" (cvc-assertion).
+	if !(!(slices.Contains(values0, "x"))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOneText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type OneText nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero OneText, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOneText(r nodeReader, n *xmltree.StartElement) (OneText, bool) {
+	var zero, v OneText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "t eq 'x'" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0] == "x") {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNotOneText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotOneText nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotOneText, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotOneText(r nodeReader, n *xmltree.StartElement) (NotOneText, bool) {
+	var zero, v NotOneText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(t eq 'x')" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0] == "x"))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeKinds decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Kinds nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Kinds, for an element it does not
+// decide, its caller then reading r no further.
+func decodeKinds(r nodeReader, n *xmltree.StartElement) (Kinds, bool) {
+	var zero, v Kinds
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	// values1 holds the value of each child of the expanded name "u", a
+	// nilled one having none, and unread1 how many of them no case has read.
+	var values1 []string
+	var unread1 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "u" {
+				unread1++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "t"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "u"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeKindsT(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = &s
+			case 1:
+				s, err := decodeKindsU(content)
+				if err != nil {
+					return zero, false
+				}
+				values1 = append(values1, string(s))
+				unread1--
+				v.U = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	if unread1 != 0 {
+		return zero, false
+	}
+	// The {test} is "t = 'x' or u = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x") || slices.Contains(values1, "x")) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAttrText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AttrText nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero AttrText, for an element it
+// does not decide, its caller then reading r no further.
+func decodeAttrText(r nodeReader, n *xmltree.StartElement) (AttrText, bool) {
+	var zero, v AttrText
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "s"}:
+			s, err := parseW([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.S = &s
+		}
+	}
+	// The {test} is "@s = 'x'" (cvc-assertion).
+	if !(v.S != nil && *v.S == "x") {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeNotAttrText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotAttrText nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotAttrText, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotAttrText(r nodeReader, n *xmltree.StartElement) (NotAttrText, bool) {
+	var zero, v NotAttrText
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "s"}:
+			s, err := parseW([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.S = &s
+		}
+	}
+	// The {test} is "not(@s = 'x')" (cvc-assertion).
+	if !(!(v.S != nil && *v.S == "x")) {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeAttrURI decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AttrURI nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero AttrURI, for an element it does not
+// decide, its caller then reading r no further.
+func decodeAttrURI(r nodeReader, n *xmltree.StartElement) (AttrURI, bool) {
+	var zero, v AttrURI
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasS bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "s"}:
+			s, err := decodeKindsU([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.S = s
+			hasS = true
+		}
+	}
+	if !hasS {
+		s, err := decodeKindsU([]byte("x"))
+		if err != nil {
+			return zero, false
+		}
+		v.S = s
+	}
+	// The {test} is "@s eq 'x'" (cvc-assertion).
+	if !(v.S == "x") {
+		return zero, false
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeEither decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Either nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Either, for an element it does not
+// decide, its caller then reading r no further.
+func decodeEither(r nodeReader, n *xmltree.StartElement) (Either, bool) {
+	var zero, v Either
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// counted1 is how many children of the expanded name "b" the element has.
+	var counted1 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted1++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	// The {test} is "a or b" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0 || big.NewInt(int64(counted1)).Cmp(integerOf("0")) > 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNeither decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Neither nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Neither, for an element it does not
+// decide, its caller then reading r no further.
+func decodeNeither(r nodeReader, n *xmltree.StartElement) (Neither, bool) {
+	var zero, v Neither
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a gt 1 or b)" (cvc-assertion).
+	if !((len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) && !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0)) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNotBothLast decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotBothLast nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotBothLast, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotBothLast(r nodeReader, n *xmltree.StartElement) (NotBothLast, bool) {
+	var zero, v NotBothLast
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(b and a gt 1)" (cvc-assertion).
+	if !(!(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) || len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNotBothFirst decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NotBothFirst nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NotBothFirst, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNotBothFirst(r nodeReader, n *xmltree.StartElement) (NotBothFirst, bool) {
+	var zero, v NotBothFirst
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a gt 1 and b)" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0].Cmp(integerOf("1")) > 0)) || !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0)) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeEitherLast decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type EitherLast nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero EitherLast, for an element
+// it does not decide, its caller then reading r no further.
+func decodeEitherLast(r nodeReader, n *xmltree.StartElement) (EitherLast, bool) {
+	var zero, v EitherLast
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "b or a gt 1" (cvc-assertion).
+	if !(big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0 || (len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0)) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeEitherFirst decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type EitherFirst nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero EitherFirst, for an element
+// it does not decide, its caller then reading r no further.
+func decodeEitherFirst(r nodeReader, n *xmltree.StartElement) (EitherFirst, bool) {
+	var zero, v EitherFirst
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a gt 1 or b" (cvc-assertion).
+	if !((len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) || big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeGrouped decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type Grouped nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Grouped, for an element it does not
+// decide, its caller then reading r no further.
+func decodeGrouped(r nodeReader, n *xmltree.StartElement) (Grouped, bool) {
+	var zero, v Grouped
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "x"}:
+			s, err := decodeEqualA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.X = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "a" the element has.
+	var counted0 int
+	// counted1 is how many children of the expanded name "b" the element has.
+	var counted1 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted1++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "(@x > 3 and count(a) gt 0) or (a gt 1 or not(@x or b))" (cvc-assertion).
+	if !((v.X != nil && big.NewInt(int64(*v.X)).Cmp(integerOf("3")) > 0 && big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) || (len(values0) == 1 && values0[0].Cmp(integerOf("1")) > 0) || (!(v.X != nil) && !(big.NewInt(int64(counted1)).Cmp(integerOf("0")) > 0))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBigs decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Bigs nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Bigs, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBigs(r nodeReader, n *xmltree.StartElement) (Bigs, bool) {
+	var zero, v Bigs
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualX(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, (*big.Int)(&s))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 18446744073709551614" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("18446744073709551614")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLongs decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Longs nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Longs, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLongs(r nodeReader, n *xmltree.StartElement) (Longs, bool) {
+	var zero, v Longs
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeLongsA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, new(big.Int).SetUint64(uint64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 18446744073709551614" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("18446744073709551614")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTagged decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Tagged nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Tagged, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTagged(r nodeReader, n *xmltree.StartElement) (Tagged, bool) {
+	var zero, v Tagged
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{"", "x"}):
+				particle = 0
+				s, ok := decodeTaggedA(r, n)
+				if !ok {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVoidTagged decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type VoidTagged nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero VoidTagged, for an element
+// it does not decide, its caller then reading r no further.
+func decodeVoidTagged(r nodeReader, n *xmltree.StartElement) (VoidTagged, bool) {
+	var zero, v VoidTagged
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a", [2]string{"", "x"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeVoidTaggedANillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case Content[VoidTaggedA, VoidTaggedAAttributes]:
+					values0 = append(values0, big.NewInt(int64(e.Content.Value)))
+					unread0--
+				case Nilled[VoidTaggedA, VoidTaggedAAttributes]:
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a > 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeSkipOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type SkipOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero SkipOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeSkipOver(r nodeReader, n *xmltree.StartElement) (SkipOver, bool) {
+	var zero, v SkipOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9):
+				particle = 1
+				s, ok := decodeSkipsAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLaxOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type LaxOver nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxOver, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxOver(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxOver, bool) {
+	var zero, v LaxOver
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}k", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "k"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+					x, err := decodeK([]byte(s.Content.Text))
+					if err != nil {
+						return zero, false
+					}
+					values0 = append(values0, big.NewInt(int64(x)))
+					unread0--
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				x := K(s)
+				v.K = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "k > 6" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("6")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLaxText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type LaxText nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero LaxText, for an element it does not
+// decide, its caller then reading r no further.
+func decodeLaxText(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxText, bool) {
+	var zero, v LaxText
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}w", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "w"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "w" {
+					x, err := decodeW([]byte(s.Content.Text))
+					if err != nil {
+						return zero, false
+					}
+					values0 = append(values0, string(x))
+					unread0--
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				x := W(s)
+				v.W = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "w = 'x'" (cvc-assertion).
+	if !(slices.Contains(values0, "x")) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLaxTagged decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type LaxTagged nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero LaxTagged, for an element it
+// does not decide, its caller then reading r no further.
+func decodeLaxTagged(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxTagged, bool) {
+	var zero, v LaxTagged
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}g", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "g" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "g", [2]string{"", "kind"}):
+				particle = 0
+				s, ok := decodeG(r, n)
+				if !ok {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.G = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "g":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxesAny(n):
+				particle = 1
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "g > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeLaxLocalOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type LaxLocalOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero LaxLocalOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeLaxLocalOver(r nodeReader, n *xmltree.StartElement, parent idElement) (LaxLocalOver, bool) {
+	var zero, v LaxLocalOver
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.Any) < 9) && admitsLaxLocalAny(n):
+				particle = 1
+				s, ok := decodeLaxLocalAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.Any = append(v.Any, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTwiceOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type TwiceOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero TwiceOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeTwiceOver(r nodeReader, n *xmltree.StartElement) (TwiceOver, bool) {
+	var zero, v TwiceOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && particle == 1 && admitted(n, "", "a"):
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = &s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = s
+			case 2:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A2 = &s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOpenOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type OpenOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero OpenOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeOpenOver(r nodeReader, n *xmltree.StartElement, parent idElement) (OpenOver, bool) {
+	var zero, v OpenOver
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}k", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "k"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k":
+				return zero, false
+			case depth == 1 && admitsLaxesAny(n):
+				s, ok := decodeLaxesAny(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				if n.Name().Space() == "urn:childcounts" && n.Name().Local() == "k" {
+					x, err := decodeK([]byte(s.Content.Text))
+					if err != nil {
+						return zero, false
+					}
+					values0 = append(values0, big.NewInt(int64(x)))
+					unread0--
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				x := K(s)
+				v.K = &x
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "k > 6" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("6")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeHeadedOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type HeadedOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero HeadedOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeHeadedOver(r nodeReader, n *xmltree.StartElement) (HeadedOver, bool) {
+	var zero, v HeadedOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}h", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "h" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.H) < 9) && admitted(n, "urn:childcounts", "h"):
+				member = 0
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.H) < 9) && admitted(n, "urn:childcounts", "m"):
+				member = 1
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				switch member {
+				case 0:
+					s, err := decodeEqualA(content)
+					if err != nil {
+						return zero, false
+					}
+					values0 = append(values0, big.NewInt(int64(s)))
+					unread0--
+					var b HSubstitutionGroupH
+					b.H = H(s)
+					v.H = append(v.H, b)
+				case 1:
+					s, err := decodeEqualA(content)
+					if err != nil {
+						return zero, false
+					}
+					var b HSubstitutionGroupM
+					b.M = M(s)
+					v.H = append(v.H, b)
+				}
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "h > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodePickOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type PickOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero PickOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodePickOver(r nodeReader, n *xmltree.StartElement) (PickOver, bool) {
+	var zero, v PickOver
+	// bI holds the branch struct of the alternative at index I.
+	var b0 PickOverA
+	var b1 PickOverB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// counted0 is how many children of the expanded name "b" the element has.
+	var counted0 int
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "b" {
+				counted0++
+			}
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				b0.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1 or b" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }) || big.NewInt(int64(counted0)).Cmp(integerOf("0")) > 0) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeRunPickOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type RunPickOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero RunPickOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeRunPickOver(r nodeReader, n *xmltree.StartElement) (RunPickOver, bool) {
+	var zero, v RunPickOver
+	// bI holds the branch struct of the alternative at index I.
+	var b0 RunPickOverChoiceSequence
+	var b1 RunPickOverChoiceB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == 0 && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && len(v.Choice)+1 < 3 && admitted(n, "", "a"):
+				switch particle {
+				case 1:
+					v.Choice = append(v.Choice, b0)
+				case 2:
+					v.Choice = append(v.Choice, b1)
+				case 0:
+					return zero, false
+				}
+				particle = 0
+			case depth == 1 && len(v.Choice)+1 < 3 && admitted(n, "", "b"):
+				switch particle {
+				case 1:
+					v.Choice = append(v.Choice, b0)
+				case 2:
+					v.Choice = append(v.Choice, b1)
+				case 0:
+					return zero, false
+				}
+				particle = 2
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				b0.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.B = s
+			case 2:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 1:
+		v.Choice = append(v.Choice, b0)
+	case 2:
+		v.Choice = append(v.Choice, b1)
+	case 0:
+		return zero, false
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeHeldOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type HeldOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero HeldOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeHeldOver(r nodeReader, n *xmltree.StartElement) (HeldOver, bool) {
+	var zero, v HeldOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HeldOverSequence
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "", "b"):
+				particle = 1
+			case depth == 1 && particle >= 1 && len(v.Sequence)+1 < 3 && admitted(n, "", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HeldOverSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				occurrence.A = s
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, false
+	}
+	if particle >= 1 {
+		v.Sequence = append(v.Sequence, occurrence)
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeFlatOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type FlatOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero FlatOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeFlatOver(r nodeReader, n *xmltree.StartElement) (FlatOver, bool) {
+	var zero, v FlatOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// least is the least number of occurrences the children fill.
+	var least int
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && admitted(n, "", "a"):
+				least++
+				particle = 0
+			case depth == 1 && admitted(n, "", "b"):
+				if particle < 0 || particle >= 1 {
+					least++
+				}
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				var item FlatOverSequenceA
+				item.A = s
+				v.Sequence = append(v.Sequence, item)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				var item FlatOverSequenceB
+				item.B = s
+				v.Sequence = append(v.Sequence, item)
+			}
+		}
+	}
+	if least > 2 {
+		return zero, false
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAllOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type AllOver nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero AllOver, for an element it does not
+// decide, its caller then reading r no further.
+func decodeAllOver(r nodeReader, n *xmltree.StartElement) (AllOver, bool) {
+	var zero, v AllOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && len(v.A) < 2 && admitted(n, "", "a"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeMixedOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type MixedOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero MixedOver, for an element it
+// does not decide, its caller then reading r no further.
+func decodeMixedOver(r nodeReader, n *xmltree.StartElement) (MixedOver, bool) {
+	var zero, v MixedOver
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[int32]{Element: s, Tail: tail}
+				v.A = append(v.A, m)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeChain decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Chain nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Chain, for an element it does not
+// decide, its caller then reading r no further.
+func decodeChain(r nodeReader, n *xmltree.StartElement) (Chain, bool) {
+	var zero, v Chain
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:childcounts", "chain"):
+				particle = 1
+				s, ok := decodeChain2(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Chain = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOwnOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type OwnOver nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero OwnOver, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOwnOver(r nodeReader, n *xmltree.StartElement) (OwnOver, bool) {
+	var zero, v OwnOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "{urn:childcounts}ownOver", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "urn:childcounts" && n.Name().Local() == "ownOver" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:childcounts", "ownOver"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.OwnOver = &s
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "ownOver > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeSelectOne decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type SelectOne nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero SelectOne, for an element it
+// does not decide, its caller then reading r no further.
+func decodeSelectOne(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (SelectOne, bool) {
+	var zero, v SelectOne
+	handed := inherited
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && n.Name().Space() == "" && n.Name().Local() == "a":
+				particle = 0
+				s, ok := decodeSelectOneASelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s.Value)))
+				unread0--
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeSelectTwo decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type SelectTwo nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero SelectTwo, for an element it
+// does not decide, its caller then reading r no further.
+func decodeSelectTwo(r nodeReader, n *xmltree.StartElement, inherited []namedAttribute) (SelectTwo, bool) {
+	var zero, v SelectTwo
+	handed := inherited
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && n.Name().Space() == "" && n.Name().Local() == "a":
+				particle = 0
+				s, ok := decodeSelectTwoASelected(r, n, handed)
+				if !ok {
+					return zero, false
+				}
+				switch e := s.(type) {
+				case SelectTwoASmallKinded:
+					values0 = append(values0, big.NewInt(int64(e.SmallKinded.Value)))
+					unread0--
+				case SelectTwoAKinded:
+					values0 = append(values0, big.NewInt(int64(e.Kinded.Value)))
+					unread0--
+				}
+				v.A = append(v.A, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNilAnyOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NilAnyOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilAnyOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNilAnyOver(r nodeReader, n *xmltree.StartElement) (NilAnyOver, bool) {
+	var zero, v NilAnyOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "a > 1" (cvc-assertion).
+	if !(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 })) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNestValuesNilAnyOverNillable decodes, from the start tag n the reader r
+// has just read through its end tag, a child of a nillable element declaration,
+// nilled or not, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam". It answers ok false, and the nil Nillable[NilAnyOver,
+// struct{}], for a child it does not decide, its caller then reading r no
+// further.
+func decodeNestValuesNilAnyOverNillable(r nodeReader, n *xmltree.StartElement) (Nillable[NilAnyOver, struct{}], bool) {
+	var zero Nillable[NilAnyOver, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		// The {test} is "a > 1" (cvc-assertion).
+		if !(false) {
+			return zero, false
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilAnyOver, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeNilAnyOver(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilAnyOver, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilNoneOver decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NilNoneOver nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilNoneOver, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNilNoneOver(r nodeReader, n *xmltree.StartElement) (NilNoneOver, bool) {
+	var zero, v NilNoneOver
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(a > 1)" (cvc-assertion).
+	if !(!(slices.ContainsFunc(values0, func(x *big.Int) bool { return x.Cmp(integerOf("1")) > 0 }))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNestValuesNilNoneOverNillable decodes, from the start tag n the reader
+// r has just read through its end tag, a child of a nillable element
+// declaration, nilled or not, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam". It answers ok false, and the nil
+// Nillable[NilNoneOver, struct{}], for a child it does not decide, its caller
+// then reading r no further.
+func decodeNestValuesNilNoneOverNillable(r nodeReader, n *xmltree.StartElement) (Nillable[NilNoneOver, struct{}], bool) {
+	var zero Nillable[NilNoneOver, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilNoneOver, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeNilNoneOver(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilNoneOver, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilOneText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NilOneText nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilOneText, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNilOneText(r nodeReader, n *xmltree.StartElement) (NilOneText, bool) {
+	var zero, v NilOneText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "t eq 'x'" (cvc-assertion).
+	if !(len(values0) == 1 && values0[0] == "x") {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNestValuesNilOneTextNillable decodes, from the start tag n the reader r
+// has just read through its end tag, a child of a nillable element declaration,
+// nilled or not, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam". It answers ok false, and the nil Nillable[NilOneText,
+// struct{}], for a child it does not decide, its caller then reading r no
+// further.
+func decodeNestValuesNilOneTextNillable(r nodeReader, n *xmltree.StartElement) (Nillable[NilOneText, struct{}], bool) {
+	var zero Nillable[NilOneText, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		// The {test} is "t eq 'x'" (cvc-assertion).
+		if !(false) {
+			return zero, false
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilOneText, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeNilOneText(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilOneText, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilNotOneText decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type NilNotOneText nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilNotOneText, for an
+// element it does not decide, its caller then reading r no further.
+func decodeNilNotOneText(r nodeReader, n *xmltree.StartElement) (NilNotOneText, bool) {
+	var zero, v NilNotOneText
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "t", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []string
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "t" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.T) < 9) && admitted(n, "", "t"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseW(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, string(s))
+				unread0--
+				v.T = append(v.T, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "not(t eq 'x')" (cvc-assertion).
+	if !(len(values0) == 0 || (len(values0) == 1 && !(values0[0] == "x"))) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNestValuesNilNotOneTextNillable decodes, from the start tag n the
+// reader r has just read through its end tag, a child of a nillable element
+// declaration, nilled or not, as package github.com/kud360/goxsd8/codegen's doc
+// states under "The Emitter seam". It answers ok false, and the nil
+// Nillable[NilNotOneText, struct{}], for a child it does not decide, its caller
+// then reading r no further.
+func decodeNestValuesNilNotOneTextNillable(r nodeReader, n *xmltree.StartElement) (Nillable[NilNotOneText, struct{}], bool) {
+	var zero Nillable[NilNotOneText, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilNotOneText, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeNilNotOneText(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilNotOneText, struct{}]
+	c.Content = s
+	return c, true
+}
+
 // matchEqual reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}equal declared at childcounts.xsd:184:3, parent the element
+// {urn:childcounts}equal declared at childcounts.xsd:414:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8143,7 +18146,7 @@ func matchEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchGreater reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}greater declared at childcounts.xsd:185:3, parent the
+// {urn:childcounts}greater declared at childcounts.xsd:415:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchGreater(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8156,7 +18159,7 @@ func matchGreater(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLess reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}less declared at childcounts.xsd:186:3, parent the element
+// {urn:childcounts}less declared at childcounts.xsd:416:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLess(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8169,7 +18172,7 @@ func matchLess(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAtMost reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}atMost declared at childcounts.xsd:187:3, parent the element
+// {urn:childcounts}atMost declared at childcounts.xsd:417:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAtMost(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8182,7 +18185,7 @@ func matchAtMost(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchUnequal reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}unequal declared at childcounts.xsd:188:3, parent the
+// {urn:childcounts}unequal declared at childcounts.xsd:418:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchUnequal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8195,7 +18198,7 @@ func matchUnequal(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchPresent reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}present declared at childcounts.xsd:189:3, parent the
+// {urn:childcounts}present declared at childcounts.xsd:419:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8208,7 +18211,7 @@ func matchPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLone reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}lone declared at childcounts.xsd:190:3, parent the element
+// {urn:childcounts}lone declared at childcounts.xsd:420:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8221,7 +18224,7 @@ func matchLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNilPresent reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilPresent declared at childcounts.xsd:191:3, parent the
+// {urn:childcounts}nilPresent declared at childcounts.xsd:421:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8234,7 +18237,7 @@ func matchNilPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchNilOne reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilOne declared at childcounts.xsd:192:3, parent the element
+// {urn:childcounts}nilOne declared at childcounts.xsd:422:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNilOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8247,7 +18250,7 @@ func matchNilOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNone reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}none declared at childcounts.xsd:193:3, parent the element
+// {urn:childcounts}none declared at childcounts.xsd:423:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8260,7 +18263,7 @@ func matchNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLocal reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}local declared at childcounts.xsd:194:3, parent the element
+// {urn:childcounts}local declared at childcounts.xsd:424:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8273,7 +18276,7 @@ func matchLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchTarget reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}target declared at childcounts.xsd:195:3, parent the element
+// {urn:childcounts}target declared at childcounts.xsd:425:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTarget(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8286,7 +18289,7 @@ func matchTarget(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSkips reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}skips declared at childcounts.xsd:196:3, parent the element
+// {urn:childcounts}skips declared at childcounts.xsd:426:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSkips(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8299,7 +18302,7 @@ func matchSkips(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLaxes reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxes declared at childcounts.xsd:198:3, parent the element
+// {urn:childcounts}laxes declared at childcounts.xsd:428:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8312,7 +18315,7 @@ func matchLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLaxLocal reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxLocal declared at childcounts.xsd:199:3, parent the
+// {urn:childcounts}laxLocal declared at childcounts.xsd:429:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8325,7 +18328,7 @@ func matchLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchTwice reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}twice declared at childcounts.xsd:200:3, parent the element
+// {urn:childcounts}twice declared at childcounts.xsd:430:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTwice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8338,7 +18341,7 @@ func matchTwice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOpen reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}open declared at childcounts.xsd:201:3, parent the element
+// {urn:childcounts}open declared at childcounts.xsd:431:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOpen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8351,7 +18354,7 @@ func matchOpen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeaded reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}headed declared at childcounts.xsd:204:3, parent the element
+// {urn:childcounts}headed declared at childcounts.xsd:434:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeaded(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8364,7 +18367,7 @@ func matchHeaded(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSole reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}sole declared at childcounts.xsd:205:3, parent the element
+// {urn:childcounts}sole declared at childcounts.xsd:435:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8377,7 +18380,7 @@ func matchSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchPick reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}pick declared at childcounts.xsd:206:3, parent the element
+// {urn:childcounts}pick declared at childcounts.xsd:436:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8390,7 +18393,7 @@ func matchPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeldPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}heldPick declared at childcounts.xsd:207:3, parent the
+// {urn:childcounts}heldPick declared at childcounts.xsd:437:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8403,7 +18406,7 @@ func matchHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchRunPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}runPick declared at childcounts.xsd:208:3, parent the
+// {urn:childcounts}runPick declared at childcounts.xsd:438:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchRunPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8416,7 +18419,7 @@ func matchRunPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchHeld reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}held declared at childcounts.xsd:209:3, parent the element
+// {urn:childcounts}held declared at childcounts.xsd:439:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8429,7 +18432,7 @@ func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchFlat reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}flat declared at childcounts.xsd:210:3, parent the element
+// {urn:childcounts}flat declared at childcounts.xsd:440:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8442,7 +18445,7 @@ func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAll reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}all declared at childcounts.xsd:211:3, parent the element
+// {urn:childcounts}all declared at childcounts.xsd:441:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8455,7 +18458,7 @@ func matchAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeldAll reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}heldAll declared at childcounts.xsd:212:3, parent the
+// {urn:childcounts}heldAll declared at childcounts.xsd:442:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8468,7 +18471,7 @@ func matchHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchBare reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bare declared at childcounts.xsd:213:3, parent the element
+// {urn:childcounts}bare declared at childcounts.xsd:443:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8481,7 +18484,7 @@ func matchBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchBareNever reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bareNever declared at childcounts.xsd:214:3, parent the
+// {urn:childcounts}bareNever declared at childcounts.xsd:444:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchBareNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8494,7 +18497,7 @@ func matchBareNever(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchBareEqual reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bareEqual declared at childcounts.xsd:215:3, parent the
+// {urn:childcounts}bareEqual declared at childcounts.xsd:445:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchBareEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8507,7 +18510,7 @@ func matchBareEqual(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchSimple reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}simple declared at childcounts.xsd:216:3, parent the element
+// {urn:childcounts}simple declared at childcounts.xsd:446:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8520,7 +18523,7 @@ func matchSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSimpleNever reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}simpleNever declared at childcounts.xsd:217:3, parent the
+// {urn:childcounts}simpleNever declared at childcounts.xsd:447:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8533,7 +18536,7 @@ func matchSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchMixed reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}mixed declared at childcounts.xsd:218:3, parent the element
+// {urn:childcounts}mixed declared at childcounts.xsd:448:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8546,7 +18549,7 @@ func matchMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchQuiet reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}quiet declared at childcounts.xsd:219:3, parent the element
+// {urn:childcounts}quiet declared at childcounts.xsd:449:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchQuiet(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8559,7 +18562,7 @@ func matchQuiet(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchDeep reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}deep declared at childcounts.xsd:220:3, parent the element
+// {urn:childcounts}deep declared at childcounts.xsd:450:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8572,7 +18575,7 @@ func matchDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOwn reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}own declared at childcounts.xsd:221:3, parent the element
+// {urn:childcounts}own declared at childcounts.xsd:451:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOwn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8585,7 +18588,7 @@ func matchOwn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchExtended reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}extended declared at childcounts.xsd:222:3, parent the
+// {urn:childcounts}extended declared at childcounts.xsd:452:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchExtended(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8596,9 +18599,646 @@ func matchExtended(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 	return ok
 }
 
+// matchG reports whether it decides, from the start tag n the reader r has just
+// read through its end tag, a wildcard's child naming element
+// {urn:childcounts}g declared at childcounts.xsd:454:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchG(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "g", [2]string{"", "kind"}) {
+		return false
+	}
+	_, ok := decodeG(r, n)
+	return ok
+}
+
+// matchAnyOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}anyOver declared at childcounts.xsd:455:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "anyOver") {
+		return false
+	}
+	_, ok := decodeAnyOver(r, n)
+	return ok
+}
+
+// matchOneOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}oneOver declared at childcounts.xsd:456:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "oneOver") {
+		return false
+	}
+	_, ok := decodeOneOver(r, n)
+	return ok
+}
+
+// matchNoneOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}noneOver declared at childcounts.xsd:457:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "noneOver") {
+		return false
+	}
+	_, ok := decodeNoneOver(r, n)
+	return ok
+}
+
+// matchNotOneOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notOneOver declared at childcounts.xsd:458:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notOneOver") {
+		return false
+	}
+	_, ok := decodeNotOneOver(r, n)
+	return ok
+}
+
+// matchEvenOne reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}evenOne declared at childcounts.xsd:459:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "evenOne") {
+		return false
+	}
+	_, ok := decodeEvenOne(r, n)
+	return ok
+}
+
+// matchNotEvenOne reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notEvenOne declared at childcounts.xsd:460:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notEvenOne") {
+		return false
+	}
+	_, ok := decodeNotEvenOne(r, n)
+	return ok
+}
+
+// matchCountOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}countOver declared at childcounts.xsd:461:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchCountOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "countOver") {
+		return false
+	}
+	_, ok := decodeCountOver(r, n)
+	return ok
+}
+
+// matchVoidUnder reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}voidUnder declared at childcounts.xsd:462:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchVoidUnder(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "voidUnder") {
+		return false
+	}
+	_, ok := decodeVoidUnder(r, n)
+	return ok
+}
+
+// matchVoidNoneUnder reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}voidNoneUnder declared at childcounts.xsd:463:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchVoidNoneUnder(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "voidNoneUnder") {
+		return false
+	}
+	_, ok := decodeVoidNoneUnder(r, n)
+	return ok
+}
+
+// matchVoidOneOver reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}voidOneOver declared at childcounts.xsd:464:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchVoidOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "voidOneOver") {
+		return false
+	}
+	_, ok := decodeVoidOneOver(r, n)
+	return ok
+}
+
+// matchFallback reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}fallback declared at childcounts.xsd:465:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "fallback") {
+		return false
+	}
+	_, ok := decodeFallback(r, n)
+	return ok
+}
+
+// matchVoidFallback reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}voidFallback declared at childcounts.xsd:466:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchVoidFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "voidFallback") {
+		return false
+	}
+	_, ok := decodeVoidFallback(r, n)
+	return ok
+}
+
+// matchTextFallback reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}textFallback declared at childcounts.xsd:467:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchTextFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "textFallback") {
+		return false
+	}
+	_, ok := decodeTextFallback(r, n)
+	return ok
+}
+
+// matchAnyText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}anyText declared at childcounts.xsd:468:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAnyText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "anyText") {
+		return false
+	}
+	_, ok := decodeAnyText(r, n)
+	return ok
+}
+
+// matchNoText reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}noText declared at childcounts.xsd:469:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchNoText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "noText") {
+		return false
+	}
+	_, ok := decodeNoText(r, n)
+	return ok
+}
+
+// matchOneText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}oneText declared at childcounts.xsd:470:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "oneText") {
+		return false
+	}
+	_, ok := decodeOneText(r, n)
+	return ok
+}
+
+// matchNotOneText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notOneText declared at childcounts.xsd:471:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notOneText") {
+		return false
+	}
+	_, ok := decodeNotOneText(r, n)
+	return ok
+}
+
+// matchKinds reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}kinds declared at childcounts.xsd:472:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "kinds") {
+		return false
+	}
+	_, ok := decodeKinds(r, n)
+	return ok
+}
+
+// matchAttrText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}attrText declared at childcounts.xsd:473:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "attrText", [2]string{"", "s"}) {
+		return false
+	}
+	_, ok := decodeAttrText(r, n)
+	return ok
+}
+
+// matchNotAttrText reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notAttrText declared at childcounts.xsd:474:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notAttrText", [2]string{"", "s"}) {
+		return false
+	}
+	_, ok := decodeNotAttrText(r, n)
+	return ok
+}
+
+// matchAttrURI reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}attrURI declared at childcounts.xsd:475:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAttrURI(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "attrURI", [2]string{"", "s"}) {
+		return false
+	}
+	_, ok := decodeAttrURI(r, n)
+	return ok
+}
+
+// matchEither reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}either declared at childcounts.xsd:476:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchEither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "either") {
+		return false
+	}
+	_, ok := decodeEither(r, n)
+	return ok
+}
+
+// matchNeither reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}neither declared at childcounts.xsd:477:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNeither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "neither") {
+		return false
+	}
+	_, ok := decodeNeither(r, n)
+	return ok
+}
+
+// matchNotBothLast reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notBothLast declared at childcounts.xsd:478:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotBothLast(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notBothLast") {
+		return false
+	}
+	_, ok := decodeNotBothLast(r, n)
+	return ok
+}
+
+// matchNotBothFirst reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}notBothFirst declared at childcounts.xsd:479:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNotBothFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "notBothFirst") {
+		return false
+	}
+	_, ok := decodeNotBothFirst(r, n)
+	return ok
+}
+
+// matchEitherLast reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}eitherLast declared at childcounts.xsd:480:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchEitherLast(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "eitherLast") {
+		return false
+	}
+	_, ok := decodeEitherLast(r, n)
+	return ok
+}
+
+// matchEitherFirst reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}eitherFirst declared at childcounts.xsd:481:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchEitherFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "eitherFirst") {
+		return false
+	}
+	_, ok := decodeEitherFirst(r, n)
+	return ok
+}
+
+// matchGrouped reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}grouped declared at childcounts.xsd:482:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "grouped", [2]string{"", "x"}) {
+		return false
+	}
+	_, ok := decodeGrouped(r, n)
+	return ok
+}
+
+// matchBigs reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}bigs declared at childcounts.xsd:483:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchBigs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "bigs") {
+		return false
+	}
+	_, ok := decodeBigs(r, n)
+	return ok
+}
+
+// matchLongs reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}longs declared at childcounts.xsd:484:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchLongs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "longs") {
+		return false
+	}
+	_, ok := decodeLongs(r, n)
+	return ok
+}
+
+// matchTagged reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}tagged declared at childcounts.xsd:485:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "tagged") {
+		return false
+	}
+	_, ok := decodeTagged(r, n)
+	return ok
+}
+
+// matchVoidTagged reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}voidTagged declared at childcounts.xsd:486:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchVoidTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "voidTagged") {
+		return false
+	}
+	_, ok := decodeVoidTagged(r, n)
+	return ok
+}
+
+// matchSkipOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}skipOver declared at childcounts.xsd:487:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchSkipOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "skipOver") {
+		return false
+	}
+	_, ok := decodeSkipOver(r, n)
+	return ok
+}
+
+// matchLaxOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}laxOver declared at childcounts.xsd:488:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchLaxOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "laxOver") {
+		return false
+	}
+	_, ok := decodeLaxOver(r, n, parent)
+	return ok
+}
+
+// matchLaxText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}laxText declared at childcounts.xsd:489:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchLaxText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "laxText") {
+		return false
+	}
+	_, ok := decodeLaxText(r, n, parent)
+	return ok
+}
+
+// matchLaxTagged reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}laxTagged declared at childcounts.xsd:490:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchLaxTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "laxTagged") {
+		return false
+	}
+	_, ok := decodeLaxTagged(r, n, parent)
+	return ok
+}
+
+// matchLaxLocalOver reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}laxLocalOver declared at childcounts.xsd:491:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchLaxLocalOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "laxLocalOver") {
+		return false
+	}
+	_, ok := decodeLaxLocalOver(r, n, parent)
+	return ok
+}
+
+// matchTwiceOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}twiceOver declared at childcounts.xsd:492:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchTwiceOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "twiceOver") {
+		return false
+	}
+	_, ok := decodeTwiceOver(r, n)
+	return ok
+}
+
+// matchOpenOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}openOver declared at childcounts.xsd:493:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchOpenOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "openOver") {
+		return false
+	}
+	_, ok := decodeOpenOver(r, n, parent)
+	return ok
+}
+
+// matchHeadedOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}headedOver declared at childcounts.xsd:494:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchHeadedOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "headedOver") {
+		return false
+	}
+	_, ok := decodeHeadedOver(r, n)
+	return ok
+}
+
+// matchPickOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}pickOver declared at childcounts.xsd:495:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "pickOver") {
+		return false
+	}
+	_, ok := decodePickOver(r, n)
+	return ok
+}
+
+// matchRunPickOver reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}runPickOver declared at childcounts.xsd:496:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchRunPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "runPickOver") {
+		return false
+	}
+	_, ok := decodeRunPickOver(r, n)
+	return ok
+}
+
+// matchHeldOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}heldOver declared at childcounts.xsd:497:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchHeldOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "heldOver") {
+		return false
+	}
+	_, ok := decodeHeldOver(r, n)
+	return ok
+}
+
+// matchFlatOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}flatOver declared at childcounts.xsd:498:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchFlatOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "flatOver") {
+		return false
+	}
+	_, ok := decodeFlatOver(r, n)
+	return ok
+}
+
+// matchAllOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}allOver declared at childcounts.xsd:499:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchAllOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "allOver") {
+		return false
+	}
+	_, ok := decodeAllOver(r, n)
+	return ok
+}
+
+// matchMixedOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}mixedOver declared at childcounts.xsd:500:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchMixedOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "mixedOver") {
+		return false
+	}
+	_, ok := decodeMixedOver(r, n)
+	return ok
+}
+
+// matchChain reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}chain declared at childcounts.xsd:501:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "chain") {
+		return false
+	}
+	_, ok := decodeChain(r, n)
+	return ok
+}
+
+// matchOwnOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}ownOver declared at childcounts.xsd:502:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchOwnOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "ownOver") {
+		return false
+	}
+	_, ok := decodeOwnOver(r, n)
+	return ok
+}
+
 // matchNilNone reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilNone declared at childcounts.xsd:226:3, parent the
+// {urn:childcounts}nilNone declared at childcounts.xsd:508:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8611,7 +19251,7 @@ func matchNilNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilA reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilA declared at childcounts.xsd:227:3, parent the element
+// {urn:childcounts}nilA declared at childcounts.xsd:509:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNilA(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8624,7 +19264,7 @@ func matchNilA(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNilEqual reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilEqual declared at childcounts.xsd:228:3, parent the
+// {urn:childcounts}nilEqual declared at childcounts.xsd:510:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8637,7 +19277,7 @@ func matchNilEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchNilPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilPick declared at childcounts.xsd:229:3, parent the
+// {urn:childcounts}nilPick declared at childcounts.xsd:511:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8650,7 +19290,7 @@ func matchNilPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilHeldPick reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilHeldPick declared at childcounts.xsd:230:3, parent the
+// {urn:childcounts}nilHeldPick declared at childcounts.xsd:512:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8663,7 +19303,7 @@ func matchNilHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchNilSole reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSole declared at childcounts.xsd:231:3, parent the
+// {urn:childcounts}nilSole declared at childcounts.xsd:513:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8676,7 +19316,7 @@ func matchNilSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilBare reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilBare declared at childcounts.xsd:232:3, parent the
+// {urn:childcounts}nilBare declared at childcounts.xsd:514:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8689,7 +19329,7 @@ func matchNilBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilSimple reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSimple declared at childcounts.xsd:233:3, parent the
+// {urn:childcounts}nilSimple declared at childcounts.xsd:515:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8702,7 +19342,7 @@ func matchNilSimple(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchNilSimpleNever reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSimpleNever declared at childcounts.xsd:234:3, parent the
+// {urn:childcounts}nilSimpleNever declared at childcounts.xsd:516:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -8710,6 +19350,58 @@ func matchNilSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement
 		return false
 	}
 	_, ok := decodeNilSimpleNever(r, n)
+	return ok
+}
+
+// matchNilAnyOver reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}nilAnyOver declared at childcounts.xsd:517:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNilAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "nilAnyOver") {
+		return false
+	}
+	_, ok := decodeNilAnyOver(r, n)
+	return ok
+}
+
+// matchNilNoneOver reports whether it decides, from the start tag n the reader
+// r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}nilNoneOver declared at childcounts.xsd:518:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNilNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "nilNoneOver") {
+		return false
+	}
+	_, ok := decodeNilNoneOver(r, n)
+	return ok
+}
+
+// matchNilOneText reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}nilOneText declared at childcounts.xsd:519:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNilOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "nilOneText") {
+		return false
+	}
+	_, ok := decodeNilOneText(r, n)
+	return ok
+}
+
+// matchNilNotOneText reports whether it decides, from the start tag n the
+// reader r has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}nilNotOneText declared at childcounts.xsd:520:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchNilNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "nilNotOneText") {
+		return false
+	}
+	_, ok := decodeNilNotOneText(r, n)
 	return ok
 }
 
@@ -8782,7 +19474,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 
 // matchMatched reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}matched declared at childcounts.xsd:250:3, parent the
+// {urn:childcounts}matched declared at childcounts.xsd:536:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchMatched(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
