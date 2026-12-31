@@ -1344,8 +1344,8 @@
 // name, cvc-wildcard in full (§3.10.4.1), which meet the conditions above on a declaration and have
 // no {type table}, no {value constraint} and no {identity-constraint definitions} and whose one
 // governing type is either a leaf type, or a list the second bullet admits, that is of neither
-// role xs:IDREF nor role xs:ENTITY (below), and neither is nor has one over xs:QName's
-// datatype struct, or a complex type other than xs:anyType itself, of the content and
+// role xs:IDREF nor role xs:ENTITY (below), and neither is nor has an {item type definition} over
+// xs:QName's datatype struct, or a complex type other than xs:anyType itself, of the content and
 // the uses the nested-type paragraph above admits, no element of it at any depth being
 // of a declaration with a {type table}, whose {test}s would read attributes handed down to
 // it, and, of either kind, is validly substitutable, as xsd.Schema.ValidlySubstitutable answers

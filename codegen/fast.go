@@ -12141,9 +12141,9 @@ func (e *emitter) rawHoldOf(b value.Backend) (*rawHold, error) {
 // tableRole returns rootRole's Condition of p, the child of a type a document
 // element's {type table} selects, whose own value, a leafChild's or a
 // nestedSimple's, nilled or not, could bind an ID or refer to one outside the
-// validation root, unionRole's of a unionChild, and the zero Condition where p
-// has none of either role. contentParticle is a sealed sum, so the
-// switch is STYLE T2's exception.
+// validation root, unionRole's of a unionChild, and the zero Condition of any
+// other p. contentParticle is a sealed sum, so the switch is STYLE T2's
+// exception.
 func tableRole(p contentParticle) fastdecline.Condition {
 	switch p := p.(type) {
 	case nillableChild:
