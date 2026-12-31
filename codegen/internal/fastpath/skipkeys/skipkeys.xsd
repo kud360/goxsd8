@@ -1,0 +1,352 @@
+<?xml version="1.0"?>
+<!-- Each document element but t and q, or its child g, carries a unique, a key or a keyref over
+     content that holds skip wildcards and no other, none of whose children, nor any element below one, is a
+     node of a path (cvc-identity-constraint clauses 1 and 3). Every t is an xs:string.
+     below is t+ and a w of any skip children, a unique on .//t. need and may are n+, each
+     holding one skip child, need under a key on n by t and may under a unique in its place; first is
+     n+ of an optional t and any skip children, under need's key, and lone n+ of a t and an
+     optional skip child, under may's unique. open and last have an {open content} of a skip
+     wildcard behind t, interleave and suffix; wrap is a wildcard wrapper; every an all of t and one
+     skip child; alone a choice of t and one skip child of another namespace, and either that
+     choice repeated. mixed's w is of mixed content; branch's t+ and skip child stand in one
+     alternative of a choice, flat's skip child in a choice xsd_gen.go flattens, and slot's in a
+     choice its content sequence holds between two t.
+     refer keys its t children and refers to them from its f, w holding both at will.
+     child is g+, each of below's content under below's unique, and other g+, each of t* and a skip
+     child of another namespace under one. ids keys its n, each of which holds any skip
+     children, by @id, and nils is first's n, nillable, under may's unique.
+     q is a top-level declaration with a unique of its own, which a skip child named q is not
+     tested by. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:skipkeys"
+           targetNamespace="urn:skipkeys" elementFormDefault="qualified">
+  <xs:element name="t" type="xs:string"/>
+
+  <xs:element name="q">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:t" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="qU">
+      <xs:selector xpath="s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="skips">
+    <xs:sequence>
+      <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="skipOne">
+    <xs:sequence>
+      <xs:any processContents="skip"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="belowT">
+    <xs:sequence>
+      <xs:element ref="s:t" maxOccurs="unbounded"/>
+      <xs:element name="w" type="s:skips"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="below" type="s:belowT">
+    <xs:unique name="belowU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="need">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:skipOne" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="needK">
+      <xs:selector xpath="s:n"/>
+      <xs:field xpath="s:t"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="may">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:skipOne" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="mayU">
+      <xs:selector xpath="s:n"/>
+      <xs:field xpath="s:t"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="first">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="s:t" minOccurs="0"/>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="firstK">
+      <xs:selector xpath="s:n"/>
+      <xs:field xpath="s:t"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="lone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="s:t"/>
+              <xs:any processContents="skip" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="loneU">
+      <xs:selector xpath="s:n"/>
+      <xs:field xpath="s:t"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent mode="interleave">
+        <xs:any processContents="skip"/>
+      </xs:openContent>
+      <xs:sequence>
+        <xs:element ref="s:t"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="openU">
+      <xs:selector xpath="s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="last">
+    <xs:complexType>
+      <xs:openContent mode="suffix">
+        <xs:any processContents="skip"/>
+      </xs:openContent>
+      <xs:sequence>
+        <xs:element ref="s:t" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="lastU">
+      <xs:selector xpath="s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="wrap" type="s:skipOne">
+    <xs:unique name="wrapU">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="every">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="s:t"/>
+        <xs:any processContents="skip"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:unique name="everyU">
+      <xs:selector xpath="s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="alone">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element ref="s:t"/>
+        <xs:any namespace="##other" processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="aloneU">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="either">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="s:t"/>
+        <xs:any namespace="##other" processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="eitherU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="mixed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:t" maxOccurs="unbounded"/>
+        <xs:element name="w">
+          <xs:complexType mixed="true">
+            <xs:sequence>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="mixedU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="branch">
+    <xs:complexType>
+      <xs:choice>
+        <xs:sequence>
+          <xs:element ref="s:t" maxOccurs="unbounded"/>
+          <xs:any namespace="##other" processContents="skip"/>
+        </xs:sequence>
+        <xs:element name="u" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="branchU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="s:t" maxOccurs="2"/>
+        <xs:any namespace="##other" processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="flatU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:t"/>
+        <xs:choice>
+          <xs:element name="u" type="xs:string"/>
+          <xs:any namespace="##other" processContents="skip"/>
+        </xs:choice>
+        <xs:element ref="s:t" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="slotU">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="refer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:t" maxOccurs="unbounded"/>
+        <xs:element name="f" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="w" type="s:skips"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="referK">
+      <xs:selector xpath=".//s:t"/>
+      <xs:field xpath="."/>
+    </xs:key>
+    <xs:keyref name="referR" refer="s:referK">
+      <xs:selector xpath=".//s:f"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="child">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="s:belowT" maxOccurs="unbounded">
+          <xs:unique name="childU">
+            <xs:selector xpath=".//s:t"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="other">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="s:t" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:any namespace="##other" processContents="skip"/>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="otherU">
+            <xs:selector xpath=".//s:t"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="idsK">
+      <xs:selector xpath=".//s:n"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" nillable="true" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="s:t" minOccurs="0"/>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nilsU">
+      <xs:selector xpath="s:n"/>
+      <xs:field xpath="s:t"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

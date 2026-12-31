@@ -104,6 +104,7 @@ var fastGoldens = []struct {
 	{"childcounts", filepath.Join("internal", "fastpath", "childcounts"), strict.New()},
 	{"branchkeys", filepath.Join("internal", "fastpath", "branchkeys"), strict.New()},
 	{"childkeys", filepath.Join("internal", "fastpath", "childkeys"), strict.New()},
+	{"skipkeys", filepath.Join("internal", "fastpath", "skipkeys"), strict.New()},
 }
 
 // faultingEmitter's Emit answers for bool, float64 and int32 alone, with the
@@ -864,9 +865,9 @@ func TestFastDeclinesUniques(t *testing.T) {
 // that holds it, and ru's h, of a type UT whose child u is of the type RU that
 // holds h, are asked while RT and RU are being walked, before either has a
 // content: without nestedChild.site's test for that, Generate panics on both.
-// dt's g has three nested types below its own; aw's g holds a wildcard, ar's an
-// element of xs:anyType itself, at's is of xs:anyType itself; and fc's selects
-// xs:floats.
+// dt's g has three nested types below its own; aw's g holds a lax wildcard,
+// ar's an element of xs:anyType itself, at's is of xs:anyType itself; and fc's
+// selects xs:floats.
 func TestFastDeclinesChildConstraints(t *testing.T) {
 	const (
 		leaves = `<xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`
@@ -905,7 +906,7 @@ func TestFastDeclinesChildConstraints(t *testing.T) {
 		element(`"ke"`, holds(element(`"g" type="GT"`, "", over("key", "keK", "t"))+f), refer("keR", "keK"))+
 		`<xs:element name="rt" type="RT"/><xs:element name="ru" type="RU"/>`+
 		element(`"dt"`, holds(element(`"g"`, holds(element(`"a"`, holds(element(`"b"`, holds(`<xs:element name="c" type="GT"/>`), "")), "")), over("unique", "dtU", "t"))), "")+
-		element(`"aw"`, holds(element(`"g"`, holds(leaves+`<xs:any namespace="##other" processContents="skip"/>`), over("unique", "awU", "t"))), "")+
+		element(`"aw"`, holds(element(`"g"`, holds(leaves+`<xs:any namespace="##other" processContents="lax"/>`), over("unique", "awU", "t"))), "")+
 		element(`"ar"`, holds(element(`"g"`, holds(leaves+`<xs:element name="y"/>`), over("unique", "arU", "t"))), "")+
 		element(`"at"`, holds(element(`"g"`, "", over("unique", "atU", "t"))), "")+
 		element(`"fc"`, holds(element(`"g"`, holds(`<xs:element name="t" type="xs:float" maxOccurs="unbounded"/>`), over("unique", "fcU", "t"))), "")+
@@ -989,7 +990,7 @@ var chainDecls = [4]string{
 	`<xs:element name="z"><xs:complexType><xs:sequence><xs:any notQName="z y as"/></xs:sequence></xs:complexType></xs:element>`,
 	`<xs:element name="x"><xs:complexType><xs:sequence><xs:any notQName="z x as"/></xs:sequence></xs:complexType></xs:element>`,
 	`<xs:element name="y"><xs:complexType><xs:sequence><xs:any notQName="z x y"/></xs:sequence></xs:complexType></xs:element>`,
-	`<xs:element name="as"><xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="p gt 3"/></xs:complexType></xs:element>`,
+	`<xs:element name="as"><xs:complexType><xs:sequence><xs:element name="p" type="xs:int"/></xs:sequence><xs:assert test="3 lt p"/></xs:complexType></xs:element>`,
 }
 
 // deepChain returns chainDecls with each wildcard moved three nested types down,
@@ -2009,83 +2010,83 @@ func TestFastSpecialBackends(t *testing.T) {
 // xs:NOTATION itself, which has no enumeration, on its NOTATION test. g1's child g is of the nested type G, whose child c is of CC, whose own child c, at a
 // third nested level, is of type C, under a unique over C's b. key carries a key and then a keyref to it, each over itself, a simple root, whose site carries
 // no leaf for the keyref's member to share with the key's, pic a key, by reference also its child c's, and a keyref to it, and each other element from uwc on a
-// unique, but urk, ukh, ukn, ukm, ukp, uxa, umk and umr a key, declining on its row's Condition: uwc, uwm and uwl over a skip, a strict and a lax wildcard
-// wrapper's, the strict one matching ok, uws and uwn over a content sequence's, a lax one after its child a and a skip one in its child n, uwh over a content
-// choice's and uwa over an all's, each beside its child a, ura and urn with a selector into an element of xs:anyType itself, ura's child a and the particle r
-// of urn's child n, of the nested type RT, urh over the other particle of a flattened choice of one, uro and urk, itself of xs:anyType, urk under a key and a
-// keyref to it, with a selector into it, usu and ufu with a selector and a field of the Wildcard *:c, which icpath does not compile, ufc, uyc and uyf with a
-// field selecting the complex document element, of a sequence's, a choice's and a flattened content, ufx one selecting xsi:schemaLocation, ufw, uyw and uyg one
-// selecting an attribute of an element with an {attribute wildcard}, of empty, a choice's and a flattened content, ukh one over @x of its root of xs:boolean,
-// which every document holds and which has no @x, ukn one over the field e at the selector .|c of its root of type KO, which holds no e, and at its one child
-// c, of type KW, whose e repeats, so declining on the root's short target, ukc one of ukn's selector and field whose child c, of type KC, holds an e of the
-// complex type ET, so declining on c's field before the root's short target, ukm one over @x at the selector .|p|q of its root, which has no @x, and of its
-// children p of PT and q of QT, whose @x differ in type, so declining on the root's short target before the members' types, ukp one over @y at the selector .|p
-// of its root and of its optional child p of PT, neither of which has a @y, so declining on the root's short target though p's, after it, is not one every
-// document holds, umt over a child of xs:string and one of xs:token, uxa over the alternatives of a choice occurring once, of xs:string and of xs:int, though
-// no document holds both, umg over a repeated child of xs:float, and umw over the t of its a and of its b, one particle, of xs:float, at two places, and umq
-// over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified node set, and a child q whose @x is an xs:int, umu and umuf
-// over a repeated child of a union type, umuf's fixed, whose site carries no leaf, and umc over a repeated child's a|b, an xs:int and an xs:string; ums and uma
-// over a repeated child's @k, untyped, so of xs:anySimpleType, and of xs:anyAtomicType, and umk a key over its child p's untyped @k and a keyref to it over its
-// child q's, each child occurring once, and umr a key over its optional child p's @y, which p has not, and a keyref to it over q's @k, so that the keyref's
-// leaf alone is one of a special type. Each element after umr but ufm, ufo and ufd has a unique of one target, the document element or its one child, declining
-// on a field that selects: of ufs, the root of xs:boolean, @*, both xsi attributes every element may carry; of ufk, its one child of a nested type of empty
-// content, itself; of ufy, the empty root itself; of ufe, an attribute of the element-only root, which has an {attribute wildcard}; of ufh, the use b of its
-// one child h, of the nested type UW of empty content, which has an {attribute wildcard}; of ufp, the empty root itself and @*, declining on the complex node
-// before the xsi attributes; and of ufq, @* of the empty root, which has an {attribute wildcard}, declining on the xsi attributes before it. ufn, ufm, ufo and
-// ufd each get a DecodeN, whose unique of one target, the document element, has a field that can select two nodes, counted at run time: a repeated child, two
-// children, two attribute uses beside a child, and two of an empty root. uhs, unh and xuh each get one too, under a unique whose path crosses a held content
-// sequence: the root's, that of its child h of NH, and that of h's child q of XUHQ. snhc's child h is of a nested type NHC whose content sequence is held and
-// holds a choice. The content particle of each element from snt to ceu but snu and cfo occurs other than once. snt's, a sequence of c 1..2, and sht's and
-// cht's, a sequence and a choice of c 2..2, which "# Particles" does not flatten, each occur at most 70000 times, too wide for an xsd.Matcher, and snu's n is
-// of the nested type SNU of snt's content. "# Particles" flattens that of each from sfg to fsw, cfo's among them, whose choice occurs once and is flattened by
-// its emptiable alternative, a sequence: sfg's and sfr's a sequence holding, after c 1..2, an optional sequence, inline and by <group ref>; sfw's one holding a
-// wildcard there, and sfm's a mixed one, fixed; cfg's, cfr's and cfm's a choice, its second alternative a sequence, inline and by <group ref>, and its content
-// mixed, fixed; fsb's a choice of aB and a-b, two names one field name renders, and fsw's one of an element any and a wildcard. cem and ceu are choices of no
-// particle occurring at most twice and without bound, which choiceOf declines on {particles} before their occurrence. Each element from sne to snf holds, after
-// an element particle c, a model group particle of its content sequence: sne a choice of no particle, occurring exactly once, which goshape.ParticleHold
-// answers OnceChoice for; snn a child n of a nested type whose content sequence holds the required one, declining as sne does; snr the <group ref> to the empty
-// sequence GQ, which repeats and which "# Particles" so flattens, and snv a choice, occurring once, one alternative of which is an empty sequence, flattened
-// too; and snf a choice whose alternative is an emptiable sequence, which "# Particles" flattens. Each element from hio to hic holds a model group held by its
-// occurrence inside another so held: hio's, an optional choice, in an optional sequence; hir's, an optional sequence, in a repeated one; hia's, one in the
-// alternative of a repeated choice; hiq's, a choice, in a content sequence occurring at most once; and hic's, one in an alternative of a content choice doing
-// so. snw's sequence of d 2..2, after c, occurs at most 70000 times, so that its type, whose content sequence is spliced, has no xsd.Matcher. hsw, hcw, hsd and
-// hbw each hold a skip wildcard inside a nested group held by its occurrence, declining on TermSequenceWildcard: itself in an optional sequence and in a
-// repeated choice, in a choice of an optional sequence, and in an optional sequence of a content choice's alternative. shc holds a choice occurring once that
-// sequenceTerms admits as a choiceTerm, after c, in a content sequence occurring at most once, so held. Each element from ncw on holds a child n of a nested
-// type whose content particle's term is no sequence: ncw's NW a choice beside whose alternative z sit a strict ##other wildcard, which no top-level declaration
-// matches, and a skip ##local one, which every declaration's name goes to, so that attributesTo reading any wildcard's answer as the first one's admits ncw;
-// ncp's and ncm's NM a mixed choice, ncm's n fixed and ncp's not, so that ncp, ahead of it, gets a DecodeN. Each element from xr to xuy but xrh and xrm, and
-// xuo and xum, a head and its member, has a unique, over what stands below a child of a nested type: xr's XR reaches itself through its content sequence, xra's
-// XRA through an alternative of its content choice, xrf's XRF through a flattened choice, xrs's XRS through each member of the group its <element ref> names,
-// xrc's XRC and xrq's XRQ through a choice and an optional sequence its content sequence holds, and xrl's XRL through a nillable child; xcc's child g is of a
-// type whose child h is of one whose child q, at a third nested level, is of a choice, and the v of xsv, xsc and xsf, there too, of simple content, below a
-// content sequence, a choice and a flattened choice. The child h of each other one is of a nested type whose one particle q is of a second one, that of xuh,
-// which gets a DecodeN, of a held sequence, and xuy's an element of xs:anyType itself, which the selector descends into. xuc, xuf and xus get a DecodeN too,
-// each holding xuh's two nested types, which reach the second nested level: xuc in a choice, xuf in a flattened choice, and xus in a choice and an optional
-// sequence its content sequence holds and in each member of the group its <element ref> names. Each element from grc on reaches a <group ref>. grc's, in its
-// content choice, and grs's, in a choice of its content sequence, is an alternative, to the sequence group GS, that repeats, so held in a choice's branch
-// struct. Each element from gsi on reaches an <element ref> to the head of a substitution group declared from ih to ym, one of whose members brings its
-// Condition: gsi's im is of xs:ID, gsr's rm of xs:IDREF, gsl's lm is nillable, which itself gets a DecodeN, gsk's km carries by reference the key gsk's own
-// keyref refers to, and gsy's ym is of a union with an xs:ID basic member, where the head is none of these. Each element from ocn to oct has an {open content},
-// itself or in its child t: ocn's and ocm's strict, admitting no top-level declaration's name; och's beside a held sequence, oca's a held all and ocf's a
-// flattened sequence; ocu's and ocv's lax, under a unique whose selector reaches its children; and ocw's, ocs's and oct's skip, of {mode} interleave, suffix
-// and interleave, beside a sequence holding a wildcard, itself, in a choice and by <group ref>, each of which TermSequenceWildcard declines. ocb's and ocd's
-// child t is of a type whose content particle's term is an all: ocb's held, beside a skip one, and ocd's spliced, beside a strict one admitting no top-level
-// declaration's name. Each element from cah to cay has a choice one alternative of which, or two of cas's, is a model group: cah's a sequence occurring without
-// bound, so held; cae's a sequence of no particle, by which "# Particles" flattens the content choice, and caf's one holding a choice "# Particles" flattens;
-// cas's two choices of two elements each beside an element choice, whose three branch structs each have one field Choice; and caq's, cav's, by <group ref>, and
-// cay's a sequence whose second particle has a {value constraint} of its Condition, a default one over xs:QName and a fixed one over ecu's union and over
-// xs:anyType itself. Each element from ltd on is of a list type or holds a list in a field, and declines on its row's Condition: ltd and ltdr, roots of a list
-// of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple content is one of each; lu, a fixed root, and luf's fixed
-// use are of a list of a union, and luid's child, luidr's use, lucr's child and the root luent of a list of a union of an xs:int and then a basic member of
-// role xs:ID, xs:IDREF, xs:IDREF and xs:ENTITY; ls's child is a list of xs:dateTimeStamp with an enumeration, and la's a list with an assertion; ltf's use of a
-// list is fixed, lt2's fixed to another value than its declaration's, which UseFixedTwice would name were it asked first, and lq's a list of xs:QName with a
-// default; lk is under a unique over its repeated list child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple
-// content are a list of xs:QName with a default {value constraint}; and lcf's child, lvf's simple content and lgf's d, in a choice's model group alternative,
-// are a list with a fixed one. as and each element from asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its
-// {attribute wildcard} alone admits, of asl one of a list type, of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf
-// compiles; and asp's second of two is in no form read, its first in one. vutw's schema is not conforming, since its use and its declaration gufix differ in
-// {value} (Structures §3.5.6 au-props-correct clause 3), and it is gap-accepted.
+// unique, but urk, ukh, ukn, ukm, ukp, uxa, umk and umr a key, declining on its row's Condition: uwc over itself, a skip wildcard's wrapper, uwm and uwl over a
+// strict and a lax one's child, the strict one matching ok, uws over a content sequence's, a lax one after its child a, ura and urn with a selector into an
+// element of xs:anyType itself, ura's child a and the particle r of urn's child n, of the nested type RT, urh over the other particle of a flattened choice of
+// one, uro and urk, itself of xs:anyType, urk under a key and a keyref to it, with a selector into it, usu and ufu with a selector and a field of the Wildcard
+// *:c, which icpath does not compile, ufc, uyc and uyf with a field selecting the complex document element, of a sequence's, a choice's and a flattened
+// content, ufx one selecting xsi:schemaLocation, ufw, uyw and uyg one selecting an attribute of an element with an {attribute wildcard}, of empty, a choice's
+// and a flattened content, ukh one over @x of its root of xs:boolean, which every document holds and which has no @x, ukn one over the field e at the selector
+// .|c of its root of type KO, which holds no e, and at its one child c, of type KW, whose e repeats, so declining on the root's short target, ukc one of ukn's
+// selector and field whose child c, of type KC, holds an e of the complex type ET, so declining on c's field before the root's short target, ukm one over @x at
+// the selector .|p|q of its root, which has no @x, and of its children p of PT and q of QT, whose @x differ in type, so declining on the root's short target
+// before the members' types, ukp one over @y at the selector .|p of its root and of its optional child p of PT, neither of which has a @y, so declining on the
+// root's short target though p's, after it, is not one every document holds, umt over a child of xs:string and one of xs:token, uxa over the alternatives of a
+// choice occurring once, of xs:string and of xs:int, though no document holds both, umg over a repeated child of xs:float, and umw over the t of its a and of
+// its b, one particle, of xs:float, at two places, and umq over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified node
+// set, and a child q whose @x is an xs:int, umu and umuf over a repeated child of a union type, umuf's fixed, whose site carries no leaf, and umc over a
+// repeated child's a|b, an xs:int and an xs:string; ums and uma over a repeated child's @k, untyped, so of xs:anySimpleType, and of xs:anyAtomicType, and umk a
+// key over its child p's untyped @k and a keyref to it over its child q's, each child occurring once, and umr a key over its optional child p's @y, which p has
+// not, and a keyref to it over q's @k, so that the keyref's leaf alone is one of a special type. Each element after umr but ufm, ufo and ufd has a unique of
+// one target, the document element or its one child, declining on a field that selects: of ufs, the root of xs:boolean, @*, both xsi attributes every element
+// may carry; of ufk, its one child of a nested type of empty content, itself; of ufy, the empty root itself; of ufe, an attribute of the element-only root,
+// which has an {attribute wildcard}; of ufh, the use b of its one child h, of the nested type UW of empty content, which has an {attribute wildcard}; of ufp,
+// the empty root itself and @*, declining on the complex node before the xsi attributes; and of ufq, @* of the empty root, which has an {attribute wildcard},
+// declining on the xsi attributes before it. ufn, ufm, ufo and ufd each get a DecodeN, whose unique of one target, the document element, has a field that can
+// select two nodes, counted at run time: a repeated child, two children, two attribute uses beside a child, and two of an empty root. uhs, unh and xuh each get
+// one too, under a unique whose path crosses a held content sequence: the root's, that of its child h of NH, and that of h's child q of XUHQ. snhc's child h is
+// of a nested type NHC whose content sequence is held and holds a choice. The content particle of each element from snt to ceu but snu and cfo occurs other
+// than once. snt's, a sequence of c 1..2, and sht's and cht's, a sequence and a choice of c 2..2, which "# Particles" does not flatten, each occur at most
+// 70000 times, too wide for an xsd.Matcher, and snu's n is of the nested type SNU of snt's content. "# Particles" flattens that of each from sfg to fsw, cfo's
+// among them, whose choice occurs once and is flattened by its emptiable alternative, a sequence: sfg's and sfr's a sequence holding, after c 1..2, an optional
+// sequence, inline and by <group ref>; sfw's one holding a wildcard there, and sfm's a mixed one, fixed; cfg's, cfr's and cfm's a choice, its second
+// alternative a sequence, inline and by <group ref>, and its content mixed, fixed; fsb's a choice of aB and a-b, two names one field name renders, and fsw's
+// one of an element any and a wildcard. cem and ceu are choices of no particle occurring at most twice and without bound, which choiceOf declines on
+// {particles} before their occurrence. Each element from sne to snf holds, after an element particle c, a model group particle of its content sequence: sne a
+// choice of no particle, occurring exactly once, which goshape.ParticleHold answers OnceChoice for; snn a child n of a nested type whose content sequence holds
+// the required one, declining as sne does; snr the <group ref> to the empty sequence GQ, which repeats and which "# Particles" so flattens, and snv a choice,
+// occurring once, one alternative of which is an empty sequence, flattened too; and snf a choice whose alternative is an emptiable sequence, which "#
+// Particles" flattens. Each element from hio to hic holds a model group held by its occurrence inside another so held: hio's, an optional choice, in an
+// optional sequence; hir's, an optional sequence, in a repeated one; hia's, one in the alternative of a repeated choice; hiq's, a choice, in a content sequence
+// occurring at most once; and hic's, one in an alternative of a content choice doing so. snw's sequence of d 2..2, after c, occurs at most 70000 times, so that
+// its type, whose content sequence is spliced, has no xsd.Matcher. hsw, hcw, hsd and hbw each hold a skip wildcard inside a nested group held by its
+// occurrence, declining on TermSequenceWildcard: itself in an optional sequence and in a repeated choice, in a choice of an optional sequence, and in an
+// optional sequence of a content choice's alternative. shc holds a choice occurring once that sequenceTerms admits as a choiceTerm, after c, in a content
+// sequence occurring at most once, so held. Each element from ncw on holds a child n of a nested type whose content particle's term is no sequence: ncw's NW a
+// choice beside whose alternative z sit a strict ##other wildcard, which no top-level declaration matches, and a skip ##local one, which every declaration's
+// name goes to, so that attributesTo reading any wildcard's answer as the first one's admits ncw; ncp's and ncm's NM a mixed choice, ncm's n fixed and ncp's
+// not, so that ncp, ahead of it, gets a DecodeN. Each element from xr to xuy but xrh and xrm, and xuo and xum, a head and its member, has a unique, over what
+// stands below a child of a nested type: xr's XR reaches itself through its content sequence, xra's XRA through an alternative of its content choice, xrf's XRF
+// through a flattened choice, xrs's XRS through each member of the group its <element ref> names, xrc's XRC and xrq's XRQ through a choice and an optional
+// sequence its content sequence holds, and xrl's XRL through a nillable child; xcc's child g is of a type whose child h is of one whose child q, at a third
+// nested level, is of a choice, and the v of xsv, xsc and xsf, there too, of simple content, below a content sequence, a choice and a flattened choice. The
+// child h of each other one is of a nested type whose one particle q is of a second one, that of xuh, which gets a DecodeN, of a held sequence, and xuy's an
+// element of xs:anyType itself, which the selector descends into. xuc, xuf and xus get a DecodeN too, each holding xuh's two nested types, which reach the
+// second nested level: xuc in a choice, xuf in a flattened choice, and xus in a choice and an optional sequence its content sequence holds and in each member
+// of the group its <element ref> names. Each element from grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its content
+// sequence, is an alternative, to the sequence group GS, that repeats, so held in a choice's branch struct. Each element from gsi on reaches an <element ref>
+// to the head of a substitution group declared from ih to ym, one of whose members brings its Condition: gsi's im is of xs:ID, gsr's rm of xs:IDREF, gsl's lm
+// is nillable, which itself gets a DecodeN, gsk's km carries by reference the key gsk's own keyref refers to, and gsy's ym is of a union with an xs:ID basic
+// member, where the head is none of these. Each element from ocn to oct has an {open content}, itself or in its child t: ocn's and ocm's strict, admitting no
+// top-level declaration's name; och's beside a held sequence, oca's a held all and ocf's a flattened sequence; ocu's and ocv's lax, under a unique whose
+// selector reaches its children; and ocw's, ocs's and oct's skip, of {mode} interleave, suffix and interleave, beside a sequence holding a wildcard, itself, in
+// a choice and by <group ref>, each of which TermSequenceWildcard declines. ocb's and ocd's child t is of a type whose content particle's term is an all: ocb's
+// held, beside a skip one, and ocd's spliced, beside a strict one admitting no top-level declaration's name. Each element from cah to cay has a choice one
+// alternative of which, or two of cas's, is a model group: cah's a sequence occurring without bound, so held; cae's a sequence of no particle, by which "#
+// Particles" flattens the content choice, and caf's one holding a choice "# Particles" flattens; cas's two choices of two elements each beside an element
+// choice, whose three branch structs each have one field Choice; and caq's, cav's, by <group ref>, and cay's a sequence whose second particle has a {value
+// constraint} of its Condition, a default one over xs:QName and a fixed one over ecu's union and over xs:anyType itself. Each element from ltd on is of a list
+// type or holds a list in a field, and declines on its row's Condition: ltd and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's
+// <element ref> name; lvd's and lvdr's simple content is one of each; lu, a fixed root, and luf's fixed use are of a list of a union, and luid's child, luidr's
+// use, lucr's child and the root luent of a list of a union of an xs:int and then a basic member of role xs:ID, xs:IDREF, xs:IDREF and xs:ENTITY; ls's child is
+// a list of xs:dateTimeStamp with an enumeration, and la's a list with an assertion; ltf's use of a list is fixed, lt2's fixed to another value than its
+// declaration's, which UseFixedTwice would name were it asked first, and lq's a list of xs:QName with a default; lk is under a unique over its repeated list
+// child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple content are a list of xs:QName with a default {value
+// constraint}; and lcf's child, lvf's simple content and lgf's d, in a choice's model group alternative, are a list with a fixed one. as and each element from
+// asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its {attribute wildcard} alone admits, of asl one of a list
+// type, of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf compiles; and asp's second of two is in no form read,
+// its first in one. vutw's schema is not conforming, since its use and its declaration gufix differ in {value} (Structures §3.5.6 au-props-correct clause 3),
+// and it is gap-accepted.
 //
 // GAP(xsd): clause 3 is not decided for a list or union {type definition}, since value's sharedMapping refuses both
 // varieties and checkAttributeUseValueConstraint accepts an undecided answer, #2087.
@@ -2167,13 +2168,15 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="asx"><xs:complexType><xs:sequence><xs:element name="n"><xs:complexType><xs:sequence><xs:element name="m" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="data(n/m) instance of xs:int*"/></xs:complexType></xs:element>
   <xs:element name="asd"><xs:complexType><xs:attribute name="x" type="xs:date"/><xs:assert test="@x lt current-date()"/></xs:complexType></xs:element>
   <xs:element name="asc"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/></xs:sequence><xs:attribute name="x" type="xs:integer"/><xs:assert test="@x eq count(.//a)"/></xs:complexType></xs:element>
-  <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="a gt 1"/></xs:complexType></xs:element>
+  <xs:element name="ast"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/></xs:sequence><xs:assert test="1 lt a"/></xs:complexType></xs:element>
+  <xs:element name="asm"><xs:complexType><xs:sequence><xs:element name="a"><xs:complexType mixed="true"><xs:sequence><xs:element name="t" type="xs:int" minOccurs="0"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="a = 'x'"/></xs:complexType></xs:element>
+  <xs:element name="asy"><xs:complexType><xs:sequence><xs:element name="a" type="xs:anyType"/></xs:sequence><xs:assert test="a = 'x'"/></xs:complexType></xs:element>
   <xs:element name="asg"><xs:complexType><xs:sequence><xs:element name="a"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence></xs:complexType></xs:element></xs:sequence><xs:assert test="a/b"/></xs:complexType></xs:element>
   <xs:element name="asn"><xs:complexType><xs:sequence><xs:element name="b" type="xs:int"/></xs:sequence><xs:assert test="count(b) = 1 and .//b"/></xs:complexType></xs:element>
   <xs:element name="asv"><xs:complexType><xs:simpleContent><xs:extension base="xs:integer"><xs:assert test="$value gt 5"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="asi"><xs:complexType><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>
   <xs:element name="ass"><xs:complexType><xs:attribute name="x"/><xs:assert test="@x > 300"/></xs:complexType></xs:element>
-  <xs:element name="asp"><xs:complexType><xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/><xs:assert test="@x = 4 or @x = 5"/></xs:complexType></xs:element>
+  <xs:element name="asp"><xs:complexType><xs:attribute name="x" type="xs:int"/><xs:assert test="@x > 3"/><xs:assert test="@x = 4 or 5 = @x"/></xs:complexType></xs:element>
   <xs:attribute name="gfix" type="xs:int" fixed="1"/>
   <xs:attribute name="gufix" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:attribute>
   <xs:element name="vqd"><xs:complexType><xs:attribute name="a" type="xs:QName" default="xs:int"/></xs:complexType></xs:element>
@@ -2223,15 +2226,11 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="G"><xs:sequence><xs:element name="c" type="CC"/></xs:sequence></xs:complexType>
   <xs:element name="g1"><xs:complexType><xs:sequence><xs:element name="g" type="G"/></xs:sequence></xs:complexType><xs:unique name="i71"><xs:selector xpath="g/c/c"/><xs:field xpath="b"/></xs:unique></xs:element>
   <xs:element name="pic"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"><xs:key ref="i0"/></xs:element></xs:sequence></xs:complexType><xs:key name="i0"><xs:selector xpath="c"/><xs:field xpath="."/></xs:key><xs:keyref name="i96" refer="i0"><xs:selector xpath="c"/><xs:field xpath="."/></xs:keyref></xs:element>
-  <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwm"><xs:complexType><xs:sequence><xs:any processContents="strict"/></xs:sequence></xs:complexType><xs:unique name="i19"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwl"><xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType><xs:unique name="i20"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uws"><xs:complexType><xs:sequence><xs:element name="a" type="xs:int"/><xs:any processContents="lax" maxOccurs="2"/></xs:sequence></xs:complexType><xs:unique name="i68"><xs:selector xpath="uwu"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwu" type="xs:int"/>
-  <xs:complexType name="UWN"><xs:sequence><xs:element name="a" type="xs:int"/><xs:any processContents="skip" minOccurs="0"/></xs:sequence></xs:complexType>
-  <xs:element name="uwn"><xs:complexType><xs:sequence><xs:element name="n" type="UWN" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i69"><xs:selector xpath="n"/><xs:field xpath="a"/></xs:unique></xs:element>
-  <xs:element name="uwh"><xs:complexType><xs:choice><xs:element name="a" type="xs:int"/><xs:any namespace="##other" processContents="skip"/></xs:choice></xs:complexType><xs:unique name="i78"><xs:selector xpath="a"/><xs:field xpath="."/></xs:unique></xs:element>
-  <xs:element name="uwa"><xs:complexType><xs:all><xs:element name="a" type="xs:int"/><xs:any processContents="skip"/></xs:all></xs:complexType><xs:unique name="i94"><xs:selector xpath="a"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ura"><xs:complexType><xs:sequence><xs:element name="a" type="xs:anyType"/></xs:sequence></xs:complexType><xs:unique name="i22"><xs:selector xpath="a/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:complexType name="RT"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:element name="urn"><xs:complexType><xs:sequence><xs:element name="n" type="RT"/></xs:sequence></xs:complexType><xs:unique name="i23"><xs:selector xpath="n/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
@@ -2518,6 +2517,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "asd"}, Condition: fastdecline.TypeAssertionCurrentDate},
 		{Element: xsd.QName{Local: "asc"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "ast"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asm"}, Condition: fastdecline.TypeAssertionSubtree},
+		{Element: xsd.QName{Local: "asy"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asg"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asn"}, Condition: fastdecline.TypeAssertionSubtree},
 		{Element: xsd.QName{Local: "asv"}, Condition: fastdecline.TypeAssertionValue},
@@ -2561,17 +2562,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "nt"}, Condition: fastdecline.QNameNOTATION},
 		{Element: xsd.QName{Local: "g1"}, Condition: fastdecline.UniqueNestedDeep},
 		{Element: xsd.QName{Local: "pic"}, Condition: fastdecline.KeyrefBelow},
-		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "uwm"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "uwl"}, Condition: fastdecline.UniqueWildcard},
 		// DecodeUws would decide <a>1</a><uwu>1</uwu><uwu>1</uwu>, which codec
 		// charges cvc-identity-constraint.
 		{Element: xsd.QName{Local: "uws"}, Condition: fastdecline.UniqueWildcard},
-		{Element: xsd.QName{Local: "uwn"}, Condition: fastdecline.UniqueWildcard},
-		{Element: xsd.QName{Local: "uwh"}, Condition: fastdecline.UniqueWildcard},
-		// DecodeUwa would decide <a>1</a><a>1</a>, which codec charges
-		// cvc-identity-constraint.
-		{Element: xsd.QName{Local: "uwa"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "ura"}, Condition: fastdecline.UniqueRawContent},
 		{Element: xsd.QName{Local: "urn"}, Condition: fastdecline.UniqueRawContent},
 		{Element: xsd.QName{Local: "urh"}, Condition: fastdecline.UniqueRawContent},
@@ -3535,9 +3531,10 @@ func TestTestConditionOfUnknown(t *testing.T) {
 // of a complex type's {assertions} bring to a fast file whose every other type
 // brings neither: each row's holds its present lines and none of its absent
 // ones, and type-checks with xsd_gen.go. The rows of a count compared with a
-// constant call integerOf, that of a wildcard wrapper the only one to; a count
-// or a sized integer beside an integer attribute reads math/big and calls no
-// integerOf; and a presence neither.
+// constant call integerOf, that of a wildcard wrapper the only one to, as does
+// the row of a child's integer value, inside an `or` too; a count or a sized
+// integer beside an integer attribute reads math/big and calls no integerOf; and a
+// presence and a string, a child's or an attribute's, neither.
 func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	const (
 		reads = "func integerOf(lexical string) *big.Int {"
@@ -3560,6 +3557,11 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		{"empty content's count beside an attribute", emptyDecl(attributeOf("xs:integer", "@x = count(a)")), []string{big}, []string{"integerOf("}},
 		{"sized attributes", emptyDecl(attributeOf("xs:int", "@x = @x")), []string{big}, []string{"integerOf("}},
 		{"attribute presence", emptyDecl(attributeOf("xs:int", "@x")), nil, []string{"integerOf(", big}},
+		{"attribute text", emptyDecl(attributeOf("xs:string", "@x = 'v'")), nil, []string{"integerOf(", big}},
+		{"child value", elementOnlyDecl("", some, `<xs:assert test="a gt 1"/>`), []string{reads, big}, nil},
+		{"child value under or", elementOnlyDecl("", some, attributeOf("xs:string", "@x = 'v' or a = 1")), []string{reads, big}, nil},
+		{"attributes compared under or", emptyDecl(attributeOf("xs:int", "@x = @x or not(@x)")), []string{big}, []string{"integerOf("}},
+		{"child text", elementOnlyDecl("", `<xs:element name="a" type="xs:string"/>`, `<xs:assert test="a eq 'v'"/>`), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -3569,6 +3571,32 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 			assertLines(t, fastFileName, fast, tc.present, tc.absent)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// TestJoinTests pins joinTests' two duties beside joining: that no operand is
+// repeated, one below an operand of the same op among them, which go vet reports,
+// and that an operand of the other op keeps its parentheses and one of no operand
+// its truth.
+func TestJoinTests(t *testing.T) {
+	of := func(op string, tests ...goTest) goTest { return joinTests(op, tests) }
+	x, y, z := goTestOf("x"), goTestOf("y"), goTestOf("z")
+	for _, tc := range []struct {
+		got  goTest
+		want string
+	}{
+		{of("||", x, y, x), "x || y"},
+		{of("||", x, of("||", y, x)), "x || y"},
+		{of("&&", goTestOf("x", "y"), y, z), "x && y && z"},
+		{of("||", goTestOf("x", "y"), z), "(x && y) || z"},
+		{of("&&", of("||", x, y), of("||", x, y)), "(x || y)"},
+		{of("||", x, goTestOf()), "x || true"},
+		{of("&&", x, goTestOf()), "x"},
+		{of("&&"), "true"},
+	} {
+		if got := tc.got.source(); got != tc.want {
+			t.Errorf("joinTests renders %s, want %s", got, tc.want)
+		}
 	}
 }
 

@@ -1584,70 +1584,72 @@
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function, or of one a particle or a
 // member names, is admitted, over its element, the document element or the child that declaration
-// governs, where its type is no wildcard wrapper and not xs:anyType itself; where, whether or not a
-// path reaches it, the declaration has no {type table} and neither its content nor that of a nested
-// type, at either level, has an {open content} or holds a wildcard, an element of xs:anyType itself
-// or one of a declaration with a {type table}, as a particle of its own, a choice's alternative, a
-// particle of a model group nested in it, flattened ("# Particles") or not, or a member of the
-// substitution group an <element ref> names; where package icpath compiles its {selector} and each
-// of its {fields}; and where, evaluated over the expanded names its element, that element's
-// attribute uses and the elements below it, with theirs, may have, a member of a substitution group
-// having its own name and never its head's (cvc-accept clause 2.3.2), no field can select, at an
-// element the selector selects, a node whose type is neither a simple type nor of simple content, a
-// node of simple content being of its {simple type definition} here and below and its value the
-// value field's, an attribute in the XML Schema Instance namespace the element may carry, or any
-// attribute of an element whose type has an {attribute wildcard}; of a key, no field can select, at
-// an element the selector selects, an element of a nillable declaration, nilled or not, which
-// leaves no document holding one valid (clause 4.2.3), and every field can select a node at each
-// element the selector selects that every value of its element holds: its element itself, or one
-// below no element of a nillable declaration that is, as each element holding it but its element
-// is, of no optional and no repeated particle, in no sequence or all that is not spliced, no
-// choice's alternative and no flattened content, and no member of a group whose field "Substitution
-// groups" makes a sealed interface; and, where the selector can select an element at two places, a
-// place being the particles, and the members of a group, that lead from its element down to it, so
-// that two particles of one type put each particle of that type at two, or at one led to through a
-// repeated particle, its own among them, a repeated model group or a flattened content, the nodes
-// each {fields} member selects are of one leaf type whose Go type is bool, a sized integer,
-// string, big.Int, big.Rat or xs:QName's datatype struct. Two alternatives of one choice are two
-// places, though no document holds both, so a key over an xs:string alternative and an xs:int one
-// is not admitted. A keyref is admitted where its {referenced key} is a unique or a key among the
-// same declaration's {identity-constraint definitions} and among those of no declaration whose
-// element may stand below its element, as a <unique> or a <key> that refers to it puts it
-// (§3.11.2), since that element's node table would hand its entries up (§3.11.5 sic-key), its
-// {selector} and {fields} meet the conditions above a unique's do but the last, and, where the
-// keyref's selector can select an element at which each of its {fields} members can select a node,
-// the nodes its i-th {fields} member and its {referenced key}'s select are all of one leaf type of
-// one of those Go types. Where a DecodeN compares key-sequences of a unique, a key or a keyref
-// (clauses 4.1, 4.2.2 and 4.3, below), no {fields} member of that one selects a node whose leaf
-// type is a special type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2). A
-// DecodeN decides cvc-identity-constraint (cvc-elt clause 6), of the declaration given a fast
-// function once the document is read, and of one a particle or a member names once for each child
-// it governs, that child's own (clause 1), once the child is read, at any depth, below a child
-// held raw as a wildcard's match included: at an element the selector selects, of a unique, a key
-// or a keyref, whichever alternative or member of a group holds it, a field selecting a second
-// node leaves the document undecided (clause 3), whether or not another field selects one there, a
-// nilled element counting as a node and its attributes as any other's, while nothing is below it;
-// past that test, an element with a field selecting no node, as where an alternative or a member
-// the field does not select stands in the place of one it does, or a nilled one, which has no
-// value (clause 3's Note), is no member of the qualified node set, which a unique and a keyref
-// skip and which leaves a key's document undecided (clause 4.2.1), two members whose key-sequences
-// are equal member for member, two values of big.Int or of big.Rat being equal where Cmp gives 0
-// and two of any other of those Go types where Go's == holds, leave the document undecided (clause
-// 4.1, and 4.2.2 of a key), and, once the {referenced key}'s members are read, a keyref's member
-// whose key-sequence equals none of theirs by that test leaves the document undecided (clause
-// 4.3), which decides as codec's runtime path does where the backend's values of one leaf type are
-// equal or identical exactly when their Go values are equal by that test, as strict's are, the
-// {referenced key}'s node table holding only the members of its own qualified node set, since no
-// element below hands it an entry. It tests any of the three wherever its selector can select an
-// element at which a {fields} member can select two nodes, two alternatives' counted as above, or
-// one led to so below that element, a key wherever its selector can select one at which a {fields}
-// member selects no node, or selects a node within an optional particle, a sequence or an all that
-// is not spliced, a choice's alternative, a flattened content or a member of a group whose field
-// "Substitution groups" makes a sealed interface, below that element, below an element of a
-// nillable declaration, itself among them, or an attribute whose use's {required} is false and
-// which has no effective value constraint, a unique or a key wherever its selector can select an
-// element at two places, or at one led to so, at one of which each {fields} member can select a
-// node, or a keyref referring to it can select an element at which each of its own can,
+// governs, where its type is not xs:anyType itself; where, whether or not a path reaches it, the
+// declaration has no {type table} and neither its content nor that of a nested type, at either
+// level, has an {open content} of a strict or a lax wildcard or holds such a wildcard, an element
+// of xs:anyType itself or one of a declaration with a {type table}, as a particle of its own, a
+// choice's alternative, a particle of a model group nested in it, flattened ("# Particles") or not,
+// or a member of the substitution group an <element ref> names; where package icpath compiles its
+// {selector} and each of its {fields}; and where, evaluated over the expanded names its element,
+// that element's attribute uses and the elements below it, with theirs, may have, a member of a
+// substitution group having its own name and never its head's (cvc-accept clause 2.3.2), and a skip
+// wildcard's child and the elements below it, which are ·skipped· (key-skipped), left out
+// (cvc-identity-constraint clauses 1 and 3), no field can select, at an element the selector
+// selects, a node whose type is neither a simple type nor of simple content, a node of simple
+// content being of its {simple type definition} here and below and its value the value field's, an
+// attribute in the XML Schema Instance namespace the element may carry, or any attribute of an
+// element whose type has an {attribute wildcard}; of a key, no field can select, at an element the
+// selector selects, an element of a nillable declaration, nilled or not, which leaves no document
+// holding one valid (clause 4.2.3), and every field can select a node at each element the selector
+// selects that every value of its element holds: its element itself, or one below no element of a
+// nillable declaration that is, as each element holding it but its element is, of no optional and
+// no repeated particle, in no sequence or all that is not spliced, no choice's alternative and no
+// flattened content, and no member of a group whose field "Substitution groups" makes a sealed
+// interface; and, where the selector can select an element at two places, a place being the
+// particles, and the members of a group, that lead from its element down to it, so that two
+// particles of one type put each particle of that type at two, or at one led to through a repeated
+// particle, its own among them, a repeated model group or a flattened content, the nodes each
+// {fields} member selects are of one leaf type whose Go type is bool, a sized integer, string,
+// big.Int, big.Rat or xs:QName's datatype struct. Two alternatives of one choice are two places,
+// though no document holds both, so a key over an xs:string alternative and an xs:int one is not
+// admitted. A keyref is admitted where its {referenced key} is a unique or a key among the same
+// declaration's {identity-constraint definitions} and among those of no declaration whose element
+// may stand below its element, as a <unique> or a <key> that refers to it puts it (§3.11.2), since
+// that element's node table would hand its entries up (§3.11.5 sic-key), its {selector} and
+// {fields} meet the conditions above a unique's do but the last, and, where the keyref's selector
+// can select an element at which each of its {fields} members can select a node, the nodes its i-th
+// {fields} member and its {referenced key}'s select are all of one leaf type of one of those Go
+// types. Where a DecodeN compares key-sequences of a unique, a key or a keyref (clauses 4.1, 4.2.2
+// and 4.3, below), no {fields} member of that one selects a node whose leaf type is a special type,
+// whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2). A DecodeN decides
+// cvc-identity-constraint (cvc-elt clause 6), of the declaration given a fast function once the
+// document is read, and of one a particle or a member names once for each child it governs, that
+// child's own (clause 1), once the child is read, at any depth, below a child held raw as a
+// wildcard's match included: at an element the selector selects, of a unique, a key or a keyref,
+// whichever alternative or member of a group holds it, a field selecting a second node leaves the
+// document undecided (clause 3), whether or not another field selects one there, a nilled element
+// counting as a node and its attributes as any other's, while nothing is below it; past that test,
+// an element with a field selecting no node, as where an alternative or a member the field does not
+// select, or a skip wildcard's child, stands in the place of one it does, or a nilled one, which
+// has no value (clause 3's Note), is no member of the qualified node set, which a unique and a
+// keyref skip and which leaves a key's document undecided (clause 4.2.1), two members whose
+// key-sequences are equal member for member, two values of big.Int or of big.Rat being equal where
+// Cmp gives 0 and two of any other of those Go types where Go's == holds, leave the document
+// undecided (clause 4.1, and 4.2.2 of a key), and, once the {referenced key}'s members are read, a
+// keyref's member whose key-sequence equals none of theirs by that test leaves the document
+// undecided (clause 4.3), which decides as codec's runtime path does where the backend's values of
+// one leaf type are equal or identical exactly when their Go values are equal by that test, as
+// strict's are, the {referenced key}'s node table holding only the members of its own qualified
+// node set, since no element below hands it an entry. It tests any of the three wherever its
+// selector can select an element at which a {fields} member can select two nodes, two alternatives'
+// counted as above, or one led to so below that element, a key wherever its selector can select one
+// at which a {fields} member selects no node, or selects a node within an optional particle, a
+// sequence or an all that is not spliced, a choice's alternative, a flattened content or a member
+// of a group whose field "Substitution groups" makes a sealed interface, below that element, below
+// an element of a nillable declaration, itself among them, or an attribute whose use's {required}
+// is false and which has no effective value constraint, a unique or a key wherever its selector can
+// select an element at two places, or at one led to so, at one of which each {fields} member can
+// select a node, or a keyref referring to it can select an element at which each of its own can,
 // and that keyref wherever it can. Nor is a unique, a key or a keyref admitted where a nested type
 // stands below the second level under its element, whose own type, a child's nested one too, is at
 // none: that of the nested types of the elements a nested type of the declaration's own content
@@ -2016,9 +2018,12 @@
 // or a union's fast function, must accept each attribute's normalized value, an absent constrained
 // use's as stated above among them, and each child's character content, and each {test} of its
 // type's {assertions} must be true of its attributes so read, an absent constrained use's among
-// them, and of how many element children of a name it has, whichever particle, wildcard or {open
-// content} each is for, a nilled child among them, and of a nilled element none (clause 6,
-// cvc-assertion). Of simple content, the document element must hold no element, and the stages and
+// them, and of its element children, whichever particle, wildcard or {open content} each is for: of
+// how many of a name it has, a nilled child among them, of the value its fast function gives each of
+// a name that is not nilled, and of a nilled element none (clause 6, cvc-assertion); but where a
+// {test} reads the value of a child of a name, one of that name that a wildcard or an {open content}
+// takes is undecided unless it names a match whose type is simple, a child held raw having no value
+// read off it. Of simple content, the document element must hold no element, and the stages and
 // the Emitter's function of its {simple type definition}, a leaf type, or a list's or a union's
 // fast function, must accept its character content whole, white space included, a comment or a
 // processing instruction in it dividing nothing (cvc-complex-type clause 1.2, key-iv), N's value
