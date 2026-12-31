@@ -22,6 +22,26 @@ func (i itemStub) Eq(other Value) bool {
 // so identity is exactly equality (the boolVal convention).
 func (i itemStub) Identical(other Value) bool { return i.Eq(other) }
 
+// eqItem is a test-only item value carrying Eq alone, whose identity is therefore
+// its equality ([Identical]'s doc), as strict's xs:decimal values are.
+type eqItem struct{ n int }
+
+func (i eqItem) Eq(other Value) bool {
+	o, ok := other.(eqItem)
+	return ok && o.n == i.n
+}
+
+// nanItem is a test-only item value identical to every other of its type and equal
+// to none, as NaN is.
+type nanItem struct{}
+
+func (nanItem) Eq(Value) bool { return false }
+
+func (nanItem) Identical(other Value) bool {
+	_, ok := other.(nanItem)
+	return ok
+}
+
 // bareItem is a test-only item value with NEITHER the Eq nor the Identical
 // capability, proving listValue.Identical/Eq return false — a normal "no match"
 // outcome — rather than panicking when an item cannot be compared.
@@ -127,6 +147,16 @@ func TestListValueIdentityEquality(t *testing.T) {
 	// A cross-type argument (not a listValue) never matches.
 	if ab.Identical(itemStub{1}) || ab.Eq(itemStub{1}) {
 		t.Error("listValue vs non-list: want Identical and Eq false")
+	}
+
+	// An item of Eq alone is identical where it is equal, so a list of one and a
+	// NaN, equal to none, is identical to another of the same values.
+	mixed := listValue{items: []Value{eqItem{1}, nanItem{}}}
+	if !mixed.Identical(listValue{items: []Value{eqItem{1}, nanItem{}}}) || mixed.Eq(mixed) {
+		t.Error("lists of an Eq-only item and a NaN: want Identical true and Eq false")
+	}
+	if mixed.Identical(listValue{items: []Value{eqItem{2}, nanItem{}}}) {
+		t.Error("lists of different Eq-only items beside a NaN: want Identical false")
 	}
 
 	// An item without the Identical/Eq capability is a non-match, not a panic.
