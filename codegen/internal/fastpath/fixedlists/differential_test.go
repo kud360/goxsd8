@@ -490,7 +490,7 @@ var (
 		{`f:gu="1 1"`, ``, "cvc-attribute"},
 		{`f:gu="1"`, ``, "cvc-attribute"},
 		{`f:gi="1 a" f:gr="01 a"`, ``, ""},
-		{`f:gr="2 a"`, ``, "cvc-attribute"},
+		{`f:gi="1 a" f:gr="2 a"`, ``, "cvc-attribute"},
 		{`f:gr="1 a"`, ``, "cvc-id"},
 	}
 	// anyRows are any's, whose strict wildcard's match is an element of a list of
