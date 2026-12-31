@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Types whose {assertions} read how many children of a name an element has,
-     for childcounts' differential tests, under every content a decode function
+<!-- Types whose {assertions} read how many children of a name an element has or
+     the values of those, for childcounts' differential tests, under every content a decode function
      reads: each top-level element is a document element and, by ref, a child of
-     nest. Local children are unqualified but own's, local's and target's, so an
+     nest or, where a {test} reads a value, of nestValues. Local children are unqualified but own's, local's and target's, so an
      unprefixed name in a {test} is theirs but under an
      xpathDefaultNamespace. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:childcounts" targetNamespace="urn:childcounts">
@@ -181,6 +181,236 @@
     </xs:complexContent>
   </xs:complexType>
 
+  <!-- The values of the children of a name: that one of them satisfies a comparison,
+       that the only one does, and fn:not of each. -->
+  <xs:complexType name="AnyOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="OneOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a gt 1"/>
+  </xs:complexType>
+  <xs:complexType name="NoneOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(a > 1)"/>
+  </xs:complexType>
+  <xs:complexType name="NotOneOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(a gt 1)"/>
+  </xs:complexType>
+  <xs:complexType name="EvenOne">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a mod 2 = 0"/>
+  </xs:complexType>
+  <xs:complexType name="NotEvenOne">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(a mod 2 = 0)"/>
+  </xs:complexType>
+  <xs:complexType name="CountOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="count(a) = 2 and a > 1"/>
+    <xs:assert test="a &lt; 9"/>
+  </xs:complexType>
+
+  <!-- A child of no value. -->
+  <xs:complexType name="VoidUnder">
+    <xs:sequence><xs:element name="a" type="xs:int" nillable="true" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a &lt; 1"/>
+  </xs:complexType>
+  <xs:complexType name="VoidNoneUnder">
+    <xs:sequence><xs:element name="a" type="xs:int" nillable="true" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(a &lt; 1)"/>
+  </xs:complexType>
+  <xs:complexType name="VoidOneOver">
+    <xs:sequence><xs:element name="a" type="xs:int" nillable="true" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a gt 1"/>
+  </xs:complexType>
+
+  <!-- A child whose {value constraint} supplies its value. -->
+  <xs:complexType name="Fallback">
+    <xs:sequence><xs:element name="a" type="xs:int" default="5" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="VoidFallback">
+    <xs:sequence><xs:element name="a" type="xs:int" default="5" nillable="true" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="TextFallback">
+    <xs:sequence><xs:element name="t" type="xs:string" fixed="x" minOccurs="0"/></xs:sequence>
+    <xs:assert test="t = 'x'"/>
+  </xs:complexType>
+
+  <!-- Strings: of children, and of an attribute. -->
+  <xs:complexType name="AnyText">
+    <xs:sequence><xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="t = 'x'"/>
+  </xs:complexType>
+  <xs:complexType name="NoText">
+    <xs:sequence><xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(t = 'x')"/>
+  </xs:complexType>
+  <xs:complexType name="OneText">
+    <xs:sequence><xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="t eq 'x'"/>
+  </xs:complexType>
+  <xs:complexType name="NotOneText">
+    <xs:sequence><xs:element name="t" type="xs:string" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(t eq 'x')"/>
+  </xs:complexType>
+  <xs:complexType name="Kinds">
+    <xs:sequence><xs:element name="t" type="xs:token" minOccurs="0"/><xs:element name="u" type="xs:anyURI" minOccurs="0"/></xs:sequence>
+    <xs:assert test="t = 'x' or u = 'x'"/>
+  </xs:complexType>
+  <xs:complexType name="AttrText">
+    <xs:sequence><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="@s = 'x'"/>
+  </xs:complexType>
+  <xs:complexType name="NotAttrText">
+    <xs:sequence><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="not(@s = 'x')"/>
+  </xs:complexType>
+  <xs:complexType name="AttrURI">
+    <xs:sequence><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="s" type="xs:anyURI" default="x"/>
+    <xs:assert test="@s eq 'x'"/>
+  </xs:complexType>
+
+  <!-- Forms under `or` and fn:not, some of them raising an error over two a. -->
+  <xs:complexType name="Either">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a or b"/>
+  </xs:complexType>
+  <xs:complexType name="Neither">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="not(a gt 1 or b)"/>
+  </xs:complexType>
+  <xs:complexType name="NotBothLast">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="not(b and a gt 1)"/>
+  </xs:complexType>
+  <xs:complexType name="NotBothFirst">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="not(a gt 1 and b)"/>
+  </xs:complexType>
+  <xs:complexType name="EitherLast">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="b or a gt 1"/>
+  </xs:complexType>
+  <xs:complexType name="EitherFirst">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a gt 1 or b"/>
+  </xs:complexType>
+  <xs:complexType name="Grouped">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="x" type="xs:int"/>
+    <xs:assert test="(@x > 3 and count(a) gt 0) or (a gt 1 or not(@x or b))"/>
+  </xs:complexType>
+
+  <!-- Integers of every Go type, and simple content. -->
+  <xs:complexType name="Bigs">
+    <xs:sequence><xs:element name="a" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 18446744073709551614"/>
+  </xs:complexType>
+  <xs:complexType name="Longs">
+    <xs:sequence><xs:element name="a" type="xs:unsignedLong" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 18446744073709551614"/>
+  </xs:complexType>
+  <xs:complexType name="Tagged">
+    <xs:sequence><xs:element name="a" minOccurs="0" maxOccurs="9"><xs:complexType><xs:simpleContent><xs:extension base="xs:int"><xs:attribute name="x" type="xs:int"/></xs:extension></xs:simpleContent></xs:complexType></xs:element></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="VoidTagged">
+    <xs:sequence><xs:element name="a" minOccurs="0" maxOccurs="9" nillable="true"><xs:complexType><xs:simpleContent><xs:extension base="xs:int"><xs:attribute name="x" type="xs:int"/></xs:extension></xs:simpleContent></xs:complexType></xs:element></xs:sequence>
+    <xs:assert test="not(a > 1)"/>
+  </xs:complexType>
+
+  <!-- Children a wildcard, an {open content}, a second particle or a member takes. -->
+  <xs:complexType name="SkipOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0"/><xs:any processContents="skip" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="LaxOver">
+    <xs:sequence><xs:element ref="c:k" minOccurs="0"/><xs:any processContents="lax" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="k > 6" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="LaxText">
+    <xs:sequence><xs:element ref="c:w" minOccurs="0"/><xs:any processContents="lax" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="w = 'x'" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="LaxTagged">
+    <xs:sequence><xs:element ref="c:g" minOccurs="0"/><xs:any processContents="lax" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="g > 1" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="LaxLocalOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0"/><xs:any namespace="##local" processContents="lax" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="TwiceOver">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0"/><xs:element name="b" type="xs:int"/><xs:element name="a" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="OpenOver">
+    <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+    <xs:sequence><xs:element ref="c:k" minOccurs="0"/></xs:sequence>
+    <xs:assert test="k > 6" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+  <xs:complexType name="HeadedOver">
+    <xs:sequence><xs:element ref="c:h" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="h > 1" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+
+  <!-- Every other content whose children have values. -->
+  <xs:complexType name="PickOver">
+    <xs:choice><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:int"/></xs:choice>
+    <xs:assert test="a > 1 or b"/>
+  </xs:complexType>
+  <xs:complexType name="RunPickOver">
+    <xs:choice maxOccurs="3"><xs:sequence><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:int"/></xs:sequence><xs:element name="b" type="xs:int"/></xs:choice>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="HeldOver">
+    <xs:sequence minOccurs="0" maxOccurs="3"><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:int"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="FlatOver">
+    <xs:sequence maxOccurs="2"><xs:element name="a" type="xs:int" minOccurs="0"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="AllOver">
+    <xs:all><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="2"/><xs:element name="b" type="xs:int" minOccurs="0"/></xs:all>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="MixedOver" mixed="true">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="Chain">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="chain" type="c:Chain" form="qualified" minOccurs="0"/></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+
+  <!-- A child of the document element's name. -->
+  <xs:complexType name="OwnOver">
+    <xs:sequence><xs:element name="ownOver" type="xs:int" form="qualified" minOccurs="0"/></xs:sequence>
+    <xs:assert test="ownOver > 1" xpathDefaultNamespace="##targetNamespace"/>
+  </xs:complexType>
+
+  <!-- A child whose type a {type table} selects, each type of a value: of one Go
+       type, and of two. -->
+  <xs:complexType name="Kinded"><xs:simpleContent><xs:extension base="xs:int"><xs:attribute name="kind"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="SmallKinded"><xs:simpleContent><xs:restriction base="c:Kinded"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleContent></xs:complexType>
+  <xs:complexType name="SelectOne">
+    <xs:sequence><xs:element name="a" type="c:Kinded" minOccurs="0" maxOccurs="9"><xs:alternative test="@kind = 'bad'" type="xs:error"/></xs:element></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+  <xs:complexType name="SelectTwo">
+    <xs:sequence><xs:element name="a" type="c:Kinded" minOccurs="0" maxOccurs="9"><xs:alternative test="@kind = 'small'" type="c:SmallKinded"/></xs:element></xs:sequence>
+    <xs:assert test="a > 1"/>
+  </xs:complexType>
+
   <xs:element name="equal" type="c:Equal"/>
   <xs:element name="greater" type="c:Greater"/>
   <xs:element name="less" type="c:Less"/>
@@ -220,6 +450,58 @@
   <xs:element name="deep" type="c:Deep"/>
   <xs:element name="own" type="c:Own"/>
   <xs:element name="extended" type="c:Extended"/>
+  <xs:element name="w" type="xs:string"/>
+  <xs:element name="g" type="c:Kinded"/>
+  <xs:element name="anyOver" type="c:AnyOver"/>
+  <xs:element name="oneOver" type="c:OneOver"/>
+  <xs:element name="noneOver" type="c:NoneOver"/>
+  <xs:element name="notOneOver" type="c:NotOneOver"/>
+  <xs:element name="evenOne" type="c:EvenOne"/>
+  <xs:element name="notEvenOne" type="c:NotEvenOne"/>
+  <xs:element name="countOver" type="c:CountOver"/>
+  <xs:element name="voidUnder" type="c:VoidUnder"/>
+  <xs:element name="voidNoneUnder" type="c:VoidNoneUnder"/>
+  <xs:element name="voidOneOver" type="c:VoidOneOver"/>
+  <xs:element name="fallback" type="c:Fallback"/>
+  <xs:element name="voidFallback" type="c:VoidFallback"/>
+  <xs:element name="textFallback" type="c:TextFallback"/>
+  <xs:element name="anyText" type="c:AnyText"/>
+  <xs:element name="noText" type="c:NoText"/>
+  <xs:element name="oneText" type="c:OneText"/>
+  <xs:element name="notOneText" type="c:NotOneText"/>
+  <xs:element name="kinds" type="c:Kinds"/>
+  <xs:element name="attrText" type="c:AttrText"/>
+  <xs:element name="notAttrText" type="c:NotAttrText"/>
+  <xs:element name="attrURI" type="c:AttrURI"/>
+  <xs:element name="either" type="c:Either"/>
+  <xs:element name="neither" type="c:Neither"/>
+  <xs:element name="notBothLast" type="c:NotBothLast"/>
+  <xs:element name="notBothFirst" type="c:NotBothFirst"/>
+  <xs:element name="eitherLast" type="c:EitherLast"/>
+  <xs:element name="eitherFirst" type="c:EitherFirst"/>
+  <xs:element name="grouped" type="c:Grouped"/>
+  <xs:element name="bigs" type="c:Bigs"/>
+  <xs:element name="longs" type="c:Longs"/>
+  <xs:element name="tagged" type="c:Tagged"/>
+  <xs:element name="voidTagged" type="c:VoidTagged"/>
+  <xs:element name="skipOver" type="c:SkipOver"/>
+  <xs:element name="laxOver" type="c:LaxOver"/>
+  <xs:element name="laxText" type="c:LaxText"/>
+  <xs:element name="laxTagged" type="c:LaxTagged"/>
+  <xs:element name="laxLocalOver" type="c:LaxLocalOver"/>
+  <xs:element name="twiceOver" type="c:TwiceOver"/>
+  <xs:element name="openOver" type="c:OpenOver"/>
+  <xs:element name="headedOver" type="c:HeadedOver"/>
+  <xs:element name="pickOver" type="c:PickOver"/>
+  <xs:element name="runPickOver" type="c:RunPickOver"/>
+  <xs:element name="heldOver" type="c:HeldOver"/>
+  <xs:element name="flatOver" type="c:FlatOver"/>
+  <xs:element name="allOver" type="c:AllOver"/>
+  <xs:element name="mixedOver" type="c:MixedOver"/>
+  <xs:element name="chain" type="c:Chain"/>
+  <xs:element name="ownOver" type="c:OwnOver"/>
+  <xs:element name="selectOne" type="c:SelectOne"/>
+  <xs:element name="selectTwo" type="c:SelectTwo"/>
 
   <!-- Nillable elements of an attribute, a sequence, a choice of either
        holding, a wildcard, no content and simple content. -->
@@ -232,6 +514,10 @@
   <xs:element name="nilBare" type="c:Bare" nillable="true"/>
   <xs:element name="nilSimple" type="c:Simple" nillable="true"/>
   <xs:element name="nilSimpleNever" type="c:SimpleNever" nillable="true"/>
+  <xs:element name="nilAnyOver" type="c:AnyOver" nillable="true"/>
+  <xs:element name="nilNoneOver" type="c:NoneOver" nillable="true"/>
+  <xs:element name="nilOneText" type="c:OneText" nillable="true"/>
+  <xs:element name="nilNotOneText" type="c:NotOneText" nillable="true"/>
 
   <!-- A type a {type table} selects, and declarations a wildcard admits. -->
   <xs:complexType name="Free">
@@ -301,6 +587,66 @@
         <xs:element ref="c:nilSimple" minOccurs="0"/>
         <xs:element ref="c:nilSimpleNever" minOccurs="0"/>
         <xs:element ref="c:tabled" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nestValues">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="c:anyOver" minOccurs="0"/>
+        <xs:element ref="c:oneOver" minOccurs="0"/>
+        <xs:element ref="c:noneOver" minOccurs="0"/>
+        <xs:element ref="c:notOneOver" minOccurs="0"/>
+        <xs:element ref="c:evenOne" minOccurs="0"/>
+        <xs:element ref="c:notEvenOne" minOccurs="0"/>
+        <xs:element ref="c:countOver" minOccurs="0"/>
+        <xs:element ref="c:voidUnder" minOccurs="0"/>
+        <xs:element ref="c:voidNoneUnder" minOccurs="0"/>
+        <xs:element ref="c:voidOneOver" minOccurs="0"/>
+        <xs:element ref="c:fallback" minOccurs="0"/>
+        <xs:element ref="c:voidFallback" minOccurs="0"/>
+        <xs:element ref="c:textFallback" minOccurs="0"/>
+        <xs:element ref="c:anyText" minOccurs="0"/>
+        <xs:element ref="c:noText" minOccurs="0"/>
+        <xs:element ref="c:oneText" minOccurs="0"/>
+        <xs:element ref="c:notOneText" minOccurs="0"/>
+        <xs:element ref="c:kinds" minOccurs="0"/>
+        <xs:element ref="c:attrText" minOccurs="0"/>
+        <xs:element ref="c:notAttrText" minOccurs="0"/>
+        <xs:element ref="c:attrURI" minOccurs="0"/>
+        <xs:element ref="c:either" minOccurs="0"/>
+        <xs:element ref="c:neither" minOccurs="0"/>
+        <xs:element ref="c:notBothLast" minOccurs="0"/>
+        <xs:element ref="c:notBothFirst" minOccurs="0"/>
+        <xs:element ref="c:eitherLast" minOccurs="0"/>
+        <xs:element ref="c:eitherFirst" minOccurs="0"/>
+        <xs:element ref="c:grouped" minOccurs="0"/>
+        <xs:element ref="c:bigs" minOccurs="0"/>
+        <xs:element ref="c:longs" minOccurs="0"/>
+        <xs:element ref="c:tagged" minOccurs="0"/>
+        <xs:element ref="c:voidTagged" minOccurs="0"/>
+        <xs:element ref="c:skipOver" minOccurs="0"/>
+        <xs:element ref="c:laxOver" minOccurs="0"/>
+        <xs:element ref="c:laxText" minOccurs="0"/>
+        <xs:element ref="c:laxTagged" minOccurs="0"/>
+        <xs:element ref="c:laxLocalOver" minOccurs="0"/>
+        <xs:element ref="c:twiceOver" minOccurs="0"/>
+        <xs:element ref="c:openOver" minOccurs="0"/>
+        <xs:element ref="c:headedOver" minOccurs="0"/>
+        <xs:element ref="c:pickOver" minOccurs="0"/>
+        <xs:element ref="c:runPickOver" minOccurs="0"/>
+        <xs:element ref="c:heldOver" minOccurs="0"/>
+        <xs:element ref="c:flatOver" minOccurs="0"/>
+        <xs:element ref="c:allOver" minOccurs="0"/>
+        <xs:element ref="c:mixedOver" minOccurs="0"/>
+        <xs:element ref="c:chain" minOccurs="0"/>
+        <xs:element ref="c:ownOver" minOccurs="0"/>
+        <xs:element ref="c:selectOne" minOccurs="0"/>
+        <xs:element ref="c:selectTwo" minOccurs="0"/>
+        <xs:element ref="c:nilAnyOver" minOccurs="0"/>
+        <xs:element ref="c:nilNoneOver" minOccurs="0"/>
+        <xs:element ref="c:nilOneText" minOccurs="0"/>
+        <xs:element ref="c:nilNotOneText" minOccurs="0"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

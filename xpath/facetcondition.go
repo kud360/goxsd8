@@ -34,11 +34,7 @@ import (
 //   - `$value` or `normalize-space($value)` under `=`, `!=`, `eq` or `ne`
 //     against `'lit'`, a [TextCondition].
 func StringFacetConditions(test xsd.XPathExpression, r xsd.TypeResolver, st *xsd.SimpleType) ([]StringCondition, FacetUnread) {
-	is := ctaSubject(func(atom *xsd.SimpleType) bool {
-		p, resolved := ctaTypes{resolver: r}.primitive(atom)
-		return resolved && ctaStringLike(p)
-	})
-	return ctaFacetConditions(test, r, st, is.stringCondition)
+	return ctaFacetConditions(test, r, st, ctaStringSubject(r).stringCondition)
 }
 
 // IntegerFacetConditions reads test, a {test} of an assertions facet of st, a
@@ -97,10 +93,10 @@ func (c IntegerCondition) Modulus() (m *big.Int, ok bool) {
 
 // Comparator is op: with any fn:not over the comparison applied in a condition
 // an assertions facet's reader answers, and as the {test} writes it in one
-// [AttributeInteger.Of], [ChildCount.Of] or [IntCast.Of] does, exchanged where
-// the {test} of the last writes n on its left, `>` where the {test} asks whether
-// there is a child and `!=` where it asks whether a cast is of no zero, and so
-// writes none.
+// [AttributeInteger.Of], [ChildCount.Of], [ChildInteger.Of] or [IntCast.Of]
+// does, exchanged where the {test} of the last writes n on its left, `>` where
+// the {test} asks whether there is a child and `!=` where it asks whether a cast
+// is of no zero, and so writes none.
 func (c IntegerCondition) Comparator() Comparator { return c.op }
 
 // Operand is n, a new copy.
@@ -259,17 +255,22 @@ func ctaFacetConditions[C any](test xsd.XPathExpression, r xsd.TypeResolver, st 
 // false where member reports false for one of its members.
 func ctaConditions[C any](root ctaExpr, member func(x ctaExpr, negated bool) (C, bool)) (conditions []C, ok bool) {
 	for _, x := range ctaConjuncts(root, nil) {
-		negated := false
-		for not, isNot := x.(ctaNot); isNot; not, isNot = x.(ctaNot) {
-			x, negated = not.operand, !negated
-		}
-		c, read := member(x, negated)
+		c, read := member(ctaUnderNot(x, false))
 		if !read {
 			return nil, false
 		}
 		conditions = append(conditions, c)
 	}
 	return conditions, true
+}
+
+// ctaUnderNot is x with the fn:not calls over it taken off, and whether x is the
+// negation of what they leave: negated, complemented once a call.
+func ctaUnderNot(x ctaExpr, negated bool) (ctaExpr, bool) {
+	for not, isNot := x.(ctaNot); isNot; not, isNot = x.(ctaNot) {
+		x, negated = not.operand, !negated
+	}
+	return x, negated
 }
 
 // ctaConjuncts appends to into the members of the conjunction x is, in written
@@ -351,6 +352,15 @@ func ctaIntegerSubject(r xsd.TypeResolver) ctaSubject {
 	return func(atom *xsd.SimpleType) bool {
 		at, err := ctaTypes{resolver: r}.ancestor(atom, ctaBuiltin("integer"))
 		return err == nil && at != nil
+	}
+}
+
+// ctaStringSubject is the ctaSubject of the types whose {primitive type
+// definition} is xs:string or xs:anyURI, resolved by r.
+func ctaStringSubject(r xsd.TypeResolver) ctaSubject {
+	return func(atom *xsd.SimpleType) bool {
+		p, resolved := ctaTypes{resolver: r}.primitive(atom)
+		return resolved && ctaStringLike(p)
 	}
 }
 

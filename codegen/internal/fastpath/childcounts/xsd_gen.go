@@ -4,143 +4,143 @@ package childcounts
 
 import "math/big"
 
-// Equal is generated from element {urn:childcounts}equal declared at childcounts.xsd:184:3.
+// Equal is generated from element {urn:childcounts}equal declared at childcounts.xsd:414:3.
 type Equal struct {
 	A []int32
 	X *big.Int
 }
 
-// Greater is generated from element {urn:childcounts}greater declared at childcounts.xsd:185:3.
+// Greater is generated from element {urn:childcounts}greater declared at childcounts.xsd:415:3.
 type Greater struct {
 	A []int32
 	X *big.Int
 }
 
-// Less is generated from element {urn:childcounts}less declared at childcounts.xsd:186:3.
+// Less is generated from element {urn:childcounts}less declared at childcounts.xsd:416:3.
 type Less struct {
 	A []int32
 	X *big.Int
 }
 
-// AtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:187:3.
+// AtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:417:3.
 type AtMost struct {
 	A []int32
 	X uint8
 }
 
-// Unequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:188:3.
+// Unequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:418:3.
 type Unequal struct {
 	A []int32
 	X *big.Int
 }
 
-// Present is generated from element {urn:childcounts}present declared at childcounts.xsd:189:3.
+// Present is generated from element {urn:childcounts}present declared at childcounts.xsd:419:3.
 type Present struct {
 	A []int32
 }
 
-// Lone is generated from element {urn:childcounts}lone declared at childcounts.xsd:190:3.
+// Lone is generated from element {urn:childcounts}lone declared at childcounts.xsd:420:3.
 type Lone struct {
 	A *int32
 	B *int32
 	X *int32
 }
 
-// NilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:191:3.
+// NilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:421:3.
 type NilPresent struct {
 	A []Nillable[int32, struct{}]
 }
 
-// NilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:192:3.
+// NilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:422:3.
 type NilOne struct {
 	A []Nillable[int32, struct{}]
 }
 
-// None is generated from element {urn:childcounts}none declared at childcounts.xsd:193:3.
+// None is generated from element {urn:childcounts}none declared at childcounts.xsd:423:3.
 type None struct {
 	A *int32
 }
 
-// Local is generated from element {urn:childcounts}local declared at childcounts.xsd:194:3.
+// Local is generated from element {urn:childcounts}local declared at childcounts.xsd:424:3.
 type Local struct {
 	A *int32
 }
 
-// Target is generated from element {urn:childcounts}target declared at childcounts.xsd:195:3.
+// Target is generated from element {urn:childcounts}target declared at childcounts.xsd:425:3.
 type Target struct {
 	A *int32
 }
 
-// Skips is generated from element {urn:childcounts}skips declared at childcounts.xsd:196:3.
+// Skips is generated from element {urn:childcounts}skips declared at childcounts.xsd:426:3.
 type Skips struct {
 	A   *int32
 	Any []AnyElement
 }
 
-// K is generated from element {urn:childcounts}k declared at childcounts.xsd:197:3.
+// K is generated from element {urn:childcounts}k declared at childcounts.xsd:427:3.
 type K int32
 
-// Laxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:198:3.
+// Laxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:428:3.
 type Laxes struct {
 	K   *K
 	Any []AnyElement
 }
 
-// LaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:199:3.
+// LaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:429:3.
 type LaxLocal struct {
 	A   *int32
 	Any []AnyElement
 }
 
-// Twice is generated from element {urn:childcounts}twice declared at childcounts.xsd:200:3.
+// Twice is generated from element {urn:childcounts}twice declared at childcounts.xsd:430:3.
 type Twice struct {
 	A  *int32
 	B  int32
 	A2 *int32
 }
 
-// Open is generated from element {urn:childcounts}open declared at childcounts.xsd:201:3.
+// Open is generated from element {urn:childcounts}open declared at childcounts.xsd:431:3.
 type Open struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// H is generated from element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// H is generated from element {urn:childcounts}h declared at childcounts.xsd:432:3.
 type H int32
 
-// M is generated from element {urn:childcounts}m declared at childcounts.xsd:203:3.
+// M is generated from element {urn:childcounts}m declared at childcounts.xsd:433:3.
 type M int32
 
-// Headed is generated from element {urn:childcounts}headed declared at childcounts.xsd:204:3.
+// Headed is generated from element {urn:childcounts}headed declared at childcounts.xsd:434:3.
 type Headed struct {
 	H HSubstitutionGroup
 }
 
-// HSubstitutionGroup is generated from the substitution group of element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// HSubstitutionGroup is generated from the substitution group of element {urn:childcounts}h declared at childcounts.xsd:432:3.
 type HSubstitutionGroup interface {
 	isHSubstitutionGroup()
 }
 
-// HSubstitutionGroupH is generated from element {urn:childcounts}h declared at childcounts.xsd:202:3.
+// HSubstitutionGroupH is generated from element {urn:childcounts}h declared at childcounts.xsd:432:3.
 type HSubstitutionGroupH struct {
 	H H
 }
 
 func (HSubstitutionGroupH) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupM is generated from element {urn:childcounts}m declared at childcounts.xsd:203:3.
+// HSubstitutionGroupM is generated from element {urn:childcounts}m declared at childcounts.xsd:433:3.
 type HSubstitutionGroupM struct {
 	M M
 }
 
 func (HSubstitutionGroupM) isHSubstitutionGroup() {}
 
-// Sole is generated from element {urn:childcounts}sole declared at childcounts.xsd:205:3.
+// Sole is generated from element {urn:childcounts}sole declared at childcounts.xsd:435:3.
 type Sole struct {
 	Any AnyElement
 }
 
-// Pick is generated from element {urn:childcounts}pick declared at childcounts.xsd:206:3.
+// Pick is generated from element {urn:childcounts}pick declared at childcounts.xsd:436:3.
 type Pick interface {
 	isPick()
 }
@@ -159,7 +159,7 @@ type PickB struct {
 
 func (PickB) isPick() {}
 
-// HeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:207:3.
+// HeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:437:3.
 type HeldPick struct {
 	Choice HeldPickChoice
 	X      *int32
@@ -184,7 +184,7 @@ type HeldPickChoiceB struct {
 
 func (HeldPickChoiceB) isHeldPickChoice() {}
 
-// RunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:208:3.
+// RunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:438:3.
 type RunPick struct {
 	Choice []RunPickChoice
 }
@@ -209,7 +209,7 @@ type RunPickChoiceB struct {
 
 func (RunPickChoiceB) isRunPickChoice() {}
 
-// Held is generated from element {urn:childcounts}held declared at childcounts.xsd:209:3.
+// Held is generated from element {urn:childcounts}held declared at childcounts.xsd:439:3.
 type Held struct {
 	Sequence []HeldSequence
 }
@@ -220,7 +220,7 @@ type HeldSequence struct {
 	B int32
 }
 
-// Flat is generated from element {urn:childcounts}flat declared at childcounts.xsd:210:3.
+// Flat is generated from element {urn:childcounts}flat declared at childcounts.xsd:440:3.
 type Flat struct {
 	Sequence []FlatSequence
 }
@@ -244,13 +244,13 @@ type FlatSequenceB struct {
 
 func (FlatSequenceB) isFlatSequence() {}
 
-// All is generated from element {urn:childcounts}all declared at childcounts.xsd:211:3.
+// All is generated from element {urn:childcounts}all declared at childcounts.xsd:441:3.
 type All struct {
 	A []int32
 	B *int32
 }
 
-// HeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:212:3.
+// HeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:442:3.
 type HeldAll struct {
 	All *HeldAllAll
 }
@@ -261,39 +261,39 @@ type HeldAllAll struct {
 	B *int32
 }
 
-// Bare is generated from element {urn:childcounts}bare declared at childcounts.xsd:213:3.
+// Bare is generated from element {urn:childcounts}bare declared at childcounts.xsd:443:3.
 type Bare struct{}
 
-// BareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:214:3.
+// BareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:444:3.
 type BareNever struct{}
 
-// BareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:215:3.
+// BareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:445:3.
 type BareEqual struct {
 	X *big.Int
 }
 
-// Simple is generated from element {urn:childcounts}simple declared at childcounts.xsd:216:3.
+// Simple is generated from element {urn:childcounts}simple declared at childcounts.xsd:446:3.
 type Simple struct {
 	Value int32
 }
 
-// SimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:217:3.
+// SimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:447:3.
 type SimpleNever struct {
 	Value int32
 }
 
-// Mixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:218:3.
+// Mixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:448:3.
 type Mixed struct {
 	Text string
 	A    []MixedChild[int32]
 }
 
-// Quiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:219:3.
+// Quiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:449:3.
 type Quiet struct {
 	Text string
 }
 
-// Deep is generated from element {urn:childcounts}deep declared at childcounts.xsd:220:3.
+// Deep is generated from element {urn:childcounts}deep declared at childcounts.xsd:450:3.
 type Deep struct {
 	A []DeepA
 }
@@ -303,34 +303,424 @@ type DeepA struct {
 	A []int32
 }
 
-// Own is generated from element {urn:childcounts}own declared at childcounts.xsd:221:3.
+// Own is generated from element {urn:childcounts}own declared at childcounts.xsd:451:3.
 type Own struct {
 	Own *int32
 }
 
-// Extended is generated from element {urn:childcounts}extended declared at childcounts.xsd:222:3.
+// Extended is generated from element {urn:childcounts}extended declared at childcounts.xsd:452:3.
 type Extended struct {
 	A []int32
 	B []int32
 }
 
-// NilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:226:3.
+// W is generated from element {urn:childcounts}w declared at childcounts.xsd:453:3.
+type W string
+
+// G is generated from element {urn:childcounts}g declared at childcounts.xsd:454:3.
+type G struct {
+	Value int32
+	Kind  *string
+}
+
+// AnyOver is generated from element {urn:childcounts}anyOver declared at childcounts.xsd:455:3.
+type AnyOver struct {
+	A []int32
+}
+
+// OneOver is generated from element {urn:childcounts}oneOver declared at childcounts.xsd:456:3.
+type OneOver struct {
+	A []int32
+}
+
+// NoneOver is generated from element {urn:childcounts}noneOver declared at childcounts.xsd:457:3.
+type NoneOver struct {
+	A []int32
+}
+
+// NotOneOver is generated from element {urn:childcounts}notOneOver declared at childcounts.xsd:458:3.
+type NotOneOver struct {
+	A []int32
+}
+
+// EvenOne is generated from element {urn:childcounts}evenOne declared at childcounts.xsd:459:3.
+type EvenOne struct {
+	A []int32
+}
+
+// NotEvenOne is generated from element {urn:childcounts}notEvenOne declared at childcounts.xsd:460:3.
+type NotEvenOne struct {
+	A []int32
+}
+
+// CountOver is generated from element {urn:childcounts}countOver declared at childcounts.xsd:461:3.
+type CountOver struct {
+	A []int32
+}
+
+// VoidUnder is generated from element {urn:childcounts}voidUnder declared at childcounts.xsd:462:3.
+type VoidUnder struct {
+	A []Nillable[int32, struct{}]
+}
+
+// VoidNoneUnder is generated from element {urn:childcounts}voidNoneUnder declared at childcounts.xsd:463:3.
+type VoidNoneUnder struct {
+	A []Nillable[int32, struct{}]
+}
+
+// VoidOneOver is generated from element {urn:childcounts}voidOneOver declared at childcounts.xsd:464:3.
+type VoidOneOver struct {
+	A []Nillable[int32, struct{}]
+}
+
+// Fallback is generated from element {urn:childcounts}fallback declared at childcounts.xsd:465:3.
+type Fallback struct {
+	A *int32
+}
+
+// VoidFallback is generated from element {urn:childcounts}voidFallback declared at childcounts.xsd:466:3.
+type VoidFallback struct {
+	A Nillable[int32, struct{}]
+}
+
+// TextFallback is generated from element {urn:childcounts}textFallback declared at childcounts.xsd:467:3.
+type TextFallback struct {
+	T *string
+}
+
+// AnyText is generated from element {urn:childcounts}anyText declared at childcounts.xsd:468:3.
+type AnyText struct {
+	T []string
+}
+
+// NoText is generated from element {urn:childcounts}noText declared at childcounts.xsd:469:3.
+type NoText struct {
+	T []string
+}
+
+// OneText is generated from element {urn:childcounts}oneText declared at childcounts.xsd:470:3.
+type OneText struct {
+	T []string
+}
+
+// NotOneText is generated from element {urn:childcounts}notOneText declared at childcounts.xsd:471:3.
+type NotOneText struct {
+	T []string
+}
+
+// Kinds is generated from element {urn:childcounts}kinds declared at childcounts.xsd:472:3.
+type Kinds struct {
+	T *string
+	U *string
+}
+
+// AttrText is generated from element {urn:childcounts}attrText declared at childcounts.xsd:473:3.
+type AttrText struct {
+	B *int32
+	S *string
+}
+
+// NotAttrText is generated from element {urn:childcounts}notAttrText declared at childcounts.xsd:474:3.
+type NotAttrText struct {
+	B *int32
+	S *string
+}
+
+// AttrURI is generated from element {urn:childcounts}attrURI declared at childcounts.xsd:475:3.
+type AttrURI struct {
+	B *int32
+	S string
+}
+
+// Either is generated from element {urn:childcounts}either declared at childcounts.xsd:476:3.
+type Either struct {
+	A []int32
+	B *int32
+}
+
+// Neither is generated from element {urn:childcounts}neither declared at childcounts.xsd:477:3.
+type Neither struct {
+	A []int32
+	B *int32
+}
+
+// NotBothLast is generated from element {urn:childcounts}notBothLast declared at childcounts.xsd:478:3.
+type NotBothLast struct {
+	A []int32
+	B *int32
+}
+
+// NotBothFirst is generated from element {urn:childcounts}notBothFirst declared at childcounts.xsd:479:3.
+type NotBothFirst struct {
+	A []int32
+	B *int32
+}
+
+// EitherLast is generated from element {urn:childcounts}eitherLast declared at childcounts.xsd:480:3.
+type EitherLast struct {
+	A []int32
+	B *int32
+}
+
+// EitherFirst is generated from element {urn:childcounts}eitherFirst declared at childcounts.xsd:481:3.
+type EitherFirst struct {
+	A []int32
+	B *int32
+}
+
+// Grouped is generated from element {urn:childcounts}grouped declared at childcounts.xsd:482:3.
+type Grouped struct {
+	A []int32
+	B *int32
+	X *int32
+}
+
+// Bigs is generated from element {urn:childcounts}bigs declared at childcounts.xsd:483:3.
+type Bigs struct {
+	A []big.Int
+}
+
+// Longs is generated from element {urn:childcounts}longs declared at childcounts.xsd:484:3.
+type Longs struct {
+	A []uint64
+}
+
+// Tagged is generated from element {urn:childcounts}tagged declared at childcounts.xsd:485:3.
+type Tagged struct {
+	A []TaggedA
+}
+
+// TaggedA is generated from element a declared at childcounts.xsd:322:18.
+type TaggedA struct {
+	Value int32
+	X     *int32
+}
+
+// VoidTagged is generated from element {urn:childcounts}voidTagged declared at childcounts.xsd:486:3.
+type VoidTagged struct {
+	A []Nillable[VoidTaggedA, VoidTaggedAAttributes]
+}
+
+// VoidTaggedA is generated from element a declared at childcounts.xsd:326:18.
+type VoidTaggedA struct {
+	Value int32
+	X     *int32
+}
+
+// SkipOver is generated from element {urn:childcounts}skipOver declared at childcounts.xsd:487:3.
+type SkipOver struct {
+	A   *int32
+	Any []AnyElement
+}
+
+// LaxOver is generated from element {urn:childcounts}laxOver declared at childcounts.xsd:488:3.
+type LaxOver struct {
+	K   *K
+	Any []AnyElement
+}
+
+// LaxText is generated from element {urn:childcounts}laxText declared at childcounts.xsd:489:3.
+type LaxText struct {
+	W   *W
+	Any []AnyElement
+}
+
+// LaxTagged is generated from element {urn:childcounts}laxTagged declared at childcounts.xsd:490:3.
+type LaxTagged struct {
+	G   *G
+	Any []AnyElement
+}
+
+// LaxLocalOver is generated from element {urn:childcounts}laxLocalOver declared at childcounts.xsd:491:3.
+type LaxLocalOver struct {
+	A   *int32
+	Any []AnyElement
+}
+
+// TwiceOver is generated from element {urn:childcounts}twiceOver declared at childcounts.xsd:492:3.
+type TwiceOver struct {
+	A  *int32
+	B  int32
+	A2 *int32
+}
+
+// OpenOver is generated from element {urn:childcounts}openOver declared at childcounts.xsd:493:3.
+type OpenOver struct {
+	K           *K
+	OpenContent []AnyElement
+}
+
+// HeadedOver is generated from element {urn:childcounts}headedOver declared at childcounts.xsd:494:3.
+type HeadedOver struct {
+	H []HSubstitutionGroup
+}
+
+// PickOver is generated from element {urn:childcounts}pickOver declared at childcounts.xsd:495:3.
+type PickOver interface {
+	isPickOver()
+}
+
+// PickOverA is generated from element a declared at childcounts.xsd:367:16.
+type PickOverA struct {
+	A int32
+}
+
+func (PickOverA) isPickOver() {}
+
+// PickOverB is generated from element b declared at childcounts.xsd:367:52.
+type PickOverB struct {
+	B int32
+}
+
+func (PickOverB) isPickOver() {}
+
+// RunPickOver is generated from element {urn:childcounts}runPickOver declared at childcounts.xsd:496:3.
+type RunPickOver struct {
+	Choice []RunPickOverChoice
+}
+
+// RunPickOverChoice is generated from complex type {urn:childcounts}RunPickOver declared at childcounts.xsd:370:3.
+type RunPickOverChoice interface {
+	isRunPickOverChoice()
+}
+
+// RunPickOverChoiceSequence is generated from complex type {urn:childcounts}RunPickOver declared at childcounts.xsd:370:3.
+type RunPickOverChoiceSequence struct {
+	A int32
+	B int32
+}
+
+func (RunPickOverChoiceSequence) isRunPickOverChoice() {}
+
+// RunPickOverChoiceB is generated from element b declared at childcounts.xsd:371:129.
+type RunPickOverChoiceB struct {
+	B int32
+}
+
+func (RunPickOverChoiceB) isRunPickOverChoice() {}
+
+// HeldOver is generated from element {urn:childcounts}heldOver declared at childcounts.xsd:497:3.
+type HeldOver struct {
+	Sequence []HeldOverSequence
+}
+
+// HeldOverSequence is generated from complex type {urn:childcounts}HeldOver declared at childcounts.xsd:374:3.
+type HeldOverSequence struct {
+	A int32
+	B int32
+}
+
+// FlatOver is generated from element {urn:childcounts}flatOver declared at childcounts.xsd:498:3.
+type FlatOver struct {
+	Sequence []FlatOverSequence
+}
+
+// FlatOverSequence is generated from complex type {urn:childcounts}FlatOver declared at childcounts.xsd:378:3.
+type FlatOverSequence interface {
+	isFlatOverSequence()
+}
+
+// FlatOverSequenceA is generated from element a declared at childcounts.xsd:379:32.
+type FlatOverSequenceA struct {
+	A int32
+}
+
+func (FlatOverSequenceA) isFlatOverSequence() {}
+
+// FlatOverSequenceB is generated from element b declared at childcounts.xsd:379:82.
+type FlatOverSequenceB struct {
+	B int32
+}
+
+func (FlatOverSequenceB) isFlatOverSequence() {}
+
+// AllOver is generated from element {urn:childcounts}allOver declared at childcounts.xsd:499:3.
+type AllOver struct {
+	A []int32
+	B *int32
+}
+
+// MixedOver is generated from element {urn:childcounts}mixedOver declared at childcounts.xsd:500:3.
+type MixedOver struct {
+	Text string
+	A    []MixedChild[int32]
+}
+
+// Chain is generated from element {urn:childcounts}chain declared at childcounts.xsd:501:3.
+type Chain struct {
+	A     []int32
+	Chain *Chain2
+}
+
+// Chain2 is generated from complex type {urn:childcounts}Chain declared at childcounts.xsd:390:3.
+type Chain2 struct {
+	A     []int32
+	Chain *Chain2
+}
+
+// OwnOver is generated from element {urn:childcounts}ownOver declared at childcounts.xsd:502:3.
+type OwnOver struct {
+	OwnOver *int32
+}
+
+// SelectOne is generated from element {urn:childcounts}selectOne declared at childcounts.xsd:503:3.
+type SelectOne struct {
+	A []Kinded
+}
+
+// Kinded is generated from complex type {urn:childcounts}Kinded declared at childcounts.xsd:403:3.
+type Kinded struct {
+	Value int32
+	Kind  *string
+}
+
+// SelectTwo is generated from element {urn:childcounts}selectTwo declared at childcounts.xsd:504:3.
+type SelectTwo struct {
+	A []SelectTwoA
+}
+
+// SelectTwoA is generated from the {type table} of element a declared at childcounts.xsd:410:18.
+type SelectTwoA interface {
+	isSelectTwoA()
+}
+
+// SelectTwoASmallKinded is generated from {type table} alternative 1 of element a declared at childcounts.xsd:410:18.
+type SelectTwoASmallKinded struct {
+	SmallKinded SmallKinded
+}
+
+func (SelectTwoASmallKinded) isSelectTwoA() {}
+
+// SmallKinded is generated from complex type {urn:childcounts}SmallKinded declared at childcounts.xsd:404:3.
+type SmallKinded struct {
+	Value int32
+	Kind  *string
+}
+
+// SelectTwoAKinded is generated from {default type definition} of element a declared at childcounts.xsd:410:18.
+type SelectTwoAKinded struct {
+	Kinded Kinded
+}
+
+func (SelectTwoAKinded) isSelectTwoA() {}
+
+// NilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:508:3.
 type NilNone struct {
 	A *int32
 }
 
-// NilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:227:3.
+// NilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:509:3.
 type NilA struct {
 	A []int32
 }
 
-// NilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:228:3.
+// NilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:510:3.
 type NilEqual struct {
 	A []int32
 	X *big.Int
 }
 
-// NilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:229:3.
+// NilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:511:3.
 type NilPick interface {
 	isNilPick()
 }
@@ -349,68 +739,88 @@ type NilPickB struct {
 
 func (NilPickB) isNilPick() {}
 
-// NilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:230:3.
+// NilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:512:3.
 type NilHeldPick struct {
 	Choice HeldPickChoice
 	X      *int32
 }
 
-// NilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:231:3.
+// NilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:513:3.
 type NilSole struct {
 	Any AnyElement
 }
 
-// NilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:232:3.
+// NilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:514:3.
 type NilBare struct{}
 
-// NilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:233:3.
+// NilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:515:3.
 type NilSimple struct {
 	Value int32
 }
 
-// NilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:234:3.
+// NilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:516:3.
 type NilSimpleNever struct {
 	Value int32
 }
 
-// Tabled is generated from the {type table} of element {urn:childcounts}tabled declared at childcounts.xsd:249:3.
+// NilAnyOver is generated from element {urn:childcounts}nilAnyOver declared at childcounts.xsd:517:3.
+type NilAnyOver struct {
+	A []int32
+}
+
+// NilNoneOver is generated from element {urn:childcounts}nilNoneOver declared at childcounts.xsd:518:3.
+type NilNoneOver struct {
+	A []int32
+}
+
+// NilOneText is generated from element {urn:childcounts}nilOneText declared at childcounts.xsd:519:3.
+type NilOneText struct {
+	T []string
+}
+
+// NilNotOneText is generated from element {urn:childcounts}nilNotOneText declared at childcounts.xsd:520:3.
+type NilNotOneText struct {
+	T []string
+}
+
+// Tabled is generated from the {type table} of element {urn:childcounts}tabled declared at childcounts.xsd:535:3.
 type Tabled interface {
 	isTabled()
 }
 
-// TabledTwo is generated from {type table} alternative 1 of element {urn:childcounts}tabled declared at childcounts.xsd:249:3.
+// TabledTwo is generated from {type table} alternative 1 of element {urn:childcounts}tabled declared at childcounts.xsd:535:3.
 type TabledTwo struct {
 	Two Two
 }
 
 func (TabledTwo) isTabled() {}
 
-// Two is generated from complex type {urn:childcounts}Two declared at childcounts.xsd:241:3.
+// Two is generated from complex type {urn:childcounts}Two declared at childcounts.xsd:527:3.
 type Two struct {
 	A    []int32
 	Kind *string
 }
 
-// TabledFree is generated from {default type definition} of element {urn:childcounts}tabled declared at childcounts.xsd:249:3.
+// TabledFree is generated from {default type definition} of element {urn:childcounts}tabled declared at childcounts.xsd:535:3.
 type TabledFree struct {
 	Free Free
 }
 
 func (TabledFree) isTabled() {}
 
-// Free is generated from complex type {urn:childcounts}Free declared at childcounts.xsd:237:3.
+// Free is generated from complex type {urn:childcounts}Free declared at childcounts.xsd:523:3.
 type Free struct {
 	A    []int32
 	Kind *string
 }
 
-// Matched is generated from element {urn:childcounts}matched declared at childcounts.xsd:250:3.
+// Matched is generated from element {urn:childcounts}matched declared at childcounts.xsd:536:3.
 type Matched struct {
 	Z   int32
 	Any AnyElement
 }
 
-// Nest is generated from element {urn:childcounts}nest declared at childcounts.xsd:255:3.
+// Nest is generated from element {urn:childcounts}nest declared at childcounts.xsd:541:3.
 type Nest struct {
 	Equal          *Equal
 	Greater        *Greater
@@ -458,6 +868,64 @@ type Nest struct {
 	NilSimple      Nillable[NilSimple, struct{}]
 	NilSimpleNever Nillable[NilSimpleNever, struct{}]
 	Tabled         Tabled
+}
+
+// NestValues is generated from element {urn:childcounts}nestValues declared at childcounts.xsd:593:3.
+type NestValues struct {
+	AnyOver       *AnyOver
+	OneOver       *OneOver
+	NoneOver      *NoneOver
+	NotOneOver    *NotOneOver
+	EvenOne       *EvenOne
+	NotEvenOne    *NotEvenOne
+	CountOver     *CountOver
+	VoidUnder     *VoidUnder
+	VoidNoneUnder *VoidNoneUnder
+	VoidOneOver   *VoidOneOver
+	Fallback      *Fallback
+	VoidFallback  *VoidFallback
+	TextFallback  *TextFallback
+	AnyText       *AnyText
+	NoText        *NoText
+	OneText       *OneText
+	NotOneText    *NotOneText
+	Kinds         *Kinds
+	AttrText      *AttrText
+	NotAttrText   *NotAttrText
+	AttrURI       *AttrURI
+	Either        *Either
+	Neither       *Neither
+	NotBothLast   *NotBothLast
+	NotBothFirst  *NotBothFirst
+	EitherLast    *EitherLast
+	EitherFirst   *EitherFirst
+	Grouped       *Grouped
+	Bigs          *Bigs
+	Longs         *Longs
+	Tagged        *Tagged
+	VoidTagged    *VoidTagged
+	SkipOver      *SkipOver
+	LaxOver       *LaxOver
+	LaxText       *LaxText
+	LaxTagged     *LaxTagged
+	LaxLocalOver  *LaxLocalOver
+	TwiceOver     *TwiceOver
+	OpenOver      *OpenOver
+	HeadedOver    *HeadedOver
+	PickOver      PickOver
+	RunPickOver   *RunPickOver
+	HeldOver      *HeldOver
+	FlatOver      *FlatOver
+	AllOver       *AllOver
+	MixedOver     *MixedOver
+	Chain         *Chain
+	OwnOver       *OwnOver
+	SelectOne     *SelectOne
+	SelectTwo     *SelectTwo
+	NilAnyOver    Nillable[NilAnyOver, struct{}]
+	NilNoneOver   Nillable[NilNoneOver, struct{}]
+	NilOneText    Nillable[NilOneText, struct{}]
+	NilNotOneText Nillable[NilNotOneText, struct{}]
 }
 
 // Nillable is generated for nillable elements: a nilled element or one with content.
@@ -519,13 +987,19 @@ type MixedChild[T any] struct {
 	Tail    string
 }
 
-// NilEqualAttributes is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:228:3.
+// VoidTaggedAAttributes is generated from element a declared at childcounts.xsd:326:18.
+// It holds the attribute fields of VoidTaggedA, which a nilled element keeps.
+type VoidTaggedAAttributes struct {
+	X *int32
+}
+
+// NilEqualAttributes is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:510:3.
 // It holds the attribute fields of NilEqual, which a nilled element keeps.
 type NilEqualAttributes struct {
 	X *big.Int
 }
 
-// NilHeldPickAttributes is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:230:3.
+// NilHeldPickAttributes is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:512:3.
 // It holds the attribute fields of NilHeldPick, which a nilled element keeps.
 type NilHeldPickAttributes struct {
 	X *int32

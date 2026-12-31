@@ -63,7 +63,8 @@ type CTACondition interface{ ctaCondition() }
 
 // AttributeText holds where E has the attribute and its value is the operand,
 // code point by code point. It is false of an absent attribute, whatever the
-// operand.
+// operand. It is an [AssertionForm] too, and each of the two sums says what an
+// attribute's value is to it.
 type AttributeText struct {
 	name    xsd.QName
 	operand string
