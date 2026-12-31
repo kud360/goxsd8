@@ -1602,15 +1602,20 @@ func DecodeW(data []byte) (W, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:unionitems", "g"}, [2]string{"urn:unionitems", "hf"}, [2]string{"urn:unionitems", "hu"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:unionitems", "g"}, [2]string{"urn:unionitems", "hu"}:
 						return zero, errUndecided
 					case [2]string{"urn:unionitems", "h"}:
 						if _, err := decodeR2C([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:unionitems", "hf"}:
+						if _, err := decodeWAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:unionitems", "hr"}:
-						s, err := decodeWAnyAttribute([]byte(a.Value()))
+						s, err := decodeWAnyAttribute2([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
@@ -3122,6 +3127,62 @@ func admitsOneAny(n *xmltree.StartElement) bool {
 	return slices.Contains([][2]string{{"urn:unionitems", "l"}, {"urn:unionitems", "ln"}, {"urn:unionitems", "lm"}, {"urn:unionitems", "lp"}, {"urn:unionitems", "le"}, {"urn:unionitems", "li"}, {"urn:unionitems", "lt"}, {"urn:unionitems", "la"}, {"urn:unionitems", "lx"}, {"urn:unionitems", "r"}, {"urn:unionitems", "ref"}, {"urn:unionitems", "p"}, {"urn:unionitems", "kl"}, {"urn:unionitems", "ks"}, {"urn:unionitems", "members"}, {"urn:unionitems", "alt"}, {"urn:unionitems", "ua"}, {"urn:unionitems", "ur"}, {"urn:unionitems", "ud"}, {"urn:unionitems", "sl"}, {"urn:unionitems", "su"}, {"urn:unionitems", "sn"}, {"urn:unionitems", "nest"}, {"urn:unionitems", "any"}, {"urn:unionitems", "pairs"}, {"urn:unionitems", "one"}, {"urn:unionitems", "w"}, {"urn:unionitems", "raw"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
+// fixedWAnyAttribute holds, as its one member, the {value} of an attribute
+// declaration's fixed {value constraint}, which decodeWAnyAttribute holds a
+// list to, a list of its items, each of them one value per variant of U that
+// holds it.
+var fixedWAnyAttribute = func() [][][]U {
+	return [][][]U{
+		{{UInt(1)}, {UBoolean(true)}},
+	}
+}()
+
+// decodeWAnyAttribute splits a lexical into its items at each run of white
+// space, maps each to an element of the list it returns, then tests the list
+// against its attribute declaration's fixed {value constraint}.
+func decodeWAnyAttribute(lexical []byte) ([]U, error) {
+	v := make([]U, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeU(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(fixedWAnyAttribute, func(m [][]U) bool {
+		if len(v) != len(m) {
+			return false
+		}
+		// allEqual is whether every item is equal to the member's at its position, and
+		// allIdentical whether every one is identical to it.
+		allEqual, allIdentical := true, true
+		for i, items := range m {
+			var equal, identical bool
+			for _, item := range items {
+				switch a := v[i].(type) {
+				case UInt:
+					if b, same := item.(UInt); same {
+						equal = a == b
+						identical = equal
+					}
+				case UBoolean:
+					if b, same := item.(UBoolean); same {
+						equal = a == b
+						identical = equal
+					}
+				}
+			}
+			allEqual, allIdentical = allEqual && equal, allIdentical && identical
+		}
+		return allEqual || allIdentical
+	}) {
+		return nil, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", lexical)
+	}
+	return v, nil
+}
+
 // decodeR is generated from simple type {urn:unionitems}R. It maps a lexical of
 // {urn:unionitems}R to a R by the first of its basic members' chains, in
 // basic-member order, that accepts it.
@@ -3146,9 +3207,9 @@ func decodeR(lexical []byte) (R, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// decodeWAnyAttribute splits a lexical into its items at each run of white
+// decodeWAnyAttribute2 splits a lexical into its items at each run of white
 // space, then maps each to an element of the list it returns.
-func decodeWAnyAttribute(lexical []byte) ([]R, error) {
+func decodeWAnyAttribute2(lexical []byte) ([]R, error) {
 	v := make([]R, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
 		s, err := decodeR(item)
@@ -4108,15 +4169,20 @@ func decodeW(r nodeReader, n *xmltree.StartElement, parent idElement) (W, bool) 
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:unionitems", "g"}, [2]string{"urn:unionitems", "hf"}, [2]string{"urn:unionitems", "hu"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:unionitems", "g"}, [2]string{"urn:unionitems", "hu"}:
 			return zero, false
 		case [2]string{"urn:unionitems", "h"}:
 			if _, err := decodeR2C([]byte(a.Value())); err != nil {
 				return zero, false
 			}
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:unionitems", "hf"}:
+			if _, err := decodeWAnyAttribute([]byte(a.Value())); err != nil {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:unionitems", "hr"}:
-			s, err := decodeWAnyAttribute([]byte(a.Value()))
+			s, err := decodeWAnyAttribute2([]byte(a.Value()))
 			if err != nil {
 				return zero, false
 			}
@@ -4281,7 +4347,7 @@ func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyTyp
 	self := parent.child()
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
-		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:unionitems", "g"}, {"urn:unionitems", "hf"}, {"urn:unionitems", "hu"}}, name) {
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:unionitems", "g"}, {"urn:unionitems", "hu"}}, name) {
 			return zero, false
 		}
 	}
@@ -4291,8 +4357,12 @@ func rawContent(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyTyp
 			if _, err := decodeR2C([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+		case [2]string{"urn:unionitems", "hf"}:
+			if _, err := decodeWAnyAttribute([]byte(a.Value())); err != nil {
+				return zero, false
+			}
 		case [2]string{"urn:unionitems", "hr"}:
-			s, err := decodeWAnyAttribute([]byte(a.Value()))
+			s, err := decodeWAnyAttribute2([]byte(a.Value()))
 			if err != nil {
 				return zero, false
 			}

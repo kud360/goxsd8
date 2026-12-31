@@ -182,13 +182,14 @@ func (l listValue) Items() iter.Seq[Value] { return slices.Values(l.items) }
 
 // Identical reports the §2.2.1 identity relation over list values: two lists are
 // identical iff they have equal length and every item is pairwise Identical to
-// its counterpart, using each item's OWN identity relation. cvc-enumeration-valid
-// (§4.3.5.4) accepts a candidate "equal or identical" to a member, and
-// equalOrIdentical (valuespace.go) prefers this identity relation. An item
-// lacking the Identical capability yields false for that comparison — a normal
-// "no match" outcome, mirroring enumMatch's "a candidate with neither capability
-// matches nothing" convention, never a panic (that would be a schema-construction
-// claim, which this is not).
+// its counterpart, using each item's OWN identity relation, as identical
+// (valuespace.go) reads it, so that a decimal beside a NaN does not keep two
+// lists of one value apart. cvc-enumeration-valid (§4.3.5.4) accepts a
+// candidate "equal or identical" to a member, and equalOrIdentical
+// (valuespace.go) prefers this identity relation. An item of neither capability
+// yields false for that comparison — a normal "no match" outcome, mirroring
+// enumMatch's "a candidate with neither capability matches nothing" convention,
+// never a panic (that would be a schema-construction claim, which this is not).
 //
 // SCOPE: the §2.2.2 wrinkle that a length-1 list is equal to its bare atomic
 // member is deliberately NOT implemented — no current fixture needs it, and
@@ -200,8 +201,7 @@ func (l listValue) Identical(other Value) bool {
 		return false
 	}
 	for i, item := range l.items {
-		id, ok := item.(Identical)
-		if !ok || !id.Identical(o.items[i]) {
+		if same, _ := identical(item, o.items[i]); !same {
 			return false
 		}
 	}

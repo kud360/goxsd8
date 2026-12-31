@@ -1155,26 +1155,13 @@
 //     xs:gDay's or xs:gMonth's, or xs:QName's, which xs:NOTATION shares, or
 //     xs:precisionDecimal's, or whose {primitive type definition} is
 //     xs:string or xs:anyURI;
-//   - a simple type of {variety} list whose {item type definition} is a leaf
-//     type, or a union the next bullet admits, and whose facets are none but
-//     a whiteSpace collapse, a pattern each of whose values regex.Translate
-//     translates and whose translations, joined, the standard-library regexp
-//     compiles, a length, minLength or maxLength whose {value} a Go int
-//     holds, and, of a leaf type alone, an enumeration each item of each of
-//     whose members is Datatype Valid against its {item type definition} and
-//     maps, under that type's governing mapping, to a value its Canonical
-//     folds to true or false over bool, to a canonical integer over big.Int,
-//     to a canonical integer the Go type holds over a sized integer, to a
-//     canonical decimal over big.Rat, to a form that mapping's Parse accepts
-//     and its Canonical renders back with no error over []byte, float32,
-//     float64, a duration datatype struct, xs:duration's,
-//     xs:dayTimeDuration's or xs:yearMonthDuration's, and a date or time
-//     datatype struct, and to any string for a type whose {primitive type
-//     definition} is xs:string or xs:anyURI, or, for an item over xs:QName's
-//     datatype struct, which xs:NOTATION shares, each item of each of whose
-//     members is Datatype Valid against its {item type definition} under the
-//     bindings in scope at the member's <enumeration> element and resolves
-//     under them to an expanded name (Datatypes §3.3.18);
+//   - a simple type of {variety} list whose {item type definition} is a
+//     leaf type, or a union the next bullet admits, and whose facets are
+//     none but a whiteSpace collapse, a pattern each of whose values
+//     regex.Translate translates and whose translations, joined, the
+//     standard-library regexp compiles, a length, minLength or maxLength
+//     whose {value} a Go int holds, and an enumeration each of whose
+//     members the paragraph below on what a list is held to admits;
 //   - a simple type of {variety} union with at least one basic member
 //     (dt-basicmember), in "Simple types"' basic-member order, each a leaf
 //     type, no list and none over xs:QName's datatype struct, no union among its
@@ -1294,9 +1281,9 @@
 // its type's, so a type of simple content has a function for each constraint its elements have. No
 // declaration, and none of a particle or a member, is admitted with a {value constraint}, default
 // or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION shares, or a list of
-// one, whose {lexical form} resolves under the schema document's bindings (Datatypes §3.3.18), or a
-// fixed one over a list or, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
-// compares the ·initial value·, xs:anyType itself or a type of mixed content, or a fixed one the
+// one, whose {lexical form} resolves under the schema document's bindings (Datatypes §3.3.18), or,
+// since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1 compares the ·initial
+// value·, a fixed one over xs:anyType itself or a type of mixed content, or a fixed one the
 // paragraph on constrained uses admits of no use of the type it is read under.
 //
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
@@ -1523,23 +1510,24 @@
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
 // definition}, is over xs:QName's datatype struct, a {lexical form} resolving under the schema
 // document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or it is
-// fixed and the use's type is a list; or it is fixed and its {value} is not one the next sentence
-// admits; or the use's own {lexical form} is not its declaration's, both being fixed. The {value}
-// of a fixed one is admitted, of a special type, whatever it is; of any other atomic type, where
-// it is decided valid against that type and folds to a form the stage that holds a value to it
-// (below) admits; and, of a union, where the first basic member, in basic-member order, that it is
-// not decided invalid against is one it is decided valid against, and it folds to a form that such
-// a stage of every basic member of that member's {primitive type definition} admits. Where the
-// attribute is absent, its element nilled or not, and its use's field then holds the constraint's
-// value, a DecodeN maps the {lexical form} by the function it maps a present one's normalized
-// value by, and that value meets each test a present one's does, of an xs:ENTITY (cvc-simple-type
-// clause 3), of cvc-id and, as a node a {fields} member selects, of a unique, a key and a keyref
-// (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each below. A default constraint
-// adds no check on a present attribute. Of a fixed one, a last stage of the mapping, after the
-// Emitter's function and every stage of the type's own, whatever the type, rejects a value not
-// equal or identical to its {value}, the use's own (cvc-au) or its declaration's (cvc-attribute
-// clause 4), folded to its canonical form at generation time, and compares the two as an
-// enumeration of the type compares a value with a member (below), or, over bool, by Go's ==, and
+// fixed and its {value} is not one the next sentence admits; or the use's own {lexical form} is
+// not its declaration's, both being fixed. The {value} of a fixed one is admitted, of a special
+// type, whatever it is; of any other atomic type, where it is decided valid against that type and
+// folds to a form the stage that holds a value to it (below) admits; of a list, where it is
+// decided valid against that type and the paragraph on what a list is held to (below) admits it;
+// and, of a union, where the first basic member, in basic-member order, that it is not decided
+// invalid against is one it is decided valid against, and it folds to a form that such a stage of
+// every basic member of that member's {primitive type definition} admits. Where the attribute is
+// absent, its element nilled or not, and its use's field then holds the constraint's value, a
+// DecodeN maps the {lexical form} by the function it maps a present one's normalized value by, and
+// that value meets each test a present one's does, of an xs:ENTITY (cvc-simple-type clause 3), of
+// cvc-id and, as a node a {fields} member selects, of a unique, a key and a keyref (§3.17.5.2
+// sic-id, cvc-identity-constraint clause 3's Note), each below. A default constraint adds no check
+// on a present attribute. Of a fixed one, a last stage of the mapping, after the Emitter's
+// function and every stage of the type's own, whatever the type, rejects a value not equal or
+// identical to its {value}, the use's own (cvc-au) or its declaration's (cvc-attribute clause 4),
+// folded to its canonical form at generation time, and compares the two as an enumeration of the
+// type compares a value with a member (below), a list's among them, or, over bool, by Go's ==, and
 // of a union as the paragraph below on its fast function states, so 01 is decided of a fixed 1
 // over xs:integer, and -0, which the field then holds, of a fixed 0 over xs:double. Over a special
 // type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), so that no one form
@@ -1907,23 +1895,41 @@
 // split at each #x20 (Datatypes §2.4.1.2), maps each item as a complex type maps a leaf of its {item type definition}, or,
 // where that is a union, as the union's fast function (below) maps it, by its own ·active basic member· (clause 2.2,
 // Structures §3.16.4 key-vtype clause 2), and then tests the list against each length, minLength and maxLength, which
-// measure a list in items (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), and against an
-// enumeration, one of whose members it must equal or be identical to (cvc-enumeration-valid): hold as many items, each equal
-// to the member's item at its position, or, over float32 and float64, whose equality and identity part, every one equal to
-// it or every one identical to it, never some of each, so NaN 0 matches the member NaN 0 and 1 -0 the member 1 0, but NaN -0
-// matches the member NaN 0 by neither (Datatypes §2.2.2), each member mapped at generation time by the list's whiteSpace
-// collapse, its split at each #x20 and its item's governing mapping (Datatypes §4.3.5.2), and, over []byte, float32,
-// float64, a duration datatype struct and a date or time datatype struct, each item's canonical form then mapped by the
-// Emitter's function of its {item type definition}'s governing mapping, never by its pattern stages, when the package
-// initializes, octets compared as octets, a duration item equal to the member's item at its position only where identical to
-// it, and a date or time item equal to it as an atomic value is to a member, under §D.2.1, and, over xs:QName's datatype
-// struct, each item resolved at generation time to the expanded name it resolves to under the bindings in scope at the
-// member's <enumeration> element (Datatypes §3.3.18), never the document's, and equal to the member's item at its position
-// by Go's ==. It tests these facets in {facets} order, after every item is mapped, the order codec's runtime path tests them
-// in. A DecodeN maps the character content of a child, the normalized value of an attribute or simple content whose type is
-// such a list as the list's fast function maps a document element's, in a function the fast file holds once however many
-// DecodeN entries call it, whose result, a slice of what its items' function returns, the field takes item by item where
-// that is a datatype struct.
+// measure a list in items (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), against an
+// enumeration, and then, of an element or an attribute of a fixed {value constraint} the paragraphs above admit, against the
+// constraint's {value}, each as the next paragraph states. It tests the facets in {facets} order and the constraint after
+// them, all after every item is mapped, the order codec's runtime path tests them in. A DecodeN maps the character content
+// of a child, the normalized value of an attribute or simple content whose type is such a list as the list's fast function
+// maps a document element's, in a function the fast file holds once for each {value} and rule of a fixed {value constraint}
+// over it, and once for none, however many DecodeN entries call it, whose result, a slice of what its items' function
+// returns, the field takes item by item where that is a datatype struct.
+//
+// What a list is held to is the {value} of a fixed {value constraint} (cvc-elt clause 5.2.2.2.2, cvc-au, cvc-attribute
+// clause 4) or some member of its type's enumeration (cvc-enumeration-valid): the list must be equal or identical to it. Two
+// lists are equal where they hold as many items and each is equal to the other's item at its position, and identical where
+// they hold as many and each is identical to it, never some of each (Datatypes §2.2.1, §2.2.2), so NaN 0 matches NaN 0 and 1
+// -0 matches 1 0, but NaN -0 matches NaN 0 by neither. Over any item but a union, two items are compared as an atomic value
+// is with a member, or, over bool and over xs:QName's datatype struct, by Go's ==, and only over float32 and float64 is one
+// of two identical items not equal to the other. Over a union, each item, the literal's too, is of its own ·active basic
+// member·, two of different {primitive type definition}s are never equal, and two of one are compared in the Go type of the
+// list's item's own member, so over a union of xs:int and xs:boolean 01 true matches 1 true and 1 1 does not, and over one
+// of xs:int and xs:decimal 1.0 matches 1; there a date or time item equal to the literal's is identical to it where their
+// timezoneOffsets are one, so over a union of xs:double and xs:dateTime an item of another timezoneOffset matches beside a 1
+// and not beside a NaN. Such a literal is read at generation time, split into items by the list's whiteSpace collapse and at
+// each #x20 (Datatypes §4.3.5.2), and is admitted where no item is over xs:dateTimeStamp's or xs:precisionDecimal's datatype
+// struct, the {item type definition} or, of a union, any basic member of it being of neither, and each item is Datatype
+// Valid against the {item type definition}. Over any but a union, an item must also map, under that type's governing
+// mapping, to a value its Canonical folds to true or false over bool, to a canonical integer over big.Int, to a canonical
+// integer the Go type holds over a sized integer, to a canonical decimal over big.Rat, to a form that mapping's Parse
+// accepts and its Canonical renders back with no error over []byte, float32, float64, a duration datatype struct and a date
+// or time datatype struct, and to any string for a type whose {primitive type definition} is xs:string or xs:anyURI; over
+// xs:QName's datatype struct, which xs:NOTATION shares and which a fixed {value constraint} is admitted over nowhere, it
+// must instead be Datatype Valid under the bindings in scope at the member's <enumeration> element, never the document's,
+// and resolve under them to an expanded name (Datatypes §3.3.18). Over a union, an item must be read as the paragraph on
+// constrained uses requires of a fixed {value} over that union, a sized integer that does not hold its form being the Go
+// type of no value equal to it. A form over []byte, float32, float64, a duration datatype struct or a date or time datatype
+// struct is mapped, when the package initializes, by the Emitter's function of its type's governing mapping, never by that
+// type's pattern stages.
 //
 // The fast function of a union maps its character content by the chain of each basic member in turn, in basic-member order,
 // the chain an atomic simple type's fast function is, and takes the first that accepts it, its ·active basic member·

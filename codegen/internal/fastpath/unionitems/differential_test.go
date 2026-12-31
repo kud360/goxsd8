@@ -252,23 +252,24 @@ var (
 		{``, `<x><lx>1 a</lx></x><x><lx>1 a</lx></x>`, "cvc-id"},
 		{``, `<x t:hr="1 q"/>`, "cvc-id"},
 	}
-	// wRows are w's, whose lax {attribute wildcard} has the matches h and hr, a
-	// list whose items may be xs:IDREF values, and wHeld those of the documents
-	// codec.Decode decodes that name g, whose union xsd_gen.go declares no
-	// interface for, hf, fixed, and hu, of union type. The last of wRows is
+	// wRows are w's, whose lax {attribute wildcard} has the matches h, hf, fixed
+	// 1 true, and hr, a list whose items may be xs:IDREF values, and wHeld those
+	// of the documents codec.Decode decodes that name g, whose union xsd_gen.go
+	// declares no interface for, and hu, of union type. The last of wRows is
 	// decided where an item of hr is read as of no role.
 	wRows = []row{
 		{`t:h="1 true"`, ``, ""},
 		{`t:h=""`, ``, ""},
 		{`t:h="1 x"`, ``, "cvc-attribute"},
 		{`t:g="1 x"`, ``, "cvc-attribute"},
+		{`t:hf="01 true"`, ``, ""},
 		{`t:hf="1 1"`, ``, "cvc-attribute"},
+		{`t:hf="1"`, ``, "cvc-attribute"},
 		{`t:hr="1 2"`, ``, ""},
 		{`t:hr="1 q"`, ``, "cvc-id"},
 	}
 	wHeld = []row{
 		{`t:g="1 true"`, ``, ""},
-		{`t:hf="01 true"`, ``, ""},
 		{`t:hu="true"`, ``, ""},
 	}
 )
