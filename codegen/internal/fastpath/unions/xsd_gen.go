@@ -190,6 +190,224 @@ type IntOrDay IntOrDayUnion
 // IntOrYear is generated from element {urn:unions}intOrYear declared at unions.xsd:313:3.
 type IntOrYear IntOrYearUnion
 
+// RoleUse is generated from element {urn:unions}roleUse declared at unions.xsd:344:3.
+type RoleUse struct {
+	A IntegerId
+	R *string
+}
+
+// RoleKids is generated from element {urn:unions}roleKids declared at unions.xsd:345:3.
+type RoleKids struct {
+	C []IntegerId
+	R *string
+}
+
+// RoleName is generated from element {urn:unions}roleName declared at unions.xsd:346:3.
+type RoleName struct {
+	A NameId
+	R *string
+}
+
+// RoleNotZ is generated from element {urn:unions}roleNotZ declared at unions.xsd:347:3.
+type RoleNotZ struct {
+	A NotZString
+	R *string
+}
+
+// RoleFixed is generated from element {urn:unions}roleFixed declared at unions.xsd:348:3.
+type RoleFixed struct {
+	A IntId
+	R *string
+}
+
+// RoleDefault is generated from element {urn:unions}roleDefault declared at unions.xsd:349:3.
+type RoleDefault struct {
+	C IntId
+	R IntRef
+}
+
+// RoleRef is generated from element {urn:unions}roleRef declared at unions.xsd:351:3.
+type RoleRef struct {
+	R IntRef
+}
+
+// RoleBoth is generated from element {urn:unions}roleBoth declared at unions.xsd:352:3.
+type RoleBoth struct {
+	A IdRef
+}
+
+// RoleBothChild is generated from element {urn:unions}roleBothChild declared at unions.xsd:353:3.
+type RoleBothChild struct {
+	C IdRef
+}
+
+// RoleBothItem is generated from element {urn:unions}roleBothItem declared at unions.xsd:354:3.
+type RoleBothItem struct {
+	C []IdRef
+}
+
+// RoleHeadId is generated from element {urn:unions}roleHeadId declared at unions.xsd:358:3.
+type RoleHeadId IntId
+
+// RoleHeadString is generated from element {urn:unions}roleHeadString declared at unions.xsd:359:3.
+type RoleHeadString string
+
+// RoleNestedUse is generated from element {urn:unions}roleNestedUse declared at unions.xsd:371:3.
+type RoleNestedUse struct {
+	N []RoleUseType
+}
+
+// RoleUseType is generated from complex type {urn:unions}roleUseType declared at unions.xsd:360:3.
+type RoleUseType struct {
+	A IntId
+	L *[]IntId
+}
+
+// RoleNestedItem is generated from element {urn:unions}roleNestedItem declared at unions.xsd:372:3.
+type RoleNestedItem struct {
+	N []RoleItemType
+}
+
+// RoleItemType is generated from complex type {urn:unions}roleItemType declared at unions.xsd:361:3.
+type RoleItemType struct {
+	C []IntId
+}
+
+// RoleNestedAlt is generated from element {urn:unions}roleNestedAlt declared at unions.xsd:373:3.
+type RoleNestedAlt struct {
+	N []RoleAltType
+}
+
+// RoleAltType is generated from complex type {urn:unions}roleAltType declared at unions.xsd:362:3.
+type RoleAltType interface {
+	isRoleAltType()
+}
+
+// RoleAltTypeC is generated from element {urn:unions}c declared at unions.xsd:362:49.
+type RoleAltTypeC struct {
+	C IntId
+}
+
+func (RoleAltTypeC) isRoleAltType() {}
+
+// RoleAltTypeS is generated from element {urn:unions}s declared at unions.xsd:362:84.
+type RoleAltTypeS struct {
+	S string
+}
+
+func (RoleAltTypeS) isRoleAltType() {}
+
+// RoleNestedHead is generated from element {urn:unions}roleNestedHead declared at unions.xsd:374:3.
+type RoleNestedHead struct {
+	N []RoleHeadType
+}
+
+// RoleHeadType is generated from complex type {urn:unions}roleHeadType declared at unions.xsd:363:3.
+type RoleHeadType struct {
+	RoleHead RoleHeadSubstitutionGroup
+}
+
+// RoleHeadSubstitutionGroup is generated from the substitution group of element {urn:unions}roleHead declared at unions.xsd:357:3.
+type RoleHeadSubstitutionGroup interface {
+	isRoleHeadSubstitutionGroup()
+}
+
+// RoleHeadSubstitutionGroupRoleHeadId is generated from element {urn:unions}roleHeadId declared at unions.xsd:358:3.
+type RoleHeadSubstitutionGroupRoleHeadId struct {
+	RoleHeadId RoleHeadId
+}
+
+func (RoleHeadSubstitutionGroupRoleHeadId) isRoleHeadSubstitutionGroup() {}
+
+// RoleHeadSubstitutionGroupRoleHeadString is generated from element {urn:unions}roleHeadString declared at unions.xsd:359:3.
+type RoleHeadSubstitutionGroupRoleHeadString struct {
+	RoleHeadString RoleHeadString
+}
+
+func (RoleHeadSubstitutionGroupRoleHeadString) isRoleHeadSubstitutionGroup() {}
+
+// RoleNestedNil is generated from element {urn:unions}roleNestedNil declared at unions.xsd:375:3.
+type RoleNestedNil struct {
+	N []RoleNilType
+}
+
+// RoleNilType is generated from complex type {urn:unions}roleNilType declared at unions.xsd:364:3.
+type RoleNilType struct {
+	C Nillable[IntId, struct{}]
+}
+
+// RoleNestedTable is generated from element {urn:unions}roleNestedTable declared at unions.xsd:376:3.
+type RoleNestedTable struct {
+	N []RoleTableType
+}
+
+// RoleTableType is generated from complex type {urn:unions}roleTableType declared at unions.xsd:365:3.
+type RoleTableType struct {
+	T T
+}
+
+// T is generated from the {type table} of element {urn:unions}t declared at unions.xsd:367:7.
+type T interface {
+	isT()
+}
+
+// TInt is generated from {type table} alternative 1 of element {urn:unions}t declared at unions.xsd:367:7.
+type TInt struct {
+	Int int32
+}
+
+func (TInt) isT() {}
+
+// TIntId is generated from {default type definition} of element {urn:unions}t declared at unions.xsd:367:7.
+type TIntId struct {
+	IntId IntId
+}
+
+func (TIntId) isT() {}
+
+// RoleNestedContent is generated from element {urn:unions}roleNestedContent declared at unions.xsd:377:3.
+type RoleNestedContent struct {
+	N []RoleContentType
+}
+
+// RoleContentType is generated from complex type {urn:unions}roleContentType declared at unions.xsd:370:3.
+type RoleContentType struct {
+	V []IntIdContent
+}
+
+// IntIdContent is generated from complex type {urn:unions}intIdContent declared at unions.xsd:340:3.
+type IntIdContent struct {
+	Value IntId
+}
+
+// RoleRefs is generated from element {urn:unions}roleRefs declared at unions.xsd:379:3.
+type RoleRefs struct {
+	C *[]IntRef
+	V *IntRefContent
+	I *string
+	L *[]IntRef
+}
+
+// IntRefContent is generated from complex type {urn:unions}intRefContent declared at unions.xsd:341:3.
+type IntRefContent struct {
+	Value IntRef
+}
+
+// RoleEntity is generated from element {urn:unions}roleEntity declared at unions.xsd:388:3.
+type RoleEntity struct {
+	C IntEntity
+	A IntEntity
+	L *[]IntEntity
+}
+
+// RoleEntities is generated from element {urn:unions}roleEntities declared at unions.xsd:395:3.
+type RoleEntities []IntEntity
+
+// RoleEntityContent is generated from element {urn:unions}roleEntityContent declared at unions.xsd:396:3.
+type RoleEntityContent struct {
+	Value IntEntity
+}
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -654,3 +872,132 @@ func (IntOrYearUnionInt) isIntOrYearUnion() {}
 type IntOrYearUnionYearMonthDuration YearMonthDuration
 
 func (IntOrYearUnionYearMonthDuration) isIntOrYearUnion() {}
+
+// IntegerId is generated from simple type {urn:unions}integerId declared at unions.xsd:328:3.
+type IntegerId interface {
+	isIntegerId()
+}
+
+// IntegerIdInteger is generated from simple type {http://www.w3.org/2001/XMLSchema}integer.
+type IntegerIdInteger big.Int
+
+func (IntegerIdInteger) isIntegerId() {}
+
+// IntegerIdBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type IntegerIdBoolean bool
+
+func (IntegerIdBoolean) isIntegerId() {}
+
+// IntegerIdID is generated from simple type {http://www.w3.org/2001/XMLSchema}ID.
+type IntegerIdID string
+
+func (IntegerIdID) isIntegerId() {}
+
+// NameId is generated from simple type {urn:unions}nameId declared at unions.xsd:329:3.
+type NameId interface {
+	isNameId()
+}
+
+// NameIdNCName is generated from simple type {http://www.w3.org/2001/XMLSchema}NCName.
+type NameIdNCName string
+
+func (NameIdNCName) isNameId() {}
+
+// NameIdID is generated from simple type {http://www.w3.org/2001/XMLSchema}ID.
+type NameIdID string
+
+func (NameIdID) isNameId() {}
+
+// NotZString is generated from simple type {urn:unions}notZString declared at unions.xsd:336:3.
+type NotZString interface {
+	isNotZString()
+}
+
+// NotZStringNotZ is generated from simple type {urn:unions}notZ declared at unions.xsd:335:3.
+type NotZStringNotZ string
+
+func (NotZStringNotZ) isNotZString() {}
+
+// NotZStringString is generated from simple type {http://www.w3.org/2001/XMLSchema}string.
+type NotZStringString string
+
+func (NotZStringString) isNotZString() {}
+
+// IntId is generated from simple type {urn:unions}intId declared at unions.xsd:330:3.
+type IntId interface {
+	isIntId()
+}
+
+// IntIdInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IntIdInt int32
+
+func (IntIdInt) isIntId() {}
+
+// IntIdID is generated from simple type {http://www.w3.org/2001/XMLSchema}ID.
+type IntIdID string
+
+func (IntIdID) isIntId() {}
+
+// IntRef is generated from simple type {urn:unions}intRef declared at unions.xsd:331:3.
+type IntRef interface {
+	isIntRef()
+}
+
+// IntRefInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IntRefInt int32
+
+func (IntRefInt) isIntRef() {}
+
+// IntRefIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type IntRefIDREF string
+
+func (IntRefIDREF) isIntRef() {}
+
+// IdRef is generated from simple type {urn:unions}idRef declared at unions.xsd:334:3.
+type IdRef interface {
+	isIdRef()
+}
+
+// IdRefAId is generated from simple type {urn:unions}aId declared at unions.xsd:333:3.
+type IdRefAId string
+
+func (IdRefAId) isIdRef() {}
+
+// IdRefIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type IdRefIDREF string
+
+func (IdRefIDREF) isIdRef() {}
+
+// Nillable is generated for nillable elements: a nilled element or one with content.
+type Nillable[T, A any] interface {
+	isNillable(T, A)
+}
+
+// Nilled is generated for nillable elements: a nilled element, with no character or element children, holding its attributes (cvc-elt 3.2.3).
+type Nilled[T, A any] struct {
+	Attributes A
+}
+
+func (Nilled[T, A]) isNillable(T, A) {}
+
+// Content is generated for nillable elements: an element that is not nilled, holding its content.
+type Content[T, A any] struct {
+	Content T
+}
+
+func (Content[T, A]) isNillable(T, A) {}
+
+// IntEntity is generated from simple type {urn:unions}intEntity declared at unions.xsd:332:3.
+type IntEntity interface {
+	isIntEntity()
+}
+
+// IntEntityInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IntEntityInt int32
+
+func (IntEntityInt) isIntEntity() {}
+
+// IntEntityENTITY is generated from simple type {http://www.w3.org/2001/XMLSchema}ENTITY.
+type IntEntityENTITY string
+
+func (IntEntityENTITY) isIntEntity() {}

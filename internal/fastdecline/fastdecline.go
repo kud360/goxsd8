@@ -67,9 +67,6 @@ const (
 	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
-	ListUnionItemID
-	ListUnionItemIDREF
-	ListUnionItemENTITY
 	ListWhiteSpace
 	ListFacet
 	UnionNoMember
@@ -106,9 +103,6 @@ const (
 	PatternUntranslated
 	PatternUncompiled
 	MemberComplex
-	UnionContentID
-	UnionContentIDREF
-	UnionContentENTITY
 	WildcardNotSole
 	WildcardMixed
 	WildcardOpenContent
@@ -125,9 +119,6 @@ const (
 	OpenContentNoMatch
 	LeafChildID
 	LeafChildIDREF
-	UnionChildID
-	UnionChildIDREF
-	UnionChildENTITY
 	ContentNoMatcher
 	SequenceUnsplicedOpenContent
 	SequenceFlattenedGroup
@@ -150,9 +141,6 @@ const (
 	UseXSI
 	UseConstraintScoped
 	UseFixedTwice
-	UnionUseID
-	UnionUseIDREF
-	UnionUseENTITY
 	TermSequenceWildcard
 	EmitUnscoped
 	EmitWithheld
@@ -285,9 +273,6 @@ var labels = [...]string{
 	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
-	ListUnionItemID:              "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:ID",
-	ListUnionItemIDREF:           "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:IDREF",
-	ListUnionItemENTITY:          "listLeafOf: an {item type definition} of {variety} union with a basic member of role xs:ENTITY",
 	ListWhiteSpace:               "listLeafOf: a whiteSpace facet other than collapse",
 	ListFacet:                    "listLeafOf: a facet of another kind",
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
@@ -324,9 +309,6 @@ var labels = [...]string{
 	PatternUntranslated:          "patternOf: a value regex.Translate refuses",
 	PatternUncompiled:            "patternOf: a join regexp.Compile refuses",
 	MemberComplex:                "memberLeaf: a complex type",
-	UnionContentID:               "contentMappingOf: simple content of a union of a basic member of role xs:ID",
-	UnionContentIDREF:            "contentMappingOf: simple content of a union of a basic member of role xs:IDREF",
-	UnionContentENTITY:           "contentMappingOf: simple content of a union of a basic member of role xs:ENTITY",
 	WildcardNotSole:              "wildcardContentOf: no sole wildcard particle",
 	WildcardMixed:                "wildcardContentOf: mixed content",
 	WildcardOpenContent:          "wildcardContentOf: an {open content}",
@@ -343,9 +325,6 @@ var labels = [...]string{
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
-	UnionChildID:                 "unionChildOf: a union child of a basic member of role xs:ID",
-	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
-	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	ContentNoMatcher:             "contentTracked: no content matcher",
 	SequenceUnsplicedOpenContent: "sequenceOf: an {open content} beside a content sequence or all not spliced",
 	SequenceFlattenedGroup:       "sequenceOf: a model group in a flattened content sequence",
@@ -368,9 +347,6 @@ var labels = [...]string{
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
-	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
-	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
-	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
 	TermSequenceWildcard:         "particleDeclaration: a wildcard at a flattened content sequence's position or inside a nested group held by its occurrence, or in a sequence of a type with an {open content}",
 	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",

@@ -137,7 +137,7 @@ var refRows = []documentRow{
 	// decides it.
 	{refTag + ` id="a" to="b"/>`, "cvc-id"},
 	// A name the DTD declares no unparsed entity for (cvc-simple-type clause
-	// 3, under cvc-attribute): dropping identityTest's entity test decides it.
+	// 3, under cvc-attribute): dropping roleTest's entity test decides it.
 	{entityDTD + refTag + ` file="b"/>`, "cvc-attribute"},
 }
 

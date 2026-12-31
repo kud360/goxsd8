@@ -28,7 +28,7 @@ func parseSchema(t testing.TB) *xsd.Schema {
 // has nextItem separate items at #x20 alone, one at a time, so that two make an
 // empty item; "nilled" has a list's function, and listLike, return nil for no
 // item; "unchecked" drops the checks of a list's function; "unmatched" its
-// patterns; "first" has identityTest read a list's first item alone; and
+// patterns; "first" has roleTests read a list's first item alone; and
 // "itemless" has it read none. A comment names some of the mutations the one
 // row after it, or the rows it counts, fail under, not every one.
 

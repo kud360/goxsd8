@@ -118,7 +118,7 @@ var exactRows = []documentRow{
 }
 
 // entRows are ent's documents: the second, naming no unparsed entity
-// (cvc-simple-type clause 3), fails under simpleContent.store's identityTest
+// (cvc-simple-type clause 3), fails under simpleContent.store's roleTests
 // deleted.
 var entRows = []documentRow{
 	{``, `pic`, ""},
@@ -207,7 +207,7 @@ var outerRows = []documentRow{
 	{``, a7 + `<t>2026-13-23</t>`, "cvc-complex-type"},
 	{``, a7 + `<p>1.50</p>`, ""},
 	{``, a7 + `<e>pic</e>`, ""},
-	// Fails under simpleContent.store's identityTest deleted.
+	// Fails under simpleContent.store's roleTests deleted.
 	{``, a7 + `<e>nope</e>`, "cvc-complex-type"},
 	{``, a7 + `<w o:a="1">5</w>`, ""},
 	{``, a7 + `<w z="1">5</w>`, "cvc-complex-type"},

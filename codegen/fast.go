@@ -776,7 +776,7 @@ const rawSkippedRefusals = `where r faults, its caller then reading r no further
 // matches fns[i] maps: self is n's element; laxAttributeTest tests the names
 // attributes refuses, and each match's value is checked by its function
 // (cvc-attribute clauses 3 and 4) and what that maps it to tested or recorded
-// on self by identityTest; and child names the decode function of each child
+// on self by its roleTests; and child names the decode function of each child
 // and then, where it has one, its name test, as renderFast's wildcardFunction
 // returns them.
 func rawContentOf(raw rawNames, attributes declaredAttributes, fns, child []string) string {
@@ -1755,16 +1755,25 @@ func (u unionLeaf) enumerated() bool {
 	return slices.ContainsFunc(u.variants, func(v unionVariant) bool { return len(v.members) > 0 })
 }
 
-// role returns the identity role of the first of u's variants, in
-// basic-member order, whose role is not noIdentity, and noIdentity where every
-// variant's is.
-func (u unionLeaf) role() identity {
+// plays reports whether some variant of u plays role: a value of u may be of it,
+// and is where its ·active basic member·'s variant plays it.
+func (u unionLeaf) plays(role identity) bool {
+	return slices.ContainsFunc(u.variants, func(v unionVariant) bool { return v.plays(role) })
+}
+
+// roleTests renders, for each variant of u of an identity role, the test of that
+// role on x, run where x, what u's decode function returned, holds that variant,
+// its ·active basic member·'s (Structures §3.16.4 key-vtype). A variant of a role
+// is a defined type over string, only a stringStages carrying one.
+func (u unionLeaf) roleTests(x, on, undecided string, indent int) string {
+	tabs := strings.Repeat("\t", indent)
+	var b strings.Builder
 	for _, v := range u.variants {
-		if role := v.identity(); role != noIdentity {
-			return role
+		if test := v.roleTests("string(u)", on, undecided, indent+1); test != "" {
+			fmt.Fprintf(&b, "%sif u, is := %s.(%s); is {\n%s%[1]s}\n", tabs, x, v.name, test)
 		}
 	}
-	return noIdentity
+	return b.String()
 }
 
 // steps returns the steps a decode function of u returning result takes, as a
@@ -3306,7 +3315,7 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 // variable s, from the start tag n the reader r has just read through its end
 // tag, the value of an element c governs, for a decode function called on that
 // very element: what fn maps its character content to, empty first whenEmpty, of
-// a leafChild or a unionChild, a leaf's ID or IDREF value recorded on parent, and
+// a leafChild or a unionChild, its ID and IDREF values recorded on parent, and
 // what fn, reading the element itself, returns of any other. What fn does not
 // decide returns nestedUndecided. typedChild is a sealed sum, so the switch is
 // STYLE T2's exception.
@@ -3314,9 +3323,9 @@ func contentRead(c typedChild, fn string) string {
 	const characters = "\tcontent, ok := characterContent(r)\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
 	switch c := c.(type) {
 	case leafChild:
-		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + c.value.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + identityTest(c.value, "s", parentName, nestedUndecided, 1)
+		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + c.value.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + c.value.roleTests("s", parentName, nestedUndecided, 1)
 	case unionChild:
-		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n"
+		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + c.roleTests("s", parentName, nestedUndecided, 1)
 	}
 	return "\ts, ok := " + fn + "(" + childArguments(c, sameElement) + ")\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
 }
@@ -3907,25 +3916,23 @@ func (c simpleContent) elementSite(name xsd.QName, steps []nodeStep) elementSite
 // value field of the variable v to what fn, the function mapping c's value,
 // maps the variable content to, content holding the element's character
 // content, whole, lookup being the bindings in scope at that element: a
-// content fn rejects, or one identityTest refuses, asked of a leafMapping
-// alone, returns undecided, its ID or IDREF value recorded on the idElement
-// parent names, the element holding this one, "" for a document element. An
-// empty content is first c's whenEmpty, by whenEmptySource. No white space
-// of content is tested or dropped ahead of fn, whose whiteSpace stage is
-// the {simple type definition}'s (cvc-simple-type clause 1).
+// content fn rejects, or one the value's roleTests refuse, returns undecided,
+// its ID and IDREF values recorded on the idElement parent names, the element
+// holding this one, "" for a document element. An empty content is first c's
+// whenEmpty, by whenEmptySource. No white space of content is tested or dropped
+// ahead of fn, whose whiteSpace stage is the {simple type definition}'s
+// (cvc-simple-type clause 1).
 func (c simpleContent) store(fn, lookup, parent, undecided string, indent int) string {
 	tabs := strings.Repeat("\t", indent)
 	set := fmt.Sprintf("v.%s = s", c.field)
-	var test string
 	// valueMapping is a closed sum, so the assertion is STYLE T2's sealed-sum
 	// exception.
 	if m, isLeaf := c.value.(leafMapping); isLeaf {
-		test = identityTest(m.value, "s", parent, undecided, indent)
 		if copied(m.value) {
 			set = copySource("v."+c.field, goshape.ValueShape)
 		}
 	}
-	return whenEmptySource(c.whenEmpty, "content", indent) + fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]s%[5]s\n", tabs, c.value.call(fn, "content", lookup), undecided, test, set)
+	return whenEmptySource(c.whenEmpty, "content", indent) + fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]s%[5]s\n", tabs, c.value.call(fn, "content", lookup), undecided, c.value.roleTests("s", parent, undecided, indent), set)
 }
 
 // simpleContentRoot is the content of a document element whose governing type
@@ -3974,11 +3981,10 @@ func (c nestedSimple) attributeWildcard() *attributeWildcard { return c.wildcard
 func (nestedSimple) isNestedVariety()                        {}
 
 // takesParent reports whether c's decode function takes the idElement of its
-// parent: where its value is of role xs:ID or xs:IDREF, recorded there, or
+// parent: where its value may be of role xs:ID or xs:IDREF, recorded there, or
 // records answers of its uses and attributeWildcard.
 func (c nestedSimple) takesParent() bool {
-	role := c.value.identity()
-	return role == idIdentity || role == idrefIdentity || records(nil, c.uses.uses, c.wildcard)
+	return c.value.plays(idIdentity) || c.value.plays(idrefIdentity) || records(nil, c.uses.uses, c.wildcard)
 }
 
 // nestedChoice is the content of a nestedChild's governing type, a complex type
@@ -4567,10 +4573,10 @@ func (w *attributeWildcard) functions() []function {
 	return w.declaredAttributes.functions()
 }
 
-// hasRole reports whether a match of w is of identity role role, false where w
+// hasRole reports whether a match of w plays identity role role, false where w
 // is nil.
 func (w *attributeWildcard) hasRole(role identity) bool {
-	return w != nil && slices.ContainsFunc(w.matches, func(m attributeMatch) bool { return m.value.identity() == role })
+	return w != nil && slices.ContainsFunc(w.matches, func(m attributeMatch) bool { return m.value.plays(role) })
 }
 
 // namespaceTest is the test a DecodeN makes, at generation time's answer, of
@@ -5101,15 +5107,15 @@ func (c listMatch) mapped() leafValue { return listValue{c.list.listLeaf} }
 func (listMatch) isMatchContent()     {}
 
 // bindSource renders the statements a wildcardChild's decode function runs on
-// s, the value the decodeN of a match of content m returned, by identityTest
-// on the parent, a defined type over string converted to it. leafMatch is a
-// closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// s, the value the decodeN of a match of content m returned, m's roleTests on
+// the parent, a defined type over string converted to it. leafMatch is a closed
+// sum, so the assertion is STYLE T2's sealed-sum exception.
 func bindSource(m leafMatch) string {
 	s := "string(s)"
 	if _, isList := m.(listMatch); isList {
 		s = "s"
 	}
-	return identityTest(m.mapped(), s, parentName, nestedUndecided, 2)
+	return m.mapped().roleTests(s, parentName, nestedUndecided, 2)
 }
 
 // member is the attribute declaration of the attribute use, or the element declaration of
@@ -5164,9 +5170,23 @@ func (ls leafStages) whiteSpace() whiteSpace {
 // lexicalMapping is what a leafValue, a valueMapping and a listItem each say of
 // the function mapping a lexical to a value.
 type lexicalMapping interface {
-	// identity is the identity role the value plays, or, of a list, each of
-	// its items.
-	identity() identity
+	// plays reports whether some value of the mapping, or, of a list, some
+	// item of one, may be of role: of a union, which may be of several, where
+	// some basic member is.
+	plays(role identity) bool
+	// roleTests renders the statements, indented by indent tabs, a decode
+	// function runs on x, what the function mapping a lexical of the type
+	// returned, a string, a list or a union's sealed interface, for each value
+	// in it of an identity role, that of a union its ·active basic member·'s:
+	// of entityIdentity, the test that it names an unparsed entity the reader
+	// r read (cvc-simple-type clause 3); of idIdentity, the idElement on
+	// binding it, and, of idrefIdentity, referring to it; "" where plays
+	// answers none of the three, and for the last two where on is "", that of
+	// a DecodeN with no idTable (fastFunc.tabled). A test or a binding that
+	// fails returns undecided, the results of the decode function they are in.
+	// Which element on is, the package doc's cvc-id sentences under "# The
+	// Emitter seam" say; each caller names it.
+	roleTests(x, on, undecided string, indent int) string
 	// functions returns the Emit functions the mapping calls, in the order it
 	// calls them.
 	functions() []function
@@ -5219,15 +5239,23 @@ func (v atomicValue) scoped() bool { return v.leaf.scoped() }
 func (v atomicValue) call(fn, lexical, lookup string) string { return v.leaf.call(fn, lexical, lookup) }
 
 // listValue is the leafValue of a simple type of {variety} list: its listLeaf,
-// each of the methods its item's, whose function maps each of the list's items
-// under the bindings and in the role they state.
+// each of the methods its item's, roleTests' over each item, whose function
+// maps each of the list's items under the bindings and in the roles they state.
 type listValue struct {
 	listLeaf
 }
 
 func (listValue) isLeafValue() {}
 
-func (v listValue) identity() identity { return v.item.identity() }
+func (v listValue) plays(role identity) bool { return v.item.plays(role) }
+
+func (v listValue) roleTests(x, on, undecided string, indent int) string {
+	test := v.item.roleTests("item", on, undecided, indent+1)
+	if test == "" {
+		return ""
+	}
+	return fmt.Sprintf("%sfor _, item := range %s {\n%s%[1]s}\n", strings.Repeat("\t", indent), x, test)
+}
 
 func (v listValue) functions() []function { return v.item.functions() }
 
@@ -5290,6 +5318,14 @@ func atomicOf(v leafValue) *leafStages {
 func (ls leafStages) identity() identity {
 	s, _ := ls.stages.(stringStages)
 	return s.identity
+}
+
+// plays reports whether role is ls's identity role.
+func (ls leafStages) plays(role identity) bool { return ls.identity() == role }
+
+// roleTests renders roleTest of ls's identity role on x, a string.
+func (ls leafStages) roleTests(x, on, undecided string, indent int) string {
+	return roleTest(ls.identity(), x, on, undecided, indent)
 }
 
 // bare reports whether ls maps a lexical through its leaf's function alone, as
@@ -5865,7 +5901,11 @@ type leafMapping struct {
 
 func (leafMapping) isValueMapping() {}
 
-func (m leafMapping) identity() identity { return m.value.identity() }
+func (m leafMapping) plays(role identity) bool { return m.value.plays(role) }
+
+func (m leafMapping) roleTests(x, on, undecided string, indent int) string {
+	return m.value.roleTests(x, on, undecided, indent)
+}
 
 func (m leafMapping) functions() []function { return m.value.functions() }
 
@@ -5878,17 +5918,15 @@ func (m leafMapping) call(fn, lexical, lookup string) string {
 // unionMapping is the valueMapping and the listItem of a simple type of
 // {variety} union: its unionLeaf, whose iface is the Go type of the value, in
 // the Shape goshape.AttributeShape gives a sealed interface in a use's field. It
-// is a type of its own for atomicValue's reason. functions is its unionLeaf's.
-// Its role is noIdentity, each function constructing one declining any other,
-// and it reads no bindings, no variant of a union being scoped (unionLeafOf).
+// is a type of its own for atomicValue's reason. functions, plays and roleTests
+// are its unionLeaf's. It reads no bindings, no variant of a union being scoped
+// (unionLeafOf).
 type unionMapping struct {
 	unionLeaf
 }
 
 func (unionMapping) isValueMapping() {}
 func (unionMapping) isListItem()     {}
-
-func (m unionMapping) identity() identity { return m.role() }
 
 func (unionMapping) scoped() bool { return false }
 
@@ -5950,8 +5988,8 @@ func sizedInteger(target reflect.Type, x string) string {
 	}
 }
 
-// hasRole reports whether u's value is of identity role role.
-func (u attributeUse) hasRole(role identity) bool { return u.mapping.identity() == role }
+// hasRole reports whether u's value may be of identity role role.
+func (u attributeUse) hasRole(role identity) bool { return u.mapping.plays(role) }
 
 // function is the source of a function literal, and the import paths it uses:
 // one an Emitter writes, or specialFunction. A comment of this file that
@@ -8295,7 +8333,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(c.whenEmpty, c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), identityTest(atomicValue{c.leafStages}, "string(v)", "", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), c.roleTests("string(v)", "", entryUndecided, 1)))
 				roots = true
 			}
 			decodeAtomic(c, f.name)
@@ -8308,7 +8346,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		case listRoot:
 			if entry {
 				v := listValue{c.listLeaf}
-				decodes.WriteString(f.rootEntry(c.whenEmpty, v.scoped(), v.call("decode"+f.name, "lexical", "root.LookupPrefix"), identityTest(v, "v", "", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, v.scoped(), v.call("decode"+f.name, "lexical", "root.LookupPrefix"), v.roleTests("v", "", entryUndecided, 1)))
 				roots = true
 			}
 			decodeList(c, f.name)
@@ -8499,7 +8537,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 // of whenEmpty on lexical, the root's, then call, decodeN's call on lexical,
 // which passes root.LookupPrefix where scoped holds, then, where entity is not
 // empty, entity, the statements testing v, decodeN's value, against r,
-// rootContent's Reader, as identityTest renders them; any of them failing
+// rootContent's Reader, as roleTests renders them; any of them failing
 // being errUndecided with the result's zero value. Where f is nillable,
 // rootContent passes over xsi:nil, a document element isNilled answers is
 // nilled is the Nilled arm, and undecided where it holds a character (cvc-elt
@@ -8549,30 +8587,8 @@ const (
 	nestedUndecided = "zero, false"
 )
 
-// identityTest renders the statements, indented by indent tabs, a decode
-// function runs on x, what v's function mapped, a string, or, of a list, each
-// of its items, by v's identity role, as each value is mapped: of
-// entityIdentity, the test that x names an unparsed entity the reader r read
-// (cvc-simple-type clause 3); of idIdentity, the idElement on binding x, and,
-// of idrefIdentity, referring to it; "" for noIdentity, and for the last two
-// where on is "", that of a DecodeN with no idTable (fastFunc.tabled). A test
-// or a binding that fails returns undecided, the results of the decode
-// function they are in. Which element on is, the package doc's cvc-id
-// sentences under "# The Emitter seam" say; each caller names it. leafValue is
-// a closed sum, so the assertion is STYLE T2's sealed-sum exception.
-func identityTest(v leafValue, x, on, undecided string, indent int) string {
-	if l, isList := v.(listValue); isList {
-		test := roleTest(l.item.identity(), "item", on, undecided, indent+1)
-		if test == "" {
-			return ""
-		}
-		return fmt.Sprintf("%sfor _, item := range %s {\n%s%[1]s}\n", strings.Repeat("\t", indent), x, test)
-	}
-	return roleTest(v.identity(), x, on, undecided, indent)
-}
-
-// roleTest renders identityTest's statements for x, one value of identity role
-// role.
+// roleTest renders lexicalMapping.roleTests' statements for x, one value of
+// identity role role, a string.
 func roleTest(role identity, x, on, undecided string, indent int) string {
 	tabs := strings.Repeat("\t", indent)
 	switch {
@@ -8654,21 +8670,21 @@ func (f fastFunc) tabled() bool {
 
 // refers reports whether an element whose children are taken by children,
 // whose attribute uses are uses and whose attributeWildcard is w, nil where it
-// has none, holds an xs:IDREF value or a child whose decode function takes its
-// parent.
+// has none, may hold an xs:IDREF value, or holds a child whose decode function
+// takes its parent.
 func refers(children []contentParticle, uses []attributeUse, w *attributeWildcard) bool {
 	return holdsRole(children, uses, w, idrefIdentity) || slices.ContainsFunc(children, takesParent)
 }
 
 // records reports whether a decode function of such an element as refers reads
-// declares self: whether refers does, or the element holds an xs:ID value.
+// declares self: whether refers does, or the element may hold an xs:ID value.
 func records(children []contentParticle, uses []attributeUse, w *attributeWildcard) bool {
 	return refers(children, uses, w) || holdsRole(children, uses, w, idIdentity)
 }
 
-// holdsRole reports whether an element refers reads holds a value of identity
-// role role that its own decode function maps: a use's, a match's of w, or
-// that of a leafChild among children, a sumChild's members and, at any depth,
+// holdsRole reports whether an element refers reads may hold a value of identity
+// role role that its own decode function maps: a use's, a match's of w, or that
+// of a leafChild or a unionChild among children, a sumChild's members and, at any depth,
 // the children of a groupSlot's branches among them. contentParticle is a
 // closed sum, so the switch is STYLE T2's sealed-sum exception.
 func holdsRole(children []contentParticle, uses []attributeUse, w *attributeWildcard, role identity) bool {
@@ -8678,7 +8694,9 @@ func holdsRole(children []contentParticle, uses []attributeUse, w *attributeWild
 	return slices.ContainsFunc(children, func(p contentParticle) bool {
 		switch p := p.(type) {
 		case leafChild:
-			return p.value.identity() == role
+			return p.value.plays(role)
+		case unionChild:
+			return p.plays(role)
 		case sumChild:
 			return holdsRole(p.members(), nil, nil, role)
 		case groupSlot:
@@ -8690,7 +8708,7 @@ func holdsRole(children []contentParticle, uses []attributeUse, w *attributeWild
 
 // takesParent reports whether the decode function of a child of p, or of one of
 // a sumChild's members or, at any depth, of the children of a groupSlot's branches, takes the
-// idElement of its parent: where it records a value on it, a nillable leaf's or a tabledChild's,
+// idElement of its parent: where it records a value on it, a nillableChild's or a tabledChild's,
 // a wildcardChild's leafMatch's or a nestedSimple's, or has its own children or attributes
 // record one, which of a nestedChild's type of any other content is the fact nestedTable.close
 // fixed, as it answers of every wildcardChild with a complexMatch, whose content may hold that
@@ -8708,7 +8726,7 @@ func takesParent(p contentParticle) bool {
 		matches := p.decision.matchList()
 		return len(matches.complex) > 0 || slices.ContainsFunc(matches.leaves, func(m wildcardMatch) bool {
 			mc, isLeaf := m.content.(leafMatch)
-			return isLeaf && mc.mapped().identity() == idIdentity
+			return isLeaf && mc.mapped().plays(idIdentity)
 		})
 	case nestedChild:
 		if n, isSimple := p.typ.content.(nestedSimple); isSimple {
@@ -8729,7 +8747,8 @@ func takesParent(p contentParticle) bool {
 
 // readOnParent reports whether a decode function that reads an element of one
 // of children itself, by contentRead, takes the idElement of its parent: where
-// it records a leaf's value on it or that child's own decode function takes it.
+// it records a leaf's or a union's value on it or that child's own decode
+// function takes it.
 func readOnParent(children []contentParticle) bool {
 	return slices.ContainsFunc(children, takesParent) || holdsRole(children, nil, nil, idIdentity) || holdsRole(children, nil, nil, idrefIdentity)
 }
@@ -9190,11 +9209,11 @@ func uniqueTests(uniques []uniqueStage, root, undecided string) string {
 // undecided. Of element-only content, and of mixed content as the Element
 // types.store pairs with a Tail, a leafChild's field holds what its value's
 // function maps the character content of each child it matched to, stored as
-// leafChild.assign renders it, identityTest's statements run on it as soon as
+// leafChild.assign renders it, its roleTests' statements run on it as soon as
 // it is mapped, recording an ID or IDREF value on the idElement self names, ""
 // for none, as each child's decode function that takesParent answers takes it;
 // a unionChild's field holds what its union's decode function maps that content
-// to, appended in document order where the particle is repeated and itself
+// to, so tested, appended in document order where the particle repeats and itself
 // otherwise, nil, its sealed interface's zero value, standing for an absent
 // optional child; an anyTypeChild's, a nestedChild's, a nillableChild's and a
 // tabledChild's hold what rawContent, of the raw-content struct types.anyType,
@@ -9887,9 +9906,8 @@ func childAssign(c soloChild, recv, anyType string) string {
 // choiceLeaf and a sumChild's member, of the switch on particle, or on choiceI
 // for that leaf or member for that member, running set on what fn maps the
 // child's character content to, its whenEmpty by whenEmptySource where that is
-// empty, a leafChild's tested, or recorded on self, by identityTest, "" for the
-// other arms. soloChild is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// empty, tested, or recorded on self, by its roleTests, "" for the other arms.
+// soloChild is a sealed sum, so the switch is STYLE T2's sealed-sum exception.
 func elementCases(c soloChild, mark string, label int, test, opens, fn, set, self, undecided string) (start, end string) {
 	set = childTests(c, undecided) + set
 	p := c.occurrence()
@@ -9901,10 +9919,10 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, sel
 	switch c := c.(type) {
 	case leafChild:
 		start = startCase(test, admits, opens, mark)
-		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), c.value.call(fn, "content", "child.LookupPrefix"), undecided, identityTest(c.value, "s", self, undecided, 4), set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), c.value.call(fn, "content", "child.LookupPrefix"), undecided, c.value.roleTests("s", self, undecided, 4), set)
 	case unionChild:
 		start = startCase(test, admits, opens, mark)
-		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), fn, undecided, set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), fn, undecided, c.roleTests("s", self, undecided, 4), set)
 	case anyTypeChild, nestedChild, nillableChild, tabledChild:
 		start = wholeCase(test, admits, opens, mark, fn, set, undecided, childArguments(c, heldElement))
 	}
@@ -11433,11 +11451,11 @@ func startSource(uses attributeSet, fns []string, wildcard string, childless boo
 // to the value the function fn maps lexical to, a Go expression of a string:
 // itself where the field is no pointer, u not optional or its mapping a
 // unionMapping, and a pointer to it otherwise, by pointTo where u is pointed, and
-// by copySource where a leafMapping's value is copied; and test a leafMapping's value,
-// or record it on self, by identityTest. A lexical fn rejects returns
+// by copySource where a leafMapping's value is copied; and test the value, or
+// record it on self, by the mapping's roleTests. A lexical fn rejects returns
 // undecided. valueMapping is a sealed sum, so the switch is STYLE T2's exception.
 func useStore(u attributeUse, fn, lexical, self, undecided string, indent int) string {
-	var call, test string
+	var call string
 	var copies bool
 	store := fmt.Sprintf("v.%s = &s", u.field)
 	switch m := u.mapping.(type) {
@@ -11445,7 +11463,6 @@ func useStore(u attributeUse, fn, lexical, self, undecided string, indent int) s
 		// The bindings are the element's, which a constant's lexical does not
 		// read: attributeUsesOf admits no constrained use of a scoped leaf.
 		call = m.value.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
-		test = identityTest(m.value, "s", self, undecided, indent)
 		copies = copied(m.value)
 	case unionMapping:
 		call = m.call(fn, "[]byte("+lexical+")", "")
@@ -11462,7 +11479,7 @@ func useStore(u attributeUse, fn, lexical, self, undecided string, indent int) s
 		store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
 	}
 	tabs := strings.Repeat("\t", indent)
-	return fmt.Sprintf("%ss, err := %s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]s%[5]s\n", tabs, call, undecided, test, store)
+	return fmt.Sprintf("%ss, err := %s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]s%[5]s\n", tabs, call, undecided, u.mapping.roleTests("s", self, undecided, indent), store)
 }
 
 // wildcardCases renders the cases startSource's attribute switch takes, after
@@ -11479,7 +11496,7 @@ func useStore(u attributeUse, fn, lexical, self, undecided string, indent int) s
 // value (cvc-attribute clause 3, and 4 of a fixedValue's or a fixedLiteral's
 // stage) and returns undecided where it rejects it, what it maps the value to,
 // of a list each of its items, being tested, or recorded on self, by
-// identityTest, or discarded, and any other attribute w's namespace test admits
+// its roleTests, or discarded, and any other attribute w's namespace test admits
 // is appended to the field, and one it does not admit returns undecided: each
 // attribute appended is its expanded name and value as the Reader reports them,
 // as codec.Decode holds it, and never what a match's function maps the value
@@ -11511,9 +11528,9 @@ func wildcardCases(w *attributeWildcard, fns []string, attribute, self, undecide
 
 // attributeMatchCheck renders the statements, indented by indent tabs, checking
 // the value of the attribute a, one naming m, by fn, the function m's value is
-// mapped by, what it maps it to tested, or recorded on self, by identityTest.
+// mapped by, what it maps it to tested, or recorded on self, by its roleTests.
 func attributeMatchCheck(m attributeMatch, fn, self, undecided string, indent int) string {
-	return checkSource(fn+"([]byte(a.Value()))", identityTest(m.value, "s", self, undecided, indent), undecided, indent)
+	return checkSource(fn+"([]byte(a.Value()))", m.value.roleTests("s", self, undecided, indent), undecided, indent)
 }
 
 // checkSource renders the statements, indented by indent tabs, that run call, a
@@ -12129,14 +12146,13 @@ func stagedHeader(name, result string, ls leafStages) string {
 // admissible gives a tableGoverned, and tableFunction admits decl, or a
 // declaredGoverned, and, under b, listRootOf admits its type as a simple type
 // of {variety} list, simpleRootOf as any other simple type but one of {variety}
-// union, each with an identity role neither idIdentity nor idrefIdentity, which
-// that section declines at a document element, unionRootOf as one of {variety}
-// union whose every variant's role is noIdentity, which that section's union
-// bullet requires, or, where it is a complex type, goshape.AnyTypeItself, asked
+// union, each playing neither idIdentity nor idrefIdentity, which that section
+// declines at a document element, unionRootOf as one of {variety} union whose
+// variants play no role, or, where it is complex, goshape.AnyTypeItself, asked
 // first, as xs:anyType itself, an anyTypeRoot where anyTypeConstraint admits
 // decl, and, as any other, which mixedConstraint admits decl of, emptyContentOf
 // as one of {variety} empty, simpleContentOf as one of {variety} simple, its
-// {simple type definition} of an identity role neither idIdentity nor
+// {simple type definition}'s mapping playing neither idIdentity nor
 // idrefIdentity, wildcardContentOf as one of soleWildcard's shape, a sequence
 // of one wildcard particle, choiceOf as one whose content is a choice,
 // choiceGroup's shape, with flattenedReachOf, where that is Flattened, its
@@ -12176,18 +12192,18 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 			root, c, err = e.listRootOf(decl, t, b, name)
 			// A declined listRoot has no item.
 			if err == nil && c == 0 {
-				c = rootRole(0, root.item.identity(), fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
+				c = rootRole(0, root.item, fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
 			}
 			content = root
 		case xsd.Union:
 			var root unionRoot
 			root, c, err = e.unionRootOf(decl, t, b, name)
-			c = unionRole(c, root.unionLeaf, fastdecline.UnionMemberID, fastdecline.UnionMemberIDREF, fastdecline.UnionMemberENTITY)
+			c = unionRole(c, root.unionLeaf)
 			content = root
 		default:
 			var root simpleRoot
 			root, c, err = e.simpleRootOf(decl, t, b, name)
-			c = rootRole(c, root.identity(), fastdecline.RootID, fastdecline.RootIDREF)
+			c = rootRole(c, root, fastdecline.RootID, fastdecline.RootIDREF)
 			content = root
 		}
 	case xsd.ComplexType:
@@ -12217,7 +12233,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 			var root simpleContentRoot
 			root.simpleContent, c, err = e.simpleContentOf(decl, t, simple, b, name)
 			if err == nil && c == 0 {
-				c = rootRole(0, root.value.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
+				c = rootRole(0, root.value, fastdecline.RootValueID, fastdecline.RootValueIDREF)
 			}
 			content = root
 		case wildcard:
@@ -12359,54 +12375,55 @@ func (e *emitter) rawHoldOf(b value.Backend) (*rawHold, error) {
 
 // tableRole returns rootRole's Condition of p, the child of a type a document
 // element's {type table} selects, whose own value, a leafChild's or a
-// nestedSimple's, nilled or not, would bind an ID or refer to one outside the
-// validation root; and the zero Condition where p has none of either role. A
-// unionChild has none (unionChildOf). contentParticle is a sealed sum, so the
-// switch is STYLE T2's exception.
+// nestedSimple's, nilled or not, could bind an ID or refer to one outside the
+// validation root, unionRole's of a unionChild, and the zero Condition of any
+// other p. contentParticle is a sealed sum, so the switch is STYLE T2's
+// exception.
 func tableRole(p contentParticle) fastdecline.Condition {
 	switch p := p.(type) {
 	case nillableChild:
 		return tableRole(p.content)
 	case nestedChild:
 		if n, isSimple := p.typ.content.(nestedSimple); isSimple {
-			return rootRole(0, n.value.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
+			return rootRole(0, n.value, fastdecline.RootValueID, fastdecline.RootValueIDREF)
 		}
+	case unionChild:
+		return unionRole(0, p.unionLeaf)
 	case leafChild:
 		if atomicOf(p.value) == nil {
-			return rootRole(0, p.value.identity(), fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
+			return rootRole(0, p.value, fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
 		}
-		return rootRole(0, p.value.identity(), fastdecline.RootID, fastdecline.RootIDREF)
+		return rootRole(0, p.value, fastdecline.RootID, fastdecline.RootIDREF)
 	}
 	return 0
 }
 
-// rootRole returns c where it declines, and otherwise the Condition of a
-// document element's root of role role that the package doc's "# The Emitter
-// seam" declines: id for idIdentity, idref for idrefIdentity, and the zero
-// Condition for any other role.
-func rootRole(c fastdecline.Condition, role identity, id, idref fastdecline.Condition) fastdecline.Condition {
+// rootRole returns c where it declines, and otherwise the Condition of the value
+// m maps of a document element's root that the package doc's "# The Emitter
+// seam" declines: id where m plays idIdentity, else idref where it plays
+// idrefIdentity, and the zero Condition where it plays neither.
+func rootRole(c fastdecline.Condition, m interface{ plays(identity) bool }, id, idref fastdecline.Condition) fastdecline.Condition {
 	if c != 0 {
 		return c
 	}
-	if role == idIdentity {
+	if m.plays(idIdentity) {
 		return id
 	}
-	if role == idrefIdentity {
+	if m.plays(idrefIdentity) {
 		return idref
 	}
 	return 0
 }
 
-// unionRole returns c where it declines, and otherwise the Condition of u, a
-// union no caller of which binds a value, by u's role: id for idIdentity, idref
-// for idrefIdentity, entity for entityIdentity, and the zero Condition for
-// noIdentity, which every variant of u then has. identityTest reads the string a
-// leaf maps, and a union's decode function returns its sealed interface.
-func unionRole(c fastdecline.Condition, u unionLeaf, id, idref, entity fastdecline.Condition) fastdecline.Condition {
-	if c == 0 && u.role() == entityIdentity {
-		return entity
+// unionRole returns c where it declines, and otherwise the Condition of u, the
+// union governing a document element, by the roles its variants play:
+// UnionMemberENTITY where one plays entityIdentity, else rootRole's of
+// UnionMemberID and UnionMemberIDREF, and the zero Condition where none plays any.
+func unionRole(c fastdecline.Condition, u unionLeaf) fastdecline.Condition {
+	if c == 0 && u.plays(entityIdentity) {
+		return fastdecline.UnionMemberENTITY
 	}
-	return rootRole(c, u.role(), id, idref)
+	return rootRole(c, u, fastdecline.UnionMemberID, fastdecline.UnionMemberIDREF)
 }
 
 // governed is what governs an element of a declaration admissible admits: a
@@ -13938,16 +13955,15 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 
 // listLeafOf returns the listLeaf of st, a simple type of {variety} list, and
 // the zero Condition, where the package doc's "# The Emitter seam" admits st:
-// its {item type definition} is a union unionLeafOf admits under b, of no
-// identity role (unionRole), or any other type memberLeaf does, whatever its
-// identity role, which each caller tests; patternOf compiles each of its pattern
-// facets, lengthLimitOf reads each of its length, minLength and maxLength
-// facets, and listStageOf folds each member of its enumeration facet, or, where
-// its item's leaf is scoped, over xs:QName or xs:NOTATION, nameListEnumerationOf
-// resolves each; a whiteSpace facet must be collapse, and any other facet kind
-// declines st. {variety} and listItem are closed sums, so the assertions are
-// STYLE T2's sealed-sum exception. Its error is unionLeafOf's among those of the
-// functions it calls.
+// its {item type definition} is a union unionLeafOf admits under b or any other
+// type memberLeaf does, whatever the identity roles of either; patternOf compiles
+// each of its pattern facets, lengthLimitOf reads each of its length, minLength
+// and maxLength facets, and listStageOf folds each member of its enumeration
+// facet, or, where its item's leaf is scoped, over xs:QName or xs:NOTATION,
+// nameListEnumerationOf resolves each; a whiteSpace facet must be collapse, and
+// any other facet kind declines st. {variety} and listItem are closed sums, so
+// the assertions are STYLE T2's sealed-sum exception. Its error is unionLeafOf's
+// among those of the functions it calls.
 func (e *emitter) listLeafOf(st *xsd.SimpleType, b value.Backend) (listLeaf, fastdecline.Condition, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -13962,9 +13978,6 @@ func (e *emitter) listLeafOf(st *xsd.SimpleType, b value.Backend) (listLeaf, fas
 		u, c, err := e.unionLeafOf(item, b)
 		if err != nil || c != 0 {
 			return listLeaf{}, c, err
-		}
-		if c := unionRole(0, u, fastdecline.ListUnionItemID, fastdecline.ListUnionItemIDREF, fastdecline.ListUnionItemENTITY); c != 0 {
-			return listLeaf{}, c, nil
 		}
 		mapped = unionMapping{u}
 	}
@@ -14059,8 +14072,8 @@ var errUnionUnclaimed = errors.New("the walk claimed no variant names for the un
 // member, by goshape.BasicMembers' walk, the one unionType names the variants
 // by; facetedMember finds no facet on a union among its {member type
 // definitions}, whose stages that walk does not keep; no basic member is a
-// list, and atomicLeaf admits each under b, whatever its identity role, which
-// its callers test, a member atomicLeaf declines declining st on atomicLeaf's
+// list, and atomicLeaf admits each under b, whatever its identity role,
+// a member atomicLeaf declines declining st on atomicLeaf's
 // Condition, and a member whose leaf is scoped, over xs:QName or xs:NOTATION,
 // on UnionScopedMember; patternOf compiles each of its pattern facets;
 // unionEnumerationOf folds its enumeration facet; and any other facet kind, an
@@ -14882,10 +14895,9 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 // leafMapping or of an attributeWildcard's match, and the zero Condition: a
 // listValue where td is a simple type of {variety} list that listLeafOf
 // admits under b, and otherwise an atomicValue where memberLeaf does,
-// whatever the identity role, which each caller tests. Any other td is
-// declined on the Condition of the one it calls, a union among them
-// (memberLeaf). {variety} is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception.
+// whatever its identity roles. Any other td is declined on the Condition
+// of the one it calls, a union among them (memberLeaf). {variety}
+// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) leafValueOf(td xsd.TypeDefinition, b value.Backend) (leafValue, fastdecline.Condition, error) {
 	if st, isSimple := td.(*xsd.SimpleType); isSimple {
 		variety, err := st.Variety(e.schema)
@@ -14922,13 +14934,13 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 // contentMappingOf returns the valueMapping of st, the {simple type definition}
 // of the simple content of an element of decl, as that content is mapped, the Go
 // type of its value, decl's whenEmpty, and the zero Condition: a unionMapping
-// where st is a union unionLeafOf admits under b, of no identity role
-// (unionRole), and constrainedUnion admits decl, its Go type the unionLeaf's
-// iface; and otherwise a leafMapping where leafValueOf admits st, whatever its
-// identity role, which fastFunction tests, and constrainedValue decl, its Go
-// type valueType's. Any other is declined on the Condition of the first that
-// declines it. {variety} is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception. Its error is that of a function it calls.
+// where st is a union unionLeafOf admits under b and constrainedUnion admits
+// decl, its Go type the unionLeaf's iface; and otherwise a leafMapping where
+// leafValueOf admits st, either whatever its identity roles, which fastFunction
+// tests, and constrainedValue decl, its Go type valueType's. Any other is
+// declined on the Condition of the first that declines it. {variety} is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception. Its error is
+// that of a function it calls.
 func (e *emitter) contentMappingOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (m valueMapping, goType, whenEmpty string, c fastdecline.Condition, err error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
@@ -14938,9 +14950,6 @@ func (e *emitter) contentMappingOf(decl xsd.ElementDeclaration, st *xsd.SimpleTy
 		u, c, err := e.unionLeafOf(st, b)
 		if err != nil || c != 0 {
 			return nil, "", "", c, err
-		}
-		if c := unionRole(0, u, fastdecline.UnionContentID, fastdecline.UnionContentIDREF, fastdecline.UnionContentENTITY); c != 0 {
-			return nil, "", "", c, nil
 		}
 		u, whenEmpty, c, err = e.constrainedUnion(decl, u, b)
 		return unionMapping{u}, u.iface, whenEmpty, c, err
@@ -15684,11 +15693,10 @@ func anyTypeBased(t xsd.ComplexType) bool {
 // where d is a match, and otherwise the Condition of the first test it fails:
 // listRootOf admits st as a simple type of {variety} list, or simpleRootOf as
 // any other but a union, under b, its header rendered against e.base, the
-// identity role of the type, or of its {item type definition}, being neither
-// idrefIdentity nor entityIdentity, and its value not scoped, over xs:QName
-// or xs:NOTATION, since no decode function passes a match's decodeN a lookup.
-// {variety} is a closed sum, so the switch on it is STYLE T2's sealed-sum
-// exception.
+// mapping of the type playing neither idrefIdentity nor entityIdentity, and its
+// value not scoped, over xs:QName or xs:NOTATION, since no decode function
+// passes a match's decodeN a lookup. {variety} is a closed sum, so the switch
+// on it is STYLE T2's sealed-sum exception.
 func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (leafMatch, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
@@ -15713,9 +15721,9 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 	}
 	v := mc.mapped()
 	switch {
-	case v.identity() == idrefIdentity:
+	case v.plays(idrefIdentity):
 		return nil, fastdecline.MatchIDREF, nil
-	case v.identity() == entityIdentity:
+	case v.plays(entityIdentity):
 		return nil, fastdecline.MatchENTITY, nil
 	case v.scoped():
 		return nil, fastdecline.MatchScoped, nil
@@ -16559,8 +16567,8 @@ func (e *emitter) simpleChildOf(s typedTerm, b value.Backend) (typedChild, emitt
 // and, for an s whose ref is true, the type the walk emitted for that
 // top-level declaration, which e.elements holds, converted where that is
 // another type; valueType's error is its own. Any other s is declined on the
-// Condition of the first that declines it, and a converted one whose value has
-// role idIdentity or idrefIdentity on LeafChildID or LeafChildIDREF.
+// Condition of the first that declines it, and a converted one whose value
+// plays idIdentity or idrefIdentity on LeafChildID or LeafChildIDREF.
 func (e *emitter) leafChildOf(s typedTerm, b value.Backend) (leafChild, fastdecline.Condition, error) {
 	v, c, err := e.leafValueOf(s.td, b)
 	if err != nil || c != 0 {
@@ -16578,10 +16586,10 @@ func (e *emitter) leafChildOf(s typedTerm, b value.Backend) (leafChild, fastdecl
 	if name, isElement := e.element(s); isElement {
 		child.goType, child.converted = name, name != declared
 	}
-	if child.converted && v.identity() == idIdentity {
+	if child.converted && v.plays(idIdentity) {
 		return leafChild{}, fastdecline.LeafChildID, nil
 	}
-	if child.converted && v.identity() == idrefIdentity {
+	if child.converted && v.plays(idrefIdentity) {
 		return leafChild{}, fastdecline.LeafChildIDREF, nil
 	}
 	return child, 0, nil
@@ -16589,20 +16597,15 @@ func (e *emitter) leafChildOf(s typedTerm, b value.Backend) (leafChild, fastdecl
 
 // unionChildOf returns the unionChild of s, a particle whose governing type
 // st is a simple type of {variety} union, its field unset, and the zero
-// Condition, where unionLeafOf admits st under b and its unionLeaf's role
-// is noIdentity: one of idIdentity declines s on UnionChildID, of
-// idrefIdentity on UnionChildIDREF and of entityIdentity on UnionChildENTITY
-// (unionRole). Any other s is declined on unionLeafOf's Condition, or on
-// constrainedUnion's. Its goType is the union's iface for an inline declaration
-// and, for an s whose ref is true, the type the walk emitted for that top-level
-// declaration, which e.elements holds.
+// Condition, where unionLeafOf admits st under b, whatever its identity roles,
+// and constrainedUnion its declaration. Any other s is declined on
+// unionLeafOf's Condition, or on constrainedUnion's. Its goType is the union's
+// iface for an inline declaration and, for an s whose ref is true, the type the
+// walk emitted for that top-level declaration, which e.elements holds.
 func (e *emitter) unionChildOf(s typedTerm, st *xsd.SimpleType, b value.Backend) (unionChild, fastdecline.Condition, error) {
 	u, c, err := e.unionLeafOf(st, b)
 	if err != nil || c != 0 {
 		return unionChild{}, c, err
-	}
-	if c := unionRole(0, u, fastdecline.UnionChildID, fastdecline.UnionChildIDREF, fastdecline.UnionChildENTITY); c != 0 {
-		return unionChild{}, c, nil
 	}
 	u, when, c, err := e.constrainedUnion(s.decl, u, b)
 	if err != nil || c != 0 {
@@ -17884,14 +17887,11 @@ func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDecla
 // useMappingOf returns the valueMapping of an attribute use whose attribute
 // declaration's {type definition} is td, the Go type of the use's value, and
 // the zero Condition: a unionMapping where td is a simple type of {variety} union
-// that unionLeafOf admits under b and whose unionLeaf's role is noIdentity,
-// the Go type that unionLeaf's iface, sealed; and otherwise a leafMapping where
-// leafValueOf admits td under b, the Go type valueType's, whose error is its
-// own. A unionLeaf of role idIdentity declines td on UnionUseID, of
-// idrefIdentity on UnionUseIDREF and of entityIdentity on UnionUseENTITY
-// (unionRole), so a use of such a union reaches no caller of attributeUsesOf. Any
-// other td is declined on unionLeafOf's or leafValueOf's Condition. {variety} is
-// a closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// that unionLeafOf admits under b, whatever its identity roles, the Go type
+// that unionLeaf's iface, sealed; and otherwise a leafMapping where leafValueOf
+// admits td under b, the Go type valueType's, whose error is its own. Any other
+// td is declined on unionLeafOf's or leafValueOf's Condition. {variety} is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) useMappingOf(td xsd.TypeDefinition, b value.Backend) (valueMapping, emittedType, fastdecline.Condition, error) {
 	if st, isSimple := td.(*xsd.SimpleType); isSimple {
 		variety, err := st.Variety(e.schema)
@@ -17902,9 +17902,6 @@ func (e *emitter) useMappingOf(td xsd.TypeDefinition, b value.Backend) (valueMap
 			u, c, err := e.unionLeafOf(st, b)
 			if err != nil || c != 0 {
 				return nil, emittedType{}, c, err
-			}
-			if c := unionRole(0, u, fastdecline.UnionUseID, fastdecline.UnionUseIDREF, fastdecline.UnionUseENTITY); c != 0 {
-				return nil, emittedType{}, c, nil
 			}
 			return unionMapping{u}, emittedType{name: u.iface, sealed: true}, 0, nil
 		}
