@@ -257,7 +257,7 @@ var entsRows = []documentRow{
 	// The default names no entity where e is present, which leaves it unread:
 	// fails under eager.
 	{` e="b"`, ``, "", []string{"b"}},
-	// Dropping identityTest from the supplied statements decides these two.
+	// Dropping roleTests from the supplied statements decides these two.
 	{``, ``, "cvc-complex-type", nil},
 	{``, ``, "cvc-complex-type", []string{"b"}},
 	{` e="b"`, ``, "cvc-attribute", []string{"a"}},

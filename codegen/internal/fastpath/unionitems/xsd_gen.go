@@ -37,190 +37,203 @@ type Lr []R
 // Lb is generated from element {urn:unionitems}lb declared at unionitems.xsd:45:3.
 type Lb []LBUnion
 
-// R2 is generated from element {urn:unionitems}r declared at unionitems.xsd:49:3.
+// Lx is generated from element {urn:unionitems}lx declared at unionitems.xsd:46:3.
+type Lx []LxUnion
+
+// R2 is generated from element {urn:unionitems}r declared at unionitems.xsd:50:3.
 type R2 struct {
 	C [][]U
 }
 
-// Ref is generated from element {urn:unionitems}ref declared at unionitems.xsd:50:3.
+// Ref is generated from element {urn:unionitems}ref declared at unionitems.xsd:51:3.
 type Ref struct {
 	L L
 }
 
-// P2 is generated from element {urn:unionitems}p declared at unionitems.xsd:51:3.
+// P2 is generated from element {urn:unionitems}p declared at unionitems.xsd:52:3.
 type P2 struct {
 	O *[]U
 	Q U
 	D *[]D
 }
 
-// Kl is generated from element {urn:unionitems}kl declared at unionitems.xsd:61:3.
+// Kl is generated from element {urn:unionitems}kl declared at unionitems.xsd:62:3.
 type Kl []U
 
-// Ks is generated from element {urn:unionitems}ks declared at unionitems.xsd:62:3.
+// Ks is generated from element {urn:unionitems}ks declared at unionitems.xsd:63:3.
 type Ks string
 
-// Members is generated from element {urn:unionitems}members declared at unionitems.xsd:63:3.
+// Members is generated from element {urn:unionitems}members declared at unionitems.xsd:64:3.
 type Members struct {
 	K []KSubstitutionGroup
 }
 
-// KSubstitutionGroup is generated from the substitution group of element {urn:unionitems}k declared at unionitems.xsd:60:3.
+// KSubstitutionGroup is generated from the substitution group of element {urn:unionitems}k declared at unionitems.xsd:61:3.
 type KSubstitutionGroup interface {
 	isKSubstitutionGroup()
 }
 
-// KSubstitutionGroupKl is generated from element {urn:unionitems}kl declared at unionitems.xsd:61:3.
+// KSubstitutionGroupKl is generated from element {urn:unionitems}kl declared at unionitems.xsd:62:3.
 type KSubstitutionGroupKl struct {
 	Kl Kl
 }
 
 func (KSubstitutionGroupKl) isKSubstitutionGroup() {}
 
-// KSubstitutionGroupKs is generated from element {urn:unionitems}ks declared at unionitems.xsd:62:3.
+// KSubstitutionGroupKs is generated from element {urn:unionitems}ks declared at unionitems.xsd:63:3.
 type KSubstitutionGroupKs struct {
 	Ks Ks
 }
 
 func (KSubstitutionGroupKs) isKSubstitutionGroup() {}
 
-// Alt is generated from element {urn:unionitems}alt declared at unionitems.xsd:64:3.
+// Alt is generated from element {urn:unionitems}alt declared at unionitems.xsd:65:3.
 type Alt interface {
 	isAlt()
 }
 
-// AltC is generated from element {urn:unionitems}c declared at unionitems.xsd:64:53.
+// AltC is generated from element {urn:unionitems}c declared at unionitems.xsd:65:53.
 type AltC struct {
 	C []U
 }
 
 func (AltC) isAlt() {}
 
-// AltS is generated from element {urn:unionitems}s declared at unionitems.xsd:64:86.
+// AltS is generated from element {urn:unionitems}s declared at unionitems.xsd:65:86.
 type AltS struct {
 	S string
 }
 
 func (AltS) isAlt() {}
 
-// Ua is generated from element {urn:unionitems}ua declared at unionitems.xsd:67:3.
+// Ua is generated from element {urn:unionitems}ua declared at unionitems.xsd:68:3.
 type Ua struct {
 	A *[]U
 }
 
-// Ur is generated from element {urn:unionitems}ur declared at unionitems.xsd:68:3.
+// Ur is generated from element {urn:unionitems}ur declared at unionitems.xsd:69:3.
 type Ur struct {
 	A []U
 }
 
-// Ud is generated from element {urn:unionitems}ud declared at unionitems.xsd:69:3.
+// Ud is generated from element {urn:unionitems}ud declared at unionitems.xsd:70:3.
 type Ud struct {
 	A []U
 }
 
-// Sl is generated from element {urn:unionitems}sl declared at unionitems.xsd:77:3.
+// Sl is generated from element {urn:unionitems}sl declared at unionitems.xsd:78:3.
 type Sl struct {
 	Value []U
 	A     *int32
 }
 
-// Su is generated from element {urn:unionitems}su declared at unionitems.xsd:78:3.
+// Su is generated from element {urn:unionitems}su declared at unionitems.xsd:79:3.
 type Su struct {
 	Value U
 }
 
-// Sd is generated from element {urn:unionitems}sd declared at unionitems.xsd:79:3.
+// Sd is generated from element {urn:unionitems}sd declared at unionitems.xsd:80:3.
 type Sd struct {
 	Value U
 }
 
-// Sf is generated from element {urn:unionitems}sf declared at unionitems.xsd:80:3.
+// Sf is generated from element {urn:unionitems}sf declared at unionitems.xsd:81:3.
 type Sf struct {
 	Value U
 }
 
-// Sn is generated from element {urn:unionitems}sn declared at unionitems.xsd:81:3.
+// Sn is generated from element {urn:unionitems}sn declared at unionitems.xsd:82:3.
 type Sn struct {
 	Value U
 }
 
-// Nest is generated from element {urn:unionitems}nest declared at unionitems.xsd:82:3.
+// Nest is generated from element {urn:unionitems}nest declared at unionitems.xsd:83:3.
 type Nest struct {
 	U []CU
 	F *CU
 	L *CL
 }
 
-// CU is generated from complex type {urn:unionitems}CU declared at unionitems.xsd:74:3.
+// CU is generated from complex type {urn:unionitems}CU declared at unionitems.xsd:75:3.
 type CU struct {
 	Value U
 }
 
-// CL is generated from complex type {urn:unionitems}CL declared at unionitems.xsd:73:3.
+// CL is generated from complex type {urn:unionitems}CL declared at unionitems.xsd:74:3.
 type CL struct {
 	Value []U
 	A     *int32
 }
 
-// Tab is generated from the {type table} of element {urn:unionitems}tab declared at unionitems.xsd:91:3.
+// Tab is generated from the {type table} of element {urn:unionitems}tab declared at unionitems.xsd:92:3.
 type Tab interface {
 	isTab()
 }
 
-// TabCB is generated from {type table} alternative 1 of element {urn:unionitems}tab declared at unionitems.xsd:91:3.
+// TabCB is generated from {type table} alternative 1 of element {urn:unionitems}tab declared at unionitems.xsd:92:3.
 type TabCB struct {
 	CB CB
 }
 
 func (TabCB) isTab() {}
 
-// CB is generated from complex type {urn:unionitems}CB declared at unionitems.xsd:76:3.
+// CB is generated from complex type {urn:unionitems}CB declared at unionitems.xsd:77:3.
 type CB struct {
 	Value CBValueUnion
 	K     *string
 }
 
-// TabCA is generated from {default type definition} of element {urn:unionitems}tab declared at unionitems.xsd:91:3.
+// TabCA is generated from {default type definition} of element {urn:unionitems}tab declared at unionitems.xsd:92:3.
 type TabCA struct {
 	CA CA
 }
 
 func (TabCA) isTab() {}
 
-// CA is generated from complex type {urn:unionitems}CA declared at unionitems.xsd:75:3.
+// CA is generated from complex type {urn:unionitems}CA declared at unionitems.xsd:76:3.
 type CA struct {
 	Value U
 	K     *string
 }
 
-// U2 is generated from element {urn:unionitems}u declared at unionitems.xsd:95:3.
+// U2 is generated from element {urn:unionitems}u declared at unionitems.xsd:97:3.
 type U2 U
 
-// Any is generated from element {urn:unionitems}any declared at unionitems.xsd:96:3.
+// Any is generated from element {urn:unionitems}any declared at unionitems.xsd:98:3.
 type Any struct {
 	Any AnyElement
 }
 
-// One is generated from element {urn:unionitems}one declared at unionitems.xsd:97:3.
+// Pairs is generated from element {urn:unionitems}pairs declared at unionitems.xsd:99:3.
+type Pairs struct {
+	N []N
+}
+
+// N is generated from element {urn:unionitems}n declared at unionitems.xsd:102:9.
+type N struct {
+	Any AnyElement
+}
+
+// One is generated from element {urn:unionitems}one declared at unionitems.xsd:108:3.
 type One interface {
 	isOne()
 }
 
-// OneC is generated from element {urn:unionitems}c declared at unionitems.xsd:97:53.
+// OneC is generated from element {urn:unionitems}c declared at unionitems.xsd:108:53.
 type OneC struct {
 	C int32
 }
 
 func (OneC) isOne() {}
 
-// OneAny is generated from element {urn:unionitems}one declared at unionitems.xsd:97:3.
+// OneAny is generated from element {urn:unionitems}one declared at unionitems.xsd:108:3.
 type OneAny struct {
 	Any AnyElement
 }
 
 func (OneAny) isOne() {}
 
-// W is generated from element {urn:unionitems}w declared at unionitems.xsd:106:3.
+// W is generated from element {urn:unionitems}w declared at unionitems.xsd:117:3.
 type W struct {
 	AnyAttribute []AnyAttribute
 }
@@ -398,7 +411,22 @@ type LBUnionIDREF string
 
 func (LBUnionIDREF) isLBUnion() {}
 
-// CBValueUnion is generated from simple type (anonymous) declared at unionitems.xsd:76:47.
+// LxUnion is generated from simple type (anonymous) declared at unionitems.xsd:46:49.
+type LxUnion interface {
+	isLxUnion()
+}
+
+// LxUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type LxUnionInt int32
+
+func (LxUnionInt) isLxUnion() {}
+
+// LxUnionID is generated from simple type {http://www.w3.org/2001/XMLSchema}ID.
+type LxUnionID string
+
+func (LxUnionID) isLxUnion() {}
+
+// CBValueUnion is generated from simple type (anonymous) declared at unionitems.xsd:77:47.
 type CBValueUnion interface {
 	isCBValueUnion()
 }
