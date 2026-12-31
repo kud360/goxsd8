@@ -14135,9 +14135,10 @@ func (e *emitter) foldUnionValue(variants []unionVariant, admits func(i int, for
 // {value constraint} of owner, and the zero Condition: u itself under a default,
 // and, under a fixed one, u with the fixed that holds a value to it, folded by
 // foldUnionValue. It declines on UnionValueScoped, ahead of either, where u is
-// scoped and activeVariant finds no variant ahead of the first scoped one that
-// accepts vc's {lexical form}: the scoped one then reads that form under the
-// schema document's bindings, and a decode function, mapping it for an empty
+// scoped and activeVariant, given the variants ahead of the first scoped one,
+// answers -1 for vc's {lexical form}, whether each rejects that form or one is
+// undecided ahead of any that accepts it. A scoped variant reads the form under
+// the schema document's bindings, and a decode function, mapping it for an empty
 // element or an absent attribute, under the element's (Datatypes §3.3.18). Past
 // that test neither the form nor a fixed {value} is a scoped variant's. It
 // declines a fixed vc on foldUnionValue's Condition too. Its error is

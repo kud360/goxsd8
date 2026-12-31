@@ -80,7 +80,7 @@
     <xs:complexType><xs:sequence><xs:element ref="t:head" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
   </xs:element>
 
-  <!-- d and f constrained, the other uses not; k and w a list's. -->
+  <!-- d and f constrained, the other uses not; k a list's. -->
   <xs:element name="at">
     <xs:complexType>
       <xs:attribute name="a" type="t:u" use="required"/>

@@ -1522,32 +1522,33 @@
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
 // definition}, is over xs:QName's datatype struct, which xs:NOTATION shares, or that {item type
 // definition} is a union with a basic member over it, a {lexical form} resolving under the schema
-// document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or, for
-// that reason, the use's type is a union with such a basic member and the ValidDefault of
-// value.NewValueSpace decides the {lexical form} valid against no basic member ahead of the first
-// such one, in basic-member order; or it is fixed and the use's type is a list; or it is fixed and
-// its {value} is not one the next sentence admits; or the use's own {lexical form} is not its
-// declaration's, both being fixed. The {value} of a fixed one is admitted, of a special type,
-// whatever it is; of any other atomic type, where it is decided valid against that type and folds
-// to a form the stage that holds a value to it (below) admits; and, of a union, where the first
-// basic member, in basic-member order, that it is not decided invalid against is one it is decided
-// valid against, and it folds to a form that such a stage of every basic member of that member's
-// {primitive type definition} admits. Where the attribute is absent, its element nilled or not,
-// and its use's field then holds the constraint's value, a DecodeN maps the {lexical form} by the
-// function it maps a present one's normalized value by, and that value meets each test a present
-// one's does, of an xs:ENTITY (cvc-simple-type clause 3), of cvc-id and, as a node a {fields}
-// member selects, of a unique, a key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint
-// clause 3's Note), each below. A default constraint adds no check on a present attribute. Of a
-// fixed one, a last stage of the mapping, after the Emitter's function and every stage of the
-// type's own, whatever the type, rejects a value not equal or identical to its {value}, the use's
-// own (cvc-au) or its declaration's (cvc-attribute clause 4), folded to its canonical form at
-// generation time, and compares the two as an enumeration of the type compares a value with a
-// member (below), or, over bool, by Go's ==, and of a union as the paragraph below on its fast
-// function states, so 01 is decided of a fixed 1 over xs:integer, and -0, which the field then
-// holds, of a fixed 0 over xs:double. Over a special type, whose lexical mapping is no function
-// (Datatypes §3.2.1.2, §3.2.2.2), so that no one form of the {value} stands for it, that stage
-// admits the constraint's {lexical form} byte for byte and leaves any other value undecided, 01 of
-// a fixed 1 among them, which codec.Decode decodes.
+// document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or the use's
+// type is a union with such a basic member, but not where the ValidDefault of value.NewValueSpace
+// decides the {lexical form} valid against a basic member ahead of the first such one, in
+// basic-member order, and invalid against each basic member ahead of that one, so that none over
+// that struct reads it; or it is fixed and the use's type is a list; or it is fixed and its {value}
+// is not one the next sentence admits; or the use's own {lexical form} is not its declaration's,
+// both being fixed. The {value} of a fixed one is admitted, of a special type, whatever it is; of
+// any other atomic type, where it is decided valid against that type and folds to a form the stage
+// that holds a value to it (below) admits; and, of a union, where the first basic member, in
+// basic-member order, that it is not decided invalid against is one it is decided valid against,
+// and it folds to a form that such a stage of every basic member of that member's {primitive type
+// definition} admits. Where the attribute is absent, its element nilled or not, and its use's field
+// then holds the constraint's value, a DecodeN maps the {lexical form} by the function it maps a
+// present one's normalized value by, and that value meets each test a present one's does, of an
+// xs:ENTITY (cvc-simple-type clause 3), of cvc-id and, as a node a {fields} member selects, of a
+// unique, a key and a keyref (§3.17.5.2 sic-id, cvc-identity-constraint clause 3's Note), each
+// below. A default constraint adds no check on a present attribute. Of a fixed one, a last stage of
+// the mapping, after the Emitter's function and every stage of the type's own, whatever the type,
+// rejects a value not equal or identical to its {value}, the use's own (cvc-au) or its
+// declaration's (cvc-attribute clause 4), folded to its canonical form at generation time, and
+// compares the two as an enumeration of the type compares a value with a member (below), or, over
+// bool, by Go's ==, and of a union as the paragraph below on its fast function states, so 01 is
+// decided of a fixed 1 over xs:integer, and -0, which the field then holds, of a fixed 0 over
+// xs:double. Over a special type, whose lexical mapping is no function (Datatypes §3.2.1.2,
+// §3.2.2.2), so that no one form of the {value} stands for it, that stage admits the constraint's
+// {lexical form} byte for byte and leaves any other value undecided, 01 of a fixed 1 among them,
+// which codec.Decode decodes.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
 // empty or simple content, or of element-only or mixed content whose term is a sequence, an all or

@@ -3196,10 +3196,12 @@ func TestFastDeclinesUnionValue(t *testing.T) {
 // TestFastDeclinesScopedUnion pins which {value constraint}s of a union with a
 // basic member over xs:QName or xs:NOTATION, or of a list of one, an element
 // declaration, elem, and an attribute use, use, each decline and on which
-// Condition, 0 being none: a union's where no basic member ahead of the first
-// such one is decided to accept the {lexical form}. asserted restricts xs:int by
-// an assertion, which leaves its default's validity undecided: ahead of a scoped
-// member that declines, and over a union of none it does not.
+// Condition, 0 being none: a union's but where a basic member ahead of the first
+// such one is decided to accept the {lexical form}, and each ahead of that one to
+// reject it. asserted restricts xs:int by an assertion, which leaves the validity
+// of 1 undecided: a default 1 over a union with that member declines where a
+// scoped member is behind it and none ahead of it is decided to accept 1, and
+// does not where the union has no scoped member.
 func TestFastDeclinesScopedUnion(t *testing.T) {
 	const asserted = `<xs:simpleType name="asserted"><xs:restriction base="xs:int"><xs:assertion test="$value != 3"/></xs:restriction></xs:simpleType>`
 	list := func(members string) string {
@@ -3222,6 +3224,8 @@ func TestFastDeclinesScopedUnion(t *testing.T) {
 		{"a later member accepts a fixed", union("xs:QName xs:string"), `fixed="nob:a"`, fastdecline.UnionValueScoped, fastdecline.UnionValueScoped},
 		{"a member between two scoped ones", union("xs:QName xs:int xs:QName"), `default="1"`, fastdecline.UnionValueScoped, fastdecline.UnionValueScoped},
 		{"an earlier member undecided", union("asserted xs:QName"), `default="1"`, fastdecline.UnionValueScoped, fastdecline.UnionValueScoped},
+		{"undecided ahead of an accepting member", union("asserted xs:string xs:QName"), `default="1"`, fastdecline.UnionValueScoped, fastdecline.UnionValueScoped},
+		{"undecided behind an accepting member", union("xs:string asserted xs:QName"), `default="1"`, 0, 0},
 		{"undecided over no scoped member", union("asserted xs:string"), `default="1"`, 0, 0},
 		{"a list", list("xs:int xs:QName"), ``, 0, 0},
 		{"a list's default", list("xs:int xs:QName"), `default="1"`, fastdecline.ConstraintScoped, fastdecline.UseConstraintScoped},
@@ -3379,9 +3383,10 @@ func TestFastDeclinesAssertions(t *testing.T) {
 // lexical be Datatype Valid against a type with an admitted assertions facet,
 // which codegen, evaluating no {test}, never finds met: an item of a list's
 // enumeration, a member of a union's, and a fixed {value constraint}, over a
-// union one no basic member ahead of the asserted one accepts. A default one,
-// and one a member ahead of it accepts, asks no such thing, and its element gets
-// a Decode<N>.
+// union one no basic member ahead of the asserted one accepts. Over no union with
+// a basic member over xs:QName or xs:NOTATION, whose default
+// TestFastDeclinesScopedUnion holds, a default one, and one a member ahead of the
+// asserted one accepts, asks no such thing, and its element gets a Decode<N>.
 func TestFastDeclinesAssertionUndecided(t *testing.T) {
 	const even = `<xs:simpleType name="E"><xs:restriction base="xs:integer"><xs:assertion test="$value mod 2 = 0"/></xs:restriction></xs:simpleType>`
 	for _, tc := range []struct {
