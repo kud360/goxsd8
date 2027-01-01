@@ -4312,11 +4312,11 @@ func childFunctions(fns []function, below []childBelow) []function {
 // shape the package doc's "# The Emitter seam" admits: branches, one per
 // alternative in {particles} order; held, how N holds the choice's sealed
 // interface, nil where the walk emitted N as that interface itself
-// (goshape.ChoiceRoot), so that a bare N has no attribute use and no {attribute
-// wildcard} and is never emptiable, repeated or mixed; and uses, the type's
-// attributeSet, held or sealed. Only fastFunction constructs one, from what
-// choiceContentOf gives, so branches is never empty and no two particles of its
-// take one child at one place.
+// (goshape.ChoiceRoot), so that a bare N has no use goshape.FieldAttributeUses
+// gives and no {attribute wildcard} and is never emptiable, repeated or mixed;
+// and uses, the type's attributeSet, held or sealed. Only fastFunction
+// constructs one, from what choiceContentOf gives, so branches is never empty
+// and no two particles of its take one child at one place.
 type choiceContent struct {
 	branches []choiceBranch
 	held     *heldChoice
@@ -4637,9 +4637,9 @@ func (c wildcardContent) match() wildcardChild {
 // holders returns n, whose field holds the child raw.
 func (wildcardContent) holders(n string) []string { return []string{n} }
 
-// site answers a complex document element of no attribute use and no
-// attributeWildcard, wildcardContentOf admitting neither, and of no child
-// element, and what wildcardSite answers of c's decision.
+// site answers a complex document element whose attributeSet holds no use and
+// which has no attributeWildcard, wildcardContentOf admitting neither, and no
+// child element, and what wildcardSite answers of c's decision.
 func (c wildcardContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{name: name, complex: true}, wildcardSite(c.decision)
 }
@@ -15110,11 +15110,11 @@ func (e *emitter) soleWildcard(t xsd.ComplexType) (xsd.Wildcard, bool, error) {
 // package doc's "# The Emitter seam" admits it as a wildcard wrapper: t, of
 // soleWildcard's shape, is not mixed and has no {open content}, so its content
 // particle and its one particle each occur exactly once, claimedUses admits its
-// {attribute uses} and {assertions} under b and finds no use and no {attribute
-// wildcard}, and wildcardDecisionOf, asked of that particle, the first of t's
-// content sequence, by attributesTo, decides its wildcard's child,
-// WildcardNoMatch declining one it reports has neither a match nor a name it
-// holds raw.
+// {attribute uses} and {assertions} under b and gives an attributeSet holding
+// no use and a nil attributeWildcard, and wildcardDecisionOf, asked of that
+// particle, the first of t's content sequence, by attributesTo, decides its
+// wildcard's child, WildcardNoMatch declining one it reports has neither a
+// match nor a name it holds raw.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name string) (wildcardContent, fastdecline.Condition, error) {
 	w, sole, err := e.soleWildcard(t)
 	if err != nil {
@@ -17350,9 +17350,10 @@ func (e *emitter) particleTerms(particles []xsd.Particle, first int, held func(x
 // field of any other Go type then claimedUses' error, and branchesOf reads its
 // branches. One alternative or attribute use declined means no branches. Its
 // error is a record the walk's own shape rules out: a held N with no first
-// field, or a sealed N with an attribute use or an emptiable content particle,
-// which goshape.ChoiceRoot gives a struct; or branchesOf's. Each declaration it
-// reads is the first of its name in e.decls, as declFields reads one.
+// field, or a sealed N whose attributeSet holds a use or whose content particle
+// is emptiable, which goshape.ChoiceRoot gives a struct; or branchesOf's. Each
+// declaration it reads is the first of its name in e.decls, as declFields reads
+// one.
 func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []alternativeTerm, b value.Backend, name string, sealed bool) ([]choiceBranch, *heldChoice, attributeSet, fastdecline.Condition, error) {
 	content, _ := t.ContentType().(xsd.ElementContent)
 	emptiable, occurs := e.schema.ParticleEmptiable(content.Particle), content.Particle.Occurs()
@@ -17366,7 +17367,7 @@ func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []altern
 			return nil, nil, attributeSet{}, c, err
 		}
 		if len(uses.uses) > 0 || emptiable {
-			return nil, nil, attributeSet{}, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
+			return nil, nil, attributeSet{}, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute field or an emptiable content particle", name)
 		}
 		set = uses
 	default:
