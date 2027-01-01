@@ -424,17 +424,19 @@ func matchRows(tag string) []documentRow {
 		// A list of xs:int: the first fails where a list is refused a match.
 		{tag + ` e:ints="1 2"/>`, ""},
 		{tag + ` e:ints="1 x"/>`, "cvc-attribute"},
+		// One fixed 1 2: the first fails under lexical, the second under unfixed.
+		{tag + ` e:fints="01 2"/>`, ""},
+		{tag + ` e:fints="2 1"/>`, "cvc-attribute"},
 	}
 }
 
 // matchValid and matchInvalid are matchRows' valid and invalid documents.
-const matchValid, matchInvalid = 31, 26
+const matchValid, matchInvalid = 32, 27
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
 // a declaration whose type is a union (e:either), which fails where one is
-// admitted, checked as xs:string; of a list of xs:int fixed 1 2 (e:fints),
-// which fails where a fixed list is admitted; of xs:QName (e:qn), which
+// admitted, checked as xs:string; of xs:QName (e:qn), which
 // admitting fails to compile, wildcardCases passing its function no lookup;
 // and of a fixed {value constraint} over xs:anySimpleType (e:fany, which names
 // no type and is fixed 1), one of 01, which xs:decimal maps to the same value,
@@ -442,7 +444,6 @@ const matchValid, matchInvalid = 31, 26
 // declining the type, which would leave this package without the entry.
 func matchHeld(tag string) []string {
 	return []string{
-		tag + ` e:fints="1 2"/>`,
 		tag + ` e:either="true"/>`,
 		tag + ` e:qn="e:a"/>`,
 		tag + ` e:fany="01"/>`,

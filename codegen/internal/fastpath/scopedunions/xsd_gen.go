@@ -143,7 +143,23 @@ type HeadSubstitutionGroupMem struct {
 
 func (HeadSubstitutionGroupMem) isHeadSubstitutionGroup() {}
 
-// At is generated from element {urn:scopedunions}at declared at scopedunions.xsd:84:3.
+// Cross is generated from element {urn:scopedunions}cross declared at scopedunions.xsd:89:3.
+type Cross struct {
+	I *string
+	L [][]LUnion
+	M *[]RqUnion
+	F *[]NrUnion
+	E *[]NrUnion
+	H *H
+	K *[]RqUnion
+}
+
+// H is generated from element {urn:scopedunions}h declared at scopedunions.xsd:101:9.
+type H struct {
+	G []NrUnion
+}
+
+// At is generated from element {urn:scopedunions}at declared at scopedunions.xsd:108:3.
 type At struct {
 	A U
 	O S
@@ -152,62 +168,62 @@ type At struct {
 	F U
 }
 
-// Sc is generated from element {urn:scopedunions}sc declared at scopedunions.xsd:94:3.
+// Sc is generated from element {urn:scopedunions}sc declared at scopedunions.xsd:118:3.
 type Sc struct {
 	Value U
 	A     *string
 }
 
-// Sd is generated from element {urn:scopedunions}sd declared at scopedunions.xsd:95:3.
+// Sd is generated from element {urn:scopedunions}sd declared at scopedunions.xsd:119:3.
 type Sd struct {
 	Value U
 	A     *string
 }
 
-// Scs is generated from element {urn:scopedunions}scs declared at scopedunions.xsd:96:3.
+// Scs is generated from element {urn:scopedunions}scs declared at scopedunions.xsd:120:3.
 type Scs struct {
 	C []S2
 }
 
-// S2 is generated from complex type {urn:scopedunions}S declared at scopedunions.xsd:93:3.
+// S2 is generated from complex type {urn:scopedunions}S declared at scopedunions.xsd:117:3.
 type S2 struct {
 	Value U
 	A     *string
 }
 
-// Tab is generated from the {type table} of element {urn:scopedunions}tab declared at scopedunions.xsd:100:3.
+// Tab is generated from the {type table} of element {urn:scopedunions}tab declared at scopedunions.xsd:124:3.
 type Tab interface {
 	isTab()
 }
 
-// TabT is generated from {type table} alternative 1 of element {urn:scopedunions}tab declared at scopedunions.xsd:100:3.
+// TabT is generated from {type table} alternative 1 of element {urn:scopedunions}tab declared at scopedunions.xsd:124:3.
 type TabT struct {
 	T T
 }
 
 func (TabT) isTab() {}
 
-// T is generated from complex type {urn:scopedunions}T declared at scopedunions.xsd:99:3.
+// T is generated from complex type {urn:scopedunions}T declared at scopedunions.xsd:123:3.
 type T struct {
 	Value TValueUnion
 	A     *string
 }
 
-// TabS is generated from {default type definition} of element {urn:scopedunions}tab declared at scopedunions.xsd:100:3.
+// TabS is generated from {default type definition} of element {urn:scopedunions}tab declared at scopedunions.xsd:124:3.
 type TabS struct {
 	S S2
 }
 
 func (TabS) isTab() {}
 
-// Wild is generated from element {urn:scopedunions}wild declared at scopedunions.xsd:105:3.
+// Wild is generated from element {urn:scopedunions}wild declared at scopedunions.xsd:129:3.
 type Wild struct {
 	C            U
 	Any          AnyElement
 	AnyAttribute []AnyAttribute
 }
 
-// Raw is generated from element {urn:scopedunions}raw declared at scopedunions.xsd:115:3.
+// Raw is generated from element {urn:scopedunions}raw declared at scopedunions.xsd:139:3.
 type Raw AnyType
 
 // U is generated from simple type {urn:scopedunions}u declared at scopedunions.xsd:10:3.
@@ -338,7 +354,52 @@ type MixedChild[T any] struct {
 	Tail    string
 }
 
-// TValueUnion is generated from simple type (anonymous) declared at scopedunions.xsd:99:46.
+// LUnion is generated from simple type (anonymous) declared at scopedunions.xsd:94:35.
+type LUnion interface {
+	isLUnion()
+}
+
+// LUnionQName is generated from simple type {http://www.w3.org/2001/XMLSchema}QName.
+type LUnionQName QName
+
+func (LUnionQName) isLUnion() {}
+
+// LUnionIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type LUnionIDREF string
+
+func (LUnionIDREF) isLUnion() {}
+
+// RqUnion is generated from simple type (anonymous) declared at scopedunions.xsd:88:37.
+type RqUnion interface {
+	isRqUnion()
+}
+
+// RqUnionIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type RqUnionIDREF string
+
+func (RqUnionIDREF) isRqUnion() {}
+
+// RqUnionQName is generated from simple type {http://www.w3.org/2001/XMLSchema}QName.
+type RqUnionQName QName
+
+func (RqUnionQName) isRqUnion() {}
+
+// NrUnion is generated from simple type (anonymous) declared at scopedunions.xsd:87:37.
+type NrUnion interface {
+	isNrUnion()
+}
+
+// NrUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type NrUnionInt int32
+
+func (NrUnionInt) isNrUnion() {}
+
+// NrUnionIDREF is generated from simple type {http://www.w3.org/2001/XMLSchema}IDREF.
+type NrUnionIDREF string
+
+func (NrUnionIDREF) isNrUnion() {}
+
+// TValueUnion is generated from simple type (anonymous) declared at scopedunions.xsd:123:46.
 type TValueUnion interface {
 	isTValueUnion()
 }

@@ -41,8 +41,8 @@ const (
 // GAP(xml): the Reader applies no attribute default (package
 // github.com/kud360/goxsd8/parser/xmltree's doc), so the prefix p that
 // dtdQ's and dtdQs' alone binds is unbound to an entry and to codec.Decode
-// both: the first charges t:q's p:a and the second gives t:qs's as a string,
-// where a validating read gives each the expanded name {urn:p}a (#2073).
+// both: dtdQ's document, its p:a charged, is undecided, and dtdQs' gives p:a as a
+// string, where a validating read gives each the expanded name {urn:p}a (#2073).
 const (
 	dtdQ  = `<!DOCTYPE t:q [<!ATTLIST t:q xmlns:p CDATA "urn:p">]>`
 	dtdQs = `<!DOCTYPE t:qs [<!ATTLIST t:qs xmlns:p CDATA "urn:p">]>`
@@ -186,6 +186,33 @@ var (
 	}
 )
 
+// The rows of cross, whose i, where it is, binds a. Each of crossRefs holds or is
+// supplied a list naming an a nothing binds, and is decided where the items of a
+// list of a union are read as of no role.
+var (
+	crossRows = []row{
+		{`<t:cross` + tns + p + ` k="p:z a"><t:i>a</t:i><t:l>p:z a b</t:l><t:m>a p:b</t:m><t:f/><t:e>01 a</t:e><t:h g="a 01"/></t:cross>`, ""},
+		{`<t:cross` + tns + `><t:i>a</t:i><t:f>01 a</t:f><t:h/></t:cross>`, ""},
+		// Undecided where l's items, each an xs:QName's, are read as xs:IDREFs.
+		{`<t:cross` + tns + `><t:l>a b</t:l><t:e>2</t:e></t:cross>`, ""},
+		{`<t:cross` + tns + `><t:m` + p + `>p:a</t:m></t:cross>`, ""},
+		{`<t:cross` + tns + `><t:l>p:a</t:l></t:cross>`, "cvc-type"},
+		{`<t:cross` + tns + `><t:l` + p + `>p:a</t:l><t:l>p:a</t:l></t:cross>`, "cvc-type"},
+		{`<t:cross` + tns + `><t:l` + p + `>p:a</t:l><t:m>p:a</t:m></t:cross>`, "cvc-type"},
+		{`<t:cross` + tns + ` k="p:a"><t:l` + p + `>p:a</t:l></t:cross>`, "cvc-attribute"},
+		{`<t:cross` + tns + `><t:i>a</t:i><t:f>a 1</t:f></t:cross>`, "cvc-elt"},
+		{`<t:cross` + tns + `><t:i>a</t:i><t:e>a 1</t:e></t:cross>`, "cvc-type"},
+		{`<t:cross` + tns + `><t:i>a</t:i><t:h g="1 a"/></t:cross>`, "cvc-au"},
+	}
+	crossRefs = []row{
+		{`<t:cross` + tns + `><t:m>a</t:m></t:cross>`, "cvc-id"},
+		{`<t:cross` + tns + `><t:f/></t:cross>`, "cvc-id"},
+		{`<t:cross` + tns + `><t:e>1 a</t:e></t:cross>`, "cvc-id"},
+		{`<t:cross` + tns + ` k="a"/>`, "cvc-id"},
+		{`<t:cross` + tns + `><t:h/></t:cross>`, "cvc-id"},
+	}
+)
+
 // The rows of the attributes, simple content, {type table} and wildcards.
 var (
 	atRows = []row{
@@ -262,6 +289,9 @@ var options = []codec.Option{
 	codec.WithBranches[BfUnion](BfUnionBoolean(false), BfUnionQName{}, BfUnionInt(0)),
 	codec.WithBranches[QpUnion](QpUnionQName{}, QpUnionString("")),
 	codec.WithBranches[NoUnion](NoUnionQName{}, NoUnionNOTATION{}),
+	codec.WithBranches[LUnion](LUnionQName{}, LUnionIDREF("")),
+	codec.WithBranches[RqUnion](RqUnionIDREF(""), RqUnionQName{}),
+	codec.WithBranches[NrUnion](NrUnionInt(0), NrUnionIDREF("")),
 	codec.WithBranches[TValueUnion](TValueUnionInt(0), TValueUnionQName{}),
 	codec.WithBranches[PickChoice](PickChoiceC{}, PickChoiceE{}),
 	codec.WithBranches[SlotChoice](SlotChoiceC{}, SlotChoiceE{}),
@@ -328,6 +358,7 @@ var (
 		entryOf("slot", DecodeSlot, slotRows),
 		entryOf("nest", DecodeNest, nestRows),
 		entryOf("group", DecodeGroup, groupRows),
+		entryOf("cross", DecodeCross, slices.Concat(crossRows, crossRefs)),
 		entryOf("at", DecodeAt, atRows),
 		entryOf("sc", DecodeSc, scRows),
 		entryOf("sd", DecodeSd, sdRows),

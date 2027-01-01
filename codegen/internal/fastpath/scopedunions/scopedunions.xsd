@@ -80,6 +80,30 @@
     <xs:complexType><xs:sequence><xs:element ref="t:head" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
   </xs:element>
 
+  <!-- Lists of a union of a scoped member and an xs:IDREF, l's xs:QName accepting
+       every xs:IDREF ahead of it and m's and k's xs:IDREF accepting every name of
+       no prefix, beside f and h's g, fixed lists of a union with an xs:IDREF and
+       no scoped member, and e, an enumerated one. -->
+  <xs:simpleType name="nr"><xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:list></xs:simpleType>
+  <xs:simpleType name="rq"><xs:list><xs:simpleType><xs:union memberTypes="xs:IDREF xs:QName"/></xs:simpleType></xs:list></xs:simpleType>
+  <xs:element name="cross">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:ID" minOccurs="0"/>
+        <xs:element name="l" minOccurs="0" maxOccurs="unbounded">
+          <xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:QName xs:IDREF"/></xs:simpleType></xs:list></xs:simpleType>
+        </xs:element>
+        <xs:element name="m" type="t:rq" minOccurs="0"/>
+        <xs:element name="f" type="t:nr" fixed="1 a" minOccurs="0"/>
+        <xs:element name="e" minOccurs="0">
+          <xs:simpleType><xs:restriction base="t:nr"><xs:enumeration value="1 a"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType>
+        </xs:element>
+        <xs:element name="h" minOccurs="0"><xs:complexType><xs:attribute name="g" type="t:nr" fixed="a 1"/></xs:complexType></xs:element>
+      </xs:sequence>
+      <xs:attribute name="k" type="t:rq"/>
+    </xs:complexType>
+  </xs:element>
+
   <!-- d and f constrained, the other uses not; k a list's. -->
   <xs:element name="at">
     <xs:complexType>
@@ -106,7 +130,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element name="c" type="t:u"/>
-        <xs:any processContents="strict" notQName="t:held t:pick t:both t:group t:at t:sc t:sd t:scs t:tab t:wild t:slot t:raw"/>
+        <xs:any processContents="strict" notQName="t:held t:pick t:both t:group t:at t:sc t:sd t:scs t:tab t:wild t:slot t:cross t:raw"/>
       </xs:sequence>
       <xs:anyAttribute processContents="lax"/>
     </xs:complexType>

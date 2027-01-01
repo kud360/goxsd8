@@ -1158,7 +1158,154 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeAt is generated from element {urn:scopedunions}at declared at scopedunions.xsd:84:3.
+// DecodeCross is generated from element {urn:scopedunions}cross declared at scopedunions.xsd:89:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCross(data []byte) (Cross, error) {
+	var zero, v Cross
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// child is the start tag of the child whose content is gathered.
+	var child *xmltree.StartElement
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:scopedunions", "cross", [2]string{"", "k"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "k"}:
+						s, err := decodeCrossK([]byte(a.Value()), n.LookupPrefix)
+						if err != nil {
+							return zero, errUndecided
+						}
+						for _, item := range s {
+							if u, is := item.(RqUnionIDREF); is {
+								self.refer(string(u))
+							}
+						}
+						v.K = &s
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:scopedunions", "i"):
+				particle = 0
+			case depth == 1 && particle <= 1 && admitted(n, "urn:scopedunions", "l"):
+				particle = 1
+			case depth == 1 && particle <= 1 && admitted(n, "urn:scopedunions", "m"):
+				particle = 2
+			case depth == 1 && particle <= 2 && admitted(n, "urn:scopedunions", "f"):
+				particle = 3
+			case depth == 1 && particle <= 3 && admitted(n, "urn:scopedunions", "e"):
+				particle = 4
+			case depth == 1 && particle <= 4 && admitted(n, "urn:scopedunions", "h", [2]string{"", "g"}):
+				particle = 5
+				s, ok := decodeH(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			child = n
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeRqUnionIDREF(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				v.I = &s
+			case 1:
+				s, err := decodeCrossL(content, child.LookupPrefix)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if u, is := item.(LUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.L = append(v.L, s)
+			case 2:
+				s, err := decodeCrossK(content, child.LookupPrefix)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if u, is := item.(RqUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.M = &s
+			case 3:
+				if len(content) == 0 {
+					content = []byte("1 a")
+				}
+				s, err := decodeCrossF(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if u, is := item.(NrUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.F = &s
+			case 4:
+				s, err := decodeCrossE(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if u, is := item.(NrUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.E = &s
+			}
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAt is generated from element {urn:scopedunions}at declared at scopedunions.xsd:108:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1256,7 +1403,7 @@ func DecodeAt(data []byte) (At, error) {
 	return v, nil
 }
 
-// DecodeSc is generated from element {urn:scopedunions}sc declared at scopedunions.xsd:94:3.
+// DecodeSc is generated from element {urn:scopedunions}sc declared at scopedunions.xsd:118:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1312,7 +1459,7 @@ func DecodeSc(data []byte) (Sc, error) {
 	return v, nil
 }
 
-// DecodeSd is generated from element {urn:scopedunions}sd declared at scopedunions.xsd:95:3.
+// DecodeSd is generated from element {urn:scopedunions}sd declared at scopedunions.xsd:119:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1371,7 +1518,7 @@ func DecodeSd(data []byte) (Sd, error) {
 	return v, nil
 }
 
-// DecodeScs is generated from element {urn:scopedunions}scs declared at scopedunions.xsd:96:3.
+// DecodeScs is generated from element {urn:scopedunions}scs declared at scopedunions.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1422,7 +1569,7 @@ func DecodeScs(data []byte) (Scs, error) {
 	return v, nil
 }
 
-// DecodeTab is generated from element {urn:scopedunions}tab declared at scopedunions.xsd:100:3.
+// DecodeTab is generated from element {urn:scopedunions}tab declared at scopedunions.xsd:124:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1454,7 +1601,7 @@ func DecodeTab(data []byte) (Tab, error) {
 	}
 }
 
-// DecodeWild is generated from element {urn:scopedunions}wild declared at scopedunions.xsd:105:3.
+// DecodeWild is generated from element {urn:scopedunions}wild declared at scopedunions.xsd:129:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1542,7 +1689,7 @@ func DecodeWild(data []byte) (Wild, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:scopedunions}raw declared at scopedunions.xsd:115:3.
+// DecodeRaw is generated from element {urn:scopedunions}raw declared at scopedunions.xsd:139:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2073,6 +2220,340 @@ func decodeN(r nodeReader, n *xmltree.StartElement) (N, bool) {
 		}
 	}
 	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// patternRqUnionIDREF is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternRqUnionIDREF = regexp.MustCompile("(?:\\A(?:[:A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-:A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
+
+// patternRqUnionIDREF2 is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternRqUnionIDREF2 = regexp.MustCompile("(?:\\A(?:[A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-9A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
+
+// decodeRqUnionIDREF collapses the whiteSpace of a lexical, matches it against
+// its type's pattern facets, then maps it to a value of type string.
+func decodeRqUnionIDREF(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	if !patternRqUnionIDREF.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternRqUnionIDREF2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseQs(normalized)
+	return string(v), err
+}
+
+// decodeRqUnion is generated from simple type (anonymous). It maps a lexical of
+// (anonymous) to a RqUnion by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeRqUnion(lexical []byte, lookup func(prefix string) (space string, ok bool)) (RqUnion, error) {
+	var zero RqUnion
+	v0, err := decodeRqUnionIDREF(lexical)
+	if err == nil {
+		return RqUnionIDREF(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeUQName(lexical, lookup)
+	if err == nil {
+		return RqUnionQName(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeCrossK splits a lexical into its items at each run of white space, then
+// maps each to an element of the list it returns.
+func decodeCrossK(lexical []byte, lookup func(prefix string) (space string, ok bool)) ([]RqUnion, error) {
+	v := make([]RqUnion, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeRqUnion(item, lookup)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeLUnion is generated from simple type (anonymous). It maps a lexical of
+// (anonymous) to a LUnion by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeLUnion(lexical []byte, lookup func(prefix string) (space string, ok bool)) (LUnion, error) {
+	var zero LUnion
+	v0, err := decodeUQName(lexical, lookup)
+	if err == nil {
+		return LUnionQName(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeRqUnionIDREF(lexical)
+	if err == nil {
+		return LUnionIDREF(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeCrossL splits a lexical into its items at each run of white space, then
+// maps each to an element of the list it returns.
+func decodeCrossL(lexical []byte, lookup func(prefix string) (space string, ok bool)) ([]LUnion, error) {
+	v := make([]LUnion, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeLUnion(item, lookup)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeNrUnion is generated from simple type (anonymous). It maps a lexical of
+// (anonymous) to a NrUnion by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeNrUnion(lexical []byte) (NrUnion, error) {
+	var zero NrUnion
+	v0, err := decodeUInt(lexical)
+	if err == nil {
+		return NrUnionInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeRqUnionIDREF(lexical)
+	if err == nil {
+		return NrUnionIDREF(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// fixedCrossF holds, as its one member, the {value} of an element declaration's
+// fixed {value constraint}, which decodeCrossF holds a list to, a list of its
+// items, each of them one value per variant of NrUnion that holds it.
+var fixedCrossF = func() [][][]NrUnion {
+	return [][][]NrUnion{
+		{{NrUnionInt(1)}, {NrUnionIDREF("a")}},
+	}
+}()
+
+// decodeCrossF splits a lexical into its items at each run of white space, maps
+// each to an element of the list it returns, then tests the list against its
+// element declaration's fixed {value constraint}.
+func decodeCrossF(lexical []byte) ([]NrUnion, error) {
+	v := make([]NrUnion, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNrUnion(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(fixedCrossF, func(m [][]NrUnion) bool {
+		if len(v) != len(m) {
+			return false
+		}
+		// allEqual is whether every item is equal to the member's at its position, and
+		// allIdentical whether every one is identical to it.
+		allEqual, allIdentical := true, true
+		for i, items := range m {
+			var equal, identical bool
+			for _, item := range items {
+				switch a := v[i].(type) {
+				case NrUnionInt:
+					if b, same := item.(NrUnionInt); same {
+						equal = a == b
+						identical = equal
+					}
+				case NrUnionIDREF:
+					if b, same := item.(NrUnionIDREF); same {
+						equal = a == b
+						identical = equal
+					}
+				}
+			}
+			allEqual, allIdentical = allEqual && equal, allIdentical && identical
+		}
+		return allEqual || allIdentical
+	}) {
+		return nil, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", lexical)
+	}
+	return v, nil
+}
+
+// enumerationCrossE holds the members of the enumeration facet of decodeCrossE's
+// list type, each a list of its items, each of them one value per variant of NrUnion that holds it.
+var enumerationCrossE = func() [][][]NrUnion {
+	return [][][]NrUnion{
+		{{NrUnionInt(1)}, {NrUnionIDREF("a")}},
+		{{NrUnionInt(2)}},
+	}
+}()
+
+// decodeCrossE splits a lexical into its items at each run of white space, maps
+// each to an element of the list it returns, then tests the list against its
+// enumeration facet.
+func decodeCrossE(lexical []byte) ([]NrUnion, error) {
+	v := make([]NrUnion, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNrUnion(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationCrossE, func(m [][]NrUnion) bool {
+		if len(v) != len(m) {
+			return false
+		}
+		// allEqual is whether every item is equal to the member's at its position, and
+		// allIdentical whether every one is identical to it.
+		allEqual, allIdentical := true, true
+		for i, items := range m {
+			var equal, identical bool
+			for _, item := range items {
+				switch a := v[i].(type) {
+				case NrUnionInt:
+					if b, same := item.(NrUnionInt); same {
+						equal = a == b
+						identical = equal
+					}
+				case NrUnionIDREF:
+					if b, same := item.(NrUnionIDREF); same {
+						equal = a == b
+						identical = equal
+					}
+				}
+			}
+			allEqual, allIdentical = allEqual && equal, allIdentical && identical
+		}
+		return allEqual || allIdentical
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// fixedHG holds, as its one member, the {value} of an attribute use's fixed
+// {value constraint}, which decodeHG holds a list to, a list of its items, each
+// of them one value per variant of NrUnion that holds it.
+var fixedHG = func() [][][]NrUnion {
+	return [][][]NrUnion{
+		{{NrUnionIDREF("a")}, {NrUnionInt(1)}},
+	}
+}()
+
+// decodeHG splits a lexical into its items at each run of white space, maps
+// each to an element of the list it returns, then tests the list against its
+// attribute use's fixed {value constraint}.
+func decodeHG(lexical []byte) ([]NrUnion, error) {
+	v := make([]NrUnion, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNrUnion(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if !slices.ContainsFunc(fixedHG, func(m [][]NrUnion) bool {
+		if len(v) != len(m) {
+			return false
+		}
+		// allEqual is whether every item is equal to the member's at its position, and
+		// allIdentical whether every one is identical to it.
+		allEqual, allIdentical := true, true
+		for i, items := range m {
+			var equal, identical bool
+			for _, item := range items {
+				switch a := v[i].(type) {
+				case NrUnionInt:
+					if b, same := item.(NrUnionInt); same {
+						equal = a == b
+						identical = equal
+					}
+				case NrUnionIDREF:
+					if b, same := item.(NrUnionIDREF); same {
+						equal = a == b
+						identical = equal
+					}
+				}
+			}
+			allEqual, allIdentical = allEqual && equal, allIdentical && identical
+		}
+		return allEqual || allIdentical
+	}) {
+		return nil, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", lexical)
+	}
+	return v, nil
+}
+
+// decodeH decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type H nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero H, for an element it does not decide, its
+// caller then reading r no further.
+func decodeH(r nodeReader, n *xmltree.StartElement, parent idElement) (H, bool) {
+	var zero, v H
+	self := parent.child()
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasG bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "g"}:
+			s, err := decodeHG([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if u, is := item.(NrUnionIDREF); is {
+					self.refer(string(u))
+				}
+			}
+			v.G = s
+			hasG = true
+		}
+	}
+	if !hasG {
+		s, err := decodeHG([]byte("a 1"))
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if u, is := item.(NrUnionIDREF); is {
+				self.refer(string(u))
+			}
+		}
+		v.G = s
+	}
+	if !noContent(r) {
 		return zero, false
 	}
 	return v, true
@@ -2981,6 +3462,157 @@ func matchGroup(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// decodeCross decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type Cross nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Cross, for an element it does not
+// decide, its caller then reading r no further.
+func decodeCross(r nodeReader, n *xmltree.StartElement, parent idElement) (Cross, bool) {
+	var zero, v Cross
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "k"}:
+			s, err := decodeCrossK([]byte(a.Value()), n.LookupPrefix)
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if u, is := item.(RqUnionIDREF); is {
+					self.refer(string(u))
+				}
+			}
+			v.K = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// child is the start tag of the child whose content is gathered.
+	var child *xmltree.StartElement
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:scopedunions", "i"):
+				particle = 0
+			case depth == 1 && particle <= 1 && admitted(n, "urn:scopedunions", "l"):
+				particle = 1
+			case depth == 1 && particle <= 1 && admitted(n, "urn:scopedunions", "m"):
+				particle = 2
+			case depth == 1 && particle <= 2 && admitted(n, "urn:scopedunions", "f"):
+				particle = 3
+			case depth == 1 && particle <= 3 && admitted(n, "urn:scopedunions", "e"):
+				particle = 4
+			case depth == 1 && particle <= 4 && admitted(n, "urn:scopedunions", "h", [2]string{"", "g"}):
+				particle = 5
+				s, ok := decodeH(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.H = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			child = n
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeRqUnionIDREF(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.I = &s
+			case 1:
+				s, err := decodeCrossL(content, child.LookupPrefix)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if u, is := item.(LUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.L = append(v.L, s)
+			case 2:
+				s, err := decodeCrossK(content, child.LookupPrefix)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if u, is := item.(RqUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.M = &s
+			case 3:
+				if len(content) == 0 {
+					content = []byte("1 a")
+				}
+				s, err := decodeCrossF(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if u, is := item.(NrUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.F = &s
+			case 4:
+				s, err := decodeCrossE(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if u, is := item.(NrUnionIDREF); is {
+						self.refer(string(u))
+					}
+				}
+				v.E = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// matchCross reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element
+// {urn:scopedunions}cross declared at scopedunions.xsd:89:3, parent the element
+// holding it, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam", its caller reading r no further where it does not.
+func matchCross(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:scopedunions", "cross", [2]string{"", "k"}) {
+		return false
+	}
+	_, ok := decodeCross(r, n, parent)
+	return ok
+}
+
 // decodeAt decodes, from the start tag n the reader r has just read through its
 // end tag, an element of type At nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3057,7 +3689,7 @@ func decodeAt(r nodeReader, n *xmltree.StartElement) (At, bool) {
 
 // matchAt reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:scopedunions}at declared at scopedunions.xsd:84:3, parent the element
+// {urn:scopedunions}at declared at scopedunions.xsd:108:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAt(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3109,7 +3741,7 @@ func decodeSc(r nodeReader, n *xmltree.StartElement) (Sc, bool) {
 
 // matchSc reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:scopedunions}sc declared at scopedunions.xsd:94:3, parent the element
+// {urn:scopedunions}sc declared at scopedunions.xsd:118:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSc(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3167,7 +3799,7 @@ func decodeScs(r nodeReader, n *xmltree.StartElement) (Scs, bool) {
 
 // matchScs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:scopedunions}scs declared at scopedunions.xsd:96:3, parent the element
+// {urn:scopedunions}scs declared at scopedunions.xsd:120:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchScs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3259,7 +3891,7 @@ func decodeWild(r nodeReader, n *xmltree.StartElement, parent idElement) (Wild, 
 
 // matchWild reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:scopedunions}wild declared at scopedunions.xsd:105:3, parent the element
+// {urn:scopedunions}wild declared at scopedunions.xsd:129:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchWild(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -3289,6 +3921,8 @@ func decodeRawChild(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchNest)
 	case [2]string{"urn:scopedunions", "group"}:
 		return holdMatch(r, n, parent, matchGroup)
+	case [2]string{"urn:scopedunions", "cross"}:
+		return holdMatch(r, n, parent, matchCross)
 	case [2]string{"urn:scopedunions", "at"}:
 		return holdMatch(r, n, parent, matchAt)
 	case [2]string{"urn:scopedunions", "sc"}:
