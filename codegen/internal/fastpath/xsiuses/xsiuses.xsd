@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The golden of the fast path over attribute uses of the four built-in
+     declarations of the XML Schema Instance namespace (§3.2.7): a use's {value
+     constraint} supplies an absent attribute no value (key-dflt-att clause 4) and
+     holds a present one to nothing (cvc-complex-type clause 2), its {required} is
+     charged by presence (clause 3), and an element carrying xsi:type is undecided. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:x="urn:xsiuses" targetNamespace="urn:xsiuses" elementFormDefault="qualified">
+  <xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>
+
+  <!-- The declarations of root in saxonData/Complex's schema documents, each named
+       for its own. -->
+  <xs:element name="complex003"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" default="xs:date"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex004"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" default="xs:integer"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex005"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" fixed="xs:integer"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex006" nillable="true"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:nil" default="true"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex007" nillable="true"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:nil" fixed="true"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex010"><xs:complexType><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:noNamespaceSchemaLocation" use="required"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+
+  <!-- The uses of xsi:type, each on named simple content, with and without an
+       {attribute wildcard}. -->
+  <xs:complexType name="TOpt"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="TDef"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" default="x:TDef"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="TFix"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" fixed="x:TFix"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="TReq"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" use="required"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="WOpt"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type"/><xs:anyAttribute processContents="lax"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="WDef"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" default="x:WDef"/><xs:anyAttribute processContents="lax"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="WFix"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" fixed="x:WFix"/><xs:anyAttribute processContents="lax"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name="WReq"><xs:simpleContent><xs:extension base="xs:decimal"><xs:attribute ref="xsi:type" use="required"/><xs:anyAttribute processContents="lax"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:element name="tOpt" type="x:TOpt"/>
+  <xs:element name="tDef" type="x:TDef"/>
+  <xs:element name="tFix" type="x:TFix"/>
+  <xs:element name="tReq" type="x:TReq"/>
+  <xs:element name="wOpt" type="x:WOpt"/>
+  <xs:element name="wDef" type="x:WDef"/>
+  <xs:element name="wFix" type="x:WFix"/>
+  <xs:element name="wReq" type="x:WReq"/>
+
+  <!-- One beside content of a union with a member read under the element's bindings. -->
+  <xs:simpleType name="IQ"><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType>
+  <xs:element name="tUn"><xs:complexType><xs:simpleContent><xs:extension base="x:IQ"><xs:attribute ref="xsi:type" default="xs:date"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+
+  <!-- The uses of xsi:schemaLocation and of xsi:noNamespaceSchemaLocation, on empty
+       content, and one of each beside an {attribute wildcard}. -->
+  <xs:element name="locDef"><xs:complexType><xs:attribute ref="xsi:schemaLocation" default="urn:d d.xsd"/><xs:attribute ref="xsi:noNamespaceSchemaLocation" default="d.xsd"/></xs:complexType></xs:element>
+  <xs:element name="locFix"><xs:complexType><xs:attribute ref="xsi:schemaLocation" fixed="urn:f f.xsd"/><xs:attribute ref="xsi:noNamespaceSchemaLocation" fixed="f.xsd"/></xs:complexType></xs:element>
+  <xs:element name="slReq"><xs:complexType><xs:attribute ref="xsi:schemaLocation" use="required"/></xs:complexType></xs:element>
+  <xs:element name="nnReq"><xs:complexType><xs:attribute ref="xsi:noNamespaceSchemaLocation" use="required" fixed="f.xsd"/></xs:complexType></xs:element>
+  <xs:element name="locAny"><xs:complexType><xs:attribute ref="xsi:schemaLocation" fixed="urn:f f.xsd"/><xs:attribute ref="xsi:noNamespaceSchemaLocation"/><xs:anyAttribute processContents="lax"/></xs:complexType></xs:element>
+
+  <!-- The uses of xsi:nil, one of k behind each: of a nillable declaration and of
+       another, with and without an {attribute wildcard}. -->
+  <xs:complexType name="NDef"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence><xs:attribute ref="xsi:nil" default="true"/><xs:attribute name="k" type="xs:int"/></xs:complexType>
+  <xs:complexType name="NAny"><xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence><xs:attribute ref="xsi:nil" fixed="true"/><xs:attribute name="k" type="xs:int" use="required"/><xs:anyAttribute processContents="lax"/></xs:complexType>
+  <xs:element name="nDef" type="x:NDef" nillable="true"/>
+  <xs:element name="nNot" type="x:NDef"/>
+  <xs:element name="nAny" type="x:NAny" nillable="true"/>
+  <xs:element name="nAnyNot" type="x:NAny"/>
+
+  <!-- The content whose Go type a field for xsi:nil would change: a choice emitted
+       as its interface and a wildcard wrapper, whose match m has a use of xsi:type. -->
+  <xs:element name="pick"><xs:complexType><xs:choice><xs:element name="a" type="xs:int"/><xs:element name="b" type="xs:string"/></xs:choice><xs:attribute ref="xsi:nil"/></xs:complexType></xs:element>
+  <xs:element name="wrapOpt" nillable="true"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence><xs:attribute ref="xsi:nil"/></xs:complexType></xs:element>
+  <xs:element name="wrapDef" nillable="true"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence><xs:attribute ref="xsi:nil" default="true"/></xs:complexType></xs:element>
+  <xs:element name="wrapFix"><xs:complexType><xs:sequence><xs:any namespace="##targetNamespace"/></xs:sequence><xs:attribute ref="xsi:nil" fixed="true"/></xs:complexType></xs:element>
+
+  <!-- The types All, of no use the walk leaves out but xsi:nil's, at each position of
+       a child: a particle, an alternative, a flattened sequence's and, beside an
+       {open content}, a sequence's. -->
+  <xs:complexType name="All"><xs:sequence><xs:element name="v" type="xs:int" minOccurs="0"/></xs:sequence><xs:attribute ref="xsi:nil" default="true"/><xs:attribute ref="xsi:type" default="x:All"/><xs:attribute ref="xsi:schemaLocation" default="urn:d d.xsd"/><xs:attribute ref="xsi:noNamespaceSchemaLocation" fixed="f.xsd"/><xs:attribute name="k" type="xs:int"/></xs:complexType>
+  <xs:element name="nest"><xs:complexType><xs:sequence><xs:element name="n" type="x:All" nillable="true"/><xs:element name="p" type="x:All" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="alt"><xs:complexType><xs:choice><xs:element name="n" type="x:All" nillable="true"/><xs:element name="p" type="x:All"/></xs:choice><xs:attribute ref="xsi:schemaLocation" default="urn:d d.xsd"/></xs:complexType></xs:element>
+  <xs:element name="flat"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="n" type="x:All" nillable="true"/><xs:element name="p" type="x:All" minOccurs="0"/></xs:sequence><xs:attribute ref="xsi:type"/></xs:complexType></xs:element>
+  <xs:element name="open"><xs:complexType><xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent><xs:sequence><xs:element name="n" type="x:All" nillable="true"/></xs:sequence><xs:attribute ref="xsi:nil"/></xs:complexType></xs:element>
+
+  <!-- A {type table} over an inheritable use, whose default hands down no value
+       (key-dflt-att clause 4). -->
+  <xs:complexType name="CB"/>
+  <xs:complexType name="CT"><xs:complexContent><xs:extension base="x:CB"><xs:sequence><xs:element name="t" type="xs:int"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:element name="tab"><xs:complexType><xs:sequence><xs:element name="c" type="x:CB"><xs:alternative test="@xsi:noNamespaceSchemaLocation" type="x:CT"/></xs:element></xs:sequence><xs:attribute ref="xsi:noNamespaceSchemaLocation" default="d.xsd" inheritable="true"/></xs:complexType></xs:element>
+
+  <!-- {assertions} beside the uses: one reading k behind a use of xsi:nil, and one
+       reading a use of xsi:type. -->
+  <xs:element name="asNil" nillable="true"><xs:complexType><xs:attribute ref="xsi:nil" default="true"/><xs:attribute name="j" type="xs:int"/><xs:attribute name="k" type="xs:int"/><xs:assert test="@k = 1"/></xs:complexType></xs:element>
+  <xs:element name="asType"><xs:complexType><xs:attribute ref="xsi:type" default="xs:date"/><xs:attribute name="k" type="xs:int"/><xs:assert test="not(@xsi:type) and @k = 1"/></xs:complexType></xs:element>
+
+  <!-- A unique whose field selects a use of xsi:type, which no decided element
+       carries, or k. -->
+  <xs:element name="uq"><xs:complexType><xs:sequence><xs:element name="r" maxOccurs="unbounded"><xs:complexType><xs:attribute ref="xsi:type" default="xs:date"/><xs:attribute name="k" type="xs:QName"/></xs:complexType></xs:element></xs:sequence></xs:complexType><xs:unique name="i"><xs:selector xpath="x:r"/><xs:field xpath="@xsi:type|@k"/></xs:unique></xs:element>
+
+  <!-- The shape of an AppendN, its one use beside one of xsi:nil. -->
+  <xs:element name="app"><xs:complexType><xs:sequence><xs:element name="i" type="xs:string" maxOccurs="unbounded"/></xs:sequence><xs:attribute ref="xsi:nil" default="true"/><xs:attribute name="k" type="xs:string"/></xs:complexType></xs:element>
+</xs:schema>
