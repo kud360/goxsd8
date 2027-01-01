@@ -374,6 +374,7 @@ var rows = []row{
 	{"ifThen", ` s="v"`, a + bOne, true, regression},
 	{"ifThen", ` s="v"`, a + bTwo, false, thenDropped},
 	{"ifThen", ` s="w"`, a + bTwo, true, unconditional},
+	{"ifElse", ` s="w"`, a + bOne, true, ahead},
 	{"ifElse", ` s="w"`, a + bTwo, false, elseDropped},
 	{"ifElse", "", a + bTwo, false, elseDropped},
 	{"ifElse", ` s="v"`, a + bTwo, true, unconditional},

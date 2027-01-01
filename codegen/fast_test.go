@@ -3590,7 +3590,7 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		return `<xs:attribute name="x" type="` + typ + `"/><xs:assert test="` + test + `"/>`
 	}
 	some := `<xs:element name="a" type="xs:int" minOccurs="0"/>`
-	pair := some + `<xs:element name="b" type="xs:integer" minOccurs="0"/>`
+	pair := some + `<xs:element name="b" type="xs:int" minOccurs="0"/>`
 	skip := `<xs:any processContents="skip"/>`
 	for _, tc := range []struct {
 		name, body      string
