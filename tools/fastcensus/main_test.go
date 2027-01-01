@@ -112,7 +112,7 @@ const wantCounts = `fastcensus: 15 instance case(s) under %ROOT%
 
 === No Decode<N>, by declining condition: 2 row(s) ===
        4  precisionDecimalStagesOf: a facet of another kind
-       1  whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either
+       1  whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either or of a union with such a member
 
 === Caveats ===
 `
@@ -147,7 +147,7 @@ precisionDecimalStagesOf: a facet of another kind (4):
   S/g/instance/pdecimal
   S/g/instance/plist
   S/g/instance/twoleaves
-whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either (1):
+whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either or of a union with such a member (1):
   S/g/instance/nildefault
 
 === Cases, by defect count ===

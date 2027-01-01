@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Element declarations whose values are of a union with a basic member over
+     xs:QName or xs:NOTATION, for scopedunions' differential tests: at the
+     document element, a child, an attribute, a list's item and simple content,
+     each read under the namespace bindings in scope at the element holding it.
+     The prefix xs is bound here and p and nob are not. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:scopedunions" targetNamespace="urn:scopedunions" elementFormDefault="qualified">
+  <xs:notation name="gif" public="image/gif"/>
+
+  <xs:simpleType name="u"><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType>
+  <!-- s's member behind the scoped one accepts whatever that one rejects. -->
+  <xs:simpleType name="s"><xs:union memberTypes="xs:QName xs:string"/></xs:simpleType>
+  <xs:simpleType name="l"><xs:list itemType="t:u"/></xs:simpleType>
+
+  <xs:element name="q" type="t:u"/>
+  <xs:element name="qs" type="t:s"/>
+  <xs:element name="qd" type="t:u" default="1"/>
+  <xs:element name="qf" type="t:u" fixed="1"/>
+  <!-- The {value} of each is a basic member's ahead of the scoped one, and a later
+       member accepts a lexical that the earlier ones reject. -->
+  <xs:element name="sf" fixed="xs:a"><xs:simpleType><xs:union memberTypes="xs:string xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="bf" fixed="1"><xs:simpleType><xs:union memberTypes="xs:boolean xs:QName xs:int"/></xs:simpleType></xs:element>
+  <xs:element name="qp">
+    <xs:simpleType><xs:restriction base="t:s"><xs:pattern value="[^:]*|p:a"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="qn" type="t:u" nillable="true" default="1"/>
+  <!-- Two scoped variants, each with an enumeration of its own. -->
+  <xs:element name="no">
+    <xs:simpleType>
+      <xs:union>
+        <xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:a"/></xs:restriction></xs:simpleType>
+        <xs:simpleType><xs:restriction base="xs:NOTATION"><xs:enumeration value="t:gif"/></xs:restriction></xs:simpleType>
+      </xs:union>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="l" type="t:l"/>
+
+  <xs:element name="rep">
+    <xs:complexType><xs:sequence><xs:element name="c" type="t:u" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:u" nillable="true" minOccurs="0"/>
+        <xs:element name="f" type="t:u" fixed="1" minOccurs="0"/>
+        <xs:element name="d" type="t:u" default="1" minOccurs="0"/>
+        <xs:element name="l" type="t:l" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded"><xs:element name="c" type="t:u"/><xs:element name="e" type="t:u"/></xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="both">
+    <xs:complexType mixed="true">
+      <xs:all><xs:element name="c" type="t:u"/><xs:element name="e" type="t:u"/></xs:all>
+    </xs:complexType>
+  </xs:element>
+  <!-- An optional choice held inside the content sequence. -->
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="t:u"/>
+        <xs:choice minOccurs="0"><xs:element name="c" type="t:u"/><xs:element name="e" type="t:u"/></xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="c" type="t:u"/></xs:sequence>
+    <xs:attribute name="a" type="t:u"/>
+  </xs:complexType>
+  <xs:element name="nest">
+    <xs:complexType><xs:sequence><xs:element name="i" type="t:N"/><xs:element name="c" type="t:u" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="head" type="t:u"/>
+  <xs:element name="mem" type="t:u" substitutionGroup="t:head"/>
+  <xs:element name="group">
+    <xs:complexType><xs:sequence><xs:element ref="t:head" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  </xs:element>
+
+  <!-- Lists of a union of a scoped member and an xs:IDREF, l's xs:QName accepting
+       every xs:IDREF ahead of it and m's and k's xs:IDREF accepting every name of
+       no prefix, beside f and h's g, fixed lists of a union with an xs:IDREF and
+       no scoped member, and e, an enumerated one. -->
+  <xs:simpleType name="nr"><xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:list></xs:simpleType>
+  <xs:simpleType name="rq"><xs:list><xs:simpleType><xs:union memberTypes="xs:IDREF xs:QName"/></xs:simpleType></xs:list></xs:simpleType>
+  <xs:element name="cross">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:ID" minOccurs="0"/>
+        <xs:element name="l" minOccurs="0" maxOccurs="unbounded">
+          <xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:QName xs:IDREF"/></xs:simpleType></xs:list></xs:simpleType>
+        </xs:element>
+        <xs:element name="m" type="t:rq" minOccurs="0"/>
+        <xs:element name="f" type="t:nr" fixed="1 a" minOccurs="0"/>
+        <xs:element name="e" minOccurs="0">
+          <xs:simpleType><xs:restriction base="t:nr"><xs:enumeration value="1 a"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType>
+        </xs:element>
+        <xs:element name="h" minOccurs="0"><xs:complexType><xs:attribute name="g" type="t:nr" fixed="a 1"/></xs:complexType></xs:element>
+      </xs:sequence>
+      <xs:attribute name="k" type="t:rq"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- d and f constrained, the other uses not; k a list's. -->
+  <xs:element name="at">
+    <xs:complexType>
+      <xs:attribute name="a" type="t:u" use="required"/>
+      <xs:attribute name="o" type="t:s"/>
+      <xs:attribute name="k" type="t:l"/>
+      <xs:attribute name="d" type="t:u" default="1"/>
+      <xs:attribute name="f" type="t:u" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="S"><xs:simpleContent><xs:extension base="t:u"><xs:attribute name="a"/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:element name="sc" type="t:S"/>
+  <xs:element name="sd" type="t:S" default="1"/>
+  <xs:element name="scs">
+    <xs:complexType><xs:sequence><xs:element name="c" type="t:S" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:complexType name="T"><xs:simpleContent><xs:restriction base="t:S"><xs:pattern value="p:.*"/></xs:restriction></xs:simpleContent></xs:complexType>
+  <xs:element name="tab" type="t:S"><xs:alternative test="@a='t'" type="t:T"/></xs:element>
+
+  <!-- wild's strict wildcard has the matches rep and nest, and no match of the list
+       l; wl, of l's type, is no match of its {attribute wildcard} either. -->
+  <xs:attribute name="wl" type="t:l"/>
+  <xs:element name="wild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="t:u"/>
+        <xs:any processContents="strict" notQName="t:held t:pick t:both t:group t:at t:sc t:sd t:scs t:tab t:wild t:slot t:cross t:raw"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- Held raw, its elements the matches of a lax wildcard. -->
+  <xs:element name="raw" type="xs:anyType"/>
+</xs:schema>
