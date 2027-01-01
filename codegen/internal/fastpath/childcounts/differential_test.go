@@ -380,10 +380,13 @@ var rows = []row{
 	{"ifElse", ` s="v"`, a + bTwo, true, unconditional},
 	{"ifLone", ` s="v"`, a + a2, true, eager},
 	{"ifLone", ` s="w"`, a + a2, false, elseDropped},
+	{"ifFirst", ` s="w"`, a + a2, true, eager},
+	{"ifFirst", ` s="v"`, a + a2, false, thenDropped},
 	{"ifRaises", "", a + a2, false, falling},
 	{"ifRaises", "", a, true, regression},
 	{"notIfRaises", "", a + a2, false, settled},
 	{"notIfRaises", "", a, true, regression},
+	{"notIfRaises", "", a2, true, regression},
 	{"ifChain", ` s="v"`, a + bTwo, false, thenDropped},
 	{"ifChain", ` s="w"`, a + bTwo, true, regression},
 	{"ifChain", ` s="x"`, a + bTwo, true, regression},
@@ -612,6 +615,7 @@ var entries = []entry{
 	entryOf("ifThen", DecodeIfThen),
 	entryOf("ifElse", DecodeIfElse),
 	entryOf("ifLone", DecodeIfLone),
+	entryOf("ifFirst", DecodeIfFirst),
 	entryOf("ifRaises", DecodeIfRaises),
 	entryOf("notIfRaises", DecodeNotIfRaises),
 	entryOf("ifChain", DecodeIfChain),
@@ -815,7 +819,7 @@ func wordsOf(local string) []string {
 		return words([]string{h, h2, m2}, 2)
 	case "anyText", "noText", "oneText", "notOneText", "kinds", "textFallback", "nilOneText", "nilNotOneText":
 		return words([]string{tx, ty, te}, 2)
-	case "paired", "notPaired", "nilNotPaired", "ifThen", "ifElse", "ifLone", "ifRaises", "notIfRaises", "ifChain", "ifCount", "always", "never":
+	case "paired", "notPaired", "nilNotPaired", "ifThen", "ifElse", "ifLone", "ifFirst", "ifRaises", "notIfRaises", "ifChain", "ifCount", "always", "never":
 		return words([]string{a, a2, bOne, bTwo, bn}, 2)
 	}
 	return words([]string{a, a2, b, an}, 2)
@@ -839,7 +843,7 @@ func TestWords(t *testing.T) {
 			continue
 		case "tabled":
 			opens = []string{"", ` kind="two"`}
-		case "ifThen", "ifElse", "ifLone", "ifChain":
+		case "ifThen", "ifElse", "ifLone", "ifFirst", "ifChain":
 			opens = []string{"", ` s="v"`, ` s="w"`}
 		}
 		for _, open := range opens {

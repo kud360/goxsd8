@@ -334,6 +334,11 @@
     <xs:attribute name="s" type="xs:string"/>
     <xs:assert test="if (@s eq 'v') then true() else a eq 1"/>
   </xs:complexType>
+  <xs:complexType name="IfFirst">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then a eq 1 else true()"/>
+  </xs:complexType>
   <xs:complexType name="IfRaises">
     <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
     <xs:assert test="if (a eq 1) then true() else true()"/>
@@ -537,6 +542,7 @@
   <xs:element name="ifThen" type="c:IfThen"/>
   <xs:element name="ifElse" type="c:IfElse"/>
   <xs:element name="ifLone" type="c:IfLone"/>
+  <xs:element name="ifFirst" type="c:IfFirst"/>
   <xs:element name="ifRaises" type="c:IfRaises"/>
   <xs:element name="notIfRaises" type="c:NotIfRaises"/>
   <xs:element name="ifChain" type="c:IfChain"/>
@@ -691,6 +697,7 @@
         <xs:element ref="c:ifThen" minOccurs="0"/>
         <xs:element ref="c:ifElse" minOccurs="0"/>
         <xs:element ref="c:ifLone" minOccurs="0"/>
+        <xs:element ref="c:ifFirst" minOccurs="0"/>
         <xs:element ref="c:ifRaises" minOccurs="0"/>
         <xs:element ref="c:notIfRaises" minOccurs="0"/>
         <xs:element ref="c:ifChain" minOccurs="0"/>

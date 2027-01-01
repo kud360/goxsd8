@@ -17,7 +17,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeEqual is generated from element {urn:childcounts}equal declared at childcounts.xsd:466:3.
+// DecodeEqual is generated from element {urn:childcounts}equal declared at childcounts.xsd:471:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -94,7 +94,7 @@ func DecodeEqual(data []byte) (Equal, error) {
 	return v, nil
 }
 
-// DecodeGreater is generated from element {urn:childcounts}greater declared at childcounts.xsd:467:3.
+// DecodeGreater is generated from element {urn:childcounts}greater declared at childcounts.xsd:472:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -171,7 +171,7 @@ func DecodeGreater(data []byte) (Greater, error) {
 	return v, nil
 }
 
-// DecodeLess is generated from element {urn:childcounts}less declared at childcounts.xsd:468:3.
+// DecodeLess is generated from element {urn:childcounts}less declared at childcounts.xsd:473:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -248,7 +248,7 @@ func DecodeLess(data []byte) (Less, error) {
 	return v, nil
 }
 
-// DecodeAtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:469:3.
+// DecodeAtMost is generated from element {urn:childcounts}atMost declared at childcounts.xsd:474:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -332,7 +332,7 @@ func DecodeAtMost(data []byte) (AtMost, error) {
 	return v, nil
 }
 
-// DecodeUnequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:470:3.
+// DecodeUnequal is generated from element {urn:childcounts}unequal declared at childcounts.xsd:475:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -409,7 +409,7 @@ func DecodeUnequal(data []byte) (Unequal, error) {
 	return v, nil
 }
 
-// DecodePresent is generated from element {urn:childcounts}present declared at childcounts.xsd:471:3.
+// DecodePresent is generated from element {urn:childcounts}present declared at childcounts.xsd:476:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -476,7 +476,7 @@ func DecodePresent(data []byte) (Present, error) {
 	return v, nil
 }
 
-// DecodeLone is generated from element {urn:childcounts}lone declared at childcounts.xsd:472:3.
+// DecodeLone is generated from element {urn:childcounts}lone declared at childcounts.xsd:477:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -566,7 +566,7 @@ func DecodeLone(data []byte) (Lone, error) {
 	return v, nil
 }
 
-// DecodeNilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:473:3.
+// DecodeNilPresent is generated from element {urn:childcounts}nilPresent declared at childcounts.xsd:478:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -623,7 +623,7 @@ func DecodeNilPresent(data []byte) (NilPresent, error) {
 	return v, nil
 }
 
-// DecodeNilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:474:3.
+// DecodeNilOne is generated from element {urn:childcounts}nilOne declared at childcounts.xsd:479:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -680,7 +680,7 @@ func DecodeNilOne(data []byte) (NilOne, error) {
 	return v, nil
 }
 
-// DecodeNone is generated from element {urn:childcounts}none declared at childcounts.xsd:475:3.
+// DecodeNone is generated from element {urn:childcounts}none declared at childcounts.xsd:480:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -747,7 +747,7 @@ func DecodeNone(data []byte) (None, error) {
 	return v, nil
 }
 
-// DecodeLocal is generated from element {urn:childcounts}local declared at childcounts.xsd:476:3.
+// DecodeLocal is generated from element {urn:childcounts}local declared at childcounts.xsd:481:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -814,7 +814,7 @@ func DecodeLocal(data []byte) (Local, error) {
 	return v, nil
 }
 
-// DecodeTarget is generated from element {urn:childcounts}target declared at childcounts.xsd:477:3.
+// DecodeTarget is generated from element {urn:childcounts}target declared at childcounts.xsd:482:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -881,7 +881,7 @@ func DecodeTarget(data []byte) (Target, error) {
 	return v, nil
 }
 
-// DecodeSkips is generated from element {urn:childcounts}skips declared at childcounts.xsd:478:3.
+// DecodeSkips is generated from element {urn:childcounts}skips declared at childcounts.xsd:483:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -958,7 +958,7 @@ func DecodeSkips(data []byte) (Skips, error) {
 	return v, nil
 }
 
-// DecodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:479:3.
+// DecodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:484:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -976,7 +976,7 @@ func DecodeK(data []byte) (K, error) {
 	return v, nil
 }
 
-// decodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:479:3.
+// decodeK is generated from element {urn:childcounts}k declared at childcounts.xsd:484:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a K, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1001,7 +1001,7 @@ func decodeK(lexical []byte) (K, error) {
 	return K(v), err
 }
 
-// AppendK is generated from element {urn:childcounts}k declared at childcounts.xsd:479:3.
+// AppendK is generated from element {urn:childcounts}k declared at childcounts.xsd:484:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1017,7 +1017,7 @@ func AppendK(dst []byte, v K) ([]byte, error) {
 	return append(out, "</k>"...), nil
 }
 
-// decodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:484:3.
+// decodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:489:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a H, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1042,7 +1042,7 @@ func decodeH(lexical []byte) (H, error) {
 	return H(v), err
 }
 
-// decodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:485:3.
+// decodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:490:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a M, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -1067,14 +1067,14 @@ func decodeM(lexical []byte) (M, error) {
 	return M(v), err
 }
 
-// decodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:505:3.
+// decodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:510:3.
 // It maps a lexical of xs:string to a W.
 func decodeW(lexical []byte) (W, error) {
 	v, err := parseW(lexical)
 	return W(v), err
 }
 
-// DecodeLaxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:480:3.
+// DecodeLaxes is generated from element {urn:childcounts}laxes declared at childcounts.xsd:485:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1157,7 +1157,7 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 	return v, nil
 }
 
-// DecodeLaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:481:3.
+// DecodeLaxLocal is generated from element {urn:childcounts}laxLocal declared at childcounts.xsd:486:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1239,7 +1239,7 @@ func DecodeLaxLocal(data []byte) (LaxLocal, error) {
 	return v, nil
 }
 
-// DecodeTwice is generated from element {urn:childcounts}twice declared at childcounts.xsd:482:3.
+// DecodeTwice is generated from element {urn:childcounts}twice declared at childcounts.xsd:487:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1325,7 +1325,7 @@ func DecodeTwice(data []byte) (Twice, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:childcounts}open declared at childcounts.xsd:483:3.
+// DecodeOpen is generated from element {urn:childcounts}open declared at childcounts.xsd:488:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1401,7 +1401,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:484:3.
+// DecodeH is generated from element {urn:childcounts}h declared at childcounts.xsd:489:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1419,7 +1419,7 @@ func DecodeH(data []byte) (H, error) {
 	return v, nil
 }
 
-// AppendH is generated from element {urn:childcounts}h declared at childcounts.xsd:484:3.
+// AppendH is generated from element {urn:childcounts}h declared at childcounts.xsd:489:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1435,7 +1435,7 @@ func AppendH(dst []byte, v H) ([]byte, error) {
 	return append(out, "</h>"...), nil
 }
 
-// DecodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:485:3.
+// DecodeM is generated from element {urn:childcounts}m declared at childcounts.xsd:490:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1453,7 +1453,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// AppendM is generated from element {urn:childcounts}m declared at childcounts.xsd:485:3.
+// AppendM is generated from element {urn:childcounts}m declared at childcounts.xsd:490:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1469,7 +1469,7 @@ func AppendM(dst []byte, v M) ([]byte, error) {
 	return append(out, "</m>"...), nil
 }
 
-// DecodeHeaded is generated from element {urn:childcounts}headed declared at childcounts.xsd:486:3.
+// DecodeHeaded is generated from element {urn:childcounts}headed declared at childcounts.xsd:491:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1559,7 +1559,7 @@ func DecodeHeaded(data []byte) (Headed, error) {
 	return v, nil
 }
 
-// DecodeSole is generated from element {urn:childcounts}sole declared at childcounts.xsd:487:3.
+// DecodeSole is generated from element {urn:childcounts}sole declared at childcounts.xsd:492:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1626,7 +1626,7 @@ func DecodeSole(data []byte) (Sole, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:childcounts}pick declared at childcounts.xsd:488:3.
+// DecodePick is generated from element {urn:childcounts}pick declared at childcounts.xsd:493:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1713,7 +1713,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeHeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:489:3.
+// DecodeHeldPick is generated from element {urn:childcounts}heldPick declared at childcounts.xsd:494:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1810,7 +1810,7 @@ func DecodeHeldPick(data []byte) (HeldPick, error) {
 	return v, nil
 }
 
-// DecodeRunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:490:3.
+// DecodeRunPick is generated from element {urn:childcounts}runPick declared at childcounts.xsd:495:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1923,7 +1923,7 @@ func DecodeRunPick(data []byte) (RunPick, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:childcounts}held declared at childcounts.xsd:491:3.
+// DecodeHeld is generated from element {urn:childcounts}held declared at childcounts.xsd:496:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2010,7 +2010,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:childcounts}flat declared at childcounts.xsd:492:3.
+// DecodeFlat is generated from element {urn:childcounts}flat declared at childcounts.xsd:497:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2098,7 +2098,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeAll is generated from element {urn:childcounts}all declared at childcounts.xsd:493:3.
+// DecodeAll is generated from element {urn:childcounts}all declared at childcounts.xsd:498:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2177,7 +2177,7 @@ func DecodeAll(data []byte) (All, error) {
 	return v, nil
 }
 
-// DecodeHeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:494:3.
+// DecodeHeldAll is generated from element {urn:childcounts}heldAll declared at childcounts.xsd:499:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2264,7 +2264,7 @@ func DecodeHeldAll(data []byte) (HeldAll, error) {
 	return v, nil
 }
 
-// DecodeBare is generated from element {urn:childcounts}bare declared at childcounts.xsd:495:3.
+// DecodeBare is generated from element {urn:childcounts}bare declared at childcounts.xsd:500:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2305,7 +2305,7 @@ func DecodeBare(data []byte) (Bare, error) {
 	return v, nil
 }
 
-// DecodeBareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:496:3.
+// DecodeBareNever is generated from element {urn:childcounts}bareNever declared at childcounts.xsd:501:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2346,7 +2346,7 @@ func DecodeBareNever(data []byte) (BareNever, error) {
 	return v, nil
 }
 
-// DecodeBareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:497:3.
+// DecodeBareEqual is generated from element {urn:childcounts}bareEqual declared at childcounts.xsd:502:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2397,7 +2397,7 @@ func DecodeBareEqual(data []byte) (BareEqual, error) {
 	return v, nil
 }
 
-// DecodeSimple is generated from element {urn:childcounts}simple declared at childcounts.xsd:498:3.
+// DecodeSimple is generated from element {urn:childcounts}simple declared at childcounts.xsd:503:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2444,7 +2444,7 @@ func DecodeSimple(data []byte) (Simple, error) {
 	return v, nil
 }
 
-// DecodeSimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:499:3.
+// DecodeSimpleNever is generated from element {urn:childcounts}simpleNever declared at childcounts.xsd:504:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2491,7 +2491,7 @@ func DecodeSimpleNever(data []byte) (SimpleNever, error) {
 	return v, nil
 }
 
-// DecodeMixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:500:3.
+// DecodeMixed is generated from element {urn:childcounts}mixed declared at childcounts.xsd:505:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2567,7 +2567,7 @@ func DecodeMixed(data []byte) (Mixed, error) {
 	return v, nil
 }
 
-// DecodeQuiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:501:3.
+// DecodeQuiet is generated from element {urn:childcounts}quiet declared at childcounts.xsd:506:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2616,7 +2616,7 @@ func DecodeQuiet(data []byte) (Quiet, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:childcounts}deep declared at childcounts.xsd:502:3.
+// DecodeDeep is generated from element {urn:childcounts}deep declared at childcounts.xsd:507:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2673,7 +2673,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeOwn is generated from element {urn:childcounts}own declared at childcounts.xsd:503:3.
+// DecodeOwn is generated from element {urn:childcounts}own declared at childcounts.xsd:508:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2740,7 +2740,7 @@ func DecodeOwn(data []byte) (Own, error) {
 	return v, nil
 }
 
-// DecodeExtended is generated from element {urn:childcounts}extended declared at childcounts.xsd:504:3.
+// DecodeExtended is generated from element {urn:childcounts}extended declared at childcounts.xsd:509:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2824,7 +2824,7 @@ func DecodeExtended(data []byte) (Extended, error) {
 	return v, nil
 }
 
-// DecodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:505:3.
+// DecodeW is generated from element {urn:childcounts}w declared at childcounts.xsd:510:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2842,7 +2842,7 @@ func DecodeW(data []byte) (W, error) {
 	return v, nil
 }
 
-// DecodeG is generated from element {urn:childcounts}g declared at childcounts.xsd:506:3.
+// DecodeG is generated from element {urn:childcounts}g declared at childcounts.xsd:511:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2895,7 +2895,7 @@ func DecodeG(data []byte) (G, error) {
 	return v, nil
 }
 
-// DecodeAnyOver is generated from element {urn:childcounts}anyOver declared at childcounts.xsd:507:3.
+// DecodeAnyOver is generated from element {urn:childcounts}anyOver declared at childcounts.xsd:512:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2969,7 +2969,7 @@ func DecodeAnyOver(data []byte) (AnyOver, error) {
 	return v, nil
 }
 
-// DecodeOneOver is generated from element {urn:childcounts}oneOver declared at childcounts.xsd:508:3.
+// DecodeOneOver is generated from element {urn:childcounts}oneOver declared at childcounts.xsd:513:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3043,7 +3043,7 @@ func DecodeOneOver(data []byte) (OneOver, error) {
 	return v, nil
 }
 
-// DecodeNoneOver is generated from element {urn:childcounts}noneOver declared at childcounts.xsd:509:3.
+// DecodeNoneOver is generated from element {urn:childcounts}noneOver declared at childcounts.xsd:514:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3117,7 +3117,7 @@ func DecodeNoneOver(data []byte) (NoneOver, error) {
 	return v, nil
 }
 
-// DecodeNotOneOver is generated from element {urn:childcounts}notOneOver declared at childcounts.xsd:510:3.
+// DecodeNotOneOver is generated from element {urn:childcounts}notOneOver declared at childcounts.xsd:515:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3191,7 +3191,7 @@ func DecodeNotOneOver(data []byte) (NotOneOver, error) {
 	return v, nil
 }
 
-// DecodeEvenOne is generated from element {urn:childcounts}evenOne declared at childcounts.xsd:511:3.
+// DecodeEvenOne is generated from element {urn:childcounts}evenOne declared at childcounts.xsd:516:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3265,7 +3265,7 @@ func DecodeEvenOne(data []byte) (EvenOne, error) {
 	return v, nil
 }
 
-// DecodeNotEvenOne is generated from element {urn:childcounts}notEvenOne declared at childcounts.xsd:512:3.
+// DecodeNotEvenOne is generated from element {urn:childcounts}notEvenOne declared at childcounts.xsd:517:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3339,7 +3339,7 @@ func DecodeNotEvenOne(data []byte) (NotEvenOne, error) {
 	return v, nil
 }
 
-// DecodeCountOver is generated from element {urn:childcounts}countOver declared at childcounts.xsd:513:3.
+// DecodeCountOver is generated from element {urn:childcounts}countOver declared at childcounts.xsd:518:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3422,7 +3422,7 @@ func DecodeCountOver(data []byte) (CountOver, error) {
 	return v, nil
 }
 
-// DecodeVoidUnder is generated from element {urn:childcounts}voidUnder declared at childcounts.xsd:514:3.
+// DecodeVoidUnder is generated from element {urn:childcounts}voidUnder declared at childcounts.xsd:519:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3491,7 +3491,7 @@ func DecodeVoidUnder(data []byte) (VoidUnder, error) {
 	return v, nil
 }
 
-// DecodeVoidNoneUnder is generated from element {urn:childcounts}voidNoneUnder declared at childcounts.xsd:515:3.
+// DecodeVoidNoneUnder is generated from element {urn:childcounts}voidNoneUnder declared at childcounts.xsd:520:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3560,7 +3560,7 @@ func DecodeVoidNoneUnder(data []byte) (VoidNoneUnder, error) {
 	return v, nil
 }
 
-// DecodeVoidOneOver is generated from element {urn:childcounts}voidOneOver declared at childcounts.xsd:516:3.
+// DecodeVoidOneOver is generated from element {urn:childcounts}voidOneOver declared at childcounts.xsd:521:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3629,7 +3629,7 @@ func DecodeVoidOneOver(data []byte) (VoidOneOver, error) {
 	return v, nil
 }
 
-// DecodeFallback is generated from element {urn:childcounts}fallback declared at childcounts.xsd:517:3.
+// DecodeFallback is generated from element {urn:childcounts}fallback declared at childcounts.xsd:522:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3706,7 +3706,7 @@ func DecodeFallback(data []byte) (Fallback, error) {
 	return v, nil
 }
 
-// DecodeVoidFallback is generated from element {urn:childcounts}voidFallback declared at childcounts.xsd:518:3.
+// DecodeVoidFallback is generated from element {urn:childcounts}voidFallback declared at childcounts.xsd:523:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3775,7 +3775,7 @@ func DecodeVoidFallback(data []byte) (VoidFallback, error) {
 	return v, nil
 }
 
-// DecodeTextFallback is generated from element {urn:childcounts}textFallback declared at childcounts.xsd:519:3.
+// DecodeTextFallback is generated from element {urn:childcounts}textFallback declared at childcounts.xsd:524:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3852,7 +3852,7 @@ func DecodeTextFallback(data []byte) (TextFallback, error) {
 	return v, nil
 }
 
-// DecodeAnyText is generated from element {urn:childcounts}anyText declared at childcounts.xsd:520:3.
+// DecodeAnyText is generated from element {urn:childcounts}anyText declared at childcounts.xsd:525:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3926,7 +3926,7 @@ func DecodeAnyText(data []byte) (AnyText, error) {
 	return v, nil
 }
 
-// DecodeNoText is generated from element {urn:childcounts}noText declared at childcounts.xsd:521:3.
+// DecodeNoText is generated from element {urn:childcounts}noText declared at childcounts.xsd:526:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4000,7 +4000,7 @@ func DecodeNoText(data []byte) (NoText, error) {
 	return v, nil
 }
 
-// DecodeOneText is generated from element {urn:childcounts}oneText declared at childcounts.xsd:522:3.
+// DecodeOneText is generated from element {urn:childcounts}oneText declared at childcounts.xsd:527:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4074,7 +4074,7 @@ func DecodeOneText(data []byte) (OneText, error) {
 	return v, nil
 }
 
-// DecodeNotOneText is generated from element {urn:childcounts}notOneText declared at childcounts.xsd:523:3.
+// DecodeNotOneText is generated from element {urn:childcounts}notOneText declared at childcounts.xsd:528:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4148,7 +4148,7 @@ func DecodeNotOneText(data []byte) (NotOneText, error) {
 	return v, nil
 }
 
-// DecodeKinds is generated from element {urn:childcounts}kinds declared at childcounts.xsd:524:3.
+// DecodeKinds is generated from element {urn:childcounts}kinds declared at childcounts.xsd:529:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4242,7 +4242,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 	return v, nil
 }
 
-// DecodeAttrText is generated from element {urn:childcounts}attrText declared at childcounts.xsd:525:3.
+// DecodeAttrText is generated from element {urn:childcounts}attrText declared at childcounts.xsd:530:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4314,7 +4314,7 @@ func DecodeAttrText(data []byte) (AttrText, error) {
 	return v, nil
 }
 
-// DecodeNotAttrText is generated from element {urn:childcounts}notAttrText declared at childcounts.xsd:526:3.
+// DecodeNotAttrText is generated from element {urn:childcounts}notAttrText declared at childcounts.xsd:531:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4386,7 +4386,7 @@ func DecodeNotAttrText(data []byte) (NotAttrText, error) {
 	return v, nil
 }
 
-// DecodeAttrURI is generated from element {urn:childcounts}attrURI declared at childcounts.xsd:527:3.
+// DecodeAttrURI is generated from element {urn:childcounts}attrURI declared at childcounts.xsd:532:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4470,7 +4470,7 @@ func DecodeAttrURI(data []byte) (AttrURI, error) {
 	return v, nil
 }
 
-// DecodeEither is generated from element {urn:childcounts}either declared at childcounts.xsd:528:3.
+// DecodeEither is generated from element {urn:childcounts}either declared at childcounts.xsd:533:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4550,7 +4550,7 @@ func DecodeEither(data []byte) (Either, error) {
 	return v, nil
 }
 
-// DecodeNeither is generated from element {urn:childcounts}neither declared at childcounts.xsd:529:3.
+// DecodeNeither is generated from element {urn:childcounts}neither declared at childcounts.xsd:534:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4637,7 +4637,7 @@ func DecodeNeither(data []byte) (Neither, error) {
 	return v, nil
 }
 
-// DecodeNotBothLast is generated from element {urn:childcounts}notBothLast declared at childcounts.xsd:530:3.
+// DecodeNotBothLast is generated from element {urn:childcounts}notBothLast declared at childcounts.xsd:535:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4724,7 +4724,7 @@ func DecodeNotBothLast(data []byte) (NotBothLast, error) {
 	return v, nil
 }
 
-// DecodeNotBothFirst is generated from element {urn:childcounts}notBothFirst declared at childcounts.xsd:531:3.
+// DecodeNotBothFirst is generated from element {urn:childcounts}notBothFirst declared at childcounts.xsd:536:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4811,7 +4811,7 @@ func DecodeNotBothFirst(data []byte) (NotBothFirst, error) {
 	return v, nil
 }
 
-// DecodeEitherLast is generated from element {urn:childcounts}eitherLast declared at childcounts.xsd:532:3.
+// DecodeEitherLast is generated from element {urn:childcounts}eitherLast declared at childcounts.xsd:537:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4898,7 +4898,7 @@ func DecodeEitherLast(data []byte) (EitherLast, error) {
 	return v, nil
 }
 
-// DecodeEitherFirst is generated from element {urn:childcounts}eitherFirst declared at childcounts.xsd:533:3.
+// DecodeEitherFirst is generated from element {urn:childcounts}eitherFirst declared at childcounts.xsd:538:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4985,7 +4985,7 @@ func DecodeEitherFirst(data []byte) (EitherFirst, error) {
 	return v, nil
 }
 
-// DecodeGrouped is generated from element {urn:childcounts}grouped declared at childcounts.xsd:534:3.
+// DecodeGrouped is generated from element {urn:childcounts}grouped declared at childcounts.xsd:539:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5087,7 +5087,7 @@ func DecodeGrouped(data []byte) (Grouped, error) {
 	return v, nil
 }
 
-// DecodePaired is generated from element {urn:childcounts}paired declared at childcounts.xsd:535:3.
+// DecodePaired is generated from element {urn:childcounts}paired declared at childcounts.xsd:540:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5183,7 +5183,7 @@ func DecodePaired(data []byte) (Paired, error) {
 	return v, nil
 }
 
-// DecodeNotPaired is generated from element {urn:childcounts}notPaired declared at childcounts.xsd:536:3.
+// DecodeNotPaired is generated from element {urn:childcounts}notPaired declared at childcounts.xsd:541:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5284,7 +5284,7 @@ func DecodeNotPaired(data []byte) (NotPaired, error) {
 	return v, nil
 }
 
-// DecodeIfThen is generated from element {urn:childcounts}ifThen declared at childcounts.xsd:537:3.
+// DecodeIfThen is generated from element {urn:childcounts}ifThen declared at childcounts.xsd:542:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5390,7 +5390,7 @@ func DecodeIfThen(data []byte) (IfThen, error) {
 	return v, nil
 }
 
-// DecodeIfElse is generated from element {urn:childcounts}ifElse declared at childcounts.xsd:538:3.
+// DecodeIfElse is generated from element {urn:childcounts}ifElse declared at childcounts.xsd:543:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5496,7 +5496,7 @@ func DecodeIfElse(data []byte) (IfElse, error) {
 	return v, nil
 }
 
-// DecodeIfLone is generated from element {urn:childcounts}ifLone declared at childcounts.xsd:539:3.
+// DecodeIfLone is generated from element {urn:childcounts}ifLone declared at childcounts.xsd:544:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5588,7 +5588,99 @@ func DecodeIfLone(data []byte) (IfLone, error) {
 	return v, nil
 }
 
-// DecodeIfRaises is generated from element {urn:childcounts}ifRaises declared at childcounts.xsd:540:3.
+// DecodeIfFirst is generated from element {urn:childcounts}ifFirst declared at childcounts.xsd:545:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIfFirst(data []byte) (IfFirst, error) {
+	var zero, v IfFirst
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 0 && admitted(n, "urn:childcounts", "ifFirst", [2]string{"", "s"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "s"}:
+						s, err := parseW([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.S = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.B) < 9) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualX(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = append(v.B, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, errUndecided
+	}
+	// The {test} is "if (@s eq 'v') then a eq 1 else true()" (cvc-assertion).
+	if !((v.S != nil && *v.S == "v" && len(values0) == 1 && values0[0].Cmp(integerOf("1")) == 0) || !(v.S != nil && *v.S == "v")) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIfRaises is generated from element {urn:childcounts}ifRaises declared at childcounts.xsd:546:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5670,7 +5762,7 @@ func DecodeIfRaises(data []byte) (IfRaises, error) {
 	return v, nil
 }
 
-// DecodeNotIfRaises is generated from element {urn:childcounts}notIfRaises declared at childcounts.xsd:541:3.
+// DecodeNotIfRaises is generated from element {urn:childcounts}notIfRaises declared at childcounts.xsd:547:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5752,7 +5844,7 @@ func DecodeNotIfRaises(data []byte) (NotIfRaises, error) {
 	return v, nil
 }
 
-// DecodeIfChain is generated from element {urn:childcounts}ifChain declared at childcounts.xsd:542:3.
+// DecodeIfChain is generated from element {urn:childcounts}ifChain declared at childcounts.xsd:548:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5860,7 +5952,7 @@ func DecodeIfChain(data []byte) (IfChain, error) {
 	return v, nil
 }
 
-// DecodeIfCount is generated from element {urn:childcounts}ifCount declared at childcounts.xsd:543:3.
+// DecodeIfCount is generated from element {urn:childcounts}ifCount declared at childcounts.xsd:549:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -5940,7 +6032,7 @@ func DecodeIfCount(data []byte) (IfCount, error) {
 	return v, nil
 }
 
-// DecodeAlways is generated from element {urn:childcounts}always declared at childcounts.xsd:544:3.
+// DecodeAlways is generated from element {urn:childcounts}always declared at childcounts.xsd:550:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6006,7 +6098,7 @@ func DecodeAlways(data []byte) (Always, error) {
 	return v, nil
 }
 
-// DecodeNever is generated from element {urn:childcounts}never declared at childcounts.xsd:545:3.
+// DecodeNever is generated from element {urn:childcounts}never declared at childcounts.xsd:551:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6076,7 +6168,7 @@ func DecodeNever(data []byte) (Never, error) {
 	return v, nil
 }
 
-// DecodeBareNot is generated from element {urn:childcounts}bareNot declared at childcounts.xsd:546:3.
+// DecodeBareNot is generated from element {urn:childcounts}bareNot declared at childcounts.xsd:552:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6117,7 +6209,7 @@ func DecodeBareNot(data []byte) (BareNot, error) {
 	return v, nil
 }
 
-// DecodeBigs is generated from element {urn:childcounts}bigs declared at childcounts.xsd:547:3.
+// DecodeBigs is generated from element {urn:childcounts}bigs declared at childcounts.xsd:553:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6191,7 +6283,7 @@ func DecodeBigs(data []byte) (Bigs, error) {
 	return v, nil
 }
 
-// DecodeLongs is generated from element {urn:childcounts}longs declared at childcounts.xsd:548:3.
+// DecodeLongs is generated from element {urn:childcounts}longs declared at childcounts.xsd:554:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6265,7 +6357,7 @@ func DecodeLongs(data []byte) (Longs, error) {
 	return v, nil
 }
 
-// DecodeTagged is generated from element {urn:childcounts}tagged declared at childcounts.xsd:549:3.
+// DecodeTagged is generated from element {urn:childcounts}tagged declared at childcounts.xsd:555:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6329,7 +6421,7 @@ func DecodeTagged(data []byte) (Tagged, error) {
 	return v, nil
 }
 
-// DecodeVoidTagged is generated from element {urn:childcounts}voidTagged declared at childcounts.xsd:550:3.
+// DecodeVoidTagged is generated from element {urn:childcounts}voidTagged declared at childcounts.xsd:556:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6398,7 +6490,7 @@ func DecodeVoidTagged(data []byte) (VoidTagged, error) {
 	return v, nil
 }
 
-// DecodeSkipOver is generated from element {urn:childcounts}skipOver declared at childcounts.xsd:551:3.
+// DecodeSkipOver is generated from element {urn:childcounts}skipOver declared at childcounts.xsd:557:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6482,7 +6574,7 @@ func DecodeSkipOver(data []byte) (SkipOver, error) {
 	return v, nil
 }
 
-// DecodeLaxOver is generated from element {urn:childcounts}laxOver declared at childcounts.xsd:552:3.
+// DecodeLaxOver is generated from element {urn:childcounts}laxOver declared at childcounts.xsd:558:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6580,7 +6672,7 @@ func DecodeLaxOver(data []byte) (LaxOver, error) {
 	return v, nil
 }
 
-// DecodeLaxText is generated from element {urn:childcounts}laxText declared at childcounts.xsd:553:3.
+// DecodeLaxText is generated from element {urn:childcounts}laxText declared at childcounts.xsd:559:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6678,7 +6770,7 @@ func DecodeLaxText(data []byte) (LaxText, error) {
 	return v, nil
 }
 
-// DecodeLaxTagged is generated from element {urn:childcounts}laxTagged declared at childcounts.xsd:554:3.
+// DecodeLaxTagged is generated from element {urn:childcounts}laxTagged declared at childcounts.xsd:560:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6757,7 +6849,7 @@ func DecodeLaxTagged(data []byte) (LaxTagged, error) {
 	return v, nil
 }
 
-// DecodeLaxLocalOver is generated from element {urn:childcounts}laxLocalOver declared at childcounts.xsd:555:3.
+// DecodeLaxLocalOver is generated from element {urn:childcounts}laxLocalOver declared at childcounts.xsd:561:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6846,7 +6938,7 @@ func DecodeLaxLocalOver(data []byte) (LaxLocalOver, error) {
 	return v, nil
 }
 
-// DecodeTwiceOver is generated from element {urn:childcounts}twiceOver declared at childcounts.xsd:556:3.
+// DecodeTwiceOver is generated from element {urn:childcounts}twiceOver declared at childcounts.xsd:562:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6941,7 +7033,7 @@ func DecodeTwiceOver(data []byte) (TwiceOver, error) {
 	return v, nil
 }
 
-// DecodeOpenOver is generated from element {urn:childcounts}openOver declared at childcounts.xsd:557:3.
+// DecodeOpenOver is generated from element {urn:childcounts}openOver declared at childcounts.xsd:563:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7038,7 +7130,7 @@ func DecodeOpenOver(data []byte) (OpenOver, error) {
 	return v, nil
 }
 
-// DecodeHeadedOver is generated from element {urn:childcounts}headedOver declared at childcounts.xsd:558:3.
+// DecodeHeadedOver is generated from element {urn:childcounts}headedOver declared at childcounts.xsd:564:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7132,7 +7224,7 @@ func DecodeHeadedOver(data []byte) (HeadedOver, error) {
 	return v, nil
 }
 
-// DecodePickOver is generated from element {urn:childcounts}pickOver declared at childcounts.xsd:559:3.
+// DecodePickOver is generated from element {urn:childcounts}pickOver declared at childcounts.xsd:565:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7231,7 +7323,7 @@ func DecodePickOver(data []byte) (PickOver, error) {
 	return v, nil
 }
 
-// DecodeRunPickOver is generated from element {urn:childcounts}runPickOver declared at childcounts.xsd:560:3.
+// DecodeRunPickOver is generated from element {urn:childcounts}runPickOver declared at childcounts.xsd:566:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7351,7 +7443,7 @@ func DecodeRunPickOver(data []byte) (RunPickOver, error) {
 	return v, nil
 }
 
-// DecodeHeldOver is generated from element {urn:childcounts}heldOver declared at childcounts.xsd:561:3.
+// DecodeHeldOver is generated from element {urn:childcounts}heldOver declared at childcounts.xsd:567:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7445,7 +7537,7 @@ func DecodeHeldOver(data []byte) (HeldOver, error) {
 	return v, nil
 }
 
-// DecodeFlatOver is generated from element {urn:childcounts}flatOver declared at childcounts.xsd:562:3.
+// DecodeFlatOver is generated from element {urn:childcounts}flatOver declared at childcounts.xsd:568:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7540,7 +7632,7 @@ func DecodeFlatOver(data []byte) (FlatOver, error) {
 	return v, nil
 }
 
-// DecodeAllOver is generated from element {urn:childcounts}allOver declared at childcounts.xsd:563:3.
+// DecodeAllOver is generated from element {urn:childcounts}allOver declared at childcounts.xsd:569:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7626,7 +7718,7 @@ func DecodeAllOver(data []byte) (AllOver, error) {
 	return v, nil
 }
 
-// DecodeMixedOver is generated from element {urn:childcounts}mixedOver declared at childcounts.xsd:564:3.
+// DecodeMixedOver is generated from element {urn:childcounts}mixedOver declared at childcounts.xsd:570:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7709,7 +7801,7 @@ func DecodeMixedOver(data []byte) (MixedOver, error) {
 	return v, nil
 }
 
-// DecodeChain is generated from element {urn:childcounts}chain declared at childcounts.xsd:565:3.
+// DecodeChain is generated from element {urn:childcounts}chain declared at childcounts.xsd:571:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7791,7 +7883,7 @@ func DecodeChain(data []byte) (Chain, error) {
 	return v, nil
 }
 
-// DecodeOwnOver is generated from element {urn:childcounts}ownOver declared at childcounts.xsd:566:3.
+// DecodeOwnOver is generated from element {urn:childcounts}ownOver declared at childcounts.xsd:572:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7865,7 +7957,7 @@ func DecodeOwnOver(data []byte) (OwnOver, error) {
 	return v, nil
 }
 
-// DecodeSelectOne is generated from element {urn:childcounts}selectOne declared at childcounts.xsd:567:3.
+// DecodeSelectOne is generated from element {urn:childcounts}selectOne declared at childcounts.xsd:573:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -7932,7 +8024,7 @@ func DecodeSelectOne(data []byte) (SelectOne, error) {
 	return v, nil
 }
 
-// DecodeSelectTwo is generated from element {urn:childcounts}selectTwo declared at childcounts.xsd:568:3.
+// DecodeSelectTwo is generated from element {urn:childcounts}selectTwo declared at childcounts.xsd:574:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8005,7 +8097,7 @@ func DecodeSelectTwo(data []byte) (SelectTwo, error) {
 	return v, nil
 }
 
-// DecodeNilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:572:3.
+// DecodeNilNone is generated from element {urn:childcounts}nilNone declared at childcounts.xsd:578:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8094,7 +8186,7 @@ func DecodeNilNone(data []byte) (Nillable[NilNone, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:573:3.
+// DecodeNilA is generated from element {urn:childcounts}nilA declared at childcounts.xsd:579:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8183,7 +8275,7 @@ func DecodeNilA(data []byte) (Nillable[NilA, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:574:3.
+// DecodeNilEqual is generated from element {urn:childcounts}nilEqual declared at childcounts.xsd:580:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8292,7 +8384,7 @@ func DecodeNilEqual(data []byte) (Nillable[NilEqual, NilEqualAttributes], error)
 	return w, nil
 }
 
-// DecodeNilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:575:3.
+// DecodeNilPick is generated from element {urn:childcounts}nilPick declared at childcounts.xsd:581:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8401,7 +8493,7 @@ func DecodeNilPick(data []byte) (Nillable[NilPick, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:576:3.
+// DecodeNilHeldPick is generated from element {urn:childcounts}nilHeldPick declared at childcounts.xsd:582:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8530,7 +8622,7 @@ func DecodeNilHeldPick(data []byte) (Nillable[NilHeldPick, NilHeldPickAttributes
 	return w, nil
 }
 
-// DecodeNilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:577:3.
+// DecodeNilSole is generated from element {urn:childcounts}nilSole declared at childcounts.xsd:583:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8619,7 +8711,7 @@ func DecodeNilSole(data []byte) (Nillable[NilSole, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:578:3.
+// DecodeNilBare is generated from element {urn:childcounts}nilBare declared at childcounts.xsd:584:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8682,7 +8774,7 @@ func DecodeNilBare(data []byte) (Nillable[NilBare, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:579:3.
+// DecodeNilSimple is generated from element {urn:childcounts}nilSimple declared at childcounts.xsd:585:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8751,7 +8843,7 @@ func DecodeNilSimple(data []byte) (Nillable[NilSimple, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:580:3.
+// DecodeNilSimpleNever is generated from element {urn:childcounts}nilSimpleNever declared at childcounts.xsd:586:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8820,7 +8912,7 @@ func DecodeNilSimpleNever(data []byte) (Nillable[NilSimpleNever, struct{}], erro
 	return w, nil
 }
 
-// DecodeNilAnyOver is generated from element {urn:childcounts}nilAnyOver declared at childcounts.xsd:581:3.
+// DecodeNilAnyOver is generated from element {urn:childcounts}nilAnyOver declared at childcounts.xsd:587:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -8916,7 +9008,7 @@ func DecodeNilAnyOver(data []byte) (Nillable[NilAnyOver, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilNoneOver is generated from element {urn:childcounts}nilNoneOver declared at childcounts.xsd:582:3.
+// DecodeNilNoneOver is generated from element {urn:childcounts}nilNoneOver declared at childcounts.xsd:588:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9008,7 +9100,7 @@ func DecodeNilNoneOver(data []byte) (Nillable[NilNoneOver, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilOneText is generated from element {urn:childcounts}nilOneText declared at childcounts.xsd:583:3.
+// DecodeNilOneText is generated from element {urn:childcounts}nilOneText declared at childcounts.xsd:589:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9104,7 +9196,7 @@ func DecodeNilOneText(data []byte) (Nillable[NilOneText, struct{}], error) {
 	return w, nil
 }
 
-// DecodeNilNotOneText is generated from element {urn:childcounts}nilNotOneText declared at childcounts.xsd:584:3.
+// DecodeNilNotOneText is generated from element {urn:childcounts}nilNotOneText declared at childcounts.xsd:590:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9196,7 +9288,7 @@ func DecodeNilNotOneText(data []byte) (Nillable[NilNotOneText, struct{}], error)
 	return w, nil
 }
 
-// DecodeNilNotPaired is generated from element {urn:childcounts}nilNotPaired declared at childcounts.xsd:585:3.
+// DecodeNilNotPaired is generated from element {urn:childcounts}nilNotPaired declared at childcounts.xsd:591:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9315,7 +9407,7 @@ func DecodeNilNotPaired(data []byte) (Nillable[NilNotPaired, struct{}], error) {
 	return w, nil
 }
 
-// DecodeTabled is generated from element {urn:childcounts}tabled declared at childcounts.xsd:600:3.
+// DecodeTabled is generated from element {urn:childcounts}tabled declared at childcounts.xsd:606:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9347,7 +9439,7 @@ func DecodeTabled(data []byte) (Tabled, error) {
 	}
 }
 
-// DecodeMatched is generated from element {urn:childcounts}matched declared at childcounts.xsd:601:3.
+// DecodeMatched is generated from element {urn:childcounts}matched declared at childcounts.xsd:607:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9423,7 +9515,7 @@ func DecodeMatched(data []byte) (Matched, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:childcounts}nest declared at childcounts.xsd:606:3.
+// DecodeNest is generated from element {urn:childcounts}nest declared at childcounts.xsd:612:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -9839,7 +9931,7 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
-// DecodeNestValues is generated from element {urn:childcounts}nestValues declared at childcounts.xsd:658:3.
+// DecodeNestValues is generated from element {urn:childcounts}nestValues declared at childcounts.xsd:664:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -10133,272 +10225,280 @@ func DecodeNestValues(data []byte) (NestValues, error) {
 				}
 				v.IfLone = &s
 				continue
-			case depth == 1 && particle <= 32 && admitted(n, "urn:childcounts", "ifRaises"):
+			case depth == 1 && particle <= 32 && admitted(n, "urn:childcounts", "ifFirst", [2]string{"", "s"}):
 				particle = 33
+				s, ok := decodeIfFirst(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.IfFirst = &s
+				continue
+			case depth == 1 && particle <= 33 && admitted(n, "urn:childcounts", "ifRaises"):
+				particle = 34
 				s, ok := decodeIfRaises(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.IfRaises = &s
 				continue
-			case depth == 1 && particle <= 33 && admitted(n, "urn:childcounts", "notIfRaises"):
-				particle = 34
+			case depth == 1 && particle <= 34 && admitted(n, "urn:childcounts", "notIfRaises"):
+				particle = 35
 				s, ok := decodeNotIfRaises(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.NotIfRaises = &s
 				continue
-			case depth == 1 && particle <= 34 && admitted(n, "urn:childcounts", "ifChain", [2]string{"", "s"}):
-				particle = 35
+			case depth == 1 && particle <= 35 && admitted(n, "urn:childcounts", "ifChain", [2]string{"", "s"}):
+				particle = 36
 				s, ok := decodeIfChain(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.IfChain = &s
 				continue
-			case depth == 1 && particle <= 35 && admitted(n, "urn:childcounts", "ifCount"):
-				particle = 36
+			case depth == 1 && particle <= 36 && admitted(n, "urn:childcounts", "ifCount"):
+				particle = 37
 				s, ok := decodeIfCount(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.IfCount = &s
 				continue
-			case depth == 1 && particle <= 36 && admitted(n, "urn:childcounts", "always"):
-				particle = 37
+			case depth == 1 && particle <= 37 && admitted(n, "urn:childcounts", "always"):
+				particle = 38
 				s, ok := decodeAlways(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Always = &s
 				continue
-			case depth == 1 && particle <= 37 && admitted(n, "urn:childcounts", "never"):
-				particle = 38
+			case depth == 1 && particle <= 38 && admitted(n, "urn:childcounts", "never"):
+				particle = 39
 				s, ok := decodeNever(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Never = &s
 				continue
-			case depth == 1 && particle <= 38 && admitted(n, "urn:childcounts", "bareNot"):
-				particle = 39
+			case depth == 1 && particle <= 39 && admitted(n, "urn:childcounts", "bareNot"):
+				particle = 40
 				s, ok := decodeBareNot(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.BareNot = &s
 				continue
-			case depth == 1 && particle <= 39 && admitted(n, "urn:childcounts", "bigs"):
-				particle = 40
+			case depth == 1 && particle <= 40 && admitted(n, "urn:childcounts", "bigs"):
+				particle = 41
 				s, ok := decodeBigs(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Bigs = &s
 				continue
-			case depth == 1 && particle <= 40 && admitted(n, "urn:childcounts", "longs"):
-				particle = 41
+			case depth == 1 && particle <= 41 && admitted(n, "urn:childcounts", "longs"):
+				particle = 42
 				s, ok := decodeLongs(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Longs = &s
 				continue
-			case depth == 1 && particle <= 41 && admitted(n, "urn:childcounts", "tagged"):
-				particle = 42
+			case depth == 1 && particle <= 42 && admitted(n, "urn:childcounts", "tagged"):
+				particle = 43
 				s, ok := decodeTagged(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Tagged = &s
 				continue
-			case depth == 1 && particle <= 42 && admitted(n, "urn:childcounts", "voidTagged"):
-				particle = 43
+			case depth == 1 && particle <= 43 && admitted(n, "urn:childcounts", "voidTagged"):
+				particle = 44
 				s, ok := decodeVoidTagged(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.VoidTagged = &s
 				continue
-			case depth == 1 && particle <= 43 && admitted(n, "urn:childcounts", "skipOver"):
-				particle = 44
+			case depth == 1 && particle <= 44 && admitted(n, "urn:childcounts", "skipOver"):
+				particle = 45
 				s, ok := decodeSkipOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.SkipOver = &s
 				continue
-			case depth == 1 && particle <= 44 && admitted(n, "urn:childcounts", "laxOver"):
-				particle = 45
+			case depth == 1 && particle <= 45 && admitted(n, "urn:childcounts", "laxOver"):
+				particle = 46
 				s, ok := decodeLaxOver(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.LaxOver = &s
 				continue
-			case depth == 1 && particle <= 45 && admitted(n, "urn:childcounts", "laxText"):
-				particle = 46
+			case depth == 1 && particle <= 46 && admitted(n, "urn:childcounts", "laxText"):
+				particle = 47
 				s, ok := decodeLaxText(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.LaxText = &s
 				continue
-			case depth == 1 && particle <= 46 && admitted(n, "urn:childcounts", "laxTagged"):
-				particle = 47
+			case depth == 1 && particle <= 47 && admitted(n, "urn:childcounts", "laxTagged"):
+				particle = 48
 				s, ok := decodeLaxTagged(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.LaxTagged = &s
 				continue
-			case depth == 1 && particle <= 47 && admitted(n, "urn:childcounts", "laxLocalOver"):
-				particle = 48
+			case depth == 1 && particle <= 48 && admitted(n, "urn:childcounts", "laxLocalOver"):
+				particle = 49
 				s, ok := decodeLaxLocalOver(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.LaxLocalOver = &s
 				continue
-			case depth == 1 && particle <= 48 && admitted(n, "urn:childcounts", "twiceOver"):
-				particle = 49
+			case depth == 1 && particle <= 49 && admitted(n, "urn:childcounts", "twiceOver"):
+				particle = 50
 				s, ok := decodeTwiceOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.TwiceOver = &s
 				continue
-			case depth == 1 && particle <= 49 && admitted(n, "urn:childcounts", "openOver"):
-				particle = 50
+			case depth == 1 && particle <= 50 && admitted(n, "urn:childcounts", "openOver"):
+				particle = 51
 				s, ok := decodeOpenOver(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.OpenOver = &s
 				continue
-			case depth == 1 && particle <= 50 && admitted(n, "urn:childcounts", "headedOver"):
-				particle = 51
+			case depth == 1 && particle <= 51 && admitted(n, "urn:childcounts", "headedOver"):
+				particle = 52
 				s, ok := decodeHeadedOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.HeadedOver = &s
 				continue
-			case depth == 1 && particle <= 51 && admitted(n, "urn:childcounts", "pickOver"):
-				particle = 52
+			case depth == 1 && particle <= 52 && admitted(n, "urn:childcounts", "pickOver"):
+				particle = 53
 				s, ok := decodePickOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.PickOver = s
 				continue
-			case depth == 1 && particle <= 52 && admitted(n, "urn:childcounts", "runPickOver"):
-				particle = 53
+			case depth == 1 && particle <= 53 && admitted(n, "urn:childcounts", "runPickOver"):
+				particle = 54
 				s, ok := decodeRunPickOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.RunPickOver = &s
 				continue
-			case depth == 1 && particle <= 53 && admitted(n, "urn:childcounts", "heldOver"):
-				particle = 54
+			case depth == 1 && particle <= 54 && admitted(n, "urn:childcounts", "heldOver"):
+				particle = 55
 				s, ok := decodeHeldOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.HeldOver = &s
 				continue
-			case depth == 1 && particle <= 54 && admitted(n, "urn:childcounts", "flatOver"):
-				particle = 55
+			case depth == 1 && particle <= 55 && admitted(n, "urn:childcounts", "flatOver"):
+				particle = 56
 				s, ok := decodeFlatOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.FlatOver = &s
 				continue
-			case depth == 1 && particle <= 55 && admitted(n, "urn:childcounts", "allOver"):
-				particle = 56
+			case depth == 1 && particle <= 56 && admitted(n, "urn:childcounts", "allOver"):
+				particle = 57
 				s, ok := decodeAllOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.AllOver = &s
 				continue
-			case depth == 1 && particle <= 56 && admitted(n, "urn:childcounts", "mixedOver"):
-				particle = 57
+			case depth == 1 && particle <= 57 && admitted(n, "urn:childcounts", "mixedOver"):
+				particle = 58
 				s, ok := decodeMixedOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.MixedOver = &s
 				continue
-			case depth == 1 && particle <= 57 && admitted(n, "urn:childcounts", "chain"):
-				particle = 58
+			case depth == 1 && particle <= 58 && admitted(n, "urn:childcounts", "chain"):
+				particle = 59
 				s, ok := decodeChain(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.Chain = &s
 				continue
-			case depth == 1 && particle <= 58 && admitted(n, "urn:childcounts", "ownOver"):
-				particle = 59
+			case depth == 1 && particle <= 59 && admitted(n, "urn:childcounts", "ownOver"):
+				particle = 60
 				s, ok := decodeOwnOver(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.OwnOver = &s
 				continue
-			case depth == 1 && particle <= 59 && admitted(n, "urn:childcounts", "selectOne"):
-				particle = 60
+			case depth == 1 && particle <= 60 && admitted(n, "urn:childcounts", "selectOne"):
+				particle = 61
 				s, ok := decodeSelectOne(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.SelectOne = &s
 				continue
-			case depth == 1 && particle <= 60 && admitted(n, "urn:childcounts", "selectTwo"):
-				particle = 61
+			case depth == 1 && particle <= 61 && admitted(n, "urn:childcounts", "selectTwo"):
+				particle = 62
 				s, ok := decodeSelectTwo(r, n, handed)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.SelectTwo = &s
 				continue
-			case depth == 1 && particle <= 61 && admitted(n, "urn:childcounts", "nilAnyOver", [2]string{xsiNamespace, "nil"}):
-				particle = 62
+			case depth == 1 && particle <= 62 && admitted(n, "urn:childcounts", "nilAnyOver", [2]string{xsiNamespace, "nil"}):
+				particle = 63
 				s, ok := decodeNestValuesNilAnyOverNillable(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.NilAnyOver = s
 				continue
-			case depth == 1 && particle <= 62 && admitted(n, "urn:childcounts", "nilNoneOver", [2]string{xsiNamespace, "nil"}):
-				particle = 63
+			case depth == 1 && particle <= 63 && admitted(n, "urn:childcounts", "nilNoneOver", [2]string{xsiNamespace, "nil"}):
+				particle = 64
 				s, ok := decodeNestValuesNilNoneOverNillable(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.NilNoneOver = s
 				continue
-			case depth == 1 && particle <= 63 && admitted(n, "urn:childcounts", "nilOneText", [2]string{xsiNamespace, "nil"}):
-				particle = 64
+			case depth == 1 && particle <= 64 && admitted(n, "urn:childcounts", "nilOneText", [2]string{xsiNamespace, "nil"}):
+				particle = 65
 				s, ok := decodeNestValuesNilOneTextNillable(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.NilOneText = s
 				continue
-			case depth == 1 && particle <= 64 && admitted(n, "urn:childcounts", "nilNotOneText", [2]string{xsiNamespace, "nil"}):
-				particle = 65
+			case depth == 1 && particle <= 65 && admitted(n, "urn:childcounts", "nilNotOneText", [2]string{xsiNamespace, "nil"}):
+				particle = 66
 				s, ok := decodeNestValuesNilNotOneTextNillable(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
 				v.NilNotOneText = s
 				continue
-			case depth == 1 && particle <= 65 && admitted(n, "urn:childcounts", "nilNotPaired", [2]string{xsiNamespace, "nil"}):
-				particle = 66
+			case depth == 1 && particle <= 66 && admitted(n, "urn:childcounts", "nilNotPaired", [2]string{xsiNamespace, "nil"}):
+				particle = 67
 				s, ok := decodeNestValuesNilNotPairedNillable(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -10903,6 +11003,8 @@ func decodeLaxesAny(r nodeReader, n *xmltree.StartElement, parent idElement) (An
 		return holdMatch(r, n, parent, matchIfElse)
 	case [2]string{"urn:childcounts", "ifLone"}:
 		return holdMatch(r, n, parent, matchIfLone)
+	case [2]string{"urn:childcounts", "ifFirst"}:
+		return holdMatch(r, n, parent, matchIfFirst)
 	case [2]string{"urn:childcounts", "ifRaises"}:
 		return holdMatch(r, n, parent, matchIfRaises)
 	case [2]string{"urn:childcounts", "notIfRaises"}:
@@ -11020,7 +11122,7 @@ func decodeLaxLocalAny(r nodeReader, n *xmltree.StartElement, parent idElement) 
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsLaxLocalAny(n *xmltree.StartElement) bool {
-	return !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "paired"}, {"urn:childcounts", "notPaired"}, {"urn:childcounts", "ifThen"}, {"urn:childcounts", "ifElse"}, {"urn:childcounts", "ifLone"}, {"urn:childcounts", "ifRaises"}, {"urn:childcounts", "notIfRaises"}, {"urn:childcounts", "ifChain"}, {"urn:childcounts", "ifCount"}, {"urn:childcounts", "always"}, {"urn:childcounts", "never"}, {"urn:childcounts", "bareNot"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "selectOne"}, {"urn:childcounts", "selectTwo"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "nilNotPaired"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"urn:childcounts", "nestValues"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
+	return !(slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "paired"}, {"urn:childcounts", "notPaired"}, {"urn:childcounts", "ifThen"}, {"urn:childcounts", "ifElse"}, {"urn:childcounts", "ifLone"}, {"urn:childcounts", "ifFirst"}, {"urn:childcounts", "ifRaises"}, {"urn:childcounts", "notIfRaises"}, {"urn:childcounts", "ifChain"}, {"urn:childcounts", "ifCount"}, {"urn:childcounts", "always"}, {"urn:childcounts", "never"}, {"urn:childcounts", "bareNot"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "selectOne"}, {"urn:childcounts", "selectTwo"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "nilNotPaired"}, {"urn:childcounts", "tabled"}, {"urn:childcounts", "matched"}, {"urn:childcounts", "nest"}, {"urn:childcounts", "nestValues"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space()))
 }
 
 // decodeDeepA decodes, from the start tag n the reader r has just read through
@@ -12021,6 +12123,8 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 		return holdMatch(r, n, parent, matchIfElse)
 	case [2]string{"urn:childcounts", "ifLone"}:
 		return holdMatch(r, n, parent, matchIfLone)
+	case [2]string{"urn:childcounts", "ifFirst"}:
+		return holdMatch(r, n, parent, matchIfFirst)
 	case [2]string{"urn:childcounts", "ifRaises"}:
 		return holdMatch(r, n, parent, matchIfRaises)
 	case [2]string{"urn:childcounts", "notIfRaises"}:
@@ -12113,7 +12217,7 @@ func decodeMatchedAny(r nodeReader, n *xmltree.StartElement, parent idElement) (
 // by its expanded name, as package github.com/kud360/goxsd8/codegen's doc
 // states under "The Emitter seam".
 func admitsMatchedAny(n *xmltree.StartElement) bool {
-	return slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "paired"}, {"urn:childcounts", "notPaired"}, {"urn:childcounts", "ifThen"}, {"urn:childcounts", "ifElse"}, {"urn:childcounts", "ifLone"}, {"urn:childcounts", "ifRaises"}, {"urn:childcounts", "notIfRaises"}, {"urn:childcounts", "ifChain"}, {"urn:childcounts", "ifCount"}, {"urn:childcounts", "always"}, {"urn:childcounts", "never"}, {"urn:childcounts", "bareNot"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "nilNotPaired"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()})
+	return slices.Contains([][2]string{{"urn:childcounts", "equal"}, {"urn:childcounts", "greater"}, {"urn:childcounts", "less"}, {"urn:childcounts", "atMost"}, {"urn:childcounts", "unequal"}, {"urn:childcounts", "present"}, {"urn:childcounts", "lone"}, {"urn:childcounts", "nilPresent"}, {"urn:childcounts", "nilOne"}, {"urn:childcounts", "none"}, {"urn:childcounts", "local"}, {"urn:childcounts", "target"}, {"urn:childcounts", "skips"}, {"urn:childcounts", "k"}, {"urn:childcounts", "laxes"}, {"urn:childcounts", "laxLocal"}, {"urn:childcounts", "twice"}, {"urn:childcounts", "open"}, {"urn:childcounts", "h"}, {"urn:childcounts", "m"}, {"urn:childcounts", "headed"}, {"urn:childcounts", "sole"}, {"urn:childcounts", "pick"}, {"urn:childcounts", "heldPick"}, {"urn:childcounts", "runPick"}, {"urn:childcounts", "held"}, {"urn:childcounts", "flat"}, {"urn:childcounts", "all"}, {"urn:childcounts", "heldAll"}, {"urn:childcounts", "bare"}, {"urn:childcounts", "bareNever"}, {"urn:childcounts", "bareEqual"}, {"urn:childcounts", "simple"}, {"urn:childcounts", "simpleNever"}, {"urn:childcounts", "mixed"}, {"urn:childcounts", "quiet"}, {"urn:childcounts", "deep"}, {"urn:childcounts", "own"}, {"urn:childcounts", "extended"}, {"urn:childcounts", "w"}, {"urn:childcounts", "g"}, {"urn:childcounts", "anyOver"}, {"urn:childcounts", "oneOver"}, {"urn:childcounts", "noneOver"}, {"urn:childcounts", "notOneOver"}, {"urn:childcounts", "evenOne"}, {"urn:childcounts", "notEvenOne"}, {"urn:childcounts", "countOver"}, {"urn:childcounts", "voidUnder"}, {"urn:childcounts", "voidNoneUnder"}, {"urn:childcounts", "voidOneOver"}, {"urn:childcounts", "fallback"}, {"urn:childcounts", "voidFallback"}, {"urn:childcounts", "textFallback"}, {"urn:childcounts", "anyText"}, {"urn:childcounts", "noText"}, {"urn:childcounts", "oneText"}, {"urn:childcounts", "notOneText"}, {"urn:childcounts", "kinds"}, {"urn:childcounts", "attrText"}, {"urn:childcounts", "notAttrText"}, {"urn:childcounts", "attrURI"}, {"urn:childcounts", "either"}, {"urn:childcounts", "neither"}, {"urn:childcounts", "notBothLast"}, {"urn:childcounts", "notBothFirst"}, {"urn:childcounts", "eitherLast"}, {"urn:childcounts", "eitherFirst"}, {"urn:childcounts", "grouped"}, {"urn:childcounts", "paired"}, {"urn:childcounts", "notPaired"}, {"urn:childcounts", "ifThen"}, {"urn:childcounts", "ifElse"}, {"urn:childcounts", "ifLone"}, {"urn:childcounts", "ifFirst"}, {"urn:childcounts", "ifRaises"}, {"urn:childcounts", "notIfRaises"}, {"urn:childcounts", "ifChain"}, {"urn:childcounts", "ifCount"}, {"urn:childcounts", "always"}, {"urn:childcounts", "never"}, {"urn:childcounts", "bareNot"}, {"urn:childcounts", "bigs"}, {"urn:childcounts", "longs"}, {"urn:childcounts", "tagged"}, {"urn:childcounts", "voidTagged"}, {"urn:childcounts", "skipOver"}, {"urn:childcounts", "laxOver"}, {"urn:childcounts", "laxText"}, {"urn:childcounts", "laxTagged"}, {"urn:childcounts", "laxLocalOver"}, {"urn:childcounts", "twiceOver"}, {"urn:childcounts", "openOver"}, {"urn:childcounts", "headedOver"}, {"urn:childcounts", "pickOver"}, {"urn:childcounts", "runPickOver"}, {"urn:childcounts", "heldOver"}, {"urn:childcounts", "flatOver"}, {"urn:childcounts", "allOver"}, {"urn:childcounts", "mixedOver"}, {"urn:childcounts", "chain"}, {"urn:childcounts", "ownOver"}, {"urn:childcounts", "nilNone"}, {"urn:childcounts", "nilA"}, {"urn:childcounts", "nilEqual"}, {"urn:childcounts", "nilPick"}, {"urn:childcounts", "nilHeldPick"}, {"urn:childcounts", "nilSole"}, {"urn:childcounts", "nilBare"}, {"urn:childcounts", "nilSimple"}, {"urn:childcounts", "nilSimpleNever"}, {"urn:childcounts", "nilAnyOver"}, {"urn:childcounts", "nilNoneOver"}, {"urn:childcounts", "nilOneText"}, {"urn:childcounts", "nilNotOneText"}, {"urn:childcounts", "nilNotPaired"}, {"urn:childcounts", "matched"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // decodeEqual decodes, from the start tag n the reader r has just read through
@@ -17798,6 +17902,93 @@ func decodeIfLone(r nodeReader, n *xmltree.StartElement) (IfLone, bool) {
 	return v, true
 }
 
+// decodeIfFirst decodes, from the start tag n the reader r has just read
+// through its end tag, an element of type IfFirst nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero IfFirst, for an element it does not
+// decide, its caller then reading r no further.
+func decodeIfFirst(r nodeReader, n *xmltree.StartElement) (IfFirst, bool) {
+	var zero, v IfFirst
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "s"}:
+			s, err := parseW([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.S = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// values0 holds the value of each child of the expanded name "a", a
+	// nilled one having none, and unread0 how many of them no case has read.
+	var values0 []*big.Int
+	var unread0 int
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if depth == 1 && n.Name().Space() == "" && n.Name().Local() == "a" {
+				unread0++
+			}
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0 && len(v.A) < 9) && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && ((particle == -1 || particle == 0) || particle == 1 && len(v.B) < 9) && admitted(n, "", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeEqualA(content)
+				if err != nil {
+					return zero, false
+				}
+				values0 = append(values0, big.NewInt(int64(s)))
+				unread0--
+				v.A = append(v.A, s)
+			case 1:
+				s, err := decodeEqualX(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = append(v.B, s)
+			}
+		}
+	}
+	if unread0 != 0 {
+		return zero, false
+	}
+	// The {test} is "if (@s eq 'v') then a eq 1 else true()" (cvc-assertion).
+	if !((v.S != nil && *v.S == "v" && len(values0) == 1 && values0[0].Cmp(integerOf("1")) == 0) || !(v.S != nil && *v.S == "v")) {
+		return zero, false
+	}
+	return v, true
+}
+
 // decodeIfRaises decodes, from the start tag n the reader r has just read
 // through its end tag, an element of type IfRaises nested in a document
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -20544,7 +20735,7 @@ func decodeNestValuesNilNotPairedNillable(r nodeReader, n *xmltree.StartElement)
 
 // matchEqual reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}equal declared at childcounts.xsd:466:3, parent the element
+// {urn:childcounts}equal declared at childcounts.xsd:471:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20557,7 +20748,7 @@ func matchEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchGreater reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}greater declared at childcounts.xsd:467:3, parent the
+// {urn:childcounts}greater declared at childcounts.xsd:472:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchGreater(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20570,7 +20761,7 @@ func matchGreater(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLess reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}less declared at childcounts.xsd:468:3, parent the element
+// {urn:childcounts}less declared at childcounts.xsd:473:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLess(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20583,7 +20774,7 @@ func matchLess(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAtMost reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}atMost declared at childcounts.xsd:469:3, parent the element
+// {urn:childcounts}atMost declared at childcounts.xsd:474:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAtMost(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20596,7 +20787,7 @@ func matchAtMost(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchUnequal reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}unequal declared at childcounts.xsd:470:3, parent the
+// {urn:childcounts}unequal declared at childcounts.xsd:475:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchUnequal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20609,7 +20800,7 @@ func matchUnequal(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchPresent reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}present declared at childcounts.xsd:471:3, parent the
+// {urn:childcounts}present declared at childcounts.xsd:476:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20622,7 +20813,7 @@ func matchPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLone reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}lone declared at childcounts.xsd:472:3, parent the element
+// {urn:childcounts}lone declared at childcounts.xsd:477:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20635,7 +20826,7 @@ func matchLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNilPresent reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilPresent declared at childcounts.xsd:473:3, parent the
+// {urn:childcounts}nilPresent declared at childcounts.xsd:478:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20648,7 +20839,7 @@ func matchNilPresent(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchNilOne reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilOne declared at childcounts.xsd:474:3, parent the element
+// {urn:childcounts}nilOne declared at childcounts.xsd:479:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNilOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20661,7 +20852,7 @@ func matchNilOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNone reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}none declared at childcounts.xsd:475:3, parent the element
+// {urn:childcounts}none declared at childcounts.xsd:480:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20674,7 +20865,7 @@ func matchNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLocal reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}local declared at childcounts.xsd:476:3, parent the element
+// {urn:childcounts}local declared at childcounts.xsd:481:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20687,7 +20878,7 @@ func matchLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchTarget reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}target declared at childcounts.xsd:477:3, parent the element
+// {urn:childcounts}target declared at childcounts.xsd:482:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTarget(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20700,7 +20891,7 @@ func matchTarget(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSkips reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}skips declared at childcounts.xsd:478:3, parent the element
+// {urn:childcounts}skips declared at childcounts.xsd:483:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSkips(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20713,7 +20904,7 @@ func matchSkips(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLaxes reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxes declared at childcounts.xsd:480:3, parent the element
+// {urn:childcounts}laxes declared at childcounts.xsd:485:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20726,7 +20917,7 @@ func matchLaxes(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLaxLocal reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxLocal declared at childcounts.xsd:481:3, parent the
+// {urn:childcounts}laxLocal declared at childcounts.xsd:486:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20739,7 +20930,7 @@ func matchLaxLocal(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchTwice reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}twice declared at childcounts.xsd:482:3, parent the element
+// {urn:childcounts}twice declared at childcounts.xsd:487:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTwice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20752,7 +20943,7 @@ func matchTwice(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOpen reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}open declared at childcounts.xsd:483:3, parent the element
+// {urn:childcounts}open declared at childcounts.xsd:488:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOpen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20765,7 +20956,7 @@ func matchOpen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeaded reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}headed declared at childcounts.xsd:486:3, parent the element
+// {urn:childcounts}headed declared at childcounts.xsd:491:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeaded(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20778,7 +20969,7 @@ func matchHeaded(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSole reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}sole declared at childcounts.xsd:487:3, parent the element
+// {urn:childcounts}sole declared at childcounts.xsd:492:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20791,7 +20982,7 @@ func matchSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchPick reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}pick declared at childcounts.xsd:488:3, parent the element
+// {urn:childcounts}pick declared at childcounts.xsd:493:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20804,7 +20995,7 @@ func matchPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeldPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}heldPick declared at childcounts.xsd:489:3, parent the
+// {urn:childcounts}heldPick declared at childcounts.xsd:494:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20817,7 +21008,7 @@ func matchHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchRunPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}runPick declared at childcounts.xsd:490:3, parent the
+// {urn:childcounts}runPick declared at childcounts.xsd:495:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchRunPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20830,7 +21021,7 @@ func matchRunPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchHeld reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}held declared at childcounts.xsd:491:3, parent the element
+// {urn:childcounts}held declared at childcounts.xsd:496:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20843,7 +21034,7 @@ func matchHeld(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchFlat reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}flat declared at childcounts.xsd:492:3, parent the element
+// {urn:childcounts}flat declared at childcounts.xsd:497:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20856,7 +21047,7 @@ func matchFlat(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAll reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}all declared at childcounts.xsd:493:3, parent the element
+// {urn:childcounts}all declared at childcounts.xsd:498:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20869,7 +21060,7 @@ func matchAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchHeldAll reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}heldAll declared at childcounts.xsd:494:3, parent the
+// {urn:childcounts}heldAll declared at childcounts.xsd:499:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20882,7 +21073,7 @@ func matchHeldAll(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchBare reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bare declared at childcounts.xsd:495:3, parent the element
+// {urn:childcounts}bare declared at childcounts.xsd:500:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20895,7 +21086,7 @@ func matchBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchBareNever reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bareNever declared at childcounts.xsd:496:3, parent the
+// {urn:childcounts}bareNever declared at childcounts.xsd:501:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchBareNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20908,7 +21099,7 @@ func matchBareNever(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchBareEqual reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bareEqual declared at childcounts.xsd:497:3, parent the
+// {urn:childcounts}bareEqual declared at childcounts.xsd:502:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchBareEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20921,7 +21112,7 @@ func matchBareEqual(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchSimple reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}simple declared at childcounts.xsd:498:3, parent the element
+// {urn:childcounts}simple declared at childcounts.xsd:503:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20934,7 +21125,7 @@ func matchSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchSimpleNever reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}simpleNever declared at childcounts.xsd:499:3, parent the
+// {urn:childcounts}simpleNever declared at childcounts.xsd:504:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20947,7 +21138,7 @@ func matchSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchMixed reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}mixed declared at childcounts.xsd:500:3, parent the element
+// {urn:childcounts}mixed declared at childcounts.xsd:505:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20960,7 +21151,7 @@ func matchMixed(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchQuiet reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}quiet declared at childcounts.xsd:501:3, parent the element
+// {urn:childcounts}quiet declared at childcounts.xsd:506:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchQuiet(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20973,7 +21164,7 @@ func matchQuiet(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchDeep reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}deep declared at childcounts.xsd:502:3, parent the element
+// {urn:childcounts}deep declared at childcounts.xsd:507:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20986,7 +21177,7 @@ func matchDeep(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOwn reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}own declared at childcounts.xsd:503:3, parent the element
+// {urn:childcounts}own declared at childcounts.xsd:508:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchOwn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -20999,7 +21190,7 @@ func matchOwn(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchExtended reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}extended declared at childcounts.xsd:504:3, parent the
+// {urn:childcounts}extended declared at childcounts.xsd:509:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchExtended(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21012,7 +21203,7 @@ func matchExtended(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchG reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element
-// {urn:childcounts}g declared at childcounts.xsd:506:3, parent the element
+// {urn:childcounts}g declared at childcounts.xsd:511:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchG(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21025,7 +21216,7 @@ func matchG(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAnyOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}anyOver declared at childcounts.xsd:507:3, parent the
+// {urn:childcounts}anyOver declared at childcounts.xsd:512:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21038,7 +21229,7 @@ func matchAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchOneOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}oneOver declared at childcounts.xsd:508:3, parent the
+// {urn:childcounts}oneOver declared at childcounts.xsd:513:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21051,7 +21242,7 @@ func matchOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNoneOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}noneOver declared at childcounts.xsd:509:3, parent the
+// {urn:childcounts}noneOver declared at childcounts.xsd:514:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21064,7 +21255,7 @@ func matchNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchNotOneOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notOneOver declared at childcounts.xsd:510:3, parent the
+// {urn:childcounts}notOneOver declared at childcounts.xsd:515:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21077,7 +21268,7 @@ func matchNotOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchEvenOne reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}evenOne declared at childcounts.xsd:511:3, parent the
+// {urn:childcounts}evenOne declared at childcounts.xsd:516:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21090,7 +21281,7 @@ func matchEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNotEvenOne reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notEvenOne declared at childcounts.xsd:512:3, parent the
+// {urn:childcounts}notEvenOne declared at childcounts.xsd:517:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21103,7 +21294,7 @@ func matchNotEvenOne(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchCountOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}countOver declared at childcounts.xsd:513:3, parent the
+// {urn:childcounts}countOver declared at childcounts.xsd:518:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchCountOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21116,7 +21307,7 @@ func matchCountOver(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchVoidUnder reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}voidUnder declared at childcounts.xsd:514:3, parent the
+// {urn:childcounts}voidUnder declared at childcounts.xsd:519:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchVoidUnder(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21129,7 +21320,7 @@ func matchVoidUnder(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchVoidNoneUnder reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}voidNoneUnder declared at childcounts.xsd:515:3, parent the
+// {urn:childcounts}voidNoneUnder declared at childcounts.xsd:520:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchVoidNoneUnder(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21142,7 +21333,7 @@ func matchVoidNoneUnder(r nodeReader, n *xmltree.StartElement, parent idElement)
 
 // matchVoidOneOver reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}voidOneOver declared at childcounts.xsd:516:3, parent the
+// {urn:childcounts}voidOneOver declared at childcounts.xsd:521:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchVoidOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21155,7 +21346,7 @@ func matchVoidOneOver(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchFallback reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}fallback declared at childcounts.xsd:517:3, parent the
+// {urn:childcounts}fallback declared at childcounts.xsd:522:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21168,7 +21359,7 @@ func matchFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchVoidFallback reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}voidFallback declared at childcounts.xsd:518:3, parent the
+// {urn:childcounts}voidFallback declared at childcounts.xsd:523:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchVoidFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21181,7 +21372,7 @@ func matchVoidFallback(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchTextFallback reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}textFallback declared at childcounts.xsd:519:3, parent the
+// {urn:childcounts}textFallback declared at childcounts.xsd:524:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchTextFallback(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21194,7 +21385,7 @@ func matchTextFallback(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchAnyText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}anyText declared at childcounts.xsd:520:3, parent the
+// {urn:childcounts}anyText declared at childcounts.xsd:525:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAnyText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21207,7 +21398,7 @@ func matchAnyText(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNoText reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}noText declared at childcounts.xsd:521:3, parent the element
+// {urn:childcounts}noText declared at childcounts.xsd:526:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNoText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21220,7 +21411,7 @@ func matchNoText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOneText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}oneText declared at childcounts.xsd:522:3, parent the
+// {urn:childcounts}oneText declared at childcounts.xsd:527:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21233,7 +21424,7 @@ func matchOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNotOneText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notOneText declared at childcounts.xsd:523:3, parent the
+// {urn:childcounts}notOneText declared at childcounts.xsd:528:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21246,7 +21437,7 @@ func matchNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchKinds reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}kinds declared at childcounts.xsd:524:3, parent the element
+// {urn:childcounts}kinds declared at childcounts.xsd:529:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21259,7 +21450,7 @@ func matchKinds(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchAttrText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}attrText declared at childcounts.xsd:525:3, parent the
+// {urn:childcounts}attrText declared at childcounts.xsd:530:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21272,7 +21463,7 @@ func matchAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchNotAttrText reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notAttrText declared at childcounts.xsd:526:3, parent the
+// {urn:childcounts}notAttrText declared at childcounts.xsd:531:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21285,7 +21476,7 @@ func matchNotAttrText(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchAttrURI reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}attrURI declared at childcounts.xsd:527:3, parent the
+// {urn:childcounts}attrURI declared at childcounts.xsd:532:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAttrURI(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21298,7 +21489,7 @@ func matchAttrURI(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchEither reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}either declared at childcounts.xsd:528:3, parent the element
+// {urn:childcounts}either declared at childcounts.xsd:533:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchEither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21311,7 +21502,7 @@ func matchEither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNeither reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}neither declared at childcounts.xsd:529:3, parent the
+// {urn:childcounts}neither declared at childcounts.xsd:534:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNeither(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21324,7 +21515,7 @@ func matchNeither(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNotBothLast reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notBothLast declared at childcounts.xsd:530:3, parent the
+// {urn:childcounts}notBothLast declared at childcounts.xsd:535:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotBothLast(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21337,7 +21528,7 @@ func matchNotBothLast(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchNotBothFirst reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notBothFirst declared at childcounts.xsd:531:3, parent the
+// {urn:childcounts}notBothFirst declared at childcounts.xsd:536:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotBothFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21350,7 +21541,7 @@ func matchNotBothFirst(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchEitherLast reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}eitherLast declared at childcounts.xsd:532:3, parent the
+// {urn:childcounts}eitherLast declared at childcounts.xsd:537:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchEitherLast(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21363,7 +21554,7 @@ func matchEitherLast(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchEitherFirst reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}eitherFirst declared at childcounts.xsd:533:3, parent the
+// {urn:childcounts}eitherFirst declared at childcounts.xsd:538:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchEitherFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21376,7 +21567,7 @@ func matchEitherFirst(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchGrouped reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}grouped declared at childcounts.xsd:534:3, parent the
+// {urn:childcounts}grouped declared at childcounts.xsd:539:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21389,7 +21580,7 @@ func matchGrouped(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchPaired reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}paired declared at childcounts.xsd:535:3, parent the element
+// {urn:childcounts}paired declared at childcounts.xsd:540:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchPaired(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21402,7 +21593,7 @@ func matchPaired(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNotPaired reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notPaired declared at childcounts.xsd:536:3, parent the
+// {urn:childcounts}notPaired declared at childcounts.xsd:541:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotPaired(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21415,7 +21606,7 @@ func matchNotPaired(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchIfThen reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifThen declared at childcounts.xsd:537:3, parent the element
+// {urn:childcounts}ifThen declared at childcounts.xsd:542:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchIfThen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21428,7 +21619,7 @@ func matchIfThen(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchIfElse reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifElse declared at childcounts.xsd:538:3, parent the element
+// {urn:childcounts}ifElse declared at childcounts.xsd:543:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchIfElse(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21441,7 +21632,7 @@ func matchIfElse(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchIfLone reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifLone declared at childcounts.xsd:539:3, parent the element
+// {urn:childcounts}ifLone declared at childcounts.xsd:544:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchIfLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21452,9 +21643,22 @@ func matchIfLone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 	return ok
 }
 
+// matchIfFirst reports whether it decides, from the start tag n the reader r
+// has just read through its end tag, a wildcard's child naming element
+// {urn:childcounts}ifFirst declared at childcounts.xsd:545:3, parent the
+// element holding it, as package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam", its caller reading r no further where it does not.
+func matchIfFirst(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "urn:childcounts", "ifFirst", [2]string{"", "s"}) {
+		return false
+	}
+	_, ok := decodeIfFirst(r, n)
+	return ok
+}
+
 // matchIfRaises reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifRaises declared at childcounts.xsd:540:3, parent the
+// {urn:childcounts}ifRaises declared at childcounts.xsd:546:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchIfRaises(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21467,7 +21671,7 @@ func matchIfRaises(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchNotIfRaises reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}notIfRaises declared at childcounts.xsd:541:3, parent the
+// {urn:childcounts}notIfRaises declared at childcounts.xsd:547:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNotIfRaises(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21480,7 +21684,7 @@ func matchNotIfRaises(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchIfChain reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifChain declared at childcounts.xsd:542:3, parent the
+// {urn:childcounts}ifChain declared at childcounts.xsd:548:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchIfChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21493,7 +21697,7 @@ func matchIfChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchIfCount reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ifCount declared at childcounts.xsd:543:3, parent the
+// {urn:childcounts}ifCount declared at childcounts.xsd:549:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchIfCount(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21506,7 +21710,7 @@ func matchIfCount(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchAlways reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}always declared at childcounts.xsd:544:3, parent the element
+// {urn:childcounts}always declared at childcounts.xsd:550:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchAlways(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21519,7 +21723,7 @@ func matchAlways(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNever reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}never declared at childcounts.xsd:545:3, parent the element
+// {urn:childcounts}never declared at childcounts.xsd:551:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21532,7 +21736,7 @@ func matchNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchBareNot reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bareNot declared at childcounts.xsd:546:3, parent the
+// {urn:childcounts}bareNot declared at childcounts.xsd:552:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchBareNot(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21545,7 +21749,7 @@ func matchBareNot(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchBigs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}bigs declared at childcounts.xsd:547:3, parent the element
+// {urn:childcounts}bigs declared at childcounts.xsd:553:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchBigs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21558,7 +21762,7 @@ func matchBigs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchLongs reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}longs declared at childcounts.xsd:548:3, parent the element
+// {urn:childcounts}longs declared at childcounts.xsd:554:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchLongs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21571,7 +21775,7 @@ func matchLongs(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchTagged reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}tagged declared at childcounts.xsd:549:3, parent the element
+// {urn:childcounts}tagged declared at childcounts.xsd:555:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21584,7 +21788,7 @@ func matchTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchVoidTagged reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}voidTagged declared at childcounts.xsd:550:3, parent the
+// {urn:childcounts}voidTagged declared at childcounts.xsd:556:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchVoidTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21597,7 +21801,7 @@ func matchVoidTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchSkipOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}skipOver declared at childcounts.xsd:551:3, parent the
+// {urn:childcounts}skipOver declared at childcounts.xsd:557:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchSkipOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21610,7 +21814,7 @@ func matchSkipOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchLaxOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxOver declared at childcounts.xsd:552:3, parent the
+// {urn:childcounts}laxOver declared at childcounts.xsd:558:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21623,7 +21827,7 @@ func matchLaxOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLaxText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxText declared at childcounts.xsd:553:3, parent the
+// {urn:childcounts}laxText declared at childcounts.xsd:559:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21636,7 +21840,7 @@ func matchLaxText(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchLaxTagged reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxTagged declared at childcounts.xsd:554:3, parent the
+// {urn:childcounts}laxTagged declared at childcounts.xsd:560:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxTagged(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21649,7 +21853,7 @@ func matchLaxTagged(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchLaxLocalOver reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}laxLocalOver declared at childcounts.xsd:555:3, parent the
+// {urn:childcounts}laxLocalOver declared at childcounts.xsd:561:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchLaxLocalOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21662,7 +21866,7 @@ func matchLaxLocalOver(r nodeReader, n *xmltree.StartElement, parent idElement) 
 
 // matchTwiceOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}twiceOver declared at childcounts.xsd:556:3, parent the
+// {urn:childcounts}twiceOver declared at childcounts.xsd:562:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchTwiceOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21675,7 +21879,7 @@ func matchTwiceOver(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchOpenOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}openOver declared at childcounts.xsd:557:3, parent the
+// {urn:childcounts}openOver declared at childcounts.xsd:563:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchOpenOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21688,7 +21892,7 @@ func matchOpenOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchHeadedOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}headedOver declared at childcounts.xsd:558:3, parent the
+// {urn:childcounts}headedOver declared at childcounts.xsd:564:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeadedOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21701,7 +21905,7 @@ func matchHeadedOver(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchPickOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}pickOver declared at childcounts.xsd:559:3, parent the
+// {urn:childcounts}pickOver declared at childcounts.xsd:565:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21714,7 +21918,7 @@ func matchPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchRunPickOver reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}runPickOver declared at childcounts.xsd:560:3, parent the
+// {urn:childcounts}runPickOver declared at childcounts.xsd:566:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchRunPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21727,7 +21931,7 @@ func matchRunPickOver(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchHeldOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}heldOver declared at childcounts.xsd:561:3, parent the
+// {urn:childcounts}heldOver declared at childcounts.xsd:567:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchHeldOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21740,7 +21944,7 @@ func matchHeldOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchFlatOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}flatOver declared at childcounts.xsd:562:3, parent the
+// {urn:childcounts}flatOver declared at childcounts.xsd:568:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchFlatOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21753,7 +21957,7 @@ func matchFlatOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchAllOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}allOver declared at childcounts.xsd:563:3, parent the
+// {urn:childcounts}allOver declared at childcounts.xsd:569:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchAllOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21766,7 +21970,7 @@ func matchAllOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchMixedOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}mixedOver declared at childcounts.xsd:564:3, parent the
+// {urn:childcounts}mixedOver declared at childcounts.xsd:570:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchMixedOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21779,7 +21983,7 @@ func matchMixedOver(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchChain reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}chain declared at childcounts.xsd:565:3, parent the element
+// {urn:childcounts}chain declared at childcounts.xsd:571:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21792,7 +21996,7 @@ func matchChain(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchOwnOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}ownOver declared at childcounts.xsd:566:3, parent the
+// {urn:childcounts}ownOver declared at childcounts.xsd:572:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchOwnOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21805,7 +22009,7 @@ func matchOwnOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilNone reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilNone declared at childcounts.xsd:572:3, parent the
+// {urn:childcounts}nilNone declared at childcounts.xsd:578:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21818,7 +22022,7 @@ func matchNilNone(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilA reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilA declared at childcounts.xsd:573:3, parent the element
+// {urn:childcounts}nilA declared at childcounts.xsd:579:3, parent the element
 // holding it, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam", its caller reading r no further where it does not.
 func matchNilA(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21831,7 +22035,7 @@ func matchNilA(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 
 // matchNilEqual reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilEqual declared at childcounts.xsd:574:3, parent the
+// {urn:childcounts}nilEqual declared at childcounts.xsd:580:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21844,7 +22048,7 @@ func matchNilEqual(r nodeReader, n *xmltree.StartElement, parent idElement) bool
 
 // matchNilPick reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilPick declared at childcounts.xsd:575:3, parent the
+// {urn:childcounts}nilPick declared at childcounts.xsd:581:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21857,7 +22061,7 @@ func matchNilPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilHeldPick reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilHeldPick declared at childcounts.xsd:576:3, parent the
+// {urn:childcounts}nilHeldPick declared at childcounts.xsd:582:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21870,7 +22074,7 @@ func matchNilHeldPick(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchNilSole reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSole declared at childcounts.xsd:577:3, parent the
+// {urn:childcounts}nilSole declared at childcounts.xsd:583:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21883,7 +22087,7 @@ func matchNilSole(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilBare reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilBare declared at childcounts.xsd:578:3, parent the
+// {urn:childcounts}nilBare declared at childcounts.xsd:584:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21896,7 +22100,7 @@ func matchNilBare(r nodeReader, n *xmltree.StartElement, parent idElement) bool 
 
 // matchNilSimple reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSimple declared at childcounts.xsd:579:3, parent the
+// {urn:childcounts}nilSimple declared at childcounts.xsd:585:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSimple(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21909,7 +22113,7 @@ func matchNilSimple(r nodeReader, n *xmltree.StartElement, parent idElement) boo
 
 // matchNilSimpleNever reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilSimpleNever declared at childcounts.xsd:580:3, parent the
+// {urn:childcounts}nilSimpleNever declared at childcounts.xsd:586:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21922,7 +22126,7 @@ func matchNilSimpleNever(r nodeReader, n *xmltree.StartElement, parent idElement
 
 // matchNilAnyOver reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilAnyOver declared at childcounts.xsd:581:3, parent the
+// {urn:childcounts}nilAnyOver declared at childcounts.xsd:587:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21935,7 +22139,7 @@ func matchNilAnyOver(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchNilNoneOver reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilNoneOver declared at childcounts.xsd:582:3, parent the
+// {urn:childcounts}nilNoneOver declared at childcounts.xsd:588:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21948,7 +22152,7 @@ func matchNilNoneOver(r nodeReader, n *xmltree.StartElement, parent idElement) b
 
 // matchNilOneText reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilOneText declared at childcounts.xsd:583:3, parent the
+// {urn:childcounts}nilOneText declared at childcounts.xsd:589:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21961,7 +22165,7 @@ func matchNilOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bo
 
 // matchNilNotOneText reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilNotOneText declared at childcounts.xsd:584:3, parent the
+// {urn:childcounts}nilNotOneText declared at childcounts.xsd:590:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -21974,7 +22178,7 @@ func matchNilNotOneText(r nodeReader, n *xmltree.StartElement, parent idElement)
 
 // matchNilNotPaired reports whether it decides, from the start tag n the reader
 // r has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}nilNotPaired declared at childcounts.xsd:585:3, parent the
+// {urn:childcounts}nilNotPaired declared at childcounts.xsd:591:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchNilNotPaired(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -22054,7 +22258,7 @@ func decodeMatched(r nodeReader, n *xmltree.StartElement, parent idElement) (Mat
 
 // matchMatched reports whether it decides, from the start tag n the reader r
 // has just read through its end tag, a wildcard's child naming element
-// {urn:childcounts}matched declared at childcounts.xsd:601:3, parent the
+// {urn:childcounts}matched declared at childcounts.xsd:607:3, parent the
 // element holding it, as package github.com/kud360/goxsd8/codegen's doc states
 // under "The Emitter seam", its caller reading r no further where it does not.
 func matchMatched(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
