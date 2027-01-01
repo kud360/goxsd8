@@ -8156,9 +8156,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			// named ahead of that body.
 			//
 			// GAP(codegen): a call of it per level of the document is bounded
-			// by the goroutine stack alone, so a document nested deeper than
-			// that holds ends the process, at a depth codec.Decode decodes
-			// where the type's struct is wide (#5032).
+			// by the goroutine stack alone, so a document nested past the
+			// bound codec's package doc states in "# What decodes", which
+			// codec.Decode declines, is decoded, and one nested deeper than
+			// that stack holds ends the process (#5032).
 			nestedFunctions[call] = claim("", candidate)
 		}
 		var body string

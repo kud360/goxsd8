@@ -118,20 +118,18 @@ func TestGroupRefTypesAreCodegens(t *testing.T) {
 	}
 }
 
-// TestDecodeGroupRefs pins the <group ref> content lift (§3.7.2
-// declare-namedModelGroup: the ref's {term} is the definition's {model
-// group}, the occurrence the ref's own; §3.4.2.3.3 dcl.ctd.ctcc.common
-// clause 2.2): a ref to a sequence group decodes into the struct of the
-// group's fields, a ref to a choice group into its sealed interface, or,
-// for an emptiable one, codegen's struct holding it, an extension adding
-// nothing as its base's content, a declaration an <element ref> names as
-// its own, two types referring to one group share the struct of the group's
-// nested anonymous type, and a type that reaches itself through a ref alone
-// decodes to the instance's depth. CheckDecode returns nil for each row's T.
-// Each row fails, Decode declining it, with contentGroup returning a decline
-// for a <group ref> term; the last row overflows the stack with nested
-// binding e's anonymous type under no key, and the sharing row, which item
-// 6's shape compare cannot tell from two bindings, is pinned by
+// TestDecodeGroupRefs pins the <group ref> content lift (§3.7.2 declare-namedModelGroup:
+// the ref's {term} is the definition's {model group}, the occurrence the ref's own;
+// §3.4.2.3.3 dcl.ctd.ctcc.common clause 2.2): a ref to a sequence group decodes into the
+// struct of the group's fields, a ref to a choice group into its sealed interface, or,
+// for an emptiable one, codegen's struct holding it, an extension adding nothing as its
+// base's content, a declaration an <element ref> names as its own, two types referring
+// to one group share the struct of the group's nested anonymous type, and a type that
+// reaches itself through a ref alone decodes at each level the instance nests it.
+// CheckDecode returns nil for each row's T. Each row fails, Decode declining it, with
+// contentGroup returning a decline for a <group ref> term; the last row overflows the
+// stack with nested binding e's anonymous type under no key, and the sharing row, which
+// item 6's shape compare cannot tell from two bindings, is pinned by
 // TestGroupRefTypesAreCodegens instead.
 func TestDecodeGroupRefs(t *testing.T) {
 	i := func(n int32) *int32 { return &n }

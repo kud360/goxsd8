@@ -492,8 +492,8 @@ func TestDecodeUnionAssertions(t *testing.T) {
 // {test} validate's evaluator declines, `count(@a) eq 0` (xpath.FacetAssertions
 // declines an fn:count call over a path): validate's identification stops at
 // that member and records an Unevaluated, so Decode returns the
-// *UndecidedError of item 4 before its second read, never the variant of the
-// xs:int member after it and never a stage error.
+// *UndecidedError of item 4 before it reads the instance again to fill T, never
+// the variant of the xs:int member after it and never a stage error.
 func TestDecodeUnionDeclinedAssertion(t *testing.T) {
 	decls := `<xs:simpleType name="m"><xs:restriction base="xs:string"><xs:assertion test="count(@a) eq 0"/></xs:restriction></xs:simpleType>` +
 		sequenceOf(`<xs:element name="a"><xs:simpleType><xs:union memberTypes="s:m xs:int"/></xs:simpleType></xs:element>`)
