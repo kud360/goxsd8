@@ -5419,7 +5419,9 @@ type conditionForm interface {
 	counted() []xsd.QName
 	valued() []childRead
 	// integral reports whether what is renders calls integerOf, and converts
-	// whether it makes a big.Int of another integer.
+	// whether it makes a big.Int of another integer: a form that names big.Int
+	// only to read a value childSwitch holds answers false, useFunctions asking
+	// valued for those.
 	integral() bool
 	converts(s attributeSet) bool
 	isConditionForm()
@@ -5679,7 +5681,7 @@ func (f childPairForm) valued() []childRead {
 	return []childRead{{name: f.Left()}, {name: f.Right()}}
 }
 func (childPairForm) integral() bool             { return false }
-func (childPairForm) converts(attributeSet) bool { return true }
+func (childPairForm) converts(attributeSet) bool { return false }
 func (childPairForm) isConditionForm()           {}
 
 // valuesTest renders the being want of a comparison over values, a childSource's:
@@ -8015,15 +8017,19 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		return fn
 	}
 	// useFunctions returns mappingFunction's name for each of uses in a decode
-	// function of the fast function or nestedVariety whose type is n, in order.
-	useFunctions := func(uses attributeSet, n string) []string {
+	// function of the fast function or nestedVariety whose type is n, in order,
+	// and imports math/big where uses converts an integer or childSwitch declares a
+	// []*big.Int of a child's values. childless is startSource's of that function:
+	// where it holds, the function has no childSwitch.
+	useFunctions := func(uses attributeSet, n string, childless bool) []string {
 		fns := make([]string, len(uses.uses))
 		for j, u := range uses.uses {
 			fns[j] = mappingFunction(u.mapping, n, u.field)
 			pointers = pointers || u.pointed()
 		}
 		integral = integral || uses.integral()
-		if uses.converts() {
+		holds := !childless && slices.ContainsFunc(uses.valued(), func(r childRead) bool { return !r.text })
+		if uses.converts() || holds {
 			imports = append(imports, "math/big")
 		}
 		return fns
@@ -8217,19 +8223,19 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := t.content.(type) {
 		case nestedContent:
 			particles := particleFunctions(c.takers(), c.name, c.mixed)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.uses, c.name, false), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		case nestedEmpty:
 			emptied = true
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute, nillable)
+			body = c.source(useFunctions(c.uses, c.name, true), wildcardFunctions(c.wildcard, c.name), raw.attribute, nillable)
 		case nestedSimple:
 			content := mappingFunction(c.value, c.name, c.field)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), content, raw.attribute, nillable)
+			body = c.source(useFunctions(c.uses, c.name, true), wildcardFunctions(c.wildcard, c.name), content, raw.attribute, nillable)
 		case nestedChoice:
 			particles := particleFunctions(branchChildren(c.branches), c.name, c.isMixed())
-			body = c.source(useFunctions(c.attributeUses(), c.name), wildcardFunctions(c.attributeWildcard(), c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.attributeUses(), c.name, false), wildcardFunctions(c.attributeWildcard(), c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		case nestedFlattened:
 			particles := particleFunctions(branchChildren(c.reach.choices()), c.name, c.reach.mixed)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.uses, c.name, false), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		}
 		handing = handing || handsDown(t.content.takers(), t.content.attributeUses().uses, t.content.attributeWildcard())
 		fresh := t.recursive
@@ -8265,7 +8271,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			typ = content.typ.content.structName()
 		}
 		uses, wildcard := c.startUses()
-		body := c.source(fn, useFunctions(uses, typ), wildcardFunctions(wildcard, typ), raw.attribute)
+		body := c.source(fn, useFunctions(uses, typ, true), wildcardFunctions(wildcard, typ), raw.attribute)
 		name, fresh := allocate(body, "decode"+n+c.field+"Nillable")
 		if fresh {
 			fmt.Fprintf(&parses, "\n%sfunc %s%s", nillableHeader(name, c.wrap.sum()), name, body)
@@ -8433,12 +8439,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			decodeUnion(c, f.name)
 		case emptyContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, true)
 				decodes.WriteString(f.emptyContentEntry(c, uses, wildcardFunctions(c.wildcard, f.name), raw.attribute))
 			}
 		case simpleContentRoot:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, true)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				decodes.WriteString(f.simpleContentEntry(c, uses, matches, mappingFunction(c.value, f.name, c.field), raw.attribute))
 			}
@@ -8447,7 +8453,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				continue
 			}
 			// It maps no use, but its {test}s may call integerOf or read math/big.
-			useFunctions(c.uses, f.name)
+			useFunctions(c.uses, f.name, false)
 			var fns []string
 			if match := c.match(); !match.decision.matchList().empty() {
 				fns = wildcardFunction(match, f.name)
@@ -8464,21 +8470,21 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			}
 		case choiceContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.held.attributeWildcard(), f.name)
 				handing = handing || handsDown(branchChildren(c.branches), c.uses.uses, c.held.attributeWildcard())
 				decodes.WriteString(f.choiceEntry(c, uses, matches, particleFunctions(branchChildren(c.branches), f.name, c.held.isMixed()), raw.attribute, typesOf(c.held.isMixed(), c.uses)))
 			}
 		case flattenedContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				handing = handing || handsDown(branchChildren(c.reach.choices()), c.uses.uses, c.wildcard)
 				decodes.WriteString(f.flattenedEntry(c, uses, matches, particleFunctions(branchChildren(c.reach.choices()), f.name, c.reach.mixed), raw.attribute, typesOf(c.reach.mixed, c.uses)))
 			}
 		case elementOnly:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				handing = handing || handsDown(c.takers(), c.uses.uses, c.wildcard)
 				decodes.WriteString(f.elementOnlyEntry(c, uses, matches, particleFunctions(c.takers(), f.name, c.mixed), raw.attribute, typesOf(c.mixed, c.uses)))

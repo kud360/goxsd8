@@ -3580,7 +3580,9 @@ func TestTestConditionOfUnknown(t *testing.T) {
 // the row of a child's integer value, inside an `or` and an operand of an `if` too;
 // a count or a sized integer beside an integer attribute, and two children
 // compared, read math/big and call no integerOf; and a presence, a string, a
-// child's or an attribute's, and a constant, neither.
+// child's or an attribute's, and a constant, neither. Nor does an empty or a
+// simple content read math/big for two children compared, a {test} it inherits,
+// whose values it declares no variable of.
 func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	const (
 		reads = "func integerOf(lexical string) *big.Int {"
@@ -3592,6 +3594,16 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	some := `<xs:element name="a" type="xs:int" minOccurs="0"/>`
 	pair := some + `<xs:element name="b" type="xs:int" minOccurs="0"/>`
 	skip := `<xs:any processContents="skip"/>`
+	// inherited is the complex type B, its start tag carrying attrs, of the
+	// children of pair and then uses, and the type R restricting it to body.
+	inherited := func(attrs, uses, body string) string {
+		return `<xs:complexType name="B"` + attrs + `><xs:sequence>` + pair + `</xs:sequence>` + uses + `</xs:complexType><xs:complexType name="R">` + body + `</xs:complexType>`
+	}
+	emptied := `<xs:complexContent><xs:restriction base="B"/></xs:complexContent>`
+	simple := `<xs:simpleContent><xs:restriction base="B"><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:restriction></xs:simpleContent>`
+	compared := `<xs:assert test="a = b"/>`
+	repeated := `<xs:sequence maxOccurs="2">` + pair + `</xs:sequence>` + compared
+	single := strings.Replace(choiceDecl("", pair, compared), `name="o"`, `name="c"`, 1)
 	for _, tc := range []struct {
 		name, body      string
 		present, absent []string
@@ -3618,6 +3630,19 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		{"truth over simple content", `<xs:element name="o"><xs:complexType>` + simpleBody("xs:string", `<xs:assert test="true()"/><xs:assert test="not(true())"/>`) + `</xs:complexType></xs:element>`, nil, []string{"integerOf(", big}},
 		{"truth over a choice", choiceDecl("", some, `<xs:assert test="a or false()"/>`), []string{reads, big}, nil},
 		{"child text", elementOnlyDecl("", `<xs:element name="a" type="xs:string"/>`, `<xs:assert test="a eq 'v'"/>`), nil, []string{"integerOf(", big}},
+		{"children compared in a choice", choiceDecl("", pair, compared), []string{big}, []string{"integerOf("}},
+		{"children compared in a repeated sequence", emptyDecl(repeated), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested sequence", nestedDecl(`<xs:sequence>` + pair + `</xs:sequence>` + compared), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested choice", elementOnlyDecl("", single, ""), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested repeated sequence", nestedDecl(repeated), []string{big}, []string{"integerOf("}},
+		{"children compared, inherited by a wildcard wrapper", inherited("", compared, emptied) + `<xs:element name="o"><xs:complexType><xs:complexContent><xs:extension base="R"><xs:sequence>` + skip + `</xs:sequence></xs:extension></xs:complexContent></xs:complexType></xs:element>`, []string{big}, []string{"integerOf("}},
+		{"children compared, inherited by empty content", inherited("", compared, emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared under not, inherited by empty content", inherited("", `<xs:assert test="not(a = b)"/>`, emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared in a then-branch, inherited by empty content", inherited("", attributeOf("xs:string", "if (@x) then a = b else true()"), emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nested empty content", inherited("", compared, emptied) + elementOnlyDecl("", `<xs:element name="c" type="R"/>`, ""), nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nillable child's empty content", inherited("", compared, emptied) + elementOnlyDecl("", `<xs:element name="c" type="R" nillable="true"/>`, ""), nil, []string{"integerOf(", big}},
+		{"children compared, inherited by simple content", inherited(` mixed="true"`, compared, simple) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nested simple content", inherited(` mixed="true"`, compared, simple) + elementOnlyDecl("", `<xs:element name="c" type="R"/>`, ""), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
