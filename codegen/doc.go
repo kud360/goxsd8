@@ -1286,6 +1286,17 @@
 // value·, a fixed one over xs:anyType itself or a type of mixed content, or a fixed one the
 // paragraph on constrained uses admits of no use of the type it is read under.
 //
+// Four forms of a {test} keep a complex type whose {assertions} hold one without a fast function,
+// each because no other instance of the W3C XSD test suite that a {test} counting nodes or reading
+// an element below the one assessed, or one CompileAssertionTest declines, leaves without one needs
+// what it reads of the document, and not because no DecodeN could decide it: a predicate on the
+// preceding axis, which reads which elements precede a child anywhere in the element's subtree and
+// what each of those holds; an `instance of` expression, which tests the type of a child's typed
+// value and not the value; a sum over a path below the element's children, which does decimal
+// arithmetic over attribute values two levels below the element, and with it an `if` over a wildcard
+// step that filters a child by that child's own children; and a cast to xs:double of a substring of
+// an attribute of each child and of its next sibling.
+//
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
 // particles, counted as that bullet counts them, is a wildcard alternative of that choice, that

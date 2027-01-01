@@ -18,7 +18,7 @@
 // `$value` with constants, whose forms its doc states, and
 // AssertionTest.Conditions, which reads a compiled assertion {test} as
 // conditions on E's attributes, on how many element children of a name E has and
-// on the typed values of those, under `and`, `or` and fn:not, and
+// on the typed values of those, under `and`, `or`, fn:not and `if`, and
 // CTATest.Condition, which reads a Type Alternative's {test} CompileCTATest
 // compiled as conditions on E's attributes under `and`, `or` and fn:not, for the
 // Go code codegen writes to decide where no XPath runs. The full grammar and

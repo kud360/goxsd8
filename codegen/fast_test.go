@@ -3577,9 +3577,10 @@ func TestTestConditionOfUnknown(t *testing.T) {
 // brings neither: each row's holds its present lines and none of its absent
 // ones, and type-checks with xsd_gen.go. The rows of a count compared with a
 // constant call integerOf, that of a wildcard wrapper the only one to, as does
-// the row of a child's integer value, inside an `or` too; a count or a sized
-// integer beside an integer attribute reads math/big and calls no integerOf; and a
-// presence and a string, a child's or an attribute's, neither.
+// the row of a child's integer value, inside an `or` and an operand of an `if` too;
+// a count or a sized integer beside an integer attribute, and two children
+// compared, read math/big and call no integerOf; and a presence, a string, a
+// child's or an attribute's, and a constant, neither.
 func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	const (
 		reads = "func integerOf(lexical string) *big.Int {"
@@ -3589,6 +3590,7 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		return `<xs:attribute name="x" type="` + typ + `"/><xs:assert test="` + test + `"/>`
 	}
 	some := `<xs:element name="a" type="xs:int" minOccurs="0"/>`
+	pair := some + `<xs:element name="b" type="xs:integer" minOccurs="0"/>`
 	skip := `<xs:any processContents="skip"/>`
 	for _, tc := range []struct {
 		name, body      string
@@ -3606,6 +3608,15 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		{"child value", elementOnlyDecl("", some, `<xs:assert test="a gt 1"/>`), []string{reads, big}, nil},
 		{"child value under or", elementOnlyDecl("", some, attributeOf("xs:string", "@x = 'v' or a = 1")), []string{reads, big}, nil},
 		{"attributes compared under or", emptyDecl(attributeOf("xs:int", "@x = @x or not(@x)")), []string{big}, []string{"integerOf("}},
+		{"children compared", elementOnlyDecl("", pair, `<xs:assert test="a = b"/>`), []string{big}, []string{"integerOf("}},
+		{"a child compared with itself", elementOnlyDecl("", pair, `<xs:assert test="not(a = a)"/>`), []string{big}, []string{"integerOf("}},
+		{"child value in an if's test", elementOnlyDecl("", some, `<xs:assert test="if (a eq 1) then true() else false()"/>`), []string{reads, big}, nil},
+		{"child value in a then-branch", elementOnlyDecl("", some, attributeOf("xs:string", "if (@x = 'v') then a = 1 else true()")), []string{reads, big}, nil},
+		{"children compared in an else-branch", elementOnlyDecl("", pair, attributeOf("xs:string", "if (@x = 'v') then true() else a = b")), []string{big}, []string{"integerOf("}},
+		{"attributes under if", emptyDecl(attributeOf("xs:string", "if (@x) then @x = 'v' else false()")), nil, []string{"integerOf(", big}},
+		{"truth over empty content", emptyDecl(`<xs:assert test="true()"/><xs:assert test="false()"/>`), nil, []string{"integerOf(", big}},
+		{"truth over simple content", `<xs:element name="o"><xs:complexType>` + simpleBody("xs:string", `<xs:assert test="true()"/><xs:assert test="not(true())"/>`) + `</xs:complexType></xs:element>`, nil, []string{"integerOf(", big}},
+		{"truth over a choice", choiceDecl("", some, `<xs:assert test="a or false()"/>`), []string{reads, big}, nil},
 		{"child text", elementOnlyDecl("", `<xs:element name="a" type="xs:string"/>`, `<xs:assert test="a eq 'v'"/>`), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
