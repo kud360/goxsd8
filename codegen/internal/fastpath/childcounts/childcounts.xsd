@@ -309,6 +309,63 @@
     <xs:assert test="(@x > 3 and count(a) gt 0) or (a gt 1 or not(@x or b))"/>
   </xs:complexType>
 
+  <!-- Two names' values compared, the branches of an `if`, some raising an error
+       over two a, and a constant. -->
+  <xs:complexType name="Paired">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="a = b"/>
+  </xs:complexType>
+  <xs:complexType name="NotPaired">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" nillable="true" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(a = b)"/>
+  </xs:complexType>
+  <xs:complexType name="IfThen">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then a = b else true()"/>
+  </xs:complexType>
+  <xs:complexType name="IfElse">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then true() else a = b"/>
+  </xs:complexType>
+  <xs:complexType name="IfLone">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then true() else a eq 1"/>
+  </xs:complexType>
+  <xs:complexType name="IfFirst">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then a eq 1 else true()"/>
+  </xs:complexType>
+  <xs:complexType name="IfRaises">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="if (a eq 1) then true() else true()"/>
+  </xs:complexType>
+  <xs:complexType name="NotIfRaises">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="not(if (a eq 1) then false() else false())"/>
+  </xs:complexType>
+  <xs:complexType name="IfChain">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:assert test="if (@s eq 'v') then a = b else if (@s eq 'w') then not(a = b) else true()"/>
+  </xs:complexType>
+  <xs:complexType name="IfCount">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="if (count(a) = 2) then count(b) = 1 else not(b)"/>
+  </xs:complexType>
+  <xs:complexType name="Always">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="true()"/>
+  </xs:complexType>
+  <xs:complexType name="Never">
+    <xs:sequence><xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="9"/><xs:element name="b" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
+    <xs:assert test="false()"/>
+  </xs:complexType>
+  <xs:complexType name="BareNot"><xs:assert test="false()"/></xs:complexType>
+
   <!-- Integers of every Go type, and simple content. -->
   <xs:complexType name="Bigs">
     <xs:sequence><xs:element name="a" type="xs:integer" minOccurs="0" maxOccurs="9"/></xs:sequence>
@@ -480,6 +537,19 @@
   <xs:element name="eitherLast" type="c:EitherLast"/>
   <xs:element name="eitherFirst" type="c:EitherFirst"/>
   <xs:element name="grouped" type="c:Grouped"/>
+  <xs:element name="paired" type="c:Paired"/>
+  <xs:element name="notPaired" type="c:NotPaired"/>
+  <xs:element name="ifThen" type="c:IfThen"/>
+  <xs:element name="ifElse" type="c:IfElse"/>
+  <xs:element name="ifLone" type="c:IfLone"/>
+  <xs:element name="ifFirst" type="c:IfFirst"/>
+  <xs:element name="ifRaises" type="c:IfRaises"/>
+  <xs:element name="notIfRaises" type="c:NotIfRaises"/>
+  <xs:element name="ifChain" type="c:IfChain"/>
+  <xs:element name="ifCount" type="c:IfCount"/>
+  <xs:element name="always" type="c:Always"/>
+  <xs:element name="never" type="c:Never"/>
+  <xs:element name="bareNot" type="c:BareNot"/>
   <xs:element name="bigs" type="c:Bigs"/>
   <xs:element name="longs" type="c:Longs"/>
   <xs:element name="tagged" type="c:Tagged"/>
@@ -518,6 +588,7 @@
   <xs:element name="nilNoneOver" type="c:NoneOver" nillable="true"/>
   <xs:element name="nilOneText" type="c:OneText" nillable="true"/>
   <xs:element name="nilNotOneText" type="c:NotOneText" nillable="true"/>
+  <xs:element name="nilNotPaired" type="c:NotPaired" nillable="true"/>
 
   <!-- A type a {type table} selects, and declarations a wildcard admits. -->
   <xs:complexType name="Free">
@@ -621,6 +692,19 @@
         <xs:element ref="c:eitherLast" minOccurs="0"/>
         <xs:element ref="c:eitherFirst" minOccurs="0"/>
         <xs:element ref="c:grouped" minOccurs="0"/>
+        <xs:element ref="c:paired" minOccurs="0"/>
+        <xs:element ref="c:notPaired" minOccurs="0"/>
+        <xs:element ref="c:ifThen" minOccurs="0"/>
+        <xs:element ref="c:ifElse" minOccurs="0"/>
+        <xs:element ref="c:ifLone" minOccurs="0"/>
+        <xs:element ref="c:ifFirst" minOccurs="0"/>
+        <xs:element ref="c:ifRaises" minOccurs="0"/>
+        <xs:element ref="c:notIfRaises" minOccurs="0"/>
+        <xs:element ref="c:ifChain" minOccurs="0"/>
+        <xs:element ref="c:ifCount" minOccurs="0"/>
+        <xs:element ref="c:always" minOccurs="0"/>
+        <xs:element ref="c:never" minOccurs="0"/>
+        <xs:element ref="c:bareNot" minOccurs="0"/>
         <xs:element ref="c:bigs" minOccurs="0"/>
         <xs:element ref="c:longs" minOccurs="0"/>
         <xs:element ref="c:tagged" minOccurs="0"/>
@@ -647,6 +731,7 @@
         <xs:element ref="c:nilNoneOver" minOccurs="0"/>
         <xs:element ref="c:nilOneText" minOccurs="0"/>
         <xs:element ref="c:nilNotOneText" minOccurs="0"/>
+        <xs:element ref="c:nilNotPaired" minOccurs="0"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

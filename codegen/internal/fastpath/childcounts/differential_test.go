@@ -2,6 +2,7 @@ package childcounts
 
 import (
 	"errors"
+	"math/big"
 	"reflect"
 	"slices"
 	"strings"
@@ -36,7 +37,7 @@ func element(local, open, content string) string {
 }
 
 // The children the rows string together, each of a value of its own but a0,
-// whose value is no truth, an, which is nilled, and ae and te, which hold no
+// whose value is no truth, an and bn, which are nilled, and ae and te, which hold no
 // character: a, b, t and x in no namespace, and the others in childcounts.xsd's.
 const (
 	a0 = `<a>0</a>`
@@ -47,6 +48,7 @@ const (
 	ae = `<a/>`
 	b  = `<b>3</b>`
 	b2 = `<b>4</b>`
+	bn = `<b xsi:nil="true"/>`
 	an = `<a xsi:nil="true"/>`
 	ca = `<c:a>5</c:a>`
 	x  = `<x/>`
@@ -61,6 +63,8 @@ const (
 	wx = `<c:w>x</c:w>`
 	wy = `<c:w>y</c:w>`
 
+	bOne   = `<b>1</b>`
+	bTwo   = `<b>2</b>`
 	nilled = ` xsi:nil="true"`
 )
 
@@ -130,6 +134,15 @@ const (
 	normalized = "the value normalized"
 	// unmatched reads no value of a child a wildcard takes.
 	unmatched = "a wildcard's match not read"
+	// thenDropped and elseDropped test nothing where that branch of an `if` is
+	// selected, and unconditional tests one branch whatever the condition.
+	thenDropped   = "the then-branch dropped"
+	elseDropped   = "the else-branch dropped"
+	unconditional = "a branch tested whatever the condition"
+	// eager raises the error of the branch not selected, and falling selects the
+	// else-branch where the condition raises one.
+	eager   = "the branch not selected raises"
+	falling = "a raise in the condition selects the else-branch"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -144,7 +157,7 @@ type row struct {
 	guard                string
 }
 
-// rows are the acceptance rows of issues #5016 and #5048, and one of each outcome
+// rows are the acceptance rows of issues #5016, #5048 and #5053, and one of each outcome
 // of every other content a decode function reads, in childcounts.xsd's order.
 var rows = []row{
 	{"equal", ` x="2"`, a + a2, true, regression},
@@ -349,6 +362,44 @@ var rows = []row{
 	{"grouped", "", a + a2, true, absorbed},
 	{"grouped", "", a + a2 + b, false, existential},
 
+	{"paired", "", a + a2 + bTwo, true, firstOnly},
+	{"paired", "", a + bOne + bTwo, true, regression},
+	{"paired", "", a2 + b + bTwo, true, firstOnly},
+	{"paired", "", `<a>02</a>` + bTwo, true, raw},
+	{"paired", "", a + b, false, dropped},
+	{"paired", "", "", false, dropped},
+	{"notPaired", "", a, true, complemented},
+	{"notPaired", "", a0 + bn, true, zeroed},
+	{"notPaired", "", a + bOne, false, dropped},
+	{"ifThen", ` s="v"`, a + bOne, true, regression},
+	{"ifThen", ` s="v"`, a + bTwo, false, thenDropped},
+	{"ifThen", ` s="w"`, a + bTwo, true, unconditional},
+	{"ifElse", ` s="w"`, a + bOne, true, ahead},
+	{"ifElse", ` s="w"`, a + bTwo, false, elseDropped},
+	{"ifElse", "", a + bTwo, false, elseDropped},
+	{"ifElse", ` s="v"`, a + bTwo, true, unconditional},
+	{"ifLone", ` s="v"`, a + a2, true, eager},
+	{"ifLone", ` s="w"`, a + a2, false, elseDropped},
+	{"ifFirst", ` s="w"`, a + a2, true, eager},
+	{"ifFirst", ` s="v"`, a + a2, false, thenDropped},
+	{"ifRaises", "", a + a2, false, falling},
+	{"ifRaises", "", a, true, regression},
+	{"notIfRaises", "", a + a2, false, settled},
+	{"notIfRaises", "", a, true, regression},
+	{"notIfRaises", "", a2, true, regression},
+	{"ifChain", ` s="v"`, a + bTwo, false, thenDropped},
+	{"ifChain", ` s="w"`, a + bTwo, true, regression},
+	{"ifChain", ` s="x"`, a + bTwo, true, regression},
+	{"ifChain", ` s="v"`, a + bOne, true, regression},
+	{"ifChain", ` s="w"`, a + bOne, false, elseDropped},
+	{"ifCount", "", a + a2 + b, true, regression},
+	{"ifCount", "", a + a2, false, ahead},
+	{"ifCount", "", a, true, regression},
+	{"ifCount", "", a + b, false, ahead},
+	{"always", "", a, true, regression},
+	{"never", "", a, false, dropped},
+	{"bareNot", "", "", false, dropped},
+
 	{"bigs", "", a + `<a>18446744073709551615</a>`, true, narrowed},
 	{"bigs", "", `<a>18446744073709551614</a>`, false, dropped},
 	{"longs", "", `<a>18446744073709551615</a>`, true, narrowed},
@@ -413,6 +464,8 @@ var rows = []row{
 	{"nilOneText", "", tx, true, regression},
 	{"nilNotOneText", nilled, "", true, regression},
 	{"nilNotOneText", "", tx, false, dropped},
+	{"nilNotPaired", nilled, "", true, regression},
+	{"nilNotPaired", "", a + bOne, false, dropped},
 }
 
 // outcome names err, codec.Decode's error: "" for none, the Rule of its first
@@ -557,6 +610,19 @@ var entries = []entry{
 	entryOf("eitherLast", DecodeEitherLast),
 	entryOf("eitherFirst", DecodeEitherFirst),
 	entryOf("grouped", DecodeGrouped),
+	entryOf("paired", DecodePaired),
+	entryOf("notPaired", DecodeNotPaired, nils[big.Int, struct{}]()),
+	entryOf("ifThen", DecodeIfThen),
+	entryOf("ifElse", DecodeIfElse),
+	entryOf("ifLone", DecodeIfLone),
+	entryOf("ifFirst", DecodeIfFirst),
+	entryOf("ifRaises", DecodeIfRaises),
+	entryOf("notIfRaises", DecodeNotIfRaises),
+	entryOf("ifChain", DecodeIfChain),
+	entryOf("ifCount", DecodeIfCount),
+	entryOf("always", DecodeAlways),
+	entryOf("never", DecodeNever),
+	entryOf("bareNot", DecodeBareNot),
 	entryOf("bigs", DecodeBigs),
 	entryOf("longs", DecodeLongs),
 	entryOf("tagged", DecodeTagged),
@@ -583,6 +649,7 @@ var entries = []entry{
 	entryOf("nilNoneOver", DecodeNilNoneOver, nils[NilNoneOver, struct{}]()),
 	entryOf("nilOneText", DecodeNilOneText, nils[NilOneText, struct{}]()),
 	entryOf("nilNotOneText", DecodeNilNotOneText, nils[NilNotOneText, struct{}]()),
+	entryOf("nilNotPaired", DecodeNilNotPaired, nils[NilNotPaired, struct{}](), nils[big.Int, struct{}]()),
 	entryOf("nest", DecodeNest,
 		nils[int32, struct{}](), headBranches, pickBranches, heldPickBranches,
 		runPickBranches, flatBranches, nils[NilNone, struct{}](), nils[NilA, struct{}](),
@@ -600,6 +667,8 @@ var entries = []entry{
 		nils[NilNoneOver, struct{}](),
 		nils[NilOneText, struct{}](),
 		nils[NilNotOneText, struct{}](),
+		nils[NilNotPaired, struct{}](),
+		nils[big.Int, struct{}](),
 	),
 }
 
@@ -737,7 +806,8 @@ func words(letters []string, n int) []string {
 // wordsOf returns the words TestWords reads as the content of the element local:
 // of nest's children, at most three of a, b, an and k; and of nestValues', whose
 // {test}s read values, at most two of the children whose value local's does, of
-// two values each, and of others.
+// two values each, and of others, two values of each of two names where its {test}
+// compares the two or is an `if` or a constant.
 func wordsOf(local string) []string {
 	if nestOf(local) == "nest" {
 		return words([]string{a, b, an, k}, 3)
@@ -749,6 +819,8 @@ func wordsOf(local string) []string {
 		return words([]string{h, h2, m2}, 2)
 	case "anyText", "noText", "oneText", "notOneText", "kinds", "textFallback", "nilOneText", "nilNotOneText":
 		return words([]string{tx, ty, te}, 2)
+	case "paired", "notPaired", "nilNotPaired", "ifThen", "ifElse", "ifLone", "ifFirst", "ifRaises", "notIfRaises", "ifChain", "ifCount", "always", "never":
+		return words([]string{a, a2, bOne, bTwo, bn}, 2)
 	}
 	return words([]string{a, a2, b, an}, 2)
 }
@@ -756,10 +828,10 @@ func wordsOf(local string) []string {
 // TestWords holds each entry but nest's, nestValues' and matched's, as the
 // document element and as the child of its nestOf, to codec.Decode over every word
 // wordsOf gives it, under no attribute, x of 1 and xsi:nil, or the kind tabled's
-// table tests: DecodeN decides exactly the documents codec.Decode decodes, to its
-// values, but that those whose wildcard is lax leave undecided a child of no
-// match they do not hold raw: one TestLaxLocal's comment describes, and one
-// carrying xsi:nil.
+// table tests, or the values of s an `if` tests: DecodeN decides exactly the
+// documents codec.Decode decodes, to its values, but that those whose wildcard is
+// lax leave undecided a child of no match they do not hold raw: one TestLaxLocal's
+// comment describes, and one carrying xsi:nil.
 func TestWords(t *testing.T) {
 	schema := parseSchema(t)
 	decodes, charged := 0, 0
@@ -771,6 +843,8 @@ func TestWords(t *testing.T) {
 			continue
 		case "tabled":
 			opens = []string{"", ` kind="two"`}
+		case "ifThen", "ifElse", "ifLone", "ifFirst", "ifChain":
+			opens = []string{"", ` s="v"`, ` s="w"`}
 		}
 		for _, open := range opens {
 			for _, word := range wordsOf(e.local) {

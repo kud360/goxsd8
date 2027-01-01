@@ -30,10 +30,11 @@ var (
 // acChildTypes are the element children acMember's {test}s name, each of the
 // builtin type it is declared with, and acChildLexicals the lexicals of each.
 var (
-	acChildTypes    = map[string]string{"a": "token", "n": "integer", "r": "anyURI"}
+	acChildTypes    = map[string]string{"a": "token", "n": "integer", "o": "int", "r": "anyURI"}
 	acChildLexicals = map[string][]string{
 		"a": {"", "v", "0"},
 		"n": {"0", "1", "2", "3", "-3", "7", "500", "36893488147419103232"},
+		"o": {"0", "1", "02"},
 		"r": {"", "v", "0"},
 	}
 )
@@ -80,6 +81,14 @@ const (
 	acAbsorbs
 	// acIgnoresSingle takes no form as Single.
 	acIgnoresSingle
+	// acLowers reads an AssertionConditional as `(Test and Then) or (not(Test) and
+	// Else)`, which is false and raises nothing where Test raises and both branches
+	// are false.
+	acLowers
+	// acFalls selects Else where Test raises.
+	acFalls
+	// acPairsFirst compares the first value alone of a ChildPair's left side.
+	acPairsFirst
 	acMisreadings
 )
 
@@ -147,6 +156,22 @@ func (e acElement) form(t *testing.T, form AssertionForm) (holds, raises bool) {
 		})
 	case ChildText:
 		return e.some(form.Name(), form.Single(), func(lexical string) bool { return lexical == form.Operand() })
+	case ChildPair:
+		return e.pair(form), false
+	case AssertionTruth:
+		return true, false
+	case AssertionConditional:
+		if e.misread == acLowers {
+			return e.form(t, AssertionDisjunction{[]AssertionCondition{acBoth(form.Test(), form.Then()), acBoth(acNot(form.Test()), form.Else())}})
+		}
+		selects, raised := e.condition(t, form.Test())
+		if raised && e.misread != acFalls {
+			return false, true
+		}
+		if selects {
+			return e.condition(t, form.Then())
+		}
+		return e.condition(t, form.Else())
 	case AssertionDisjunction:
 		for _, m := range form.Members() {
 			h, r := e.condition(t, m)
@@ -156,6 +181,33 @@ func (e acElement) form(t *testing.T, form AssertionForm) (holds, raises bool) {
 	}
 	t.Fatalf("AssertionForm %T is none of its arms", form)
 	return false, false
+}
+
+// pair decides, by the contract of [ChildPair], whether pair holds over e.
+func (e acElement) pair(pair ChildPair) bool {
+	compared := 0
+	holds, _ := e.some(pair.Left(), false, func(left string) bool {
+		compared++
+		if compared > 1 && e.misread == acPairsFirst {
+			return false
+		}
+		l, _ := new(big.Int).SetString(left, 10)
+		equal, _ := e.some(pair.Right(), false, func(right string) bool {
+			r, _ := new(big.Int).SetString(right, 10)
+			return l.Cmp(r) == 0
+		})
+		return equal
+	})
+	return holds
+}
+
+// acNot is fn:not of c, and acBoth `p and q`, as [AssertionTest.Conditions]' doc
+// states each.
+func acNot(c AssertionCondition) AssertionCondition {
+	return AssertionCondition{negated: !c.negated, form: c.form}
+}
+func acBoth(p, q AssertionCondition) AssertionCondition {
+	return AssertionCondition{negated: true, form: AssertionDisjunction{[]AssertionCondition{acNot(p), acNot(q)}}}
 }
 
 // condition decides c over e, as form does its form.
@@ -183,14 +235,14 @@ func (e acElement) all(t *testing.T, conditions []AssertionCondition) bool {
 func acMember(rng *rand.Rand) string {
 	integer := func() string { return "@" + fcPick(rng, "x", "y", "i") }
 	child := func() string { return fcPick(rng, "a", "./a", "n") }
-	switch rng.IntN(18) {
+	switch rng.IntN(28) {
 	case 0, 1:
 		a := "@" + fcPick(rng, "x", "i", "s", "b", "u")
 		return fcPick(rng, a, "exists("+a+")", "empty("+a+")")
 	case 2, 3:
 		return integer() + " " + fcOperator(rng) + " " + integer()
 	case 4:
-		return fcPick(rng, "@s != '0'", "@u = '0'", "3 < @x", "a != 'v'", "a < 'v'", "'v' = a", "n > 1.5", "@x = n", "string-length(@s) < 5", "exists(@x) = true()", "count(@x) = 1", ".//a", "count(.//a) = 1", "count(a) = count(n)", "@s = count(a)", "count(a | n) = 1", "3 > count(a)")
+		return fcPick(rng, "@s != '0'", "@u = '0'", "3 < @x", "a != 'v'", "a < 'v'", "'v' = a", "n > 1.5", "@x = n", "string-length(@s) < 5", "exists(@x) = true()", "count(@x) = 1", ".//a", "count(.//a) = 1", "count(a) = count(n)", "@s = count(a)", "count(a | n) = 1", "3 > count(a)", "n eq o", "n != o", "n mod 2 = o", "a = a")
 	case 5, 6:
 		c := child()
 		return fcPick(rng, c, "exists("+c+")", "empty("+c+")")
@@ -208,25 +260,34 @@ func acMember(rng *rand.Rand) string {
 		return fcInteger(rng, "n")
 	case 15:
 		return "(" + acMember(rng) + " or " + acMember(rng) + ")"
+	case 16:
+		return fcPick(rng, "", "not") + "(if (" + acMember(rng) + ") then " + acMember(rng) + " else " + acMember(rng) + ")"
+	case 17, 18, 19:
+		return fcPick(rng, "", "not") + "(if (" + fcPick(rng, "a eq 'v'", "n gt 1", "n mod 2 = 0") + ") then " + acMember(rng) + " else " + acMember(rng) + ")"
+	case 20:
+		return fcPick(rng, "true()", "false()")
+	case 21, 22, 23, 24, 25:
+		return fcPick(rng, "n = o", "n = o", "o = n", "o = n", "n = n")
 	}
 	return fcInteger(rng, integer())
 }
 
-// Conditions decides as [AssertionTest.Evaluate]: over 8000 random {test}s, the
+// Conditions decides as [AssertionTest.Evaluate]: over 16000 random {test}s, the
 // conditions of each one read all hold exactly where Evaluate answers true,
-// each attribute present two evaluations in three and E of none to five
-// children, each a, n or r of a value of its own, one in four ·nilled·. Each
+// each attribute present two evaluations in three and E of none to seven
+// children, each a, n, o or r of a value of its own, one in four ·nilled·. Each
 // control reads the conditions under one acMisreading, and the evaluations it
 // decides otherwise than Evaluate are counted, so that the run reaches what each
 // of them breaks: fn:not of a comparison over an absent attribute (xpath20.md
 // §3.5.1, §3.5.2), a ·nilled· child counted, an error raised under fn:not and
-// beside `or` and `and` (§3.6), and one raised at all by two values.
+// beside `or` and `and` (§3.6), one raised at all by two values, one raised by an
+// `if`'s test (§3.8), and a second value of a side compared.
 func TestAssertionConditionsAgreeWithEvaluate(t *testing.T) {
 	rng := rand.New(rand.NewPCG(4931, 1))
 	names := []string{"x", "y", "i", "s", "b", "u", "l"}
 	read, unread, held, failed := 0, 0, 0, 0
 	var controls [acMisreadings]int
-	for range 8000 {
+	for range 16000 {
 		expr := fcTest(rng, 3, acMember)
 		test := acTest(t, expr)
 		conditions, why := test.Conditions(seededTypes)
@@ -246,8 +307,8 @@ func TestAssertionConditionsAgreeWithEvaluate(t *testing.T) {
 				}
 			}
 			var nodes []acNode
-			for range rng.IntN(6) {
-				n := fcPick(rng, "a", "a", "n", "n", "r")
+			for range rng.IntN(8) {
+				n := fcPick(rng, "a", "a", "n", "n", "o", "o", "r")
 				c := asChild{name: uq(n), typ: acChildTypes[n], lexical: fcPick(rng, acChildLexicals[n]...), nilled: rng.IntN(4) == 0}
 				e.children, nodes = append(e.children, c), append(nodes, acNode{path: []xsd.QName{c.name}})
 			}
@@ -301,6 +362,12 @@ func acRender(t *testing.T, cs []AssertionCondition) string {
 			spelled[i] = quantified[f.Single()] + " " + f.Name().Local + " " + of(f.Of())
 		case ChildText:
 			spelled[i] = fmt.Sprintf("%s %s is %q", quantified[f.Single()], f.Name().Local, f.Operand())
+		case ChildPair:
+			spelled[i] = fmt.Sprintf("some %s is some %s", f.Left().Local, f.Right().Local)
+		case AssertionTruth:
+			spelled[i] = "truth"
+		case AssertionConditional:
+			spelled[i] = "if[" + acRender(t, []AssertionCondition{f.Test(), f.Then(), f.Else()}) + "]"
 		case AssertionDisjunction:
 			spelled[i] = "any[" + acRender(t, f.Members()) + "]"
 		default:
@@ -333,6 +400,10 @@ func TestAssertionConditionsReadInOrder(t *testing.T) {
 		{"not(@x and not(a))", "any[not has x; count a mod <nil> > 0]"},
 		{"(@x and @y) or @i", "any[not any[not has x; not has y]; has i]"},
 		{"not(not(@x and @y))", "not any[not has x; not has y]"},
+		{"n = o and not(o = n) and n = n", "some n is some o; not some o is some n; some n is some n"},
+		{"true() and not(true()) and false() and not(false())", "truth; not truth; not truth; truth"},
+		{"if (@x) then a else n = o", "if[has x; count a mod <nil> > 0; some n is some o]"},
+		{"not(if (not(@x)) then @x and @y else if (a) then false() else not(@i))", "not if[not has x; not any[not has x; not has y]; if[count a mod <nil> > 0; not truth; not has i]]"},
 	} {
 		cs, unread := acTest(t, tc.test).Conditions(seededTypes)
 		if got := acRender(t, cs); unread != 0 || got != tc.want {
@@ -344,8 +415,8 @@ func TestAssertionConditionsReadInOrder(t *testing.T) {
 // Each unread {test} answers the first [AssertionUnread] that describes it, in
 // the constants' order, which the rows of two reasons pin, and one unread
 // member leaves the whole {test} unread, described by its unread members alone,
-// under `or` and fn:not as under `and`, which the rows of a child read beside
-// another member pin.
+// under `or`, fn:not and each operand of an `if` as under `and`, which the rows of
+// a child read beside another member pin.
 func TestAssertionUnread(t *testing.T) {
 	typed, mixed, decimal := asChildTypes(t), asComplex(t, "Mixed", asElementContent(t, true)), asBuiltin(t, "decimal")
 	elems := func(path []xsd.QName) (xsd.TypeDefinition, bool) {
@@ -376,9 +447,17 @@ func TestAssertionUnread(t *testing.T) {
 		{"@x = 5 or @x = 6", element, 0},
 		{"not(@x = 5 and @y = 6)", element, 0},
 		{"@s = 'a'", element, 0},
+		{"a or true()", element, 0},
+		{"true()", element, 0},
+		{"@x = 5 and true()", element, 0},
+		{"n = c", element, 0},
+		{"n = n", element, 0},
+		{"if (@s eq 'v') then n = c else true()", element, 0},
+		{"if (a) then (if (@x) then a else @y) else not(false())", element, 0},
 
 		{"current-date() = current-date()", element, AssertionCurrentDate},
 		{"@x = 5 and (count(a) = 1 or current-date() = current-date())", element, AssertionCurrentDate},
+		{"if (a) then current-date() = current-date() else count(.//a) = 1", element, AssertionCurrentDate},
 
 		{"count(.//a) = 1", element, AssertionSubtree},
 		{"count(a | b) = 1", element, AssertionSubtree},
@@ -403,6 +482,17 @@ func TestAssertionUnread(t *testing.T) {
 		{"dec > 1", element, AssertionSubtree},
 		{"n mod 0 = 1", element, AssertionSubtree},
 		{"@x = n", element, AssertionSubtree},
+		{"n = @x", element, AssertionSubtree},
+		{"n eq c", element, AssertionSubtree},
+		{"n != c", element, AssertionSubtree},
+		{"n < c", element, AssertionSubtree},
+		{"n mod 2 = c", element, AssertionSubtree},
+		{"n = c mod 2", element, AssertionSubtree},
+		{"n = dec", element, AssertionSubtree},
+		{"a = a", element, AssertionSubtree},
+		{"if (count(.//a) = 1) then true() else false()", element, AssertionSubtree},
+		{"if (. = 'a') then n != c else a", element, AssertionSubtree},
+		{"if (a) then a else count(.//a) = 1", element, AssertionSubtree},
 		{"string-length(a) < 5", element, AssertionSubtree},
 		{"(a or @s = 'q') and not(count(.//a) = 1)", element, AssertionSubtree},
 		{"m = 'x'", element, AssertionSubtree},
@@ -427,11 +517,12 @@ func TestAssertionUnread(t *testing.T) {
 		{"$value = 'x'", simple, AssertionOther},
 		{"a = 5 and count(a) = 1", element, AssertionOther},
 		{"count(a) = 1 or @u > 3", element, AssertionOther},
-		{"a or true()", element, AssertionOther},
+		{"a or . = 'a'", element, AssertionOther},
+		{"if (a) then . = 'a' else n = c", element, AssertionOther},
+		{"if (. = 'a') then true() else n = c", element, AssertionOther},
+		{"if (a) then true() else 5", element, AssertionOther},
 		{"in-scope-prefixes(.) = 'a'", element, AssertionOther},
 		{". = 'a'", element, AssertionOther},
-		{"true()", element, AssertionOther},
-		{"@x = 5 and true()", element, AssertionOther},
 		{"5 = @x", element, AssertionOther},
 		{"@x < 5.0", element, AssertionOther},
 		{"@x mod 0 = 1", element, AssertionOther},
@@ -447,6 +538,8 @@ func TestAssertionUnread(t *testing.T) {
 		{"string-length(@s) < 5", element, AssertionOther},
 		{"starts-with(@s, '')", element, AssertionOther},
 		{"exists(@x) = true()", element, AssertionOther},
+		{"true() = true()", element, AssertionOther},
+		{"xs:boolean('true')", element, AssertionOther},
 	} {
 		uses := asUses(t, map[string]string{"x": "integer", "y": "int", "s": "string", "u": "anySimpleType", "d": "decimal"})
 		test, ok := compiledAssertionTest(CompileAssertionTest(asRecord(tc.test), seededTypes, tc.content, uses, elems))

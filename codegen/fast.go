@@ -5415,7 +5415,7 @@ type attributeSet struct {
 // it as, each by typeConditionOf.
 type typeAssertion struct {
 	test       xsd.XPathExpression
-	conditions []typeCondition
+	conditions typeConditions
 }
 
 // typeCondition is one condition of a typeAssertion: form, what it tests, and
@@ -5433,8 +5433,9 @@ func (c typeCondition) is(want bool, s attributeSet, children childSource) goTes
 
 // conditionForm is an xpath.AssertionForm as a decode function renders it: a
 // presenceForm, an integerForm, a textForm, a pairForm, a countForm, a
-// pairedCountForm, a childIntegerForm, a childTextForm or a disjunctionForm,
-// sealed by isConditionForm, the sealed sum STYLE T2 allows a schema-closed set.
+// pairedCountForm, a childIntegerForm, a childTextForm, a childPairForm, a
+// truthForm, a disjunctionForm or a conditionalForm, sealed by isConditionForm,
+// the sealed sum STYLE T2 allows a schema-closed set.
 type conditionForm interface {
 	// is renders the form's being want, true or false, over children and the
 	// fields of the variable v s's uses are set in. Where the form raises an error
@@ -5448,7 +5449,9 @@ type conditionForm interface {
 	counted() []xsd.QName
 	valued() []childRead
 	// integral reports whether what is renders calls integerOf, and converts
-	// whether it makes a big.Int of another integer.
+	// whether it makes a big.Int of another integer: a form that names big.Int
+	// only to read a value childSwitch holds answers false, useFunctions asking
+	// valued for those.
 	integral() bool
 	converts(s attributeSet) bool
 	isConditionForm()
@@ -5528,6 +5531,19 @@ func decidedTest(t goTest, want bool) goTest {
 	return goTestOf("!(" + t.source() + ")")
 }
 
+// typeConditionsOf returns each of cs by typeConditionOf, in order.
+func typeConditionsOf(cs ...xpath.AssertionCondition) (typeConditions, error) {
+	read := make(typeConditions, len(cs))
+	for i, c := range cs {
+		condition, err := typeConditionOf(c)
+		if err != nil {
+			return nil, err
+		}
+		read[i] = condition
+	}
+	return read, nil
+}
+
 // typeConditionOf returns c as a typeCondition. It is the one place codegen
 // reads which form an xpath.AssertionForm is: a form with no case is an error,
 // never a condition rendered as no test, and no schema reaches it while the
@@ -5550,16 +5566,22 @@ func typeConditionOf(c xpath.AssertionCondition) (typeCondition, error) {
 		return typeCondition{negated: c.Negated(), form: childIntegerForm{form}}, nil
 	case xpath.ChildText:
 		return typeCondition{negated: c.Negated(), form: childTextForm{form}}, nil
+	case xpath.ChildPair:
+		return typeCondition{negated: c.Negated(), form: childPairForm{form}}, nil
+	case xpath.AssertionTruth:
+		return typeCondition{negated: c.Negated(), form: truthForm{}}, nil
 	case xpath.AssertionDisjunction:
-		var members []typeCondition
-		for _, m := range form.Members() {
-			member, err := typeConditionOf(m)
-			if err != nil {
-				return typeCondition{}, err
-			}
-			members = append(members, member)
+		members, err := typeConditionsOf(form.Members()...)
+		if err != nil {
+			return typeCondition{}, err
 		}
 		return typeCondition{negated: c.Negated(), form: disjunctionForm{members}}, nil
+	case xpath.AssertionConditional:
+		operands, err := typeConditionsOf(form.Test(), form.Then(), form.Else())
+		if err != nil {
+			return typeCondition{}, err
+		}
+		return typeCondition{negated: c.Negated(), form: conditionalForm{test: operands[0], then: operands[1], otherwise: operands[2]}}, nil
 	default:
 		return typeCondition{}, fmt.Errorf("a condition of the form %T, which codegen renders no test of", form)
 	}
@@ -5676,10 +5698,26 @@ func (childTextForm) integral() bool             { return false }
 func (childTextForm) converts(attributeSet) bool { return false }
 func (childTextForm) isConditionForm()           {}
 
+// childPairForm is the conditionForm of an xpath.ChildPair.
+type childPairForm struct{ xpath.ChildPair }
+
+func (f childPairForm) is(want bool, _ attributeSet, children childSource) goTest {
+	left, right := children.values(f.Left()), children.values(f.Right())
+	some := fmt.Sprintf("slices.ContainsFunc(%s, func(x *big.Int) bool { return slices.ContainsFunc(%s, func(y *big.Int) bool { return x.Cmp(y) == 0 }) })", left, right)
+	return valuesTest(left, false, some, "", want)
+}
+func (childPairForm) counted() []xsd.QName { return nil }
+func (f childPairForm) valued() []childRead {
+	return []childRead{{name: f.Left()}, {name: f.Right()}}
+}
+func (childPairForm) integral() bool             { return false }
+func (childPairForm) converts(attributeSet) bool { return false }
+func (childPairForm) isConditionForm()           {}
+
 // valuesTest renders the being want of a comparison over values, a childSource's:
 // some, that one of them satisfies it (xpath20.md §3.5.2); or, where single, that
 // the one value does, first, two or more raising an error and so satisfying
-// neither want (§3.5.1). Of no value it is false.
+// neither want (§3.5.1), first being read there alone. Of no value it is false.
 func valuesTest(values string, single bool, some, first string, want bool) goTest {
 	switch {
 	case values == "" && want:
@@ -5696,13 +5734,33 @@ func valuesTest(values string, single bool, some, first string, want bool) goTes
 	return joinTests("||", []goTest{goTestOf(fmt.Sprintf("len(%s) == 0", values)), goTestOf(one, "!("+first+")")})
 }
 
-// disjunctionForm is the conditionForm of an xpath.AssertionDisjunction of
-// members.
-type disjunctionForm struct{ members []typeCondition }
+// truthForm is the conditionForm of an xpath.AssertionTruth.
+type truthForm struct{}
+
+func (truthForm) is(want bool, _ attributeSet, _ childSource) goTest {
+	if want {
+		return goTestOf()
+	}
+	return goTestOf("false")
+}
+func (truthForm) counted() []xsd.QName       { return nil }
+func (truthForm) valued() []childRead        { return nil }
+func (truthForm) integral() bool             { return false }
+func (truthForm) converts(attributeSet) bool { return false }
+func (truthForm) isConditionForm()           {}
+
+// typeConditions is conditions in written order, a typeAssertion's or the operands
+// of a form of others: each of its methods, a conditionForm's too, answers the
+// union of what that one answers of the form of each.
+type typeConditions []typeCondition
+
+// disjunctionForm is the conditionForm of an xpath.AssertionDisjunction, its
+// operands the members.
+type disjunctionForm struct{ typeConditions }
 
 func (f disjunctionForm) is(want bool, s attributeSet, children childSource) goTest {
-	tests := make([]goTest, len(f.members))
-	for i, m := range f.members {
+	tests := make([]goTest, len(f.typeConditions))
+	for i, m := range f.typeConditions {
 		tests[i] = m.is(want, s, children)
 	}
 	if want {
@@ -5710,27 +5768,48 @@ func (f disjunctionForm) is(want bool, s attributeSet, children childSource) goT
 	}
 	return joinTests("&&", tests)
 }
-func (f disjunctionForm) counted() []xsd.QName {
+func (disjunctionForm) isConditionForm() {}
+
+func (cs typeConditions) counted() []xsd.QName {
 	var names []xsd.QName
-	for _, m := range f.members {
-		names = append(names, m.form.counted()...)
+	for _, c := range cs {
+		names = append(names, c.form.counted()...)
 	}
 	return names
 }
-func (f disjunctionForm) valued() []childRead {
+func (cs typeConditions) valued() []childRead {
 	var reads []childRead
-	for _, m := range f.members {
-		reads = append(reads, m.form.valued()...)
+	for _, c := range cs {
+		reads = append(reads, c.form.valued()...)
 	}
 	return reads
 }
-func (f disjunctionForm) integral() bool {
-	return slices.ContainsFunc(f.members, func(m typeCondition) bool { return m.form.integral() })
+func (cs typeConditions) integral() bool {
+	return slices.ContainsFunc(cs, func(c typeCondition) bool { return c.form.integral() })
 }
-func (f disjunctionForm) converts(s attributeSet) bool {
-	return slices.ContainsFunc(f.members, func(m typeCondition) bool { return m.form.converts(s) })
+func (cs typeConditions) converts(s attributeSet) bool {
+	return slices.ContainsFunc(cs, func(c typeCondition) bool { return c.form.converts(s) })
 }
-func (disjunctionForm) isConditionForm() {}
+
+// conditionalForm is the conditionForm of an xpath.AssertionConditional.
+type conditionalForm struct{ test, then, otherwise typeCondition }
+
+// is asks test for each of its two answers, which a raise in it is neither of, so
+// that one selects no branch.
+func (f conditionalForm) is(want bool, s attributeSet, children childSource) goTest {
+	return joinTests("||", []goTest{
+		joinTests("&&", []goTest{f.test.is(true, s, children), f.then.is(want, s, children)}),
+		joinTests("&&", []goTest{f.test.is(false, s, children), f.otherwise.is(want, s, children)}),
+	})
+}
+func (f conditionalForm) operands() typeConditions {
+	return typeConditions{f.test, f.then, f.otherwise}
+}
+func (f conditionalForm) counted() []xsd.QName         { return f.operands().counted() }
+func (f conditionalForm) valued() []childRead          { return f.operands().valued() }
+func (f conditionalForm) integral() bool               { return f.operands().integral() }
+func (f conditionalForm) converts(s attributeSet) bool { return f.operands().converts(s) }
+func (conditionalForm) isConditionForm()               {}
 
 // use returns the attributeUse of s of the expanded name name, which a condition
 // of s.assertions names: CompileAssertionTest compiles no {test} naming an
@@ -5820,20 +5899,18 @@ func counterName(i int) string { return fmt.Sprintf("counted%d", i) }
 func valuesName(i int) string  { return fmt.Sprintf("values%d", i) }
 func unreadName(i int) string  { return fmt.Sprintf("unread%d", i) }
 
-// readsChildren reports whether a condition of a, at any depth of a
-// disjunction, counts a child or reads the value of one.
+// readsChildren reports whether a condition of a, at any depth of a disjunction
+// or a conditional, counts a child or reads the value of one.
 func (a typeAssertion) readsChildren() bool {
-	return slices.ContainsFunc(a.conditions, func(c typeCondition) bool {
-		return len(c.form.counted()) > 0 || len(c.form.valued()) > 0
-	})
+	return len(a.conditions.counted()) > 0 || len(a.conditions.valued()) > 0
 }
 
 // assertionSource renders, for each of s's assertions that of answers, in order,
 // the statement that returns undecided where its {test} is not true, one that
 // raises an error among them (cvc-complex-type clause 6, cvc-assertion), over the
 // fields of the variable v s's uses are set in and children, as a conditionForm's
-// is takes it: "" for one whose conditions, each testing the presence of a use
-// that is not optional or reading no value under fn:not, hold of every such v.
+// is takes it: "" for one whose conditions, each a truth, testing the presence of
+// a use that is not optional or reading no value under fn:not, hold of every such v.
 func (s attributeSet) assertionSource(of func(typeAssertion) bool, children childSource, undecided string) string {
 	var b strings.Builder
 	for _, a := range s.assertions {
@@ -7997,8 +8074,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	// useFunctions returns mappingFunction's name for each of uses in a decode
 	// function of the fast function or nestedVariety whose type is n, in order, ""
-	// for a refused use, whose function nothing calls.
-	useFunctions := func(uses attributeSet, n string) []string {
+	// for a refused use, whose function nothing calls, and imports math/big where
+	// uses converts an integer or childSwitch declares a []*big.Int of a child's
+	// values. childless is startSource's of that function: where it holds, the
+	// function has no childSwitch.
+	useFunctions := func(uses attributeSet, n string, childless bool) []string {
 		fns := make([]string, len(uses.uses))
 		for j, u := range uses.uses {
 			if u.refused() {
@@ -8008,7 +8088,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			pointers = pointers || u.pointed()
 		}
 		integral = integral || uses.integral()
-		if uses.converts() {
+		holds := !childless && slices.ContainsFunc(uses.valued(), func(r childRead) bool { return !r.text })
+		if uses.converts() || holds {
 			imports = append(imports, "math/big")
 		}
 		return fns
@@ -8203,19 +8284,19 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := t.content.(type) {
 		case nestedContent:
 			particles := particleFunctions(c.takers(), c.name, c.mixed)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.uses, c.name, false), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		case nestedEmpty:
 			emptied = true
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute, nillable)
+			body = c.source(useFunctions(c.uses, c.name, true), wildcardFunctions(c.wildcard, c.name), raw.attribute, nillable)
 		case nestedSimple:
 			content := mappingFunction(c.value, c.name, c.field)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), content, raw.attribute, nillable)
+			body = c.source(useFunctions(c.uses, c.name, true), wildcardFunctions(c.wildcard, c.name), content, raw.attribute, nillable)
 		case nestedChoice:
 			particles := particleFunctions(branchChildren(c.branches), c.name, c.isMixed())
-			body = c.source(useFunctions(c.attributeUses(), c.name), wildcardFunctions(c.attributeWildcard(), c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.attributeUses(), c.name, false), wildcardFunctions(c.attributeWildcard(), c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		case nestedFlattened:
 			particles := particleFunctions(branchChildren(c.reach.choices()), c.name, c.reach.mixed)
-			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
+			body = c.source(useFunctions(c.uses, c.name, false), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, typesOf(c.isMixed(), c.attributeUses()), nillable)
 		}
 		handing = handing || handsDown(t.content.takers(), t.content.attributeUses().uses, t.content.attributeWildcard())
 		fresh := t.recursive
@@ -8251,7 +8332,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			typ = content.typ.content.structName()
 		}
 		uses, wildcard := c.startUses()
-		body := c.source(fn, useFunctions(uses, typ), wildcardFunctions(wildcard, typ), raw.attribute)
+		body := c.source(fn, useFunctions(uses, typ, true), wildcardFunctions(wildcard, typ), raw.attribute)
 		name, fresh := allocate(body, "decode"+n+c.field+"Nillable")
 		if fresh {
 			fmt.Fprintf(&parses, "\n%sfunc %s%s", nillableHeader(name, c.wrap.sum()), name, body)
@@ -8425,12 +8506,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			decodeUnion(c, f.name)
 		case emptyContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, true)
 				decodes.WriteString(f.emptyContentEntry(c, uses, wildcardFunctions(c.wildcard, f.name), raw.attribute))
 			}
 		case simpleContentRoot:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, true)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				decodes.WriteString(f.simpleContentEntry(c, uses, matches, mappingFunction(c.value, f.name, c.field), raw.attribute))
 			}
@@ -8439,7 +8520,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				continue
 			}
 			// It maps no use, but its {test}s may call integerOf or read math/big.
-			useFunctions(c.uses, f.name)
+			useFunctions(c.uses, f.name, false)
 			var fns []string
 			if match := c.match(); !match.decision.matchList().empty() {
 				fns = wildcardFunction(match, f.name)
@@ -8456,21 +8537,21 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			}
 		case choiceContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.held.attributeWildcard(), f.name)
 				handing = handing || handsDown(branchChildren(c.branches), c.uses.uses, c.held.attributeWildcard())
 				decodes.WriteString(f.choiceEntry(c, uses, matches, particleFunctions(branchChildren(c.branches), f.name, c.held.isMixed()), raw.attribute, typesOf(c.held.isMixed(), c.uses)))
 			}
 		case flattenedContent:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				handing = handing || handsDown(branchChildren(c.reach.choices()), c.uses.uses, c.wildcard)
 				decodes.WriteString(f.flattenedEntry(c, uses, matches, particleFunctions(branchChildren(c.reach.choices()), f.name, c.reach.mixed), raw.attribute, typesOf(c.reach.mixed, c.uses)))
 			}
 		case elementOnly:
 			if entry {
-				uses := useFunctions(c.uses, f.name)
+				uses := useFunctions(c.uses, f.name, false)
 				matches := wildcardFunctions(c.wildcard, f.name)
 				handing = handing || handsDown(c.takers(), c.uses.uses, c.wildcard)
 				decodes.WriteString(f.elementOnlyEntry(c, uses, matches, particleFunctions(c.takers(), f.name, c.mixed), raw.attribute, typesOf(c.mixed, c.uses)))
@@ -17969,13 +18050,9 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 		conditions, unread := test.Conditions(e.schema)
 		switch unread {
 		case 0:
-			read := make([]typeCondition, len(conditions))
-			for i, c := range conditions {
-				condition, err := typeConditionOf(c)
-				if err != nil {
-					return attributeSet{}, nil, 0, fmt.Errorf("complex type %s at %s: the {test} %q: %w", typeName(t), t.Loc(), a.Test().Expression(), err)
-				}
-				read[i] = condition
+			read, err := typeConditionsOf(conditions...)
+			if err != nil {
+				return attributeSet{}, nil, 0, fmt.Errorf("complex type %s at %s: the {test} %q: %w", typeName(t), t.Loc(), a.Test().Expression(), err)
 			}
 			set.assertions = append(set.assertions, typeAssertion{test: a.Test(), conditions: read})
 		case xpath.AssertionCurrentDate:
