@@ -3254,6 +3254,7 @@ func TestFastDeclinesScopedUnion(t *testing.T) {
 		{"a list's enumeration of an earlier member's items", enumerated("xs:int xs:QName", "1 2"), ``, fastdecline.ListUnionScoped, fastdecline.ListUnionScoped},
 		{"a list's enumeration of names", enumerated("xs:int xs:QName", "a xs:a"), ``, fastdecline.ListUnionScoped, fastdecline.ListUnionScoped},
 		{"a list's enumeration of no item", enumerated("xs:QName xs:string", ""), ``, fastdecline.ListUnionScoped, fastdecline.ListUnionScoped},
+		{"a list's enumeration beside a member of xs:dateTimeStamp", enumerated("xs:dateTimeStamp xs:QName", "a"), ``, fastdecline.ListUnionScoped, fastdecline.ListUnionScoped},
 		{"a fixed list's enumeration", enumerated("xs:int xs:QName", "1"), `fixed="1"`, fastdecline.ListUnionScoped, fastdecline.ListUnionScoped},
 		{"a member of xs:NOTATION itself", union("xs:int xs:NOTATION"), ``, fastdecline.QNameNOTATION, fastdecline.QNameNOTATION},
 	} {
