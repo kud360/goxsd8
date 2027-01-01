@@ -1675,8 +1675,8 @@ type unionRoot struct {
 // that variant's enumeration stage, and then against fixed, as the package
 // doc's "# The Emitter seam" states; iface is the sealed interface unionType
 // claimed for the type, each variant implementing it. Only unionLeafOf
-// constructs one, so variants is never empty, and only fixedUnion gives one a
-// fixed.
+// constructs one, so variants is never empty, and only unionConstrainedBy gives
+// one a fixed.
 type unionLeaf struct {
 	typ, iface string
 	variants   []unionVariant
@@ -1704,7 +1704,7 @@ type foldedUnionValue struct {
 // variants, in order, whether its ·primitive· is the {value}'s. A value of such
 // a variant is compared with value, and one of any other fails, differing from
 // it (Datatypes §2.2.1). Some variant's is true, the ·active basic member·'s of
-// the {value}. Only fixedUnion constructs one.
+// the {value}. Only unionConstrainedBy constructs one.
 type unionFixed struct {
 	value fixedValue
 	holds []bool
@@ -1747,6 +1747,21 @@ func (u unionLeaf) functions() []function {
 		fns[i] = v.leaf.function
 	}
 	return fns
+}
+
+// scoped reports whether a decode function of u reads the namespace bindings in
+// scope where its lexical occurs: whether some variant's leaf is scoped.
+func (u unionLeaf) scoped() bool {
+	return slices.ContainsFunc(u.variants, func(v unionVariant) bool { return v.leaf.scoped() })
+}
+
+// parameters renders the parameters of a decode function of u, as
+// lexicalParameters does.
+func (u unionLeaf) parameters() string { return lexicalParameters(u.scoped()) }
+
+// call renders the call of fn, a decode function of u, as lexicalCall does.
+func (u unionLeaf) call(fn, lexical, lookup string) string {
+	return lexicalCall(u.scoped(), fn, lexical, lookup)
 }
 
 // enumerated reports whether u's type has an enumeration facet: whether some
@@ -3325,7 +3340,7 @@ func contentRead(c typedChild, fn string) string {
 	case leafChild:
 		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + c.value.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + c.value.roleTests("s", parentName, nestedUndecided, 1)
 	case unionChild:
-		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + c.roleTests("s", parentName, nestedUndecided, 1)
+		return characters + whenEmptySource(c.whenEmpty, "content", 1) + "\ts, err := " + c.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + c.roleTests("s", parentName, nestedUndecided, 1)
 	}
 	return "\ts, ok := " + fn + "(" + childArguments(c, sameElement) + ")\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
 }
@@ -5995,21 +6010,14 @@ func (m leafMapping) call(fn, lexical, lookup string) string {
 // unionMapping is the valueMapping and the listItem of a simple type of
 // {variety} union: its unionLeaf, whose iface is the Go type of the value, in
 // the Shape goshape.AttributeShape gives a sealed interface in a use's field. It
-// is a type of its own for atomicValue's reason. functions, plays and roleTests
-// are its unionLeaf's. It reads no bindings, no variant of a union being scoped
-// (unionLeafOf).
+// is a type of its own for atomicValue's reason. Its lexicalMapping and
+// parameters are its unionLeaf's.
 type unionMapping struct {
 	unionLeaf
 }
 
 func (unionMapping) isValueMapping() {}
 func (unionMapping) isListItem()     {}
-
-func (unionMapping) scoped() bool { return false }
-
-func (unionMapping) call(fn, lexical, _ string) string { return fn + "(" + lexical + ")" }
-
-func (unionMapping) parameters() string { return "lexical []byte" }
 
 // leafOf returns atomicOf's answer for m's value where m is a leafMapping, and
 // nil for a unionMapping, whose value is of no one leaf. valueMapping is a closed
@@ -6120,28 +6128,43 @@ func (l leaf) datatypeStruct() bool {
 const lookupParameter = "lookup func(prefix string) (space string, ok bool)"
 
 // parameters renders the parameters of a function mapping a lexical through
-// l, the Emitter's function or a chain or list of it: the lexical, and, where
-// l is scoped, lookupParameter.
-func (l leaf) parameters() string {
-	if !l.scoped() {
+// l, the Emitter's function or a chain or list of it, as lexicalParameters
+// does.
+func (l leaf) parameters() string { return lexicalParameters(l.scoped()) }
+
+// lexicalParameters renders the parameters of a function mapping a lexical: the
+// lexical, and, where scoped, whether the mapping reads the namespace bindings
+// in scope, holds, lookupParameter.
+func lexicalParameters(scoped bool) string {
+	if !scoped {
 		return "lexical []byte"
 	}
 	return "lexical []byte, " + lookupParameter
 }
 
 // call renders the call of fn, a function whose parameters l's parameters
-// renders, on lexical, passing lookup, the bindings in scope at the element
-// holding the lexical (Datatypes §3.3.18), where l is scoped.
-//
-// GAP(xml): each lookup a call passes is an element's LookupPrefix, the
-// namespace bindings the Reader reports, which hold no namespace declaration
-// an attribute default of the DOCTYPE supplies (package
-// github.com/kud360/goxsd8/parser/xmltree's doc), so a lexical whose prefix
-// such a default alone binds is rejected and its document left undecided,
-// where codec.Decode, reading the same Reader, charges it cvc-datatype-valid
-// (#2073).
+// renders, as lexicalCall does.
 func (l leaf) call(fn, lexical, lookup string) string {
-	if !l.scoped() {
+	return lexicalCall(l.scoped(), fn, lexical, lookup)
+}
+
+// lexicalCall renders the call of fn, a function whose parameters
+// lexicalParameters renders for scoped, on lexical, passing lookup, the bindings
+// in scope at the element holding the lexical (Datatypes §3.3.18), where scoped
+// holds.
+//
+// GAP(xml): each lookup a call passes is an element's LookupPrefix, or the
+// lookup of a function called with one, the namespace bindings the Reader
+// reports, which hold no namespace declaration an attribute default of the
+// DOCTYPE supplies (package github.com/kud360/goxsd8/parser/xmltree's doc), so
+// a scoped leaf's function rejects a lexical whose prefix such a default alone
+// binds. The document is then left undecided, where codec.Decode, reading the
+// same Reader, charges it cvc-datatype-valid, except that a scoped variant of a
+// union rejecting it moves on to a later basic member, whose value the document
+// is then decided to hold, the string p:a over a union of xs:QName and
+// xs:string, as codec.Decode decides it too (#2073).
+func lexicalCall(scoped bool, fn, lexical, lookup string) string {
+	if !scoped {
 		return fn + "(" + lexical + ")"
 	}
 	return fn + "(" + lexical + ", " + lookup + ")"
@@ -8214,9 +8237,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			// named ahead of that body.
 			//
 			// GAP(codegen): a call of it per level of the document is bounded
-			// by the goroutine stack alone, so a document nested deeper than
-			// that holds ends the process, at a depth codec.Decode decodes
-			// where the type's struct is wide (#5032).
+			// by the goroutine stack alone, so a document nested past the
+			// bound codec's package doc states in "# What decodes", which
+			// codec.Decode declines, is decoded, and one nested deeper than
+			// that stack holds ends the process (#5032).
 			nestedFunctions[call] = claim("", candidate)
 		}
 		var body string
@@ -8433,7 +8457,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			decodeList(c, f.name)
 		case unionRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(c.whenEmpty, false, "decode"+f.name+"(lexical)", ""))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, c.scoped(), c.call("decode"+f.name, "lexical", "root.LookupPrefix"), ""))
 				roots = true
 			}
 			decodeUnion(c, f.name)
@@ -9045,7 +9069,10 @@ func (l listLeaf) decodeSource(header, n, list, item string, parse func(leaf) st
 // variants[i] and, where its members hold a form, its enumerationChain by
 // enumerations[i], "" where they hold none, and, where c's fixed holds it, its
 // chain ending in that value's stage by fixed[i], "" where it does not, and c's
-// patterns held by the variables patterns names, in order. The function runs
+// patterns held by the variables patterns names, in order. Its parameters are
+// c's, and it passes the lookup among them to the scoped variants' functions
+// alone, a stage of an enumerations or a fixed function never being a scoped
+// variant's (unionEnumerationOf, unionConstrainedBy). The function runs
 // them in the order, and on the errors, the package doc's "# The Emitter seam"
 // states for a union's fast function: a variant whose function returns a nil
 // error is chosen, a pattern matches the lexical as its whiteSpace stage
@@ -9057,8 +9084,9 @@ func (l listLeaf) decodeSource(header, n, list, item string, parse func(leaf) st
 // own, so the body is the same from every caller.
 func (c unionLeaf) unionBody(result string, variants, enumerations, fixed, patterns []string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "(lexical []byte) (%s, error) {\n\tvar zero %[1]s\n", result)
+	fmt.Fprintf(&b, "(%s) (%s, error) {\n\tvar zero %[2]s\n", c.parameters(), result)
 	for i, v := range c.variants {
+		call := v.leaf.call(variants[i], "lexical", "lookup")
 		// failed is true where the enumeration facet fails every value of v,
 		// which the function then never returns, so it holds none.
 		failed := enumerations[i] == "" && c.enumerated()
@@ -9066,11 +9094,11 @@ func (c unionLeaf) unionBody(result string, variants, enumerations, fixed, patte
 		mismatched := fixed[i] == "" && c.fixed != nil
 		switch {
 		case !failed && !mismatched:
-			fmt.Fprintf(&b, "\tv%d, err := %s(lexical)\n\tif err == nil {\n", i, variants[i])
+			fmt.Fprintf(&b, "\tv%d, err := %s\n\tif err == nil {\n", i, call)
 		case i == 0:
-			fmt.Fprintf(&b, "\t_, err := %s(lexical)\n\tif err == nil {\n", variants[i])
+			fmt.Fprintf(&b, "\t_, err := %s\n\tif err == nil {\n", call)
 		default:
-			fmt.Fprintf(&b, "\t_, err = %s(lexical)\n\tif err == nil {\n", variants[i])
+			fmt.Fprintf(&b, "\t_, err = %s\n\tif err == nil {\n", call)
 		}
 		if len(patterns) > 0 {
 			switch v.whiteSpace() {
@@ -10003,7 +10031,7 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, sel
 		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), c.value.call(fn, "content", "child.LookupPrefix"), undecided, c.value.roleTests("s", self, undecided, 4), set)
 	case unionChild:
 		start = startCase(test, admits, opens, mark)
-		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), fn, undecided, c.roleTests("s", self, undecided, 4), set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), c.call(fn, "content", "child.LookupPrefix"), undecided, c.roleTests("s", self, undecided, 4), set)
 	case anyTypeChild, nestedChild, nillableChild, tabledChild:
 		start = wholeCase(test, admits, opens, mark, fn, set, undecided, childArguments(c, heldElement))
 	}
@@ -10818,15 +10846,18 @@ func (r flattenedReach) descentStep(k int) string {
 }
 
 // scopedChild reports whether one of children, or of a sumChild's members or a
-// groupSlot's alternatives, is a leafChild whose value is scoped, over
-// xs:QName or xs:NOTATION or a list of either; a nillableChild's and a
-// tabledChild's own decode function reads its bindings itself. contentParticle
-// is a sealed sum, so the switch is STYLE T2's sealed-sum exception.
+// groupSlot's alternatives, is a leafChild whose value is scoped or a unionChild
+// that is, over xs:QName or xs:NOTATION, a union with such a basic member, or a
+// list of any of these; a nillableChild's and a tabledChild's own decode
+// function reads its bindings itself. contentParticle is a sealed sum, so the
+// switch is STYLE T2's sealed-sum exception.
 func scopedChild(children []contentParticle) bool {
 	return slices.ContainsFunc(children, func(c contentParticle) bool {
 		switch c := c.(type) {
 		case leafChild:
 			return c.value.scoped()
+		case unionChild:
+			return c.scoped()
 		case sumChild:
 			return scopedChild(c.members())
 		case groupSlot:
@@ -10867,7 +10898,7 @@ func gatheredMember(children []contentParticle) bool {
 // is "" buffer is "" and loop neither gathers content nor switches on index.
 // children are the particles starts and ends are rendered for, nil for
 // wildcardEntry's. Where scopedChild reports them, a case in ends calls a
-// scoped leaf's function, which elementCases passes child's bindings: buffer
+// function that takes a lookup, which elementCases passes child's bindings: buffer
 // then also declares child, and loop sets it to each start tag the switch
 // admits, so that, at a child's end tag, it is that child's (Datatypes
 // §3.3.18). Where gatheredMember reports them, buffer also declares member, which
@@ -11539,14 +11570,16 @@ func useStore(u attributeUse, fn, lexical, self, undecided string, indent int) s
 	var call string
 	var copies bool
 	store := fmt.Sprintf("v.%s = &s", u.field)
+	// The bindings are the element's, which a constant's lexical does not read:
+	// constrainedMapping admits no constrained use of a scoped leafMapping, and
+	// one of a scoped unionMapping only where a basic member ahead of every
+	// scoped one accepts the constant.
 	switch m := u.mapping.(type) {
 	case leafMapping:
-		// The bindings are the element's, which a constant's lexical does not
-		// read: attributeUsesOf admits no constrained use of a scoped leaf.
 		call = m.value.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
 		copies = copied(m.value)
 	case unionMapping:
-		call = m.call(fn, "[]byte("+lexical+")", "")
+		call = m.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
 		store = fmt.Sprintf("v.%s = s", u.field)
 	}
 	switch {
@@ -13798,7 +13831,8 @@ func isFixed(decl xsd.ElementDeclaration) bool {
 // content an element of decl that is not nilled and holds no element and no
 // character is mapped as, the {lexical form} of decl's {value constraint},
 // default or fixed (cvc-elt clause 5.1), and "" where it has none, the content
-// itself; and the zero Condition. A constrained decl of a scoped m is declined
+// itself; and the zero Condition. A constrained decl of a scoped m, a leaf over
+// xs:QName or xs:NOTATION or a union item with such a basic member, is declined
 // on ConstraintScoped, since that form resolves under the schema document's
 // bindings (Datatypes §3.3.18) and a decode function reads the element's.
 func whenEmptyOf(decl xsd.ElementDeclaration, m lexicalMapping) (string, fastdecline.Condition) {
@@ -13847,17 +13881,17 @@ func (e *emitter) constrainedValue(decl xsd.ElementDeclaration, v leafValue, b v
 
 // constrainedUnion returns u, what unionLeafOf gives the governing type of decl
 // or its {simple type definition}, as the content of an element of decl is
-// mapped, with fixedUnion's fixed under b where decl's {value constraint} is
-// fixed (cvc-elt clause 5.2.2.2.2), decl's whenEmpty, as whenEmptyOf gives a
-// decl of no scoped leaf, no variant of a union being one, and the zero
-// Condition; and fixedUnion's Condition where it declines decl. Its error is
-// fixedUnion's.
+// mapped, by unionConstrainedBy under b where decl has a {value constraint}
+// (cvc-elt clause 5.2.2.2.2), decl's whenEmpty, that constraint's {lexical
+// form}, default or fixed (clause 5.1), or "" where it has none, and the zero
+// Condition; and unionConstrainedBy's Condition where it declines decl. Its
+// error is unionConstrainedBy's.
 func (e *emitter) constrainedUnion(decl xsd.ElementDeclaration, u unionLeaf, b value.Backend) (unionLeaf, string, fastdecline.Condition, error) {
-	vc, _ := decl.ValueConstraint()
-	if !isFixed(decl) {
-		return u, vc.LexicalForm(), 0, nil
+	vc, constrained := decl.ValueConstraint()
+	if !constrained {
+		return u, "", 0, nil
 	}
-	u, c, err := e.fixedUnion(u, vc, elementOwner, b)
+	u, c, err := e.unionConstrainedBy(u, vc, elementOwner, b)
 	return u, vc.LexicalForm(), c, err
 }
 
@@ -14040,7 +14074,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 // type memberLeaf does, whatever the identity roles of either; patternOf compiles
 // each of its pattern facets, lengthLimitOf reads each of its length, minLength
 // and maxLength facets, and listStageOf folds each member of its enumeration
-// facet, or, where its item's leaf is scoped, over xs:QName or xs:NOTATION,
+// facet, or, of an atomicValue that is scoped, over xs:QName or xs:NOTATION,
 // nameListEnumerationOf resolves each; a whiteSpace facet must be collapse, and
 // any other facet kind declines st. {variety} and listItem are closed sums, so
 // the assertions are STYLE T2's sealed-sum exception. Its error is unionLeafOf's
@@ -14095,9 +14129,9 @@ func (e *emitter) listLeafOf(st *xsd.SimpleType, b value.Backend) (listLeaf, fas
 			}
 			checks = append(checks, countStage{limit})
 		case xsd.FacetEnumeration:
-			// A scoped item's members are expanded names, which no
+			// A scoped atomic item's members are expanded names, which no
 			// canonical form listStageOf folds spells.
-			if mapped.scoped() {
+			if atomic, isAtomic := mapped.(atomicValue); isAtomic && atomic.scoped() {
 				names, c, err := e.nameListEnumerationOf(st, item, ef.Facet(), b)
 				if err != nil || c != 0 {
 					return listLeaf{}, c, err
@@ -14153,15 +14187,14 @@ var errUnionUnclaimed = errors.New("the walk claimed no variant names for the un
 // member, by goshape.BasicMembers' walk, the one unionType names the variants
 // by; facetedMember finds no facet on a union among its {member type
 // definitions}, whose stages that walk does not keep; no basic member is a
-// list, and atomicLeaf admits each under b, whatever its identity role,
-// a member atomicLeaf declines declining st on atomicLeaf's
-// Condition, and a member whose leaf is scoped, over xs:QName or xs:NOTATION,
-// on UnionScopedMember; patternOf compiles each of its pattern facets;
-// unionEnumerationOf folds its enumeration facet; and any other facet kind, an
-// assertion among them, declines st. Its iface and each variant's name are the
-// ones unionType stored in e.unions, whose miss is an error wrapping
-// errUnionUnclaimed, since the walk names every union type a declaration it
-// reaches has.
+// list, and atomicLeaf admits each under b, whatever its identity role, a
+// scoped one, over xs:QName or xs:NOTATION, among them, a member atomicLeaf
+// declines declining st on atomicLeaf's Condition; patternOf compiles each of
+// its pattern facets; unionEnumerationOf folds its enumeration facet; and any
+// other facet kind, an assertion among them, declines st. Its iface and each
+// variant's name are the ones unionType stored in e.unions, whose miss is an
+// error wrapping errUnionUnclaimed, since the walk names every union type a
+// declaration it reaches has.
 func (e *emitter) unionLeafOf(st *xsd.SimpleType, b value.Backend) (unionLeaf, fastdecline.Condition, error) {
 	members, err := goshape.BasicMembers(e.schema, st)
 	if err != nil {
@@ -14195,10 +14228,6 @@ func (e *emitter) unionLeafOf(st *xsd.SimpleType, b value.Backend) (unionLeaf, f
 		ls, c, err := e.atomicLeaf(m, b)
 		if err != nil || c != 0 {
 			return unionLeaf{}, c, err
-		}
-		// unionBody passes no lookup to a variant's function.
-		if ls.leaf.scoped() {
-			return unionLeaf{}, fastdecline.UnionScopedMember, nil
 		}
 		u.variants = append(u.variants, unionVariant{name: names.variants[i], leafStages: ls})
 	}
@@ -14274,10 +14303,10 @@ func facetedMember(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // space as codec's runtime path reads both (Datatypes §2.2.1, §2.2.2,
 // §4.3.5.4). Its Condition, the zero one where it folds every member, is the
 // first failing test's where f has no member, which no schema document yields,
-// where a variant's chain has no enumeration stage, or where foldUnionValue
-// declines a member: that declines the fast function, never fails Generate,
-// since codec.Decode, not Generate, answers for the type. Its error is
-// enumerationForms' or foldUnionValue's.
+// where a variant's chain has no enumeration stage, as over bool, xs:QName or
+// xs:NOTATION, or where foldUnionValue declines a member: that declines the
+// fast function, never fails Generate, since codec.Decode, not Generate,
+// answers for the type. Its error is enumerationForms' or foldUnionValue's.
 func (e *emitter) unionEnumerationOf(variants []unionVariant, f xsd.Facet, b value.Backend) ([][]string, fastdecline.Condition, error) {
 	enumerated, _ := f.EnumerationMembers()
 	if len(enumerated) == 0 {
@@ -14295,9 +14324,10 @@ func (e *emitter) unionEnumerationOf(variants []unionVariant, f xsd.Facet, b val
 			return nil, fastdecline.UnionEnumVariant, nil
 		}
 	}
+	admitted := func(i int, form string) (fastdecline.Condition, error) { return admits[i](form), nil }
 	forms := make([][]string, len(variants))
 	for _, em := range enumerated {
-		folded, c, err := e.foldUnionValue(variants, admits, em.Lexical(), b)
+		folded, c, err := e.foldUnionValue(variants, admitted, em.Lexical(), b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -14310,32 +14340,44 @@ func (e *emitter) unionEnumerationOf(variants []unionVariant, f xsd.Facet, b val
 	return forms, 0, nil
 }
 
+// activeVariant returns the index in variants, a union's or its first ones, in
+// order, of the first that accepts lexical, the ·active basic member·'s
+// (Datatypes §2.4.1.3), as value.NewValueSpace(b)'s ValidDefault decides each,
+// and -1 where none does. decided is false, and the index -1, where a variant
+// ahead of any that accepts it leaves it undecided: ValidDefault is given no
+// namespace bindings, so a scoped variant leaves every lexical so.
+func (e *emitter) activeVariant(variants []unionVariant, lexical string, b value.Backend) (active int, decided bool) {
+	space := value.NewValueSpace(b)
+	for i, v := range variants {
+		cause, decided := space.ValidDefault(e.schema, v.simple, xsd.NewValueConstraint(xsd.ValueFixed, lexical, nil, nil))
+		if !decided {
+			return -1, false
+		}
+		if cause == nil {
+			return i, true
+		}
+	}
+	return -1, true
+}
+
 // foldUnionValue folds lexical, a member of the enumeration facet of a union
 // type whose variants are variants or the {lexical form} of a fixed {value
 // constraint} over one, or an item of either of a list's, a variant holding its
 // form where the variant's ·primitive· is that of the ·active basic member· of
 // lexical. lexical is read as the package doc's "# The Emitter seam" states,
-// its active basic member asked by value.NewValueSpace(b)'s ValidDefault, its
-// whiteSpace normalized by value.ApplyWhiteSpace and that member's {primitive
-// type definition}'s mapping taken from b; and admits[i], enumerationForms' or
-// fixedForms' test, admits the form for each variant i that holds it. Its
-// Condition, the zero one where it folds lexical, is the first failing test's
-// where lexical's validity is undecided or no member accepts it, where its
-// primitive has no mapping or that mapping no Canonical, where that mapping
+// its active basic member activeVariant's, its whiteSpace normalized by
+// value.ApplyWhiteSpace and that member's {primitive type definition}'s mapping
+// taken from b; and admits, enumerationForms' or fixedForms' test of the variant
+// i, admits the form for each variant i that holds it, and is asked of no other.
+// Its Condition, the zero one where it folds lexical, is the first failing
+// test's where lexical's validity is undecided or no member accepts it, where
+// its primitive has no mapping or that mapping no Canonical, where that mapping
 // refuses it or its Canonical refuses its value, or where a variant that holds
-// the form does not admit it. Its error is a fault reading a member.
-func (e *emitter) foldUnionValue(variants []unionVariant, admits []func(form string) fastdecline.Condition, lexical string, b value.Backend) (foldedUnionValue, fastdecline.Condition, error) {
-	space := value.NewValueSpace(b)
-	active := -1
-	for i, v := range variants {
-		cause, decided := space.ValidDefault(e.schema, v.simple, xsd.NewValueConstraint(xsd.ValueFixed, lexical, nil, nil))
-		if !decided {
-			return foldedUnionValue{}, fastdecline.UnionValueUndecided, nil
-		}
-		if cause == nil {
-			active = i
-			break
-		}
+// the form does not admit it. Its error is a fault reading a member, or admits'.
+func (e *emitter) foldUnionValue(variants []unionVariant, admits func(i int, form string) (fastdecline.Condition, error), lexical string, b value.Backend) (foldedUnionValue, fastdecline.Condition, error) {
+	active, decided := e.activeVariant(variants, lexical, b)
+	if !decided {
+		return foldedUnionValue{}, fastdecline.UnionValueUndecided, nil
 	}
 	if active < 0 {
 		return foldedUnionValue{}, fastdecline.UnionValueInvalid, nil
@@ -14372,23 +14414,42 @@ func (e *emitter) foldUnionValue(variants []unionVariant, admits []func(form str
 			return foldedUnionValue{}, 0, err
 		}
 		holds[i] = p == primitive
-		if holds[i] && admits[i](form) != 0 {
+		if !holds[i] {
+			continue
+		}
+		c, err := admits(i, form)
+		if err != nil {
+			return foldedUnionValue{}, 0, err
+		}
+		if c != 0 {
 			return foldedUnionValue{}, fastdecline.UnionValueForm, nil
 		}
 	}
 	return foldedUnionValue{form: form, holds: holds}, 0, nil
 }
 
-// fixedUnion returns u, unionLeafOf's, with the fixed that holds a value to vc,
-// the fixed {value constraint} of owner, folded by foldUnionValue, and the zero
-// Condition. It declines on foldUnionValue's Condition. Its error is
+// unionConstrainedBy returns u, unionLeafOf's, as it maps a value under vc, the
+// {value constraint} of owner, and the zero Condition: u itself under a default,
+// and, under a fixed one, u with the fixed that holds a value to it, folded by
+// foldUnionValue. It declines on UnionValueScoped, ahead of either, where u is
+// scoped and activeVariant, given the variants ahead of the first scoped one,
+// answers -1 for vc's {lexical form}, whether each rejects that form or one is
+// undecided ahead of any that accepts it. A scoped variant reads the form under
+// the schema document's bindings, and a decode function, mapping it for an empty
+// element or an absent attribute, under the element's (Datatypes §3.3.18). Past
+// that test neither the form nor a fixed {value} is a scoped variant's. It
+// declines a fixed vc on foldUnionValue's Condition too. Its error is
 // fixedForms' or foldUnionValue's.
-func (e *emitter) fixedUnion(u unionLeaf, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (unionLeaf, fastdecline.Condition, error) {
-	admits, err := e.variantForms(u, b)
-	if err != nil {
-		return unionLeaf{}, 0, err
+func (e *emitter) unionConstrainedBy(u unionLeaf, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (unionLeaf, fastdecline.Condition, error) {
+	if first := slices.IndexFunc(u.variants, func(v unionVariant) bool { return v.leaf.scoped() }); first >= 0 {
+		if active, _ := e.activeVariant(u.variants[:first], vc.LexicalForm(), b); active < 0 {
+			return unionLeaf{}, fastdecline.UnionValueScoped, nil
+		}
 	}
-	folded, c, err := e.foldUnionValue(u.variants, admits, vc.LexicalForm(), b)
+	if vc.Kind() != xsd.ValueFixed {
+		return u, 0, nil
+	}
+	folded, c, err := e.foldUnionValue(u.variants, e.fixedFormsOf(u.variants, b), vc.LexicalForm(), b)
 	if err != nil || c != 0 {
 		return unionLeaf{}, c, err
 	}
@@ -14396,18 +14457,19 @@ func (e *emitter) fixedUnion(u unionLeaf, vc xsd.ValueConstraint, owner constrai
 	return u, 0, nil
 }
 
-// variantForms returns fixedForms' test for each of u's variants, in order, whose
-// error is its own.
-func (e *emitter) variantForms(u unionLeaf, b value.Backend) ([]func(form string) fastdecline.Condition, error) {
-	admits := make([]func(form string) fastdecline.Condition, len(u.variants))
-	for i, v := range u.variants {
-		var err error
-		admits[i], err = e.fixedForms(v.leafStages, b)
+// fixedFormsOf returns the test foldUnionValue asks of a value a stage of
+// fixedForms compares: fixedForms' of the i-th of variants under b, whose error is
+// its own. fixedForms has no test for a scoped variant, which foldUnionValue never
+// asks of one, no lexical folded having one's ·primitive· (unionConstrainedBy,
+// listStageOf).
+func (e *emitter) fixedFormsOf(variants []unionVariant, b value.Backend) func(i int, form string) (fastdecline.Condition, error) {
+	return func(i int, form string) (fastdecline.Condition, error) {
+		admits, err := e.fixedForms(variants[i].leafStages, b)
 		if err != nil {
-			return nil, err
+			return 0, err
 		}
+		return admits(form), nil
 	}
-	return admits, nil
 }
 
 // fixedForms returns the test that the stage withFixed gives ls, an
@@ -14693,19 +14755,25 @@ func commentLines(text string) string {
 }
 
 // listStageOf returns the stage holding a list of st, a list type whose {item type
-// definition} listLeafOf admitted as item, no scoped one, to charge: to lexicals,
-// the members of its enumeration facet in document order, or the one {lexical
-// form} of a fixed {value constraint}: an enumStage of an atomicValue, as
+// definition} listLeafOf admitted as item, no scoped atomicValue, to charge: to
+// lexicals, the members of its enumeration facet in document order, or the one
+// {lexical form} of a fixed {value constraint}: an enumStage of an atomicValue, as
 // enumStageOf folds them, and a unionEnumStage of a unionMapping, as
-// unionEnumStageOf does. It declines an item, or a union item any of whose
-// variants, is over xs:dateTimeStamp, on ListStamp, its chain narrowing
-// its values to another type than the leaf's target a stage would compare in, and
-// over xs:precisionDecimal, on ListPrecisionDecimal, whose equality and
-// identity part at NaN and at ·scale·, which neither stage tells apart. listItem
+// unionEnumStageOf does. It declines a scoped union item on ListUnionScoped, ahead
+// of either, since both read a literal under no namespace bindings and an item of
+// one may be a scoped variant's. Its charge is then an enumerationCharge, each
+// caller of fixedLeaf refusing a scoped list first. It declines an item, or a
+// union item any of whose variants, is over xs:dateTimeStamp, on ListStamp, its
+// chain narrowing its values to another type than the leaf's target a stage would
+// compare in, and over xs:precisionDecimal, on ListPrecisionDecimal, whose equality
+// and identity part at NaN and at ·scale·, which neither stage tells apart. listItem
 // and chainStages are closed sums, so the switches are STYLE T2's sealed-sum
 // exception. Its other Conditions, and its error, are those of the function it
 // calls.
 func (e *emitter) listStageOf(st *xsd.SimpleType, item listItem, lexicals []string, charge listCharge, b value.Backend) (listCheck, fastdecline.Condition, error) {
+	if item.scoped() {
+		return nil, fastdecline.ListUnionScoped, nil
+	}
 	var chains []chainStages
 	switch item := item.(type) {
 	case atomicValue:
@@ -14784,10 +14852,7 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, lexicals []string, charg
 // Condition, the zero one where it folds each, is foldItems' or foldUnionValue's.
 // Its error is a fault reading st, or fixedForms' or foldUnionValue's.
 func (e *emitter) unionEnumStageOf(st, item *xsd.SimpleType, lexicals []string, charge listCharge, b value.Backend, u unionLeaf) (listCheck, fastdecline.Condition, error) {
-	admits, err := e.variantForms(u, b)
-	if err != nil {
-		return nil, 0, err
-	}
+	admits := e.fixedFormsOf(u.variants, b)
 	members, c, err := foldItems(e.schema, b, st, item, lexicals, func(token string) (foldedUnionValue, fastdecline.Condition, error) {
 		folded, c, err := e.foldUnionValue(u.variants, admits, token, b)
 		if err != nil || c != 0 {
@@ -15775,8 +15840,9 @@ func anyTypeBased(t xsd.ComplexType) bool {
 // listRootOf admits st as a simple type of {variety} list, or simpleRootOf as
 // any other but a union, under b, its header rendered against e.base, the
 // mapping of the type playing neither idrefIdentity nor entityIdentity, and its
-// value not scoped, over xs:QName or xs:NOTATION, since no decode function
-// passes a match's decodeN a lookup. {variety} is a closed sum, so the switch
+// value not scoped, over xs:QName or xs:NOTATION or a list of either or of a
+// union with such a basic member, since no decode function passes a match's
+// decodeN a lookup. {variety} is a closed sum, so the switch
 // on it is STYLE T2's sealed-sum exception.
 func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (leafMatch, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
@@ -17717,9 +17783,10 @@ func (e *emitter) declaredAttributesOf(w xsd.Wildcard, uses []attributeUse, b va
 // conditions tested in this order: e.schema.Attribute for n,
 // AllowsAttributeWildcardName for w and n, ResolvedType of its {type
 // definition}, leafValueOf under b, whose Condition must be zero, whose value is
-// not scoped, over xs:QName or xs:NOTATION, since wildcardCases passes no lookup
-// to a match's function, and, of a declaration of a fixed {value constraint},
-// fixedLeaf, whose Condition must be zero and whose value is then the match's;
+// not scoped, over xs:QName or xs:NOTATION or a list of either or of a union
+// with such a basic member, since wildcardCases passes no lookup to a match's
+// function, and, of a declaration of a fixed {value constraint}, fixedLeaf,
+// whose Condition must be zero and whose value is then the match's;
 // matched is false for any other n, so a name it refuses never declines the
 // type. It asks no valueType, a match's value being held raw, so a match whose
 // type is of a datatype struct the walk claimed no name for is admitted as any
@@ -17919,25 +17986,28 @@ func (e *emitter) assertionTest(t xsd.ComplexType, a xsd.Assertion) (xpath.Asser
 
 // constrainedMapping returns mapping, useMappingOf's for the {type definition}
 // of attr, the declaration of u, whose effective value constraint is vc, as a
-// decode function maps a value of u by it, and the zero Condition: itself of a
-// default vc, which checks nothing of a present attribute, and, of a fixed one,
-// with fixedLeaf's last stage, or fixedUnion's, owned by u where u has a
-// {value constraint} of its own (cvc-au) and by attr otherwise (cvc-attribute
-// clause 4). It declines a leafMapping whose value is scoped on
-// UseConstraintScoped, since a {lexical form} resolves under the schema
-// document's bindings (Datatypes §3.3.18) and a decode function reads an
-// element's; a fixed u of a fixed attr whose {lexical form}s differ on
-// UseFixedTwice, since each rule reads its own component's and one stage tests
-// one, the two {value}s being identical only where au-props-correct clause 3
-// decided so; and any other fixed vc on fixedLeaf's or fixedUnion's.
-// valueMapping is a closed sum, so the assertions are STYLE T2's sealed-sum
-// exception.
+// decode function maps a value of u by it, and the zero Condition: a
+// unionMapping as unionConstrainedBy gives its unionLeaf under vc, and a
+// leafMapping itself of a default vc, which checks nothing of a present
+// attribute, and with fixedLeaf's last stage of a fixed one; the stage that
+// holds a value to a fixed one, of either, is owned by u where u has a {value
+// constraint} of its own (cvc-au) and by attr otherwise (cvc-attribute clause
+// 4). It declines a leafMapping whose value is scoped, a list of a union with a
+// basic member over xs:QName or xs:NOTATION among them, on UseConstraintScoped,
+// since a {lexical form} resolves under the schema document's bindings
+// (Datatypes §3.3.18) and a decode function reads an element's; a fixed u of a
+// fixed attr, no fixed attr having a u of a default (au-props-correct clause 3),
+// whose {lexical form}s differ on UseFixedTwice, since each rule reads its own
+// component's and one stage tests one, the two {value}s being identical only
+// where that clause decided so; and any other vc on the Condition of
+// unionConstrainedBy or fixedLeaf, whichever it asks. valueMapping is a closed
+// sum, so the assertions are STYLE T2's sealed-sum exception.
 func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDeclaration, mapping valueMapping, vc xsd.ValueConstraint, b value.Backend) (valueMapping, fastdecline.Condition, error) {
 	m, isLeaf := mapping.(leafMapping)
 	if isLeaf && m.value.scoped() {
 		return nil, fastdecline.UseConstraintScoped, nil
 	}
-	if vc.Kind() != xsd.ValueFixed {
+	if isLeaf && vc.Kind() != xsd.ValueFixed {
 		return mapping, 0, nil
 	}
 	owner := declarationOwner
@@ -17948,11 +18018,11 @@ func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDecla
 		return nil, fastdecline.UseFixedTwice, nil
 	}
 	if union, isUnion := mapping.(unionMapping); isUnion {
-		fixed, c, err := e.fixedUnion(union.unionLeaf, vc, owner, b)
+		u, c, err := e.unionConstrainedBy(union.unionLeaf, vc, owner, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
-		return unionMapping{fixed}, 0, nil
+		return unionMapping{u}, 0, nil
 	}
 	v, c, err := e.fixedLeaf(m.value, vc, owner, b)
 	if err != nil || c != 0 {

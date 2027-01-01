@@ -45,7 +45,7 @@ func spliced(particle string) string {
 // content <s:a>x</s:a> is base's, and valid.
 const nillableTables = ttTypes + `<xs:element name="r" type="s:base" nillable="true"><xs:alternative test="@kind = 'num'" type="s:num"/></xs:element>`
 
-// TestDecodeDeclines pins one row per construct Decode declines: each
+// TestDecodeDeclines pins declines by constructs of item 5 of Decode's doc: each
 // schema and instance is valid, so validation accepts, and Decode returns
 // the construct's *DeclineError at the declining element's instance Loc,
 // wrapping errors.ErrUnsupported, and no value. Each row decodes into a
@@ -452,9 +452,10 @@ func TestDecodeUndeclaredRootXsiType(t *testing.T) {
 // TestDeclineConstruct pins DeclineError.Construct's contract: two declines
 // of one construct, from two schemas and declining sites, have equal
 // Constructs, and declines of two different constructs have different ones.
-// One row per construct group: the declaration, a particle, a simple type and
-// xsi:type. A minted group's decls are mintedSchema's, which no
-// instance validates against, so CheckDecode alone probes them.
+// One row per construct group: the instance's nesting, the declaration, a
+// particle, a simple type and xsi:type. A minted group's decls are
+// mintedSchema's, which no instance validates against, so CheckDecode alone
+// probes them.
 func TestDeclineConstruct(t *testing.T) {
 	const a = `<s:a>x</s:a>`
 	type decl struct{ decls, attrs, content string }
@@ -463,6 +464,10 @@ func TestDeclineConstruct(t *testing.T) {
 		pair   [2]decl
 		minted bool
 	}{
+		{group: "nesting", pair: [2]decl{
+			{`<xs:complexType name="t"><xs:sequence><xs:element name="r" type="s:t" minOccurs="0"/></xs:sequence></xs:complexType><xs:element name="r" type="s:t"/>`, "", nestedElements("r", 10_000)},
+			{sequenceOf(`<xs:any processContents="skip"/>`), "", nestedElements("w", 10_000)},
+		}},
 		{group: "declaration", pair: [2]decl{
 			{nillableTables, "", a},
 			{sequenceOf(`<xs:element name="a" type="xs:string" nillable="true"><xs:alternative test="@k" type="xs:token"/></xs:element>`), "", a},
