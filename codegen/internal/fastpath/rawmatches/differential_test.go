@@ -92,6 +92,7 @@ var rows = []rawRow{
 	// One whose child is under a unique, each g a scope of its own.
 	{"", `<hu><g><p>1</p><p>2</p></g><g><p>1</p></g></hu>`, "", true},
 	{"", `<u><hu><g><p>1</p></g></hu></u>`, "", true},
+	{"", `<hd><g><p>2000-01-01</p><p>2000-01-01Z</p></g><g><p>2000-01-01Z</p></g></hd>`, "", true},
 	// An attribute.
 	{` k="1"`, ``, "", true},
 	{` k=" 1 " zz="2"`, `<u k="2"/>`, "", true},
@@ -116,6 +117,7 @@ var rows = []rawRow{
 	// A match's child its unique charges (cvc-identity-constraint clause 4.1).
 	{"", `<hu><g><p>1</p></g><g><p>1</p><p>1</p></g></hu>`, "cvc-identity-constraint", false},
 	{"", `<u><hu><g><p>1</p><p>1</p></g></hu></u>`, "cvc-identity-constraint", false},
+	{"", `<hd><g><p>2000-01-01+13:00</p><p>1999-12-31-11:00</p></g></hd>`, "cvc-identity-constraint", false},
 	// A declaration that is no match, whatever its child holds.
 	{"", `<as><p>1</p></as>`, "cvc-assertion", false},
 	{"", `<as><p>4</p></as>`, "", false},

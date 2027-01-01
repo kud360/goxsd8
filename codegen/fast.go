@@ -283,10 +283,11 @@ func compareDecimal(lexical []byte, bound string) int {
 `
 
 // instantSource is the timeline a date or time chain's bound, enumeration and
-// assertion stages, a list's timed check (listCheck) over such an item, and
-// compareDuration place a value on (Datatypes §E.3.4), which
+// assertion stages, a list's timed check (listCheck) over such an item,
+// compareDuration and a timelineKey place a value on (Datatypes §E.3.4), which
 // compareInstantSource's compareInstant and compareDurationSource's
-// compareDuration order, and an assertion stage by big.Rat's Cmp.
+// compareDuration order, an assertion stage by big.Rat's Cmp, and a timelineKey
+// holds as its RatString.
 const instantSource = `
 // instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
 // the value whose properties are given, a nil pointer being an absent one, as
@@ -343,6 +344,17 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
 	}
 	return at
+}
+`
+
+// instantKeySource is the Go type a timelineKey holds a value in.
+const instantKeySource = `
+// instantKey is a value of a date or time type as a key-sequence holds it: at,
+// the RatString of its timeOnTimeline, as instant answers it, and zoned,
+// whether it carries a timezoneOffset.
+type instantKey struct {
+	at    string
+	zoned bool
 }
 `
 
@@ -7550,12 +7562,12 @@ func importName(path string) string {
 // idTableSource's where a DecodeN fastFunc.tabled answers for is, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which none does where declared
 // holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's function, unionRoot or chain, or a rendered unionChild's or unionMapping's decode function, has patterns,
 // integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound, compareInteger where an integer chain has one
-// and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list a timed check (listCheck), or a duration chain over xs:duration's datatype struct a bound, temporalValue and compareInstant where such
-// a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage,
-// the assertions rule where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function's {assertions} a conditionForm or its {test}s an attributeTest that is integral, or a precisionDecimal chain has a
-// scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a
-// variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage
-// is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list a timed check (listCheck), a duration chain over xs:duration's datatype struct a bound, or a rendered stage of a unique, a key or a
+// keyref a timelineKey, instantKey where such a stage has one, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a
+// bound or an enumeration stage, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an xpath.IntegerCondition, a rendered decode function's {assertions}
+// a conditionForm or its {test}s an attributeTest that is integral, or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has patterns, or the
+// decodeN of a unionRoot or the decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the
+// decode function of a unionChild or a unionMapping that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -7675,6 +7687,18 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// once one of those reads the timeline, and integral once one, a
 	// scaleLimit's, a type's assertion or a {test} calls integerOf.
 	asserted, integral, placed := false, false, false
+	// keyed is true once a rendered stage of a unique, a key or a keyref holds
+	// a member in a timelineKey; keys notes that, and imports what the members'
+	// keys name, of uniques, the stages of one element declaration.
+	var keyed bool
+	keys := func(uniques []uniqueStage) {
+		for _, u := range uniques {
+			for _, m := range u.members {
+				imports = append(imports, m.imports()...)
+				keyed = keyed || m.timeline()
+			}
+		}
+	}
 	// calls reports whether one of stages calls helper.
 	calls := func(stages []valueStage, helper stageHelper) bool {
 		return slices.ContainsFunc(stages, func(vs valueStage) bool { return vs.helper() == helper })
@@ -8300,6 +8324,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	particleFunctions = func(children []contentParticle, n string, mixed bool) [][]string {
 		var fns [][]string
 		for _, p := range children {
+			if c, isSolo := p.(soloChild); isSolo {
+				keys(c.stages())
+			}
 			switch p := p.(type) {
 			case leafChild:
 				fns = append(fns, []string{storedFunction(p.value, n, "decode"+n+p.field)})
@@ -8359,6 +8386,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			fmt.Fprintf(&entries, entrySource, xsd.XMLSchemaInstanceNS)
 		}
 		tabled = tabled || entry && f.tabled()
+		if entry {
+			keys(f.uniques)
+		}
 		if entry && f.nillable != nil {
 			readsNil(*f.nillable)
 			switch f.content.(type) {
@@ -8488,10 +8518,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// call: the pattern rule where an integer chain, or a list's function, unionLeaf's decode function or chain
 	// with patterns, is rendered, integerPattern where an integer chain is, the bound rules where a chain's value
 	// stage calls a comparison or a float, temporal, stamp, duration or precisionDecimal chain has a bound stage,
-	// each comparison where one does, instant where timed, placed or durationCompared holds, temporalValue and
-	// compareInstant where timed does, compareDuration where durationCompared does, comparePrecisionDecimal where
-	// precisionCompared does, countDigits and its rules where one calls it, the assertions rule where asserted
-	// holds, and integerOf where integral does.
+	// each comparison where one does, instant where timed, placed, durationCompared or keyed holds, instantKey where
+	// keyed does, temporalValue and compareInstant where timed does, compareDuration where durationCompared does,
+	// comparePrecisionDecimal where precisionCompared does, countDigits and its rules where one calls it, the
+	// assertions rule where asserted holds, and integerOf where integral does.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -8507,9 +8537,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		imports = append(imports, xsderrPath)
 		stages += boundRulesSource
 	}
-	if timed || placed || durationCompared {
+	if timed || placed || durationCompared || keyed {
 		imports = append(imports, "math/big")
 		stages += instantSource
+	}
+	if keyed {
+		stages += instantKeySource
 	}
 	if timed {
 		stages += compareInstantSource
@@ -13038,8 +13071,9 @@ type uniqueStage struct {
 // memberKey is the form a stage holds the values one {fields} member selects in,
 // as a map key or a field of one: a Go type whose == holds of two of them exactly
 // where the package doc's "# The Emitter seam" calls the values equal. It is a
-// valueKey, an integerKey or a decimalKey, sealed by isMemberKey, the sealed sum
-// STYLE T2 allows a schema-closed set. Only memberKeyOf constructs one.
+// valueKey, an integerKey, a decimalKey, a floatKey, a timelineKey or a
+// durationKey, sealed by isMemberKey, the sealed sum STYLE T2 allows a
+// schema-closed set. Only memberKeyOf constructs one.
 type memberKey interface {
 	isMemberKey()
 	// goType returns that Go type's source.
@@ -13047,6 +13081,11 @@ type memberKey interface {
 	// of renders value, an addressable expression or the dereference of a
 	// pointer, of the leaf's Go type or a type declared over it, as that type.
 	of(value string) string
+	// imports returns the paths of the packages goType's and of's source names.
+	imports() []string
+	// timeline reports whether goType's and of's source names instantKey and
+	// instant.
+	timeline() bool
 }
 
 // valueKey is a value held as itself, of the comparable Go type target.
@@ -13060,13 +13099,35 @@ type integerKey struct{}
 // where Cmp gives 0, a big.Rat being held in lowest terms.
 type decimalKey struct{}
 
-func (valueKey) isMemberKey()   {}
-func (integerKey) isMemberKey() {}
-func (decimalKey) isMemberKey() {}
+// floatKey is a value of target, float32 or float64, held as its shortest
+// decimal that parses to it, which every NaN shares, and which -0, 0 once added,
+// shares with 0.
+type floatKey struct{ target reflect.Type }
 
-func (k valueKey) goType() string { return goSource(k.target) }
-func (integerKey) goType() string { return "string" }
-func (decimalKey) goType() string { return "string" }
+// timelineKey is a value of target, a date or time datatype struct,
+// xs:dateTimeStamp's among them, held as an instantKey.
+type timelineKey struct{ target reflect.Type }
+
+// durationKey is a value of target, a duration datatype struct, held as the
+// array of its durationFields, each as an integerKey or a decimalKey holds
+// it.
+type durationKey struct{ target reflect.Type }
+
+func (valueKey) isMemberKey()    {}
+func (integerKey) isMemberKey()  {}
+func (decimalKey) isMemberKey()  {}
+func (floatKey) isMemberKey()    {}
+func (timelineKey) isMemberKey() {}
+func (durationKey) isMemberKey() {}
+
+func (k valueKey) goType() string  { return goSource(k.target) }
+func (integerKey) goType() string  { return "string" }
+func (decimalKey) goType() string  { return "string" }
+func (floatKey) goType() string    { return "string" }
+func (timelineKey) goType() string { return "instantKey" }
+func (k durationKey) goType() string {
+	return fmt.Sprintf("[%d]string", len(durationFields(k.target)))
+}
 
 func (k valueKey) of(value string) string { return fmt.Sprintf("%s(%s)", k.goType(), value) }
 func (integerKey) of(value string) string {
@@ -13075,6 +13136,41 @@ func (integerKey) of(value string) string {
 func (decimalKey) of(value string) string {
 	return fmt.Sprintf("(*big.Rat)(%s).RatString()", addressOf(value))
 }
+func (k floatKey) of(value string) string {
+	return fmt.Sprintf("strconv.FormatFloat(float64(%s)+0, 'g', -1, %d)", value, k.target.Bits())
+}
+func (k timelineKey) of(value string) string {
+	x, zoned := selectable(value), "true"
+	if offset, _ := k.target.FieldByName("TimezoneOffset"); offset.Type.Kind() == reflect.Pointer {
+		zoned = x + ".TimezoneOffset != nil"
+	}
+	return fmt.Sprintf("%s{%s.RatString(), %s}", k.goType(), instantCall(k.target, x), zoned)
+}
+func (k durationKey) of(value string) string {
+	var held []string
+	for _, name := range durationFields(k.target) {
+		field := memberKey(integerKey{})
+		if f, _ := k.target.FieldByName(name); f.Type == reflect.TypeFor[big.Rat]() {
+			field = decimalKey{}
+		}
+		held = append(held, field.of(selectable(value)+"."+name))
+	}
+	return k.goType() + "{" + strings.Join(held, ", ") + "}"
+}
+
+func (valueKey) imports() []string    { return nil }
+func (integerKey) imports() []string  { return []string{"math/big"} }
+func (decimalKey) imports() []string  { return []string{"math/big"} }
+func (floatKey) imports() []string    { return []string{"strconv"} }
+func (timelineKey) imports() []string { return nil }
+func (durationKey) imports() []string { return []string{"math/big"} }
+
+func (valueKey) timeline() bool    { return false }
+func (integerKey) timeline() bool  { return false }
+func (decimalKey) timeline() bool  { return false }
+func (floatKey) timeline() bool    { return false }
+func (timelineKey) timeline() bool { return true }
+func (durationKey) timeline() bool { return false }
 
 // addressOf renders the address of value, an addressable expression or the
 // dereference of a pointer, whose address is that pointer.
@@ -13085,12 +13181,18 @@ func addressOf(value string) string {
 	return "&" + value
 }
 
-// memberKeyOf returns the memberKey of a leaf whose Go type is target, and true,
-// for each Go type the package doc's "# The Emitter seam" admits of a compared
-// {fields} member, xs:QName's datatype struct, which xs:NOTATION shares, among
-// them; and false for any other, one that is comparable, as float64 is, included.
+// selectable renders value, an addressable expression or the dereference of a
+// pointer, as the operand of a field selector, which binds tighter than a
+// dereference and reaches through a pointer itself.
+func selectable(value string) string { return strings.TrimPrefix(value, "*") }
+
+// memberKeyOf returns the memberKey of a leaf whose chain returns target,
+// leafStages.result's type, so xs:dateTimeStamp's own datatype struct and not
+// that leaf's target, and true, for each Go type the package doc's "# The
+// Emitter seam" admits of a compared {fields} member; and false for any other.
 func memberKeyOf(target reflect.Type) (memberKey, bool) {
 	qname, isStruct := goshape.AtomicQName.Struct()
+	stamp, hasStamp := goshape.AtomicDateTimeStamp.Struct()
 	switch {
 	case sizedOrBool(target), target == reflect.TypeFor[string](), isStruct && target == qname:
 		return valueKey{target}, true
@@ -13098,6 +13200,12 @@ func memberKeyOf(target reflect.Type) (memberKey, bool) {
 		return integerKey{}, true
 	case target == reflect.TypeFor[big.Rat]():
 		return decimalKey{}, true
+	case target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64]():
+		return floatKey{target}, true
+	case temporal(target), hasStamp && target == stamp:
+		return timelineKey{target}, true
+	case durationStruct(target):
+		return durationKey{target}, true
 	}
 	return nil, false
 }
@@ -13361,7 +13469,7 @@ func uniqueStageOf(decl xsd.ElementDeclaration, site func() (elementSite, fastde
 				if len(population[f]) == 0 {
 					continue
 				}
-				key, ok := memberKeyOf(population[f][0].leaf.target)
+				key, ok := memberKeyOf(population[f][0].result())
 				if !ok {
 					return nil, fastdecline.UniqueMemberGoType
 				}

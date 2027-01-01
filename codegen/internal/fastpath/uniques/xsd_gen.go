@@ -734,13 +734,13 @@ type FariT struct {
 
 // Uflt is generated from element {urn:uniques}uflt declared at uniques.xsd:1284:3.
 type Uflt struct {
-	Item FloatT
-	Ref  []FloatT
+	Item BinaryT
+	Ref  []BinaryT
 }
 
-// FloatT is generated from complex type {urn:uniques}floatT declared at uniques.xsd:1280:3.
-type FloatT struct {
-	F *float32
+// BinaryT is generated from complex type {urn:uniques}binaryT declared at uniques.xsd:1280:3.
+type BinaryT struct {
+	F *[]byte
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.

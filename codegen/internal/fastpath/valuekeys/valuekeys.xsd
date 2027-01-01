@@ -1,0 +1,474 @@
+<?xml version="1.0"?>
+<!-- Uniques, keys and keyrefs over values of the float, date, time and duration
+     datatypes. Each document element named for a datatype holds v*, each of it,
+     under a unique over v by its own value, then r*, each of it, under a keyref to
+     that unique. The others reach a t, f or d, of xs:dateTimeStamp, xs:double and
+     xs:dayTimeDuration, or an xs:date or an xs:dateTimeStamp, another way: attrs
+     has its items unique by three optional attributes, and two by an optional
+     xs:string and an optional xs:date; nils holds nillable elements; many holds g
+     children, each field of whose uniques can select two; kids holds g children,
+     each under uniques over its own; alt holds the alternatives of a choice;
+     simple holds items of simple content; restr holds elements of types derived by
+     restriction; and skips and beside are of an all with a wildcard, a skip one
+     beside v and a lax one beside a g under uniques. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:k="urn:valuekeys"
+           targetNamespace="urn:valuekeys" elementFormDefault="qualified">
+  <xs:element name="double">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:double" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:double" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="doubleU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="doubleR" refer="k:doubleU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="float">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:float" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:float" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="floatU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="floatR" refer="k:floatU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="date">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:date" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:date" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="dateU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="dateR" refer="k:dateU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="time">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:time" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:time" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="timeU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="timeR" refer="k:timeU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="dateTime">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:dateTime" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:dateTime" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="dateTimeU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="dateTimeR" refer="k:dateTimeU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="gYearMonth">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:gYearMonth" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:gYearMonth" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gYearMonthU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="gYearMonthR" refer="k:gYearMonthU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="gYear">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:gYear" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:gYear" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gYearU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="gYearR" refer="k:gYearU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="gMonthDay">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:gMonthDay" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:gMonthDay" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gMonthDayU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="gMonthDayR" refer="k:gMonthDayU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="gDay">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:gDay" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:gDay" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gDayU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="gDayR" refer="k:gDayU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="gMonth">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:gMonth" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:gMonth" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gMonthU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="gMonthR" refer="k:gMonthU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="dateTimeStamp">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:dateTimeStamp" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:dateTimeStamp" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="dateTimeStampU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="dateTimeStampR" refer="k:dateTimeStampU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="duration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:duration" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:duration" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="durationU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="durationR" refer="k:durationU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="dayTimeDuration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:dayTimeDuration" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:dayTimeDuration" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="dayTimeDurationU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="dayTimeDurationR" refer="k:dayTimeDurationU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="yearMonthDuration">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="xs:yearMonthDuration" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:yearMonthDuration" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="yearMonthDurationU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:keyref name="yearMonthDurationR" refer="k:yearMonthDurationU">
+      <xs:selector xpath="k:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:complexType name="attrsT">
+    <xs:attribute name="s" type="xs:string"/>
+    <xs:attribute name="b" type="xs:date"/>
+    <xs:attribute name="t" type="xs:dateTimeStamp"/>
+    <xs:attribute name="f" type="xs:double"/>
+    <xs:attribute name="d" type="xs:dayTimeDuration"/>
+  </xs:complexType>
+
+  <xs:element name="attrs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="k:attrsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="attrsU">
+      <xs:selector xpath="k:item"/>
+      <xs:field xpath="@t"/>
+      <xs:field xpath="@f"/>
+      <xs:field xpath="@d"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="two">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="k:attrsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="twoK">
+      <xs:selector xpath="k:item"/>
+      <xs:field xpath="@s"/>
+      <xs:field xpath="@b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="xs:dateTimeStamp" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="f" type="xs:double" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="d" type="xs:dayTimeDuration" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nilsT">
+      <xs:selector xpath="k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="nilsF">
+      <xs:selector xpath="k:f"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="nilsD">
+      <xs:selector xpath="k:d"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="holdT">
+    <xs:sequence>
+      <xs:element name="t" type="xs:dateTimeStamp" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="f" type="xs:double" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="d" type="xs:dayTimeDuration" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="k:holdT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="manyT">
+      <xs:selector xpath="k:g"/>
+      <xs:field xpath="k:t"/>
+    </xs:unique>
+    <xs:unique name="manyF">
+      <xs:selector xpath="k:g"/>
+      <xs:field xpath="k:f"/>
+    </xs:unique>
+    <xs:unique name="manyD">
+      <xs:selector xpath="k:g"/>
+      <xs:field xpath="k:d"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="kids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="k:holdT" minOccurs="0" maxOccurs="unbounded">
+          <xs:unique name="kidsT">
+            <xs:selector xpath="k:t"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+          <xs:unique name="kidsF">
+            <xs:selector xpath="k:f"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+          <xs:unique name="kidsD">
+            <xs:selector xpath="k:d"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="t" type="xs:dateTimeStamp"/>
+        <xs:element name="f" type="xs:double"/>
+        <xs:element name="d" type="xs:dayTimeDuration"/>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="altT">
+      <xs:selector xpath="k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="altF">
+      <xs:selector xpath="k:f"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="altD">
+      <xs:selector xpath="k:d"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="simpleT">
+    <xs:simpleContent>
+      <xs:extension base="xs:dateTimeStamp"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="simple">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="k:simpleT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="simpleU">
+      <xs:selector xpath="k:item"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:simpleType name="tR">
+    <xs:restriction base="xs:dateTimeStamp">
+      <xs:minInclusive value="2000-01-01T00:00:00Z"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="fR">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="-1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="dR">
+    <xs:restriction base="xs:dayTimeDuration">
+      <xs:maxInclusive value="P9D"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="restr">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="k:tR" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="f" type="k:fR" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="d" type="k:dR" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="restrT">
+      <xs:selector xpath="k:t"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="restrF">
+      <xs:selector xpath="k:f"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+    <xs:unique name="restrD">
+      <xs:selector xpath="k:d"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="skips">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="v" type="xs:date" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:any namespace="##other" processContents="skip" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:unique name="skipsU">
+      <xs:selector xpath="k:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="beside">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="g" type="k:holdT" minOccurs="0">
+          <xs:unique name="besideT">
+            <xs:selector xpath="k:t"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+          <xs:unique name="besideF">
+            <xs:selector xpath="k:f"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+          <xs:unique name="besideD">
+            <xs:selector xpath="k:d"/>
+            <xs:field xpath="."/>
+          </xs:unique>
+        </xs:element>
+        <xs:any namespace="##other" processContents="lax" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

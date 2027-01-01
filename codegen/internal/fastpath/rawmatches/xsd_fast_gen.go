@@ -10,12 +10,13 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"unicode/utf8"
 )
 
-// DecodeR is generated from element r declared at rawmatches.xsd:16:3.
+// DecodeR is generated from element r declared at rawmatches.xsd:17:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -51,7 +52,7 @@ func DecodeR(data []byte) (R, error) {
 	}
 }
 
-// DecodeC is generated from element c declared at rawmatches.xsd:17:3.
+// DecodeC is generated from element c declared at rawmatches.xsd:18:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -107,7 +108,7 @@ func DecodeC(data []byte) (C, error) {
 	return v, nil
 }
 
-// decodeN is generated from element n declared at rawmatches.xsd:39:3.
+// decodeN is generated from element n declared at rawmatches.xsd:40:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a N, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -132,7 +133,7 @@ func decodeN(lexical []byte) (N, error) {
 	return N(v), err
 }
 
-// decodeIl is generated from element il declared at rawmatches.xsd:40:3.
+// decodeIl is generated from element il declared at rawmatches.xsd:41:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Il.
 func decodeIl(lexical []byte) (Il, error) {
@@ -147,7 +148,7 @@ func decodeIl(lexical []byte) (Il, error) {
 	return v, nil
 }
 
-// decodeNn is generated from element nn declared at rawmatches.xsd:43:3.
+// decodeNn is generated from element nn declared at rawmatches.xsd:44:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Nn, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -172,7 +173,7 @@ func decodeNn(lexical []byte) (Nn, error) {
 	return Nn(v), err
 }
 
-// decodeId is generated from element id declared at rawmatches.xsd:44:3.
+// decodeId is generated from element id declared at rawmatches.xsd:45:3.
 // It collapses the whiteSpace of a lexical of xs:ID, matches it against its
 // type's pattern facets, then maps it to a Id.
 func decodeId(lexical []byte) (Id, error) {
@@ -188,7 +189,7 @@ func decodeId(lexical []byte) (Id, error) {
 	return Id(v), err
 }
 
-// DecodeW is generated from element w declared at rawmatches.xsd:20:3.
+// DecodeW is generated from element w declared at rawmatches.xsd:21:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -254,7 +255,7 @@ func DecodeW(data []byte) (W, error) {
 	return v, nil
 }
 
-// DecodeLw is generated from element lw declared at rawmatches.xsd:23:3.
+// DecodeLw is generated from element lw declared at rawmatches.xsd:24:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -320,7 +321,7 @@ func DecodeLw(data []byte) (Lw, error) {
 	return v, nil
 }
 
-// DecodeOc is generated from element oc declared at rawmatches.xsd:26:3.
+// DecodeOc is generated from element oc declared at rawmatches.xsd:27:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -392,7 +393,7 @@ func DecodeOc(data []byte) (Oc, error) {
 	return v, nil
 }
 
-// DecodeSa is generated from element sa declared at rawmatches.xsd:32:3.
+// DecodeSa is generated from element sa declared at rawmatches.xsd:33:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -451,7 +452,7 @@ func DecodeSa(data []byte) (Sa, error) {
 	return v, nil
 }
 
-// DecodeLa is generated from element la declared at rawmatches.xsd:38:3.
+// DecodeLa is generated from element la declared at rawmatches.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -518,7 +519,7 @@ func DecodeLa(data []byte) (La, error) {
 	return v, nil
 }
 
-// DecodeN is generated from element n declared at rawmatches.xsd:39:3.
+// DecodeN is generated from element n declared at rawmatches.xsd:40:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -536,7 +537,7 @@ func DecodeN(data []byte) (N, error) {
 	return v, nil
 }
 
-// DecodeIl is generated from element il declared at rawmatches.xsd:40:3.
+// DecodeIl is generated from element il declared at rawmatches.xsd:41:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -554,7 +555,7 @@ func DecodeIl(data []byte) (Il, error) {
 	return v, nil
 }
 
-// DecodeNn is generated from element nn declared at rawmatches.xsd:43:3.
+// DecodeNn is generated from element nn declared at rawmatches.xsd:44:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -579,7 +580,7 @@ func DecodeNn(data []byte) (Nillable[Nn, struct{}], error) {
 	return Content[Nn, struct{}]{Content: v}, nil
 }
 
-// DecodeFx is generated from element fx declared at rawmatches.xsd:45:3.
+// DecodeFx is generated from element fx declared at rawmatches.xsd:46:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -600,7 +601,7 @@ func DecodeFx(data []byte) (Fx, error) {
 	return v, nil
 }
 
-// decodeFx is generated from element fx declared at rawmatches.xsd:45:3.
+// decodeFx is generated from element fx declared at rawmatches.xsd:46:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Fx, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets} and its element
@@ -631,7 +632,7 @@ func decodeFx(lexical []byte) (Fx, error) {
 	return Fx(v), err
 }
 
-// DecodeUn is generated from element un declared at rawmatches.xsd:47:3.
+// DecodeUn is generated from element un declared at rawmatches.xsd:48:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -649,7 +650,7 @@ func DecodeUn(data []byte) (Un, error) {
 	return v, nil
 }
 
-// decodeUn is generated from element un declared at rawmatches.xsd:47:3.
+// decodeUn is generated from element un declared at rawmatches.xsd:48:3.
 // It maps a lexical of (anonymous) to a Un by the first of its basic members'
 // chains, in basic-member order, that accepts it.
 func decodeUn(lexical []byte) (Un, error) {
@@ -673,7 +674,7 @@ func decodeUn(lexical []byte) (Un, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
-// DecodeQn is generated from element qn declared at rawmatches.xsd:50:3.
+// DecodeQn is generated from element qn declared at rawmatches.xsd:51:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -691,7 +692,7 @@ func DecodeQn(data []byte) (Qn, error) {
 	return v, nil
 }
 
-// decodeQn is generated from element qn declared at rawmatches.xsd:50:3.
+// decodeQn is generated from element qn declared at rawmatches.xsd:51:3.
 // It collapses the whiteSpace of a lexical of xs:QName, then maps it to a Qn.
 func decodeQn(lexical []byte, lookup func(prefix string) (space string, ok bool)) (Qn, error) {
 	normalized := collapseWhiteSpace(lexical)
@@ -699,7 +700,7 @@ func decodeQn(lexical []byte, lookup func(prefix string) (space string, ok bool)
 	return Qn(v), err
 }
 
-// DecodeElementWithAttr is generated from element elementWithAttr declared at rawmatches.xsd:51:3.
+// DecodeElementWithAttr is generated from element elementWithAttr declared at rawmatches.xsd:52:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -753,7 +754,7 @@ func DecodeElementWithAttr(data []byte) (ElementWithAttr, error) {
 	return v, nil
 }
 
-// DecodeEa is generated from element ea declared at rawmatches.xsd:54:3.
+// DecodeEa is generated from element ea declared at rawmatches.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -800,7 +801,7 @@ func DecodeEa(data []byte) (Ea, error) {
 	return v, nil
 }
 
-// DecodeSk is generated from element sk declared at rawmatches.xsd:57:3.
+// DecodeSk is generated from element sk declared at rawmatches.xsd:58:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -852,7 +853,7 @@ func DecodeSk(data []byte) (Sk, error) {
 	return v, nil
 }
 
-// DecodeIda is generated from element ida declared at rawmatches.xsd:60:3.
+// DecodeIda is generated from element ida declared at rawmatches.xsd:61:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -899,7 +900,7 @@ func DecodeIda(data []byte) (Ida, error) {
 	return v, nil
 }
 
-// DecodeItem is generated from element item declared at rawmatches.xsd:63:3.
+// DecodeItem is generated from element item declared at rawmatches.xsd:64:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -985,7 +986,7 @@ func DecodeItem(data []byte) (Item, error) {
 	return v, nil
 }
 
-// DecodeSq is generated from element sq declared at rawmatches.xsd:66:3.
+// DecodeSq is generated from element sq declared at rawmatches.xsd:67:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1046,7 +1047,7 @@ func DecodeSq(data []byte) (Sq, error) {
 	return v, nil
 }
 
-// DecodeAl is generated from element al declared at rawmatches.xsd:69:3.
+// DecodeAl is generated from element al declared at rawmatches.xsd:70:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1114,7 +1115,7 @@ func DecodeAl(data []byte) (Al, error) {
 	return v, nil
 }
 
-// DecodeUq is generated from element uq declared at rawmatches.xsd:75:3.
+// DecodeUq is generated from element uq declared at rawmatches.xsd:76:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1186,7 +1187,7 @@ func DecodeUq(data []byte) (Uq, error) {
 	return v, nil
 }
 
-// DecodeHu is generated from element hu declared at rawmatches.xsd:79:3.
+// DecodeHu is generated from element hu declared at rawmatches.xsd:80:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1213,7 +1214,7 @@ func DecodeHu(data []byte) (Hu, error) {
 			case depth == 0 && admitted(n, "", "hu"):
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
 				particle = 0
-				s, ok := decodeG(r, n)
+				s, ok := decodeHuG(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1250,7 +1251,71 @@ func DecodeHu(data []byte) (Hu, error) {
 	return v, nil
 }
 
-// DecodeTt is generated from element tt declared at rawmatches.xsd:89:3.
+// DecodeHd is generated from element hd declared at rawmatches.xsd:90:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHd(data []byte) (Hd, error) {
+	var zero, v Hd
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "hd"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
+				particle = 0
+				s, ok := decodeHdG(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique hdk read so far: a second member of one leaves the document
+					// undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[instantKey]bool{}
+					for _, t1 := range s.P {
+						k := instantKey{instant(&t1.Year, &t1.Month, &t1.Day, nil, nil, nil, t1.TimezoneOffset).RatString(), t1.TimezoneOffset != nil}
+						if unique0[k] {
+							return zero, errUndecided
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTt is generated from element tt declared at rawmatches.xsd:100:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1469,6 +1534,8 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyEle
 		return holdMatch(r, n, parent, matchAl)
 	case [2]string{"", "hu"}:
 		return holdMatch(r, n, parent, matchHu)
+	case [2]string{"", "hd"}:
+		return holdMatch(r, n, parent, matchHd)
 	}
 	content, ok := rawContent(r, n, parent)
 	if !ok {
@@ -1481,7 +1548,7 @@ func decodeWAny(r nodeReader, n *xmltree.StartElement, parent idElement) (AnyEle
 // expanded name, as package github.com/kud360/goxsd8/codegen's doc states under
 // "The Emitter seam".
 func admitsWAny(n *xmltree.StartElement) bool {
-	return slices.Contains([][2]string{{"", "c"}, {"", "w"}, {"", "lw"}, {"", "oc"}, {"", "sa"}, {"", "la"}, {"", "n"}, {"", "il"}, {"", "nn"}, {"", "id"}, {"", "elementWithAttr"}, {"", "ea"}, {"", "sk"}, {"", "ida"}, {"", "item"}, {"", "sq"}, {"", "al"}, {"", "hu"}, {"", "r"}}, [2]string{n.Name().Space(), n.Name().Local()})
+	return slices.Contains([][2]string{{"", "c"}, {"", "w"}, {"", "lw"}, {"", "oc"}, {"", "sa"}, {"", "la"}, {"", "n"}, {"", "il"}, {"", "nn"}, {"", "id"}, {"", "elementWithAttr"}, {"", "ea"}, {"", "sk"}, {"", "ida"}, {"", "item"}, {"", "sq"}, {"", "al"}, {"", "hu"}, {"", "hd"}, {"", "r"}}, [2]string{n.Name().Space(), n.Name().Local()})
 }
 
 // admitsLwAny reports whether a wildcard takes a child of the start tag n by
@@ -1674,13 +1741,13 @@ func decodeItemAnyAttribute(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
-// decodeG decodes, from the start tag n the reader r has just read through its
-// end tag, an element of type G nested in a document element, as package
+// decodeHuG decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type HuG nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero G, for an element it does not decide, its
+// answers ok false, and the zero HuG, for an element it does not decide, its
 // caller then reading r no further.
-func decodeG(r nodeReader, n *xmltree.StartElement) (G, bool) {
-	var zero, v G
+func decodeHuG(r nodeReader, n *xmltree.StartElement) (HuG, bool) {
+	var zero, v HuG
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -1717,6 +1784,195 @@ func decodeG(r nodeReader, n *xmltree.StartElement) (G, bool) {
 			switch particle {
 			case 0:
 				s, err := decodeIlItem(content)
+				if err != nil {
+					return zero, false
+				}
+				v.P = append(v.P, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// parseHdG is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; TimezoneOffset *int16 }.
+func parseHdG(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:date's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:date, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
+		}
+		return 31
+	}
+	if day > daysIn(v.Month) {
+		return zero, reject()
+	}
+	v.Day = day
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// decodeHdGP collapses the whiteSpace of a lexical, then maps it to the unnamed
+// struct of xs:date's fields.
+func decodeHdGP(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseHdG(normalized)
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
+}
+
+// decodeHdG decodes, from the start tag n the reader r has just read through
+// its end tag, an element of type HdG nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero HdG, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHdG(r nodeReader, n *xmltree.StartElement) (HdG, bool) {
+	var zero, v HdG
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "p"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeHdGP(content)
 				if err != nil {
 					return zero, false
 				}
@@ -1814,7 +2070,7 @@ func decodeC(r nodeReader, n *xmltree.StartElement, parent idElement) (C, bool) 
 
 // matchC reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element c declared at
-// rawmatches.xsd:17:3, parent the element holding it, as package
+// rawmatches.xsd:18:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchC(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -1883,7 +2139,7 @@ func decodeW(r nodeReader, n *xmltree.StartElement, parent idElement) (W, bool) 
 
 // matchW reports whether it decides, from the start tag n the reader r has just
 // read through its end tag, a wildcard's child naming element w declared at
-// rawmatches.xsd:20:3, parent the element holding it, as package
+// rawmatches.xsd:21:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchW(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -1952,7 +2208,7 @@ func decodeLw(r nodeReader, n *xmltree.StartElement, parent idElement) (Lw, bool
 
 // matchLw reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element lw declared
-// at rawmatches.xsd:23:3, parent the element holding it, as package
+// at rawmatches.xsd:24:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchLw(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2028,7 +2284,7 @@ func decodeOc(r nodeReader, n *xmltree.StartElement, parent idElement) (Oc, bool
 
 // matchOc reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element oc declared
-// at rawmatches.xsd:26:3, parent the element holding it, as package
+// at rawmatches.xsd:27:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchOc(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2090,7 +2346,7 @@ func decodeSa(r nodeReader, n *xmltree.StartElement, parent idElement) (Sa, bool
 
 // matchSa reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element sa declared
-// at rawmatches.xsd:32:3, parent the element holding it, as package
+// at rawmatches.xsd:33:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchSa(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2160,7 +2416,7 @@ func decodeLa(r nodeReader, n *xmltree.StartElement, parent idElement) (La, bool
 
 // matchLa reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element la declared
-// at rawmatches.xsd:38:3, parent the element holding it, as package
+// at rawmatches.xsd:39:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchLa(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2203,7 +2459,7 @@ func decodeElementWithAttr(r nodeReader, n *xmltree.StartElement) (ElementWithAt
 
 // matchElementWithAttr reports whether it decides, from the start tag n the
 // reader r has just read through its end tag, a wildcard's child naming element
-// elementWithAttr declared at rawmatches.xsd:51:3, parent the element holding
+// elementWithAttr declared at rawmatches.xsd:52:3, parent the element holding
 // it, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam", its caller reading r no further where it does not.
 func matchElementWithAttr(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2239,7 +2495,7 @@ func decodeEa(r nodeReader, n *xmltree.StartElement) (Ea, bool) {
 
 // matchEa reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element ea declared
-// at rawmatches.xsd:54:3, parent the element holding it, as package
+// at rawmatches.xsd:55:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchEa(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2280,7 +2536,7 @@ func decodeSk(r nodeReader, n *xmltree.StartElement) (Sk, bool) {
 
 // matchSk reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element sk declared
-// at rawmatches.xsd:57:3, parent the element holding it, as package
+// at rawmatches.xsd:58:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchSk(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2317,7 +2573,7 @@ func decodeIda(r nodeReader, n *xmltree.StartElement, parent idElement) (Ida, bo
 
 // matchIda reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element ida declared
-// at rawmatches.xsd:60:3, parent the element holding it, as package
+// at rawmatches.xsd:61:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchIda(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2388,7 +2644,7 @@ func decodeItem(r nodeReader, n *xmltree.StartElement, parent idElement) (Item, 
 
 // matchItem reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element item
-// declared at rawmatches.xsd:63:3, parent the element holding it, as package
+// declared at rawmatches.xsd:64:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchItem(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2454,7 +2710,7 @@ func decodeSq(r nodeReader, n *xmltree.StartElement) (Sq, bool) {
 
 // matchSq reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element sq declared
-// at rawmatches.xsd:66:3, parent the element holding it, as package
+// at rawmatches.xsd:67:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchSq(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2525,7 +2781,7 @@ func decodeAl(r nodeReader, n *xmltree.StartElement, parent idElement) (Al, bool
 
 // matchAl reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element al declared
-// at rawmatches.xsd:69:3, parent the element holding it, as package
+// at rawmatches.xsd:70:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchAl(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2558,7 +2814,7 @@ func decodeHu(r nodeReader, n *xmltree.StartElement) (Hu, bool) {
 			switch {
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
 				particle = 0
-				s, ok := decodeG(r, n)
+				s, ok := decodeHuG(r, n)
 				if !ok {
 					return zero, false
 				}
@@ -2596,7 +2852,7 @@ func decodeHu(r nodeReader, n *xmltree.StartElement) (Hu, bool) {
 
 // matchHu reports whether it decides, from the start tag n the reader r has
 // just read through its end tag, a wildcard's child naming element hu declared
-// at rawmatches.xsd:79:3, parent the element holding it, as package
+// at rawmatches.xsd:80:3, parent the element holding it, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
 // caller reading r no further where it does not.
 func matchHu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
@@ -2604,6 +2860,77 @@ func matchHu(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
 		return false
 	}
 	_, ok := decodeHu(r, n)
+	return ok
+}
+
+// decodeHd decodes, from the start tag n the reader r has just read through its
+// end tag, an element of type Hd nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hd, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHd(r nodeReader, n *xmltree.StartElement) (Hd, bool) {
+	var zero, v Hd
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "", "g"):
+				particle = 0
+				s, ok := decodeHdG(r, n)
+				if !ok {
+					return zero, false
+				}
+				{
+					// unique0 holds the key-sequence of each member of the qualified node set of
+					// the unique hdk read so far: a second member of one leaves the document
+					// undecided (cvc-identity-constraint clause 4.1).
+					unique0 := map[instantKey]bool{}
+					for _, t1 := range s.P {
+						k := instantKey{instant(&t1.Year, &t1.Month, &t1.Day, nil, nil, nil, t1.TimezoneOffset).RatString(), t1.TimezoneOffset != nil}
+						if unique0[k] {
+							return zero, false
+						}
+						unique0[k] = true
+					}
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// matchHd reports whether it decides, from the start tag n the reader r has
+// just read through its end tag, a wildcard's child naming element hd declared
+// at rawmatches.xsd:90:3, parent the element holding it, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam", its
+// caller reading r no further where it does not.
+func matchHd(r nodeReader, n *xmltree.StartElement, parent idElement) bool {
+	if !admitted(n, "", "hd") {
+		return false
+	}
+	_, ok := decodeHd(r, n)
 	return ok
 }
 
@@ -3106,6 +3433,71 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
+// the value whose properties are given, a nil pointer being an absent one, as
+// seconds from 1970-01-01T00:00:00Z: each absent property filled from
+// 1972-12-31T00:00:00, an absent day being the last of the (year, month) it
+// fills, and the timezoneOffset, in minutes, subtracted where present. The
+// year and the seconds are exact, so no year overflows.
+func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {
+	y := big.NewInt(1972)
+	if year != nil {
+		y = year
+	}
+	m := int64(12)
+	if month != nil {
+		m = int64(*month)
+	}
+	divides := func(n int64) bool { return new(big.Int).Rem(y, big.NewInt(n)).Sign() == 0 }
+	d := int64(31)
+	switch {
+	case day != nil:
+		d = int64(*day)
+	case m == 4 || m == 6 || m == 9 || m == 11:
+		d = 30
+	case m == 2 && divides(4) && (!divides(100) || divides(400)):
+		d = 29
+	case m == 2:
+		d = 28
+	}
+	// The day count runs from 1970-01-01 in the proleptic Gregorian
+	// calendar, its years taken from March so that a leap day ends one, each
+	// era of 400 years holding 146097 days.
+	shifted := new(big.Int).Set(y)
+	march := m - 3
+	if m <= 2 {
+		shifted.Sub(shifted, big.NewInt(1))
+		march = m + 9
+	}
+	era, rem := new(big.Int).DivMod(shifted, big.NewInt(400), new(big.Int))
+	yoe := rem.Int64()
+	doe := yoe*365 + yoe/4 - yoe/100 + (153*march+2)/5 + d - 1
+	days := new(big.Int).Mul(era, big.NewInt(146097))
+	days.Add(days, big.NewInt(doe-719468))
+	at := new(big.Rat).SetInt(days.Mul(days, big.NewInt(86400)))
+	if hour != nil {
+		at.Add(at, big.NewRat(int64(*hour)*3600, 1))
+	}
+	if minute != nil {
+		at.Add(at, big.NewRat(int64(*minute)*60, 1))
+	}
+	if second != nil {
+		at.Add(at, second)
+	}
+	if offset != nil {
+		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
+	}
+	return at
+}
+
+// instantKey is a value of a date or time type as a key-sequence holds it: at,
+// the RatString of its timeOnTimeline, as instant answers it, and zoned,
+// whether it carries a timezoneOffset.
+type instantKey struct {
+	at    string
+	zoned bool
+}
 
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical

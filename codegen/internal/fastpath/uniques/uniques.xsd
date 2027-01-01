@@ -21,7 +21,7 @@
      both listed before the key it refers to; kcross items of intT under
      a key and refs of shortT, whose @n is an xs:short, under a keyref to it,
      which gets no DecodeN, and udec is uref's shape over @d of xs:decimal, as
-     uflt is over @f of xs:float, which gets no DecodeN either. -->
+     uflt is over @f of xs:hexBinary, which gets no DecodeN either. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uniques"
            targetNamespace="urn:uniques" elementFormDefault="qualified">
   <xs:complexType name="itemT">
@@ -1277,15 +1277,15 @@
     </xs:unique>
   </xs:element>
 
-  <xs:complexType name="floatT">
-    <xs:attribute name="f" type="xs:float"/>
+  <xs:complexType name="binaryT">
+    <xs:attribute name="f" type="xs:hexBinary"/>
   </xs:complexType>
 
   <xs:element name="uflt">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="item" type="u:floatT"/>
-        <xs:element name="ref" type="u:floatT" maxOccurs="unbounded"/>
+        <xs:element name="item" type="u:binaryT"/>
+        <xs:element name="ref" type="u:binaryT" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
     <xs:unique name="fltk">

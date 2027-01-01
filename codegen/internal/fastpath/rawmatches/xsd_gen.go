@@ -2,165 +2,177 @@
 
 package rawmatches
 
-// R is generated from element r declared at rawmatches.xsd:16:3.
+import "math/big"
+
+// R is generated from element r declared at rawmatches.xsd:17:3.
 type R AnyType
 
-// C is generated from element c declared at rawmatches.xsd:17:3.
+// C is generated from element c declared at rawmatches.xsd:18:3.
 type C struct {
 	D AnyType
 }
 
-// W is generated from element w declared at rawmatches.xsd:20:3.
+// W is generated from element w declared at rawmatches.xsd:21:3.
 type W struct {
 	Choice []WChoice
 }
 
-// WChoice is generated from element w declared at rawmatches.xsd:20:3.
+// WChoice is generated from element w declared at rawmatches.xsd:21:3.
 type WChoice interface {
 	isWChoice()
 }
 
-// WChoiceAny is generated from element w declared at rawmatches.xsd:20:3.
+// WChoiceAny is generated from element w declared at rawmatches.xsd:21:3.
 type WChoiceAny struct {
 	Any AnyElement
 }
 
 func (WChoiceAny) isWChoice() {}
 
-// Lw is generated from element lw declared at rawmatches.xsd:23:3.
+// Lw is generated from element lw declared at rawmatches.xsd:24:3.
 type Lw struct {
 	Choice []LwChoice
 }
 
-// LwChoice is generated from element lw declared at rawmatches.xsd:23:3.
+// LwChoice is generated from element lw declared at rawmatches.xsd:24:3.
 type LwChoice interface {
 	isLwChoice()
 }
 
-// LwChoiceAny is generated from element lw declared at rawmatches.xsd:23:3.
+// LwChoiceAny is generated from element lw declared at rawmatches.xsd:24:3.
 type LwChoiceAny struct {
 	Any AnyElement
 }
 
 func (LwChoiceAny) isLwChoice() {}
 
-// Oc is generated from element oc declared at rawmatches.xsd:26:3.
+// Oc is generated from element oc declared at rawmatches.xsd:27:3.
 type Oc struct {
 	Z           *int32
 	OpenContent []AnyElement
 }
 
-// Sa is generated from element sa declared at rawmatches.xsd:32:3.
+// Sa is generated from element sa declared at rawmatches.xsd:33:3.
 type Sa struct {
 	Any AnyElement
 }
 
-// La is generated from element la declared at rawmatches.xsd:38:3.
+// La is generated from element la declared at rawmatches.xsd:39:3.
 type La struct {
 	M   *LA
 	Any []AnyElement
 }
 
-// LA is generated from complex type LA declared at rawmatches.xsd:35:3.
+// LA is generated from complex type LA declared at rawmatches.xsd:36:3.
 type LA struct {
 	M   *LA
 	Any []AnyElement
 }
 
-// N is generated from element n declared at rawmatches.xsd:39:3.
+// N is generated from element n declared at rawmatches.xsd:40:3.
 type N int32
 
-// Il is generated from element il declared at rawmatches.xsd:40:3.
+// Il is generated from element il declared at rawmatches.xsd:41:3.
 type Il []int32
 
-// Nn is generated from element nn declared at rawmatches.xsd:43:3.
+// Nn is generated from element nn declared at rawmatches.xsd:44:3.
 type Nn int32
 
-// Id is generated from element id declared at rawmatches.xsd:44:3.
+// Id is generated from element id declared at rawmatches.xsd:45:3.
 type Id string
 
-// Fx is generated from element fx declared at rawmatches.xsd:45:3.
+// Fx is generated from element fx declared at rawmatches.xsd:46:3.
 type Fx int32
 
-// Ref is generated from element ref declared at rawmatches.xsd:46:3.
+// Ref is generated from element ref declared at rawmatches.xsd:47:3.
 type Ref string
 
-// Un is generated from element un declared at rawmatches.xsd:47:3.
+// Un is generated from element un declared at rawmatches.xsd:48:3.
 type Un UnUnion
 
-// Qn is generated from element qn declared at rawmatches.xsd:50:3.
+// Qn is generated from element qn declared at rawmatches.xsd:51:3.
 type Qn QName
 
-// ElementWithAttr is generated from element elementWithAttr declared at rawmatches.xsd:51:3.
+// ElementWithAttr is generated from element elementWithAttr declared at rawmatches.xsd:52:3.
 type ElementWithAttr struct {
 	A int32
 }
 
-// Ea is generated from element ea declared at rawmatches.xsd:54:3.
+// Ea is generated from element ea declared at rawmatches.xsd:55:3.
 type Ea struct {
 	Q *int32
 }
 
-// Sk is generated from element sk declared at rawmatches.xsd:57:3.
+// Sk is generated from element sk declared at rawmatches.xsd:58:3.
 type Sk struct {
 	Q            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// Ida is generated from element ida declared at rawmatches.xsd:60:3.
+// Ida is generated from element ida declared at rawmatches.xsd:61:3.
 type Ida struct {
 	I *string
 }
 
-// Item is generated from element item declared at rawmatches.xsd:63:3.
+// Item is generated from element item declared at rawmatches.xsd:64:3.
 type Item struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Sq is generated from element sq declared at rawmatches.xsd:66:3.
+// Sq is generated from element sq declared at rawmatches.xsd:67:3.
 type Sq struct {
 	P int32
 }
 
-// Al is generated from element al declared at rawmatches.xsd:69:3.
+// Al is generated from element al declared at rawmatches.xsd:70:3.
 type Al struct {
 	P AnyType
 	Q AnyType
 }
 
-// As is generated from element as declared at rawmatches.xsd:72:3.
+// As is generated from element as declared at rawmatches.xsd:73:3.
 type As struct {
 	P int32
 }
 
-// Uq is generated from element uq declared at rawmatches.xsd:75:3.
+// Uq is generated from element uq declared at rawmatches.xsd:76:3.
 type Uq struct {
 	P []int32
 }
 
-// Hu is generated from element hu declared at rawmatches.xsd:79:3.
+// Hu is generated from element hu declared at rawmatches.xsd:80:3.
 type Hu struct {
-	G []G
+	G []HuG
 }
 
-// G is generated from element g declared at rawmatches.xsd:82:9.
-type G struct {
+// HuG is generated from element g declared at rawmatches.xsd:83:9.
+type HuG struct {
 	P []int32
 }
 
-// Tt is generated from the {type table} of element tt declared at rawmatches.xsd:89:3.
+// Hd is generated from element hd declared at rawmatches.xsd:90:3.
+type Hd struct {
+	G []HdG
+}
+
+// HdG is generated from element g declared at rawmatches.xsd:93:9.
+type HdG struct {
+	P []Date
+}
+
+// Tt is generated from the {type table} of element tt declared at rawmatches.xsd:100:3.
 type Tt interface {
 	isTt()
 }
 
-// TtInt is generated from {type table} alternative 1 of element tt declared at rawmatches.xsd:89:3.
+// TtInt is generated from {type table} alternative 1 of element tt declared at rawmatches.xsd:100:3.
 type TtInt struct {
 	Int int32
 }
 
 func (TtInt) isTt() {}
 
-// TtAnyType is generated from {default type definition} of element tt declared at rawmatches.xsd:89:3.
+// TtAnyType is generated from {default type definition} of element tt declared at rawmatches.xsd:100:3.
 type TtAnyType struct {
 	AnyType AnyType
 }
@@ -219,7 +231,7 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// UnUnion is generated from simple type (anonymous) declared at rawmatches.xsd:48:5.
+// UnUnion is generated from simple type (anonymous) declared at rawmatches.xsd:49:5.
 type UnUnion interface {
 	isUnUnion()
 }
@@ -239,4 +251,13 @@ func (UnUnionBoolean) isUnUnion() {}
 type QName struct {
 	Space string
 	Local string
+}
+
+// Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
+// TimezoneOffset is in minutes from UTC, nil when absent.
+type Date struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
 }

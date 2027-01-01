@@ -1,7 +1,7 @@
-// Package deepequal is the one equality the fast census and the floats
-// fast-path golden's differential compare a generated Decode<N>'s value with
-// codec.Decode's by, and the float identity the encode census's round trip
-// compares by.
+// Package deepequal is the one equality the fast census and the
+// fast-path goldens' differentials over a NaN compare a generated
+// Decode<N>'s value with codec.Decode's by, and the float identity the
+// encode census's round trip compares by.
 //
 // # Contract
 //

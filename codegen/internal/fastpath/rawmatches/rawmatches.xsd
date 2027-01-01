@@ -6,12 +6,13 @@
      all's, sa's strict and la's lax, whose all may hold an m of la's type. n, il,
      nn and id are of simple types a wildcard's match may be of; fx, of a fixed
      value, ref, of xs:IDREF, un, of a union, and qn, of xs:QName, are no
-     matches. elementWithAttr, ea, sk, ida, item, sq, al and hu are matches of
-     complex types: of a required attribute use and empty content, of an
+     matches. elementWithAttr, ea, sk, ida, item, sq, al, hu and hd are matches
+     of complex types: of a required attribute use and empty content, of an
      {attribute wildcard} beside one, of an xs:ID use, of a strict {attribute
-     wildcard}, of a sequence, of an all and of a child under a unique; as, of an
-     assertion no DecodeN evaluates, uq, of a unique, tt, of a {type table}, and
-     ab, {abstract}, are none. Of the attributes, qk, of xs:QName, alone is no match. -->
+     wildcard}, of a sequence, of an all and, the last two, of a child under a
+     unique, hd's over xs:dates; as, of an assertion no DecodeN evaluates, uq, of
+     a unique, tt, of a {type table}, and ab, {abstract}, are none. Of the
+     attributes, qk, of xs:QName, alone is no match. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="r"/>
   <xs:element name="c">
@@ -82,6 +83,16 @@
         <xs:element name="g" maxOccurs="unbounded">
           <xs:complexType><xs:sequence><xs:element name="p" type="xs:int" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
           <xs:unique name="huk"><xs:selector xpath="p"/><xs:field xpath="."/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="hd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" maxOccurs="unbounded">
+          <xs:complexType><xs:sequence><xs:element name="p" type="xs:date" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+          <xs:unique name="hdk"><xs:selector xpath="p"/><xs:field xpath="."/></xs:unique>
         </xs:element>
       </xs:sequence>
     </xs:complexType>
