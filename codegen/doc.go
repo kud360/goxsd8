@@ -1507,7 +1507,6 @@
 //
 // A constrained use is an attribute use with an effective value constraint ("# Attributes"),
 // default or fixed. Its constraint is admitted unless the use's type, or its {item type
-// default or fixed. Its constraint is admitted unless the use's type, or its {item type
 // definition}, is over xs:QName's datatype struct, which xs:NOTATION shares, or that {item type
 // definition} is a union with a basic member over it, a {lexical form} resolving under the schema
 // document's bindings (Datatypes §3.3.18) and a DecodeN's function under an element's; or the use's
