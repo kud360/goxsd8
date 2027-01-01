@@ -287,8 +287,8 @@ func TestDecodeUndecided(t *testing.T) {
 	}
 }
 
-// TestDecodeSourceFault pins item 2 of Decode's doc: an ill-formed instance
-// returns the reader's xml-wf error as it is.
+// TestDecodeSourceFault pins the source fault of item 2 of Decode's doc: an
+// ill-formed instance returns the reader's xml-wf error as it is.
 func TestDecodeSourceFault(t *testing.T) {
 	schema := schemaOf(t, shapesSchema)
 	got, err := Decode[shapes](schema, strict.New(), []byte(`<s:r xmlns:s="urn:s" req="r"><s:one>x</s:one>`))

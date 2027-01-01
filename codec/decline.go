@@ -25,8 +25,9 @@ type DeclineError struct {
 // Construct returns the construct the decline declines.
 func (e *DeclineError) Construct() Construct { return Construct{e.construct} }
 
-// Loc returns the instance Loc of the element the decline is charged to: the
-// document element for a construct [Decode]'s item 5 finds, of its declaration or type
+// Loc returns the instance Loc of the element the decline is charged to: the first
+// element past the nesting bound for the decline of [Decode]'s item 2, the document
+// element for a construct Decode's item 5 finds, of its declaration or type
 // or of a declaration or type its particles reach at any depth, and the element carrying
 // it for xsi:type, and true. For a decline [CheckDecode], [Append] or [CheckAppend]
 // returns, which reads no instance, it returns the zero Loc and false.
@@ -49,8 +50,9 @@ func (e *DeclineError) Loc() (xsderr.Loc, bool) {
 // construct of a complex type's simple content, its {content type}'s {simple type
 // definition}, and of a list type's {item type definition} or a union's basic member,
 // that item or member, by its QName where it has one, each with its schema Loc; for a
-// wildcard particle, it names the particle as [Decode]'s item 5 states; for xsi:type,
-// it names the element and the type the xsi:type names. For the second it names the
+// wildcard particle, it names the particle as [Decode]'s item 5 states; for xsi:type, it
+// names the element and the type the xsi:type names; for the nesting bound of Decode's
+// item 2, it names the element alone, by its expanded name. For the second it names the
 // construct, then the declining element declaration, attribute use or simple type, by
 // its QName where it has one, with its schema Loc, and, for a construct of a complex
 // type's simple content, that type labelled as its declaration's {type definition},
@@ -146,7 +148,7 @@ const (
 // (STYLE T1).
 type construct uint8
 
-// The construct values, in the order Decode finds them: the document element's
+// The construct values, in the order Decode finds them: the nesting, the document element's
 // declaration, its type's content, each particle in order, its attribute uses in order,
 // and the instance. A particle's complex type, examined at the particle, declines by the
 // same constructs from constructNestedGroup on. The one of a simple type,
@@ -188,7 +190,8 @@ type construct uint8
 // use is examined, and a complex type's simple content, by its {simple type definition},
 // where its type's content is, ahead of its attribute uses.
 const (
-	constructNillable construct = iota + 1
+	constructNesting construct = iota + 1
+	constructNillable
 	constructNestedGroup
 	constructSharedBranch
 	constructOtherPrimitive
@@ -217,6 +220,7 @@ const (
 
 // constructNames holds, indexed by construct, each construct's name.
 var constructNames = [...]string{
+	constructNesting:                 "an element nested more than " + strconv.Itoa(maxNesting) + " levels deep",
 	constructNillable:                "an element declaration with {nillable} true",
 	constructNestedGroup:             "a nested model group particle",
 	constructSharedBranch:            "two branches of a sealed interface whose structs have one shape",

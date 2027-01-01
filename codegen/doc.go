@@ -1997,15 +1997,17 @@
 // arms in "Simple types"' order, and no other option, returns a pointer to a value equal to the one
 // DecodeN returns: of a list, in N or in a field, one holding no item where its lexical holds none,
 // and a []byte an empty lexical maps to, each empty and not nil, as codec.Decode's are, and each
-// float32 and float64 of the same bits, any NaN standing for any other, so -0 is not 0. Any other
+// float32 and float64 of the same bits, any NaN standing for any other, so -0 is not 0; but of a
+// document nested past the bound package codec's doc states in "# What decodes", which codec.Decode
+// declines, DecodeN may return a value and a nil error, as the marker below states. Any other
 // error wraps errors.ErrUnsupported and nothing else, comes with the zero R, nil for a Nillable,
 // and is no verdict on data: DecodeN returns it for every document it does not decide, valid,
 // invalid, ill-formed or one codec declines alike, but one nested deeper than the goroutine
 // stack holds, and codec.Decode gives the verdict. GAP(codegen): the function of a type that
 // reaches itself, by its nested types, by a wildcard's match or by an element held raw as
-// xs:anyType's content is, calls itself once per level, with that stack alone to bound it, whose
-// overflow ends the process, no error returned, and does so at a depth codec.Decode still decodes
-// where that type's struct is wide (#5032). DecodeN reads data through the Reader of package
+// xs:anyType's content is, calls itself once per level, with that stack alone to bound it, so it
+// decodes past that bound of codec.Decode's, and that stack's overflow ends the process, no error
+// returned (#5032). DecodeN reads data through the Reader of package
 // github.com/kud360/goxsd8/parser/xmltree and decides a document only when it is well-formed, its
 // document element has the declaration's expanded name (cvc-elt clause 1), and no element in it but
 // a skip wildcard's child and those in it, held raw as the wildcard wrapper, wildcard alternative,

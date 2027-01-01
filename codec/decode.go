@@ -54,7 +54,7 @@ var ErrAbstractElement = errors.New("codec: the top-level element declaration ha
 // The class of each error, by its item in the numbered list below:
 //
 //   - item 1: a plain error.
-//   - item 2: a source fault, an [*xsderr.Error].
+//   - item 2: a source fault, an [*xsderr.Error], or a [*DeclineError].
 //   - item 3: the violations of a charged instance, [ViolationsOf].
 //   - item 4: an [*UndecidedError].
 //   - item 5: a [*DeclineError], or a plain error.
@@ -66,11 +66,11 @@ var ErrAbstractElement = errors.New("codec: the top-level element declaration ha
 // [DocumentElementName]'s doc how to pick one per document.
 //
 // The slice Decode covers is the package doc's "# What decodes". Decode first
-// assesses data against schema with package validate and decodes only an
-// instance whose Result has no source fault and stands
-// validate.NotProvenInvalid; it then reads data a second time with
-// parser/xmltree. The package doc's "# What decodes" states how each value
-// Decode decodes is read and converted.
+// reads data with parser/xmltree for the nesting item 2 states, then assesses
+// it against schema with package validate and decodes only an instance whose
+// Result has no source fault and stands validate.NotProvenInvalid; it then
+// reads data again with parser/xmltree. The package doc's "# What decodes"
+// states how each value Decode decodes is read and converted.
 //
 // Every instance Loc an error of Decode carries — a source fault's, a
 // violation's, an undecided check's, a decline's and item 8's — names the
@@ -81,9 +81,15 @@ var ErrAbstractElement = errors.New("codec: the top-level element declaration ha
 //  1. A nil backend: a plain error. Otherwise, a nil schema: validate.New's
 //     plain error. backend must be the one schema was compiled with, as
 //     validate.New states.
-//  2. A source fault, in either channel validate/xmlsrc.Validate carries one
+//  2. What reading data finds, the first of these in document order. A
+//     source fault, in either channel validate/xmlsrc.Validate carries one
 //     in, whatever the Result's Standing: that error as it is, an
-//     *xsderr.Error with rule xml-wf that xsderr.RuleOf reaches.
+//     *xsderr.Error with rule xml-wf that xsderr.RuleOf reaches. Or the start
+//     tag of an element nested past the bound the package doc's "# What
+//     decodes" states, a fault in that tag itself coming first: a
+//     *DeclineError at that element's instance Loc, whose
+//     [DeclineError.Construct] is the nesting's. Decode then reads no further,
+//     so neither a source fault after that tag nor any item below is found.
 //  3. A validate.Charged Result: an error wrapping every violation, each an
 //     *xsderr.Error, in the order Result.Violations lists them. errors.As to
 //     an *xsderr.Error, and xsderr.RuleOf, reach the first violation alone.
@@ -693,6 +699,11 @@ func decodeValue(schema *xsd.Schema, backend value.Backend, data []byte, out ref
 	if err != nil {
 		return err
 	}
+	// Ahead of validate's walk, which recurses once per level, as does the
+	// fill below.
+	if start, found := pastNesting(cfg.uri, data); found {
+		return decline(constructNesting, "element "+expanded(start.Name()).Display()).at(start.Loc())
+	}
 	res, err := xmlsrc.Validate(v, bytes.NewReader(data), xmlsrc.WithURI(cfg.uri))
 	if err != nil {
 		return err
@@ -880,6 +891,39 @@ func documentElement(uri string, data []byte) (*xmltree.Reader, *xmltree.StartEl
 		}
 		if start, ok := tok.(*xmltree.StartElement); ok {
 			return r, start, nil
+		}
+	}
+}
+
+// maxNesting is the level of the deepest element Decode admits, which the
+// package doc's "# What decodes" states for its caller, the document element
+// being level 1. GAP(codec): a document holding an element nested deeper than
+// maxNesting, RULED permanent by #5033.
+const maxNesting = 10000
+
+// pastNesting returns the start tag of the first element of data, named uri,
+// in document order, nested deeper than maxNesting, and whether the Reader
+// returns one. It reads no further than that tag, and counts every element the
+// Reader returns, whatever a schema makes of it.
+func pastNesting(uri string, data []byte) (*xmltree.StartElement, bool) {
+	r := xmltree.NewReader(uri, bytes.NewReader(data))
+	level := 0
+	for {
+		tok, err := r.Token()
+		if err != nil {
+			// io.EOF, or a source fault, which xmlsrc.Validate's read of
+			// the same bytes reports in the form item 2 of Decode's doc
+			// states.
+			return nil, false
+		}
+		switch tok := tok.(type) {
+		case *xmltree.StartElement:
+			level++
+			if level > maxNesting {
+				return tok, true
+			}
+		case *xmltree.EndElement:
+			level--
 		}
 	}
 }

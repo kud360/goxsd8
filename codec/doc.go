@@ -66,8 +66,8 @@
 //     item 8 of Append's.
 //  2. Undecided: errors.As to an [*UndecidedError]. Item 4 of Decode's doc,
 //     item 9 of Append's.
-//  3. Declined: errors.As to a [*DeclineError]. Items 5 and 7 of Decode's doc,
-//     items 4 and 7 of Append's.
+//  3. Declined: errors.As to a [*DeclineError]. Items 2, 5 and 7 of Decode's
+//     doc, items 4 and 7 of Append's.
 //  4. A sentinel: errors.Is to [ErrTypeMismatch], item 6 of Decode's doc and
 //     item 5 of Append's; and from Append alone, to [ErrUndeclaredElement],
 //     item 2, to [ErrAbstractElement], item 3, and to [ErrInvalidValue], item
@@ -231,10 +231,19 @@
 // instance carries xsi:type, but where item 7 of [Decode]'s doc admits it.
 //
 // Item 6 of [Decode]'s doc states the Go type of each field, naming it V, S
-// or I as the next paragraph does. The field of a particle of complex type
-// other than xs:anyType is filled from the child element as T is from the
-// document element, so a type that reaches itself through an optional or
-// repeated particle decodes to the instance's depth.
+// or I as the paragraph on a choice below does. The field of a particle of
+// complex type other than xs:anyType is filled from the child element as T is
+// from the document element, so a type that reaches itself through an optional
+// or repeated particle decodes at each level the instance nests it, within the
+// bound the next paragraph states.
+//
+// Decode declines a document holding an element nested deeper than 10,000
+// levels, the document element being level 1 and every element counted, one
+// held raw included; item 2 of [Decode]'s doc states when. The bound counts
+// elements alone: the stack a level takes grows with the model groups its type
+// nests, so it is no promise that every document within it fits the stack a
+// program runs on. GAP(codec): a document nested deeper than that, RULED
+// permanent by #5033.
 //
 // A choice decodes into codegen's sealed interface, the branch of the one
 // alternative the instance matches (§3.8.4.3 cvc-model-group) holding its
@@ -312,6 +321,8 @@
 //
 // Every other construct is a [*DeclineError], never a zero value:
 //
+//   - An element nested past the bound the paragraph "Decode declines a
+//     document" above states.
 //   - A content model xsd.Schema.ContentMatcher does not track, flattened,
 //     holding a nested flattened particle, held in an occurrence field, or
 //     holding a nested occurrence field.
@@ -338,15 +349,15 @@
 //     construct.
 //   - An xsi:type.
 //
-// One of those is a ruling rather than coverage still to come: an element
-// carrying xsi:type declines, whatever type it names, but where item 7 of
-// [Decode]'s doc admits it. Where the ·selected type definition· is not
-// abstract, codegen emits no branch for a type derived from it (Structures
-// §3.3.4.3 cvc-elt clause 4), and decoding the instance into the selected
-// type's field would lose what the derived type governs: under
-// xsi:type="xs:token" an xs:string element's value collapses. That refusal is
-// permanent. An element of a declaration with a {type table} declines by its
-// xsi:type too where the selected type is abstract.
+// Two of those are rulings rather than coverage still to come: the nesting
+// bound, and xsi:type. An element carrying xsi:type declines, whatever type it
+// names, but where item 7 of [Decode]'s doc admits it. Where the ·selected
+// type definition· is not abstract, codegen emits no branch for a type derived
+// from it (Structures §3.3.4.3 cvc-elt clause 4), and decoding the instance
+// into the selected type's field would lose what the derived type governs:
+// under xsi:type="xs:token" an xs:string element's value collapses. That
+// refusal is permanent. An element of a declaration with a {type table}
+// declines by its xsi:type too where the selected type is abstract.
 //
 // An element whose declaration has two or more governing types decodes into
 // the branch of the type the validator selected
@@ -702,7 +713,8 @@
 // Namespaces binds, declared on its start tag after them. Then come its attributes in held
 // order, each of absent namespace unprefixed, in the XML namespace xml:Local, and otherwise
 // under a prefix chosen as its name's is, past its unprefixed arm; then its Text, then each of
-// its Children, written so, followed by its Tail. So Decode of the document holds, at each such
+// its Children, written so, followed by its Tail. So Decode of the document, unless Decode
+// declines it as nested past the bound "# What decodes" states, holds, at each such
 // element, a Namespaces holding every prefixed entry of the one Append was given, bound to the
 // same Space, and its "" entry exactly, perhaps beside more prefixed ones. A nil pointer field
 // writes nothing, and so does a nil interface field where nil means absent (codegen's package

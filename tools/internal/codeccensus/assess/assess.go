@@ -141,7 +141,7 @@ const (
 	// decoded: Decode returned a value.
 	decoded bucket = iota + 1
 	// declined: an error errors.As retrieves a *codec.DeclineError from,
-	// Decode's doc items 5 and 7.
+	// Decode's doc items 2, 5 and 7.
 	declined
 	// undecided: an error errors.As retrieves a *codec.UndecidedError from,
 	// Decode's doc item 4.
