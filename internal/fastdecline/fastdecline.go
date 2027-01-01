@@ -139,7 +139,8 @@ const (
 	TypeAssertionSubtree
 	TypeAssertionValue
 	TypeAssertionForm
-	UseXSI
+	UseNilRequired
+	UseNilInheritable
 	UseConstraintScoped
 	UseFixedTwice
 	TermSequenceWildcard
@@ -341,12 +342,13 @@ var labels = [...]string{
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
-	TypeAssertionUnevaluated:     "attributeUsesOf: a {test} xpath.CompileAssertionTest declines",
+	TypeAssertionUnevaluated:     "attributeUsesOf: a {test} xpath.CompileAssertionTest declines, one reading the xsi:nil of an attribute use among them",
 	TypeAssertionCurrentDate:     "attributeUsesOf: a {test} calling fn:current-date",
 	TypeAssertionSubtree:         "attributeUsesOf: a {test} counting nodes or reading an element below",
 	TypeAssertionValue:           "attributeUsesOf: a {test} reading a simple content's $value",
 	TypeAssertionForm:            "attributeUsesOf: a {test} in no form xpath reads as conditions",
-	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
+	UseNilRequired:               "attributeUsesOf: an attribute use of xsi:nil with {required} true",
+	UseNilInheritable:            "attributeUsesOf: an attribute use of xsi:nil with {inheritable} true",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION, or a list of either or of a union with such a member",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	TermSequenceWildcard:         "particleDeclaration: a wildcard at a flattened content sequence's position or inside a nested group held by its occurrence, or in a sequence of a type with an {open content}",

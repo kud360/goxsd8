@@ -1528,10 +1528,13 @@ type entryContent interface {
 }
 
 // usesFunctions returns the Emit functions of each of uses' mappings, in
-// order.
+// order, but a refused use's, which no decode function calls.
 func usesFunctions(uses []attributeUse) []function {
 	var fns []function
 	for _, u := range uses {
+		if u.refused() {
+			continue
+		}
 		fns = append(fns, u.mapping.functions()...)
 	}
 	return fns
@@ -4613,8 +4616,7 @@ type namespaceTest struct {
 // top-level attribute declaration (topAttributeNames), which laxAttributeTest
 // refuses on that child where no match takes it, whether or not rawContent
 // checks one's value, and which no test reads of a skipWildcard; and uses, the
-// type's attributeSet, of no attribute use. Only wildcardContentOf constructs
-// one.
+// type's attributeSet, its uses none. Only wildcardContentOf constructs one.
 type wildcardContent struct {
 	field      string
 	decision   wildcardDecision
@@ -5386,10 +5388,11 @@ const (
 // attributeSet is what a decode function of an element E of a complex type
 // tests E's attributes, how many element children of a name E has and their
 // typed values, against but for the type's {attribute wildcard}: uses, the
-// type's {attribute uses} in that order, nil where it has none; and
-// assertions, its {assertions}, inherited ones included, in that order, nil
-// where it has none, every attribute whose conditions name being one of
-// uses. Only attributeUsesOf constructs one that is not empty.
+// uses goshape.FieldAttributeUses gives of the type, in that order, nil where
+// it gives none, so no use of xsi:nil, which has no field and is isNilled's to
+// read; and assertions, the type's {assertions}, inherited ones included, in
+// that order, nil where it has none, every attribute whose conditions name
+// being one of uses. Only attributeUsesOf constructs one that is not empty.
 type attributeSet struct {
 	uses       []attributeUse
 	assertions []typeAssertion
@@ -5719,7 +5722,7 @@ func (disjunctionForm) isConditionForm() {}
 
 // use returns the attributeUse of s of the expanded name name, which a condition
 // of s.assertions names: CompileAssertionTest compiles no {test} naming an
-// attribute attributeUsesOf's lookup answers no use for.
+// attribute assertionTest's lookup answers no use for.
 func (s attributeSet) use(name xsd.QName) attributeUse {
 	i := slices.IndexFunc(s.uses, func(u attributeUse) bool { return u.name == name })
 	return s.uses[i]
@@ -5866,15 +5869,15 @@ type absentUndecided struct{}
 
 func (absentUndecided) isAbsence() {}
 
-// absentNil is the absence of a use whose {required} is false and which has no
-// effective value constraint: the use's field is nil.
+// absentNil is the absence of a use whose {required} is false and for which
+// goshape.SuppliedValueConstraint answers none: the use's field is nil.
 type absentNil struct{}
 
 func (absentNil) isAbsence() {}
 
-// absentSupplied is the absence of a use whose {required} is false and which
-// has an effective value constraint, default or fixed: lexical, that
-// constraint's {lexical form}, is the attribute's normalized value
+// absentSupplied is the absence of a use whose {required} is false and for
+// which goshape.SuppliedValueConstraint answers a constraint, default or fixed:
+// lexical, that constraint's {lexical form}, is the attribute's normalized value
 // (sic-attrDefault, §3.4.5.1), which the use's field holds the value of.
 type absentSupplied struct {
 	lexical string
@@ -5889,6 +5892,12 @@ func (u attributeUse) optional() bool {
 	_, isNil := u.absent.(absentNil)
 	return isNil
 }
+
+// refused reports whether u is a use of xsi:type, which a decode function maps
+// no value of: an element carrying one is undecided, since the type it names may
+// override the declaration's (cvc-elt clause 4), while u's field and absence are
+// those of any use.
+func (u attributeUse) refused() bool { return u.name == xsiTypeAttribute }
 
 // presence renders the tests that u is present in the variable v: of its field
 // where u is optional, and none where every v holds it.
@@ -7963,10 +7972,14 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		return fn
 	}
 	// useFunctions returns mappingFunction's name for each of uses in a decode
-	// function of the fast function or nestedVariety whose type is n, in order.
+	// function of the fast function or nestedVariety whose type is n, in order, ""
+	// for a refused use, whose function nothing calls.
 	useFunctions := func(uses attributeSet, n string) []string {
 		fns := make([]string, len(uses.uses))
 		for j, u := range uses.uses {
+			if u.refused() {
+				continue
+			}
 			fns[j] = mappingFunction(u.mapping, n, u.field)
 			pointers = pointers || u.pointed()
 		}
@@ -11385,10 +11398,14 @@ func quotedNames(names []xsd.QName) string {
 
 // useNames renders the arguments after the expanded name that admitted is
 // called with on the start tag of an element of a complex type whose
-// attribute uses are uses: one per use's expanded name, in order.
+// attribute uses are uses: one per use's expanded name, in order, but a refused
+// use's, so that admitted refuses the element carrying it.
 func useNames(uses []attributeUse) string {
 	var args strings.Builder
 	for _, u := range uses {
+		if u.refused() {
+			continue
+		}
 		fmt.Fprintf(&args, ", [2]string{%q, %q}", u.name.Space, u.name.Local)
 	}
 	return args.String()
@@ -11432,10 +11449,12 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 // is no use and wildcard is "": they match each attribute to a use by expanded
 // name and set that use's field as useStore does from the attribute's
 // normalized value, self the idElement its ID or IDREF value is recorded on,
-// and, where the use's absence is not absentNil, a bool of its own. Once n's
-// attributes are read, one of an absentUndecided use not set returns undecided
-// (cvc-complex-type clause 3), and then each absentSupplied use whose bool is
-// not set has its field set as useStore does from the {lexical form} it
+// and, where the use's absence is not absentNil, a bool of its own. A refused
+// use has no case, so its attribute, where admitted has not refused the element,
+// meets the one wildcardCases renders for it, and its bool is never set. Once
+// n's attributes are read, one of an absentUndecided use not set returns
+// undecided (cvc-complex-type clause 3), and then each absentSupplied use whose
+// bool is not set has its field set as useStore does from the {lexical form} it
 // carries, by the same function and under the same tests as a present
 // attribute's: after the loop, so that a {lexical form} those tests reject
 // leaves no document holding the attribute undecided. Last, startAssertions'
@@ -11447,27 +11466,26 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 // attribute ahead of the {attribute wildcard} (cvc-complex-type clause 2.1).
 // absence is a sealed sum, so the switch is STYLE T2's exception.
 func startSource(uses attributeSet, fns []string, wildcard string, childless bool, self, undecided string) string {
-	assertions := uses.startAssertions(childless, undecided)
-	if len(uses.uses) == 0 && wildcard == "" {
-		return assertions
-	}
 	var attributes, supplied strings.Builder
 	var present, constrained []string
 	for j, u := range uses.uses {
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n%s", u.name.Space, u.name.Local, useStore(u, fns[j], "a.Value()", self, undecided, 6))
 		has := "has" + u.field
+		set := fmt.Sprintf("\t\t\t\t\t\t%s = true\n", has)
 		switch a := u.absent.(type) {
 		case absentNil:
-			continue
+			set = ""
 		case absentUndecided:
 			present = append(present, has)
 		case absentSupplied:
 			constrained = append(constrained, has)
 			fmt.Fprintf(&supplied, "\t\t\t\tif !%s {\n%s\t\t\t\t}\n", has, useStore(u, fns[j], strconv.Quote(a.lexical), self, undecided, 5))
 		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\t\t%s = true\n", has)
+		if u.refused() {
+			continue
+		}
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n%s%s", u.name.Space, u.name.Local, useStore(u, fns[j], "a.Value()", self, undecided, 6), set)
 	}
-	var declare, test string
+	var declare, loop, test string
 	if len(present) > 0 {
 		declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
 		test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n", strings.Join(present, " || !"), undecided)
@@ -11475,7 +11493,10 @@ func startSource(uses attributeSet, fns []string, wildcard string, childless boo
 	if len(constrained) > 0 {
 		declare += fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the use of the field F,\n\t\t\t\t// whose {value constraint} supplies the value of an absent one\n\t\t\t\t// (sic-attrDefault).\n\t\t\t\tvar %s bool\n", strings.Join(constrained, ", "))
 	}
-	return fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s%s\t\t\t\t\t}\n\t\t\t\t}\n%s%s", declare, attributes.String(), wildcard, test, supplied.String()+assertions)
+	if cases := attributes.String() + wildcard; cases != "" {
+		loop = fmt.Sprintf("\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n", cases)
+	}
+	return declare + loop + test + supplied.String() + uses.startAssertions(childless, undecided)
 }
 
 // useStore renders the statements, indented by indent tabs, that set u's field
@@ -11594,23 +11615,24 @@ func indexWithin(first, last int) string {
 	return fmt.Sprintf("(particle >= %d && particle <= %d)", first, last)
 }
 
-// appends returns c's one particle's and its one attribute use's members, ok true, where the package doc's "# The Emitter
-// seam" gives f, whose content is c, an AppendN, read from the expanded names, leaves, stages, occurrences and absence
-// fastFunction stored, appendable admitting each member's leaf; and ok false for every other c, a c whose attribute use is
-// not optional, since appendEntry reads its field as a pointer, among them, a c whose type has {assertions}, which
-// codec.Append assesses on what it writes and appendEntry tests nothing of, among them, a c whose attribute use is a
-// unionMapping, whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a
-// tabledChild, a sumChild, a groupSlot or a converted leafChild among them, since appendEntry passes each value of its
-// field to a function of its leaf's result, a c whose particle's whenEmpty is not "" among them, whatever its leaf, since
-// appendEntry writes an empty element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), though
-// it writes no value of a leaf over bool or a sized integer empty, a c whose particle's {min occurs} is other than 1 or
-// whose {max occurs} is a number among them, since appendEntry writes every value of its field with no test of their count
-// but that there is one, a c with an attributeWildcard or an openContent among them, since appendEntry writes neither's
-// field, a c of mixed content, since appendEntry writes neither Text nor a Tail, a c whose content is a heldSequence,
-// since appendEntry writes N's own fields, or an allContent, since no caller asks for an all's, every c of a nillable f,
-// whose value is a Nillable, and every c of an f with uniques, or whose particle has any, since appendEntry tests no
-// cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does of the document element and of
-// each child. sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
+// appends returns c's one particle's and its attributeSet's one use's members, which a use of xsi:nil of its type is none
+// of, ok true, where the package doc's "# The Emitter seam" gives f, whose content is c, an AppendN, read from the
+// expanded names, leaves, stages, occurrences and absence fastFunction stored, appendable admitting each member's leaf;
+// and ok false for every other c, a c whose attribute use is not optional, since appendEntry reads its field as a pointer,
+// among them, a c whose type has {assertions}, which codec.Append assesses on what it writes and appendEntry tests nothing
+// of, among them, a c whose attribute use is a unionMapping, whose field holds no leaf's value, among them, a c whose
+// particle is a nestedChild, a nillableChild, a tabledChild, a sumChild, a groupSlot or a converted leafChild among them,
+// since appendEntry passes each value of its field to a function of its leaf's result, a c whose particle's whenEmpty is
+// not "" among them, whatever its leaf, since appendEntry writes an empty element for the empty string, which would then
+// hold whenEmpty (cvc-elt clause 5.1), though it writes no value of a leaf over bool or a sized integer empty, a c whose
+// particle's {min occurs} is other than 1 or whose {max occurs} is a number among them, since appendEntry writes every
+// value of its field with no test of their count but that there is one, a c with an attributeWildcard or an openContent
+// among them, since appendEntry writes neither's field, a c of mixed content, since appendEntry writes neither Text nor a
+// Tail, a c whose content is a heldSequence, since appendEntry writes N's own fields, or an allContent, since no caller
+// asks for an all's, every c of a nillable f, whose value is a Nillable, and every c of an f with uniques, or whose
+// particle has any, since appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which
+// codec.Append does of the document element and of each child. sequenceContent and contentParticle are closed sums, so the
+// assertions are STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
 	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses.uses) != 1 || len(c.uses.assertions) > 0 || !c.uses.uses[0].optional() {
@@ -12711,12 +12733,12 @@ func (e *emitter) builtinLeaf(local string, b value.Backend) (leafStages, fastde
 // type's fields to its own value, a simpleContent's one to its value field, none for an element
 // whose field holds that value itself; complex, whether its type is a complex type of content
 // other than simple, so that it has no value a {fields} member can select
-// (cvc-identity-constraint clause 3); uses, its type's {attribute uses} in that order; wildcard,
-// whether its type has an {attribute wildcard}; raw, whether its content is held raw, an
-// anyTypeChild's or an anyTypeRoot's, whose elements, at any depth, no site lists; nillable, the
-// wrap of its declaration, whose Nillable its field, or the DecodeN's result, holds, nil where
-// that is not nillable; and children, the elements its content admits, a skipWildcard's child
-// not among them, as childSites orders them, each a level below it.
+// (cvc-identity-constraint clause 3); uses, those of its type's attributeSet; wildcard, whether
+// its type has an {attribute wildcard}; raw, whether its content is held raw, an anyTypeChild's
+// or an anyTypeRoot's, whose elements, at any depth, no site lists; nillable, the wrap of its
+// declaration, whose Nillable its field, or the DecodeN's result, holds, nil where that is not
+// nillable; and children, the elements its content admits, a skipWildcard's child not among
+// them, as childSites orders them, each a level below it.
 type elementSite struct {
 	name     xsd.QName
 	keys     []xsd.QName
@@ -13105,6 +13127,10 @@ type uniqueTarget struct {
 // beside xsiAttributes, every element of a nillable declaration a fast function
 // decides may carry.
 var xsiNilAttribute = xsd.QName{Space: xsd.XMLSchemaInstanceNS, Local: "nil"}
+
+// xsiTypeAttribute is the attribute in the XML Schema Instance namespace a use
+// of which attributeUse.refused answers true of.
+var xsiTypeAttribute = xsd.QName{Space: xsd.XMLSchemaInstanceNS, Local: "type"}
 
 // uniqueField is one node a {fields} member can select at a uniqueTarget:
 // steps, the path from the target down to the element it selects or whose
@@ -17799,16 +17825,32 @@ func (t namespaceTest) refuses(space string) string {
 
 // attributeUsesOf returns the attributeSet of t, the field of each of its uses
 // unset, and want, the Go type goshape.AttributeShape gives each use's field,
-// and the zero Condition, where each use passes the tests the package doc's "#
-// The Emitter seam" sets a complex type's {attribute uses}, its type's by
-// useMappingOf under b and its effective value constraint's by
-// constrainedMapping; one use failing one means the Condition of the test it
-// fails, and one of t's {assertions} (cvc-complex-type clause 6) whose {test}
-// assertionTest does not compile, or xpath.AssertionTest.Conditions does not
-// read, the TypeAssertion Condition of the reason: every complex type the fast
-// file admits, a document element's and a nested child's alike, reaches this one
-// site.
+// and the zero Condition, where each use goshape.FieldAttributeUses gives passes
+// the tests the package doc's "# The Emitter seam" sets a complex type's
+// {attribute uses}, its type's by useMappingOf under b and its supplied value
+// constraint's by constrainedMapping; one use failing one means the Condition of
+// the test it fails, and one of t's {assertions} (cvc-complex-type clause 6)
+// whose {test} assertionTest does not compile, or xpath.AssertionTest.Conditions
+// does not read, the TypeAssertion Condition of the reason: every complex type
+// the fast file admits, a document element's and a nested child's alike, reaches
+// this one site. goshape.SuppliedValueConstraint answers none for a use of a
+// built-in xsi: declaration, so constrainedMapping is not asked of one, which
+// that section calls no constrained use. A use of xsi:nil is in neither result,
+// since isNilled alone reads that attribute: a {required} one declines t on
+// UseNilRequired, its absence being charged (clause 3), and an {inheritable} one
+// on UseNilInheritable, the attribute being handed down (key-p-inherited), which
+// no decode function that leaves the use out does.
 func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attributeSet, []string, fastdecline.Condition, error) {
+	for _, u := range t.AttributeUses() {
+		switch {
+		case u.DeclarationName() != xsiNilAttribute:
+			continue
+		case u.Required():
+			return attributeSet{}, nil, fastdecline.UseNilRequired, nil
+		case e.schema.ResolvedInheritable(u):
+			return attributeSet{}, nil, fastdecline.UseNilInheritable, nil
+		}
+	}
 	var set attributeSet
 	for _, a := range t.Assertions() {
 		test, declined := e.assertionTest(t, a)
@@ -17838,13 +17880,7 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 		}
 	}
 	var want []string
-	for _, u := range t.AttributeUses() {
-		// A use in the XML Schema Instance namespace gets no fast function:
-		// FieldAttributeUses gives an xsi:nil use no field, which want would
-		// count, and admitted reads the xsi names apart from the uses.
-		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
-			return attributeSet{}, nil, fastdecline.UseXSI, nil
-		}
+	for _, u := range goshape.FieldAttributeUses(t) {
 		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
 		if !ok {
 			return attributeSet{}, nil, 0, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
@@ -17857,8 +17893,8 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 		if err != nil || c != 0 {
 			return attributeSet{}, nil, c, err
 		}
-		vc, constrained := e.schema.EffectiveValueConstraint(u)
-		if constrained {
+		vc, supplied := goshape.SuppliedValueConstraint(e.schema, u)
+		if supplied {
 			mapping, c, err = e.constrainedMapping(u, attr, mapping, vc, b)
 			if err != nil || c != 0 {
 				return attributeSet{}, nil, c, err
@@ -17868,7 +17904,7 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 		switch {
 		case u.Required():
 			absent = absentUndecided{}
-		case constrained:
+		case supplied:
 			absent = absentSupplied{lexical: vc.LexicalForm()}
 		}
 		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, goType.sealed), goType.name))
@@ -17879,14 +17915,15 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attribute
 
 // assertionTest compiles the {test} of a, one of t's {assertions}, as validate
 // does for an element of t whose attributes are each valid, but for a {test}
-// reading the attribute of an element below it, or the typed value of one below
-// its children, which it declines whether or not validate does.
+// reading the attribute of an element below it, the typed value of one below its
+// children, or the xsi:nil of a use of t, which is none of its attributeSet's uses
+// (attributeSet.use), each of which it declines whether or not validate does.
 func (e *emitter) assertionTest(t xsd.ComplexType, a xsd.Assertion) (xpath.AssertionTest, *xpath.Decline) {
 	attrs := func(path []xsd.QName, name xsd.QName) (*xsd.SimpleType, bool) {
 		if len(path) != 0 {
 			return nil, false
 		}
-		for _, u := range t.AttributeUses() {
+		for _, u := range goshape.FieldAttributeUses(t) {
 			if u.DeclarationName() != name {
 				continue
 			}

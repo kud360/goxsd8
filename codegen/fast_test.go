@@ -107,6 +107,7 @@ var fastGoldens = []struct {
 	{"branchkeys", filepath.Join("internal", "fastpath", "branchkeys"), strict.New()},
 	{"childkeys", filepath.Join("internal", "fastpath", "childkeys"), strict.New()},
 	{"skipkeys", filepath.Join("internal", "fastpath", "skipkeys"), strict.New()},
+	{"xsiuses", filepath.Join("internal", "fastpath", "xsiuses"), strict.New()},
 }
 
 // faultingEmitter's Emit answers for bool, float64 and int32 alone, with the
@@ -540,7 +541,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true">` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T">` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content assertion", emptyDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
-		{"empty content xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + emptyDecl(attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
+		// A decode function of either would decide an element without xsi:nil,
+		// which the use charges (cvc-complex-type clause 3).
+		{"required xsi:nil use", emptyDecl(attribute + nilUse(`use="required"`)), strict.New()},
+		{"nillable required xsi:nil use", strings.Replace(emptyDecl(attribute+nilUse(`use="required"`)), `name="o"`, `name="o" nillable="true"`, 1), strict.New()},
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		// The choice rows fail each under its own mutation: empty choice under
@@ -607,7 +611,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"child fixed", elementOnlyDecl("", `<xs:element name="i" type="xs:yearMonthDuration" maxOccurs="unbounded" fixed="P0M"/>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="'a' = @x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute pattern Translate refuses", elementOnlyDecl("", child, attribute+`<xs:attribute name="l"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:attribute>`), strict.New()},
-		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
+		// README's order.xsd shape but for the xsi:nil use, which an AppendO
+		// leaves unwritten (TestEmitFastAppendGates).
+		{"required xsi:nil use beside one optional use", elementOnlyDecl("", child, attribute+nilUse(`use="required"`)), strict.New()},
+		{"inheritable xsi:nil use", elementOnlyDecl("", child, attribute+nilUse(`inheritable="true"`)), strict.New()},
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern RE2 rejects", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="((\d{100}){100}){100}"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
@@ -1050,6 +1057,11 @@ func emptyDecl(body string) string {
 	return `<xs:element name="o"><xs:complexType>` + body + `</xs:complexType></xs:element>`
 }
 
+// nilUse is an attribute use of xsi:nil whose element carries attrs.
+func nilUse(attrs string) string {
+	return `<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil" ` + attrs + `/>`
+}
+
 // elementOnlyDecl is an element o whose anonymous complex type, its start tag
 // carrying attrs, holds a sequence of particles and then uses.
 func elementOnlyDecl(attrs, particles, uses string) string {
@@ -1432,6 +1444,69 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 	return e.fn, e.imports, e.fn != ""
 }
 
+// typeUse is an attribute use of xsi:type.
+var typeUse = strings.Replace(nilUse(""), "xsi:nil", "xsi:type", 1)
+
+// TestEmitFastXSIUses pins which datatypes' Emitters a use of xsi:type and one of
+// xsi:nil read: the first xs:QName's, without which its type declines, though its
+// function is not reached, since no decode function maps an xsi:type, so that one
+// importing math/rand leaves xs:string's, which k is mapped by, crypto/rand; and the
+// second, of a declaration that is not nillable, none.
+func TestEmitFastXSIUses(t *testing.T) {
+	without := func(local string) value.Backend {
+		return value.Override(strict.New(), emitterBackend{local: local})
+	}
+	qname := emitterBackend{"QName", scopedEmitter{fixedEmitter{"func(lexical []byte, lookup func(string) (string, bool)) (QName, error) {\n\t_ = rand.Int\n\treturn QName{}, nil\n}", []string{"math/rand"}}}}
+	str := emitterBackend{"string", importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}}
+	for _, tc := range []struct {
+		name, body string
+		backend    value.Backend
+		decides    bool
+	}{
+		{"xsi:type", emptyDecl(typeUse), strict.New(), true},
+		{"xsi:type beside another rand", emptyDecl(attribute + typeUse), value.Override(value.Override(strict.New(), qname), str), true},
+		{"xsi:type, QName nil Emitter", emptyDecl(typeUse), without("QName"), false},
+		{"xsi:nil", emptyDecl(nilUse("")), strict.New(), true},
+		{"xsi:nil, boolean nil Emitter", emptyDecl(nilUse("")), without("boolean"), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			fast := fastSource(t, schema, tc.backend)
+			if !tc.decides {
+				if fast != nil {
+					t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", fast)
+				}
+				return
+			}
+			assertLines(t, fastFileName, string(fast), []string{"func DecodeO(data []byte) (O, error) {"}, []string{"\"math/rand\""})
+		})
+	}
+}
+
+// TestEmitFastNilTests pins that Generate writes no fast file, and neither fails nor
+// panics, for a type with a use of xsi:nil one of whose {test}s reads it, in
+// whichever place.
+func TestEmitFastNilTests(t *testing.T) {
+	for _, test := range []string{
+		"not(@xsi:nil)",
+		"@xsi:nil or true()",
+		"true() or @xsi:nil",
+		"@xsi:nil = true()",
+		"exists(@xsi:nil)",
+		"@k = 1 or not(@xsi:nil)",
+		"count(a) = 1 or @xsi:nil",
+		"if (@xsi:nil) then true() else true()",
+	} {
+		t.Run(test, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">`+
+				emptyDecl(`<xs:attribute name="k" type="xs:int"/>`+nilUse("")+`<xs:assert test="`+test+`"/>`)+`</xs:schema>`)
+			if src := fastSource(t, schema, strict.New()); src != nil {
+				t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
+			}
+		})
+	}
+}
+
 // TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a gate of renderFast's,
 // appends', appendable's or emittedLeaf's doc per row: each row's schema, in readmeLayout unless
 // the row says otherwise, gets DecodeN, and AppendN exactly where the row's appends holds. The
@@ -1554,6 +1629,9 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"required attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), "O", strict.New(), false},
 		{"special attribute, fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, `<xs:attribute name="k" fixed="1"/>`), "O", strict.New(), false},
 		{"boolean attribute, fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:boolean" fixed="true"/>`), "O", with("boolean", fixedEmitter{"func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", nil}), false},
+		{"xsi:nil use beside the attribute", readmeLayout, elementOnlyDecl("", child, attribute+nilUse(`fixed="true"`)), "O", strict.New(), true},
+		{"xsi:nil use alone", readmeLayout, elementOnlyDecl("", child, nilUse("")), "O", strict.New(), false},
+		{"xsi:type use beside the attribute", readmeLayout, elementOnlyDecl("", child, attribute+typeUse), "O", strict.New(), false},
 		{"bounded child", readmeLayout, elementOnlyDecl("", strings.Replace(child, "unbounded", "3", 1), attribute), "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -2074,10 +2152,10 @@ func TestFastSpecialBackends(t *testing.T) {
 // occurring without bound, so held; cae's a sequence of no particle, by which "# Particles" flattens the content choice, and caf's one holding a choice "#
 // Particles" flattens; cas's two choices of two elements each beside an element choice, whose three branch structs each have one field Choice; and caq's,
 // cav's, by <group ref>, and cay's a sequence whose second particle has a {value constraint} of its Condition, a default one over xs:QName and a fixed one over
-// ecu's union and over xs:anyType itself. Each element from ltd on is of a list type or holds a list in a field, and declines on its row's Condition: ltd and
-// ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple content is one of each; the root lue,
-// which the particle of lrue refers to by an <element ref>, is of a list of UEI, the union of an xs:ENTITY and then an xs:ID, and the root lurf, fixed, of a
-// list of UIDR; ls's child is a list of xs:dateTimeStamp with an enumeration, lsf's use a fixed one and lsu a list of a union with such a variant and an
+// ecu's union and over xs:anyType itself. Each element from ltd to lvq is of a list type or holds a list in a field, and declines on its row's Condition: ltd
+// and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple content is one of each; the root
+// lue, which the particle of lrue refers to by an <element ref>, is of a list of UEI, the union of an xs:ENTITY and then an xs:ID, and the root lurf, fixed, of
+// a list of UIDR; ls's child is a list of xs:dateTimeStamp with an enumeration, lsf's use a fixed one and lsu a list of a union with such a variant and an
 // enumeration none of it; lpf, fixed, and lpu's fixed child are the same of xs:precisionDecimal; lyf is fixed to a list holding ymlz's P0M, lud, a list of a
 // union of xs:int and xs:decimal, to one holding 2.5, whose form the first's stage does not admit, and lfk is under a unique over its repeated child of a fixed
 // list; luq is a list of a union of xs:int and xs:QName with the enumeration 1; la's child is a list with an assertion; lt2's is fixed to another value than
@@ -2085,8 +2163,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // xs:NMTOKENS and a keyref to it; and lcq's child and lvq's simple content are a list of xs:QName with a default {value constraint}. as and each element from
 // asu to asp has an {assertions}: the {test} of asu calls fn:matches, of asw names an attribute its {attribute wildcard} alone admits, of asl one of a list
 // type, of asb one of a child and of asx reads the value of a grandchild, none of which attributeUsesOf compiles; and asp's second of two is in no form read,
-// its first in one. vutw's and lt2's uses are not conforming, since each differs in {value} from its declaration, gufix and lfix (Structures §3.5.6
-// au-props-correct clause 3), and each is gap-accepted.
+// its first in one. Each element from xnr to xnta has a use of xsi:nil: xnr's and the nillable xnn's are required, xnn's inheritable too, xni's is inheritable
+// alone, and xnt's and xnta's are read by a {test}, which attributeUsesOf then does not compile, xnta's reading nothing else. vutw's and lt2's uses are not
+// conforming, since each differs in {value} from its declaration, gufix and lfix (Structures §3.5.6 au-props-correct clause 3), and each is gap-accepted.
 //
 // GAP(xsd): clause 3 is not decided for a list or union {type definition}, since value's sharedMapping refuses both varieties and
 // checkAttributeUseValueConstraint accepts an undecided answer, #2087.
@@ -2431,6 +2510,11 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="lcq"><xs:complexType><xs:sequence><xs:element name="c" default="xs:int"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:simpleType name="LQ"><xs:list itemType="xs:QName"/></xs:simpleType>
   <xs:element name="lvq" default="xs:int"><xs:complexType><xs:simpleContent><xs:extension base="LQ"/></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="xnr"><xs:complexType><xs:attribute name="k" type="xs:int"/><xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil" use="required"/></xs:complexType></xs:element>
+  <xs:element name="xnn" nillable="true"><xs:complexType><xs:attribute name="k" type="xs:int"/><xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil" use="required" inheritable="true"/></xs:complexType></xs:element>
+  <xs:element name="xni"><xs:complexType><xs:attribute name="k" type="xs:int"/><xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil" inheritable="true"/></xs:complexType></xs:element>
+  <xs:element name="xnt" nillable="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><xs:complexType><xs:attribute name="k" type="xs:int"/><xs:attribute ref="xsi:nil"/><xs:assert test="@k = 1 or not(@xsi:nil)"/></xs:complexType></xs:element>
+  <xs:element name="xnta" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><xs:complexType><xs:attribute ref="xsi:nil"/><xs:assert test="@xsi:nil"/></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -2696,6 +2780,11 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "lkr"}, Condition: fastdecline.KeyrefMemberTypes},
 		{Element: xsd.QName{Local: "lcq"}, Condition: fastdecline.ConstraintScoped},
 		{Element: xsd.QName{Local: "lvq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "xnr"}, Condition: fastdecline.UseNilRequired},
+		{Element: xsd.QName{Local: "xnn"}, Condition: fastdecline.UseNilRequired},
+		{Element: xsd.QName{Local: "xni"}, Condition: fastdecline.UseNilInheritable},
+		{Element: xsd.QName{Local: "xnt"}, Condition: fastdecline.TypeAssertionUnevaluated},
+		{Element: xsd.QName{Local: "xnta"}, Condition: fastdecline.TypeAssertionUnevaluated},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
