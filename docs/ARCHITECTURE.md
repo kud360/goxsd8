@@ -1095,8 +1095,8 @@ facet's `{test}` as `FacetAssertions` does and answer a conjunction of
 comparisons of `$value` with constants; `AssertionTest.Conditions`
 answers a complex type's assertion `{test}`, which `CompileAssertionTest`
 compiled, as conditions on the element's attributes, on how many element
-children of a name it has and on the typed values of those, under `and`, `or`
-and `fn:not`; and
+children of a name it has and on the typed values of those, under `and`, `or`,
+`fn:not` and `if`; and
 `CTATest.Condition` answers a type alternative's `{test}`, which
 `CompileCTATest` compiled, as conditions on the element's untyped
 attributes, their presence, their text, a number or a cast, under `and`, `or`

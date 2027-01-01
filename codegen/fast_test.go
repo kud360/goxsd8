@@ -530,7 +530,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract type", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>`, strict.New()},
 		// The mixed fixed rows fail each where mixedConstraint's decline is dropped.
 		{"mixed fixed", `<xs:element name="o" fixed="a"><xs:complexType mixed="true"><xs:sequence minOccurs="0">` + child + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
-		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
+		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
 		// The open content row fails where openContentOf admits a strict
 		// wildcard of no match, and the two after it where sequenceOf admits
 		// one beside a content sequence not spliced.
@@ -540,7 +540,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"type table error", `<xs:element name="b" type="xs:boolean"><xs:alternative test="true()" type="xs:error"/></xs:element>`, strict.New()},
 		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true">` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T">` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
-		{"empty content assertion", emptyDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
+		{"empty content assertion", emptyDecl(attribute + `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
 		// A decode function of either would decide an element without xsi:nil,
 		// which the use charges (cvc-complex-type clause 3).
 		{"required xsi:nil use", emptyDecl(attribute + nilUse(`use="required"`)), strict.New()},
@@ -555,8 +555,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
 		{"choice mixed fixed", `<xs:element name="o" fixed="a"><xs:complexType mixed="true"><xs:choice minOccurs="0">` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
-		{"choice assertion", choiceDecl("", child, `<xs:assert test="true()"/>`), strict.New()},
-		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
+		{"choice assertion", choiceDecl("", child, `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
+		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
 		{"second particle scoped default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:QName" maxOccurs="unbounded" default="xs:int"/>`, attribute), strict.New()},
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="'a' = @x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle pattern Translate refuses", elementOnlyDecl("", child+`<xs:element name="j" maxOccurs="unbounded"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element>`, attribute), strict.New()},
@@ -567,7 +567,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard lax named base", laxBase + `<xs:element name="o">` + strings.Replace(laxRestriction, laxAny, laxOther, 1) + `</xs:element>`, strict.New()},
 		{"wildcard attribute use", idDecl + elementOnlyDecl("", strictAny, attribute), strict.New()},
 		{"wildcard attribute wildcard", idDecl + elementOnlyDecl("", strictAny, `<xs:anyAttribute/>`), strict.New()},
-		{"wildcard assertion", idDecl + elementOnlyDecl("", strictAny, `<xs:assert test="true()"/>`), strict.New()},
+		{"wildcard assertion", idDecl + elementOnlyDecl("", strictAny, `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
 		{"wildcard mixed", idDecl + elementOnlyDecl(` mixed="true"`, strictAny, ""), strict.New()},
 		{"wildcard anyType's shape", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType><xs:element name="o" type="U"/>`, strict.New()},
 		{"wildcard open content", idDecl + `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
@@ -575,7 +575,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard nested", nestedDecl(`<xs:sequence>` + strictOther + `</xs:sequence>`), strict.New()},
 		{"wildcard notQName defined", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" notQName="##defined"/>`, ""), strict.New()},
 		{"wildcard other", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" namespace="##other"/>`, ""), strict.New()},
-		{"wildcard match complex alone", `<xs:element name="x"><xs:complexType><xs:sequence>` + child + `</xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
+		{"wildcard match complex alone", `<xs:element name="x"><xs:complexType><xs:sequence>` + child + `</xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		// z's one match is x, x's is y and y's is as, which no DecodeN reads, so
 		// none is a match and none gets a DecodeN, whichever comes first: ending
 		// admissionOf after one round leaves x a match of z's.
@@ -600,7 +600,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match nillable IDREF alone", `<xs:element name="i" type="xs:IDREF" nillable="true"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match union alone", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
-		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>`, strict.New()},
+		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard match list of IDREF alone", restrictList("xs:IDREF", "") + elementOnlyDecl("", strictOther, ""), strict.New()},
 		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictOther, ""), strict.New()},
 		// The union's first variant is of role xs:ID, which a match may have, and
@@ -665,8 +665,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to type-tabled element", `<xs:element name="t" type="xs:boolean"><xs:alternative test="'a' = @x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>` + elementOnlyDecl("", `<xs:element ref="t"/>`, ""), strict.New()},
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
 		{"ref to nillable ID element", `<xs:element name="b" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
-		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
-		{"nested reaches itself, beside a child that declines", `<xs:complexType name="D"><xs:sequence>` + child + `</xs:sequence><xs:assert test="true()"/></xs:complexType><xs:complexType name="T"><xs:sequence><xs:element name="c" type="T" minOccurs="0"/><xs:element name="d" type="D"/></xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="r" type="T"/>`, "") + `<xs:element name="s" type="T"/>`, strict.New()},
+		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
+		{"nested reaches itself, beside a child that declines", `<xs:complexType name="D"><xs:sequence>` + child + `</xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType><xs:complexType name="T"><xs:sequence><xs:element name="c" type="T" minOccurs="0"/><xs:element name="d" type="D"/></xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="r" type="T"/>`, "") + `<xs:element name="s" type="T"/>`, strict.New()},
 		// The one of A and B walked first is walked while the other still is:
 		// nestedTable.close declining no type that names a declined one leaves
 		// the declaration after it, in the first and the last, naming a type
@@ -689,8 +689,8 @@ func TestEmitFastNone(t *testing.T) {
 		// x is walked below y while A is, and admitted, y alone declining for A:
 		// admissionOf dropping no declaration whose type closing declines keeps x a
 		// match of o's.
-		{"match admitted beside a type that declines", `<xs:complexType name="A"><xs:sequence><xs:element ref="x" minOccurs="0"/></xs:sequence><xs:assert test="true()"/></xs:complexType><xs:element name="y"><xs:complexType><xs:sequence><xs:element name="a" type="A"/></xs:sequence></xs:complexType></xs:element><xs:element name="x"><xs:complexType><xs:sequence><xs:element name="a" type="A" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
-		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
+		{"match admitted beside a type that declines", `<xs:complexType name="A"><xs:sequence><xs:element ref="x" minOccurs="0"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType><xs:element name="y"><xs:complexType><xs:sequence><xs:element name="a" type="A"/></xs:sequence></xs:complexType></xs:element><xs:element name="x"><xs:complexType><xs:sequence><xs:element name="a" type="A" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", strictOther, ""), strict.New()},
+		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -746,7 +746,7 @@ func mutualPair(asserting string) string {
 	body := func(name, other string) string {
 		assert := ""
 		if name == asserting {
-			assert = `<xs:assert test="true()"/>`
+			assert = `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`
 		}
 		return `<xs:complexType name="` + name + `"><xs:sequence><xs:element name="c" type="` + other + `" minOccurs="0"/></xs:sequence>` + assert + `</xs:complexType>`
 	}
@@ -757,7 +757,7 @@ func mutualPair(asserting string) string {
 // {assertions} no DecodeN evaluates, and tabledX's types, X's element k of
 // table and PQ of an optional element of Y.
 func tabledPair(table string) string {
-	return `<xs:complexType name="Y"><xs:sequence><xs:element name="x" type="X" minOccurs="0"/></xs:sequence><xs:attribute name="k"/><xs:assert test="true()"/></xs:complexType>` +
+	return `<xs:complexType name="Y"><xs:sequence><xs:element name="x" type="X" minOccurs="0"/></xs:sequence><xs:attribute name="k"/><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType>` +
 		tabledX(table, `<xs:element name="y" type="Y" minOccurs="0"/>`)
 }
 
@@ -2236,7 +2236,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="scfw" type="SCW"><xs:unique name="i47"><xs:selector xpath="."/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:element name="nsfw"><xs:complexType><xs:sequence><xs:element name="n" type="SCW"/></xs:sequence></xs:complexType><xs:unique name="i48"><xs:selector xpath="n"/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:element name="mx" fixed="a"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
+  <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element>
   <xs:element name="wmx"><xs:complexType mixed="true"><xs:sequence><xs:any processContents="skip" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="wox"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence minOccurs="0"><xs:any namespace="##other" processContents="skip"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="asu"><xs:complexType><xs:attribute name="x" type="xs:string"/><xs:assert test="matches(string(@x),'1')"/></xs:complexType></xs:element>
@@ -2885,7 +2885,7 @@ func TestFastDeclinesReachable(t *testing.T) {
 				group = "choice"
 			}
 			if random.IntN(8) == 0 {
-				asserts[i], assert = true, `<xs:assert test="true()"/>`
+				asserts[i], assert = true, `<xs:assert test="in-scope-prefixes(.) = 'a'"/>`
 			}
 			particles := `<xs:element name="v" type="xs:int"/>`
 			for k := range random.IntN(4) {
@@ -3749,9 +3749,12 @@ func TestTestConditionOfUnknown(t *testing.T) {
 // brings neither: each row's holds its present lines and none of its absent
 // ones, and type-checks with xsd_gen.go. The rows of a count compared with a
 // constant call integerOf, that of a wildcard wrapper the only one to, as does
-// the row of a child's integer value, inside an `or` too; a count or a sized
-// integer beside an integer attribute reads math/big and calls no integerOf; and a
-// presence and a string, a child's or an attribute's, neither.
+// the row of a child's integer value, inside an `or` and an operand of an `if` too;
+// a count or a sized integer beside an integer attribute, and two children
+// compared, read math/big and call no integerOf; and a presence, a string, a
+// child's or an attribute's, and a constant, neither. Nor does an empty or a
+// simple content read math/big for two children compared, a {test} it inherits,
+// whose values it declares no variable of.
 func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 	const (
 		reads = "func integerOf(lexical string) *big.Int {"
@@ -3761,7 +3764,18 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		return `<xs:attribute name="x" type="` + typ + `"/><xs:assert test="` + test + `"/>`
 	}
 	some := `<xs:element name="a" type="xs:int" minOccurs="0"/>`
+	pair := some + `<xs:element name="b" type="xs:int" minOccurs="0"/>`
 	skip := `<xs:any processContents="skip"/>`
+	// inherited is the complex type B, its start tag carrying attrs, of the
+	// children of pair and then uses, and the type R restricting it to body.
+	inherited := func(attrs, uses, body string) string {
+		return `<xs:complexType name="B"` + attrs + `><xs:sequence>` + pair + `</xs:sequence>` + uses + `</xs:complexType><xs:complexType name="R">` + body + `</xs:complexType>`
+	}
+	emptied := `<xs:complexContent><xs:restriction base="B"/></xs:complexContent>`
+	simple := `<xs:simpleContent><xs:restriction base="B"><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:restriction></xs:simpleContent>`
+	compared := `<xs:assert test="a = b"/>`
+	repeated := `<xs:sequence maxOccurs="2">` + pair + `</xs:sequence>` + compared
+	single := strings.Replace(choiceDecl("", pair, compared), `name="o"`, `name="c"`, 1)
 	for _, tc := range []struct {
 		name, body      string
 		present, absent []string
@@ -3778,7 +3792,29 @@ func TestEmitFastTypeAssertionHelpers(t *testing.T) {
 		{"child value", elementOnlyDecl("", some, `<xs:assert test="a gt 1"/>`), []string{reads, big}, nil},
 		{"child value under or", elementOnlyDecl("", some, attributeOf("xs:string", "@x = 'v' or a = 1")), []string{reads, big}, nil},
 		{"attributes compared under or", emptyDecl(attributeOf("xs:int", "@x = @x or not(@x)")), []string{big}, []string{"integerOf("}},
+		{"children compared", elementOnlyDecl("", pair, `<xs:assert test="a = b"/>`), []string{big}, []string{"integerOf("}},
+		{"a child compared with itself", elementOnlyDecl("", pair, `<xs:assert test="not(a = a)"/>`), []string{big}, []string{"integerOf("}},
+		{"child value in an if's test", elementOnlyDecl("", some, `<xs:assert test="if (a eq 1) then true() else false()"/>`), []string{reads, big}, nil},
+		{"child value in a then-branch", elementOnlyDecl("", some, attributeOf("xs:string", "if (@x = 'v') then a = 1 else true()")), []string{reads, big}, nil},
+		{"children compared in an else-branch", elementOnlyDecl("", pair, attributeOf("xs:string", "if (@x = 'v') then true() else a = b")), []string{big}, []string{"integerOf("}},
+		{"attributes under if", emptyDecl(attributeOf("xs:string", "if (@x) then @x = 'v' else false()")), nil, []string{"integerOf(", big}},
+		{"truth over empty content", emptyDecl(`<xs:assert test="true()"/><xs:assert test="false()"/>`), nil, []string{"integerOf(", big}},
+		{"truth over simple content", `<xs:element name="o"><xs:complexType>` + simpleBody("xs:string", `<xs:assert test="true()"/><xs:assert test="not(true())"/>`) + `</xs:complexType></xs:element>`, nil, []string{"integerOf(", big}},
+		{"truth over a choice", choiceDecl("", some, `<xs:assert test="a or false()"/>`), []string{reads, big}, nil},
 		{"child text", elementOnlyDecl("", `<xs:element name="a" type="xs:string"/>`, `<xs:assert test="a eq 'v'"/>`), nil, []string{"integerOf(", big}},
+		{"children compared in a choice", choiceDecl("", pair, compared), []string{big}, []string{"integerOf("}},
+		{"children compared in a repeated sequence", emptyDecl(repeated), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested sequence", nestedDecl(`<xs:sequence>` + pair + `</xs:sequence>` + compared), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested choice", elementOnlyDecl("", single, ""), []string{big}, []string{"integerOf("}},
+		{"children compared in a nested repeated sequence", nestedDecl(repeated), []string{big}, []string{"integerOf("}},
+		{"children compared, inherited by a wildcard wrapper", inherited("", compared, emptied) + `<xs:element name="o"><xs:complexType><xs:complexContent><xs:extension base="R"><xs:sequence>` + skip + `</xs:sequence></xs:extension></xs:complexContent></xs:complexType></xs:element>`, []string{big}, []string{"integerOf("}},
+		{"children compared, inherited by empty content", inherited("", compared, emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared under not, inherited by empty content", inherited("", `<xs:assert test="not(a = b)"/>`, emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared in a then-branch, inherited by empty content", inherited("", attributeOf("xs:string", "if (@x) then a = b else true()"), emptied) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nested empty content", inherited("", compared, emptied) + elementOnlyDecl("", `<xs:element name="c" type="R"/>`, ""), nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nillable child's empty content", inherited("", compared, emptied) + elementOnlyDecl("", `<xs:element name="c" type="R" nillable="true"/>`, ""), nil, []string{"integerOf(", big}},
+		{"children compared, inherited by simple content", inherited(` mixed="true"`, compared, simple) + `<xs:element name="o" type="R"/>`, nil, []string{"integerOf(", big}},
+		{"children compared, inherited by a nested simple content", inherited(` mixed="true"`, compared, simple) + elementOnlyDecl("", `<xs:element name="c" type="R"/>`, ""), nil, []string{"integerOf(", big}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -4238,7 +4274,7 @@ func TestEmitFastElementOnlyCollision(t *testing.T) {
 		{"appendO", "func AppendO(", "func DecodeO(data []byte) (O, error) {"},
 	} {
 		t.Run(tc.element, func(t *testing.T) {
-			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
+			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element></xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 			fast := read(t, filepath.Join(dir, fastFileName))
@@ -4256,7 +4292,7 @@ func TestEmitFastElementOnlyCollision(t *testing.T) {
 // element decodeO, which gets no fast function, its complex type having an
 // assertion, so Generate writes no xsd_fast_gen.go.
 func TestEmitFastElementOnlyWithheld(t *testing.T) {
-	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, "")+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
+	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, "")+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element></xs:schema>`)
 	if src := fastSource(t, schema, strict.New()); src != nil {
 		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
@@ -4364,7 +4400,7 @@ func TestEmitFastCountImport(t *testing.T) {
 // type-checks with xsd_gen.go, so the stage imports slices and xsderr itself.
 func TestEmitFastListEnumerationImport(t *testing.T) {
 	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/></xs:complexType></xs:element></xs:schema>`)
 	dir := filepath.Join(moduleTempDir(t), "p")
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
 	fast := read(t, filepath.Join(dir, fastFileName))

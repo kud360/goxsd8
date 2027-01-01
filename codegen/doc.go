@@ -1285,6 +1285,18 @@
 // or with a fixed one over, since clause 5.2.2.1 then admits no element child and clause 5.2.2.2.1
 // compares the ·initial value·, xs:anyType itself or a type of mixed content.
 //
+// Four forms of a {test} keep a complex type whose {assertions} hold one without a fast function,
+// each because, of the instances of the W3C XSD test suite that {test}s counting nodes or reading
+// an element below the one assessed, or ones CompileAssertionTest declines, and nothing else leave
+// without one, only those of a single schema need what it reads of the document, and not because no
+// DecodeN could decide it: a predicate on the preceding axis, which reads which elements precede a
+// child anywhere in the element's subtree and what each of those holds; an `instance of` expression,
+// which tests the type of a child's typed value and not the value; a sum over a path below the
+// element's children, which does decimal arithmetic over attribute values two levels below the
+// element, and with it an `if` over a wildcard step that filters a child by that child's own
+// children; and a cast to xs:double of a substring of an attribute of each child and of its next
+// sibling.
+//
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only or mixed content whose term is a sequence, an all or a choice each of whose
 // particles, counted as that bullet counts them, is a wildcard alternative of that choice, that
